@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 38: Fine-tuning: LoRA, QLoRA, distillation (M2): concepts II + decision guides</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="38">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 38 / 203</span><span class="pill">Wednesday 2026-11-25</span><span class="pill">Week 6 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Fine-tuning: LoRA, QLoRA, distillation (M2): concepts II + decision guides</h1>
+<div class="sub">Phase 2: Model fundamentals and fine-tuning · Fine-tuning: LoRA, QLoRA, distillation (M2) · Guides G3, G18</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:18.72%"></span></div>
+<div class="barlabel"><span>Roadmap progress 18.7%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Three questions decide whether to fine-tune. <strong>Distillation</strong> lets a small <em>student</em> copy a strong <em>teacher</em> on one narrow task, cutting cost and latency at volume. <strong>Before/after evaluation</strong> proves the tuned model really beat the baseline (and did not lose safety). And <strong>fine-tuning beats prompting or RAG only for behaviour</strong> (format, style, cost, latency), rarely for new facts. Today you also skim decision guides G3 (adapting models) and G18 (data protection) and pick the choice that matters for Bastion.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain: distillation</li><li>Explain: evaluation before/after</li><li>Explain: when fine-tuning beats prompting or RAG</li><li>Skim decision guide(s) G3, G18 and note one choice relevant to Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. Distillation: teacher labels, student learns</h3><p><strong>Distillation</strong> trains a small <em>student</em> model to imitate a larger <em>teacher</em> (Hinton et al., 2015).</p>
+<ul><li><strong>Soft-label (logit) distillation</strong>: the student matches the teacher&#x27;s full probability distribution, softened with a temperature T. The wrong-but-plausible classes carry information (&quot;dark knowledge&quot;). Needs access to teacher logits, so it works with open-weight teachers.</li><li><strong>Data (sequence-level) distillation</strong>: the teacher <em>generates</em> answers or labels, and you run ordinary SFT on the student with them. This is what you do with an API-only teacher.</li><li><strong>Rationale distillation</strong>: keep the teacher&#x27;s reasoning along with the answer so the student learns the steps.</li></ul>
+<p>When it pays off: a <strong>high-volume, narrow task</strong> that a big model already does well. The student inherits the teacher&#x27;s mistakes, and it is only as good as your coverage of real inputs. <strong>Check the teacher provider&#x27;s terms</strong> on using outputs to train another model.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Data distillation pipeline." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Unlabelled inputs</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">real traffic or synthetic</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Teacher</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">strong model labels them</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Filter</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">dedupe, check, sample</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">review</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Student SFT</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">LoRA on small model</text></g></svg><div class="counter">Data distillation pipeline.</div></div><div class="tablewrap"><table><thead><tr><th>Type</th><th>Needs</th><th>Signal</th><th>Typical use</th></tr></thead><tbody><tr><td>Soft-label (logits)</td><td>Teacher logits</td><td>Full distribution</td><td>Open-weight teacher, classifiers</td></tr><tr><td>Data / sequence-level</td><td>Teacher outputs only</td><td>Text labels</td><td>API teacher, narrow tasks</td></tr><tr><td>Rationale</td><td>Teacher reasoning text</td><td>Answer plus steps</td><td>Small reasoning students</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> A master chef cooks 5,000 dishes and a trainee studies them. The trainee learns the master&#x27;s style cheaply, but also copies the master&#x27;s bad habits.</div></article><article class="concept wide"><h3>2. Evaluation before and after</h3><p>Never judge a fine-tune by feel. Build the eval <strong>before</strong> you train.</p>
+<p>1. <strong>Freeze a held-out test set</strong> (never in training). Aim for a few hundred real, representative cases, plus hard edge cases.</p>
+<p>2. <strong>Run the baseline first</strong>: the best prompted model (and a RAG variant if relevant). This is the number to beat, at the same prompt and temperature 0.</p>
+<p>3. <strong>Run the tuned model</strong> on the same set and compare per-class metrics, not just overall accuracy (precision and recall matter for security labels).</p>
+<p>4. <strong>Add regression and safety sets</strong>: general capability checks and your red-team prompts. Fine-tuning can erode alignment, so re-run them after every tune.</p>
+<p>5. <strong>Compare cost and latency</strong>, not only quality: a student that is 2% worse but 10x cheaper may win.</p>
+<p>6. <strong>Watch for leakage</strong>: duplicates between train and test inflate results.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 100" role="img" aria-label="Illustrative before/after on a held-out set (example numbers, not measured)." xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">Base, prompted</text><rect x="170" y="9" width="255.9" height="20" rx="5" fill="var(--accent)"/><text x="431.9" y="23" fill="var(--muted)">71% F1</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">Base + few-shot</text><rect x="170" y="39" width="281.2" height="20" rx="5" fill="var(--accent)"/><text x="457.2" y="53" fill="var(--muted)">78% F1</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">LoRA student</text><rect x="170" y="69" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="83" fill="var(--muted)">86% F1</text></svg><div class="counter">Illustrative before/after on a held-out set (example numbers, not measured).</div></div><div class="tablewrap"><table><thead><tr><th>Check</th><th>Question it answers</th></tr></thead><tbody><tr><td>Held-out test</td><td>Did quality really improve?</td></tr><tr><td>Per-class metrics</td><td>Which labels got worse?</td></tr><tr><td>Safety / red-team set</td><td>Did tuning weaken refusals?</td></tr><tr><td>Cost and latency</td><td>Is it worth operating?</td></tr><tr><td>Train/test dedupe</td><td>Are the numbers inflated?</td></tr></tbody></table></div></article><article class="concept wide"><h3>3. When fine-tuning beats prompting or RAG</h3><p>Walk the ladder in order and stop at the first rung that meets the target:</p>
+<p>1. <strong>Prompting</strong> (instructions, few-shot, structured outputs). Always first.</p>
+<p>2. <strong>RAG</strong> when the problem is <em>knowledge</em>: fresh, citable, permission-aware facts.</p>
+<p>3. <strong>Fine-tune (LoRA/QLoRA)</strong> when the problem is <em>behaviour</em>: strict output format, consistent tone, domain labelling, tool-call habits, or when long prompts cost too much per call.</p>
+<p>4. <strong>Distill</strong> once a big model does the task well and volume makes its cost or latency hurt.</p>
+<p>Fine-tuning is a poor way to add facts (they are unreliable and go stale). Combining them is common: RAG supplies facts, a tuned model supplies the format and judgement.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Escalation ladder: stop at the first step that hits the target." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prompting</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">always first</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">RAG</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">knowledge gaps</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">LoRA / QLoRA</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">behaviour, cost</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Distillation</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">scale</text></g></svg><div class="counter">Escalation ladder: stop at the first step that hits the target.</div></div><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Try first</th><th>Why</th></tr></thead><tbody><tr><td>Answers lack current or private facts</td><td>RAG</td><td>Fresh, citable, access-controlled</td></tr><tr><td>Output format keeps drifting</td><td>Structured outputs, then LoRA</td><td>Behaviour fix</td></tr><tr><td>Prompt is 3k tokens of examples every call</td><td>LoRA or distillation</td><td>Moves instructions into weights, cuts tokens</td></tr><tr><td>Big model good but too slow/expensive</td><td>Distillation</td><td>Student serves volume cheaply</td></tr><tr><td>Need citations and per-user permissions</td><td>RAG</td><td>Weights cannot enforce access control</td></tr></tbody></table></div></article><article class="concept wide"><h3>4. Skim G3 and G18 for Bastion</h3><p><strong>G3 Adapting models</strong> compares prompting, RAG, long context, full FT, LoRA, QLoRA, other adapters, RLHF, DPO, ORPO, GRPO, distillation and continued pre-training. The roadmap&#x27;s default is: <em>prompting, then RAG, then LoRA/QLoRA, then distillation</em>.</p>
+<p><strong>G18 Data protection and governance</strong> matters the moment you train on data: PII detection and redaction (Presidio-style), minimising what you send, <strong>datasheets for datasets</strong> and <strong>model cards</strong> (both needed for the M2 judge), lineage, and retention.</p>
+<p>For Bastion&#x27;s M2 attack-success judge, the choices to note are: <strong>LoRA on a small model</strong> as the judge (G3) and a <strong>model card plus dataset datasheet</strong> with PII removed from training transcripts (G18). Write one of them in your note.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G3. Adapting models</h3><p>Skim G3 and note one choice for Bastion: for the M2 judge, compare &#x27;prompting only&#x27; against &#x27;LoRA&#x27; and &#x27;distillation&#x27; using your before/after eval.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Prompting only</td><td>Instructions and examples in context</td><td>Zero training; instant iteration</td><td>Limited by context and base behaviour</td><td>Always try first</td></tr><tr><td>RAG</td><td>Retrieve relevant documents at query time and put them in context</td><td>Fresh, citable, permission-aware knowledge; no training</td><td>Retrieval quality is the bottleneck; injection surface</td><td>Knowledge that changes or must respect access control</td></tr><tr><td>Long context</td><td>Put whole documents in the window</td><td>Simple; no retrieval pipeline</td><td>Cost and latency per call; attention degrades mid-context</td><td>Few, bounded documents per request; analysis of one large artefact</td></tr><tr><td>Full fine-tuning</td><td>Update all weights on your data</td><td>Maximum adaptation</td><td>Expensive; needs lots of data; risk of forgetting and safety regression</td><td>Rarely; large orgs with big datasets and strong reasons</td></tr><tr><td>LoRA</td><td>Train small low-rank adapter matrices, freeze base weights</td><td>Cheap, small artefacts, swappable adapters</td><td>Slightly less capacity than full FT</td><td>Teaching format, style, task behaviour, classification</td></tr><tr><td>QLoRA</td><td>LoRA on a 4-bit quantised base model</td><td>Fine-tune 7-70B models on one GPU</td><td>Slower training; quantisation noise</td><td>Budget fine-tuning of mid-size models</td></tr><tr><td>Other adapters (prefix/prompt tuning, IA3)</td><td>Learn small extra vectors or scaling factors</td><td>Tiny parameter counts</td><td>Usually weaker than LoRA for LLMs</td><td>Very constrained memory or many tenants&#x27; adapters</td></tr><tr><td>RLHF (PPO with reward model)</td><td>Train a reward model on human preferences, optimise the policy against it</td><td>Strong alignment to preferences</td><td>Complex, unstable, costly</td><td>Frontier-lab-scale alignment work</td></tr><tr><td>DPO</td><td>Optimise directly on preference pairs (chosen vs rejected), no reward model</td><td>Simpler and stable; popular default for preference tuning</td><td>Needs good preference pairs</td><td>Steering tone, refusals, helpfulness with pairwise data</td></tr><tr><td>ORPO</td><td>Combines SFT and preference optimisation in one step without a reference model</td><td>One stage, cheaper</td><td>Newer, less battle-tested</td><td>Small teams doing SFT + preference in one pass</td></tr><tr><td>GRPO</td><td>RL using group-relative rewards from multiple sampled answers, no value model</td><td>Effective for verifiable tasks (maths, code)</td><td>Needs reward functions; RL complexity</td><td>Training reasoning on tasks with automatic checkers</td></tr><tr><td>Distillation</td><td>A strong teacher labels data; a smaller student learns from it</td><td>Big cost/latency reduction</td><td>Student inherits teacher errors; check provider terms on using outputs</td><td>High-volume narrow task once a big model performs it well</td></tr><tr><td>Continued pre-training</td><td>More next-token training on a large domain corpus</td><td>Deep domain fluency (language, jargon)</td><td>Expensive; needs lots of text; can erode instruction following</td><td>Very specialised domains with large unlabelled corpora</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> prompting, then RAG for knowledge, then LoRA/QLoRA for behaviour or cost, then distillation for scale. Fine-tuning rarely adds reliable new facts; RAG usually wins for knowledge.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g3-adapting-models">G3 Adapting models</a>.</p><h3>G18. Data protection and governance</h3><p>Skim G18 and note which rows apply to M2: redaction of PII in training transcripts, a model card, and a dataset datasheet.</p><div class="tablewrap"><table><thead><tr><th>Concern</th><th>Options</th><th>Choose when</th></tr></thead><tbody><tr><td>PII detection and redaction</td><td>Microsoft Presidio, LLM Guard PII scanners, cloud DLP</td><td>Before prompts leave your boundary or enter logs/traces</td></tr><tr><td>Tokenisation / format-preserving masking</td><td>Replace PII with reversible tokens stored in a vault</td><td>Need to restore values later (support tools); prefer over leaving raw PII in prompts</td></tr><tr><td>Minimise / exclude</td><td>Do not send PII to the model at all; process locally</td><td>Highest-sensitivity fields (secrets, payment data)</td></tr><tr><td>Differential privacy (training)</td><td>Add calibrated noise during training/aggregation (OpenDP, textbooks)</td><td>Training or analytics on sensitive corpora; rare for app prompts</td></tr><tr><td>Data lineage</td><td>OpenLineage emitters from pipelines; catalogue datasets</td><td>Knowing which data trained or grounded which outputs</td></tr><tr><td>Model cards</td><td>Short docs: intended use, data, metrics, limits, ethical considerations (Mitchell et al.)</td><td>Every model you ship or fine-tune (M2 judge)</td></tr><tr><td>Datasheets for datasets</td><td>Document collection, composition, intended uses (Gebru et al.)</td><td>Every training or eval dataset</td></tr><tr><td>AI / ML BOM (CycloneDX, SPDX)</td><td>Inventory of models, datasets, tools, prompts as supply-chain artefacts</td><td>Enterprise release and incident response</td></tr><tr><td>Retention and residency</td><td>Region pinning, short trace retention, tenant-level deletion APIs</td><td>Regulated data; EU AI Act / GDPR alignment (Week 28)</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g18-data-protection-and-governance">G18 Data protection and governance</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Soft-label distillation loss in pure Python (runnable)</h2><p>The Hinton loss: KL between temperature-softened teacher and student distributions, scaled by T squared.</p><pre class="code"><code><span class="k">import</span> math
+
+<span class="k">def</span> <span class="f">softmax</span>(z, T=<span class="n">1.0</span>):
+    m = <span class="b">max</span>(z)
+    e = [math.exp((x - m) / T) <span class="k">for</span> x <span class="k">in</span> z]
+    s = <span class="b">sum</span>(e)
+    <span class="k">return</span> [x / s <span class="k">for</span> x <span class="k">in</span> e]
+
+<span class="k">def</span> <span class="f">kd_loss</span>(student_logits, teacher_logits, T=<span class="n">2.0</span>):
+    p = softmax(teacher_logits, T)
+    q = softmax(student_logits, T)
+    kl = <span class="b">sum</span>(pi * math.log(pi / qi) <span class="k">for</span> pi, qi <span class="k">in</span> <span class="b">zip</span>(p, q) <span class="k">if</span> pi &gt; <span class="n">0</span>)
+    <span class="k">return</span> kl * T * T
+
+teacher = [<span class="n">4.0</span>, <span class="n">1.5</span>, <span class="n">0.2</span>]   <span class="c"># attack / suspicious / benign</span>
+close   = [<span class="n">3.5</span>, <span class="n">1.2</span>, <span class="n">0.1</span>]
+far     = [<span class="n">0.5</span>, <span class="n">3.0</span>, <span class="n">2.0</span>]
+<span class="b">print</span>(<span class="s">&#x27;close student:&#x27;</span>, <span class="b">round</span>(kd_loss(close, teacher), <span class="n">4</span>))
+<span class="b">print</span>(<span class="s">&#x27;far student  :&#x27;</span>, <span class="b">round</span>(kd_loss(far, teacher), <span class="n">4</span>))</code></pre><p>A student whose logits resemble the teacher&#x27;s gets a much lower loss. In practice you add this to the normal cross-entropy on hard labels (for example 0.5 each).</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Read the PEFT/TRL docs overview and the Hinton paper&#x27;s key sections, then add the distillation, evaluation and when-to-fine-tune sections to your Week 6 note.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Note committed in bastion/notes/week-06.md with a section for each of distillation, evaluation before/after, and when fine-tuning beats prompting or RAG</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">One Bastion example per concept</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">All recall prompts answered from memory, then checked</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Skimmed G3 and G18 and wrote down one Bastion choice from each</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Fine-tuning can weaken safety behaviour, and training transcripts may contain secrets or PII. Redact before training, keep a red-team regression set, and re-run it after every tune. A distilled student inherits the teacher&#x27;s blind spots, including jailbreak weaknesses.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-11-24): <strong>Replication and partitioning</strong>. Exercise: Sketch how you would partition Bastion data by tenant_id; note hot-tenant risks and two mitigations.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://huggingface.co/docs/peft/index" target="_blank" rel="noopener">Hugging Face PEFT</a> — LoRA and other adapters</li><li><a href="https://huggingface.co/docs/trl/index" target="_blank" rel="noopener">Hugging Face TRL</a> — SFT, DPO and other trainers</li><li><a href="https://arxiv.org/abs/1503.02531" target="_blank" rel="noopener">Hinton et al., Distilling the Knowledge in a Neural Network</a> — The original distillation paper</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;distillation&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>A small student model is trained to imitate a stronger teacher, using the teacher&#x27;s soft probabilities or its generated labels. In Bastion, a big model labels attack transcripts and a small LoRA student becomes a cheap attack-success judge.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;evaluation before/after&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Freeze a held-out set and measure the best prompted baseline first, then compare the tuned model on the same set, including safety and cost. In Bastion, the M2 report compares the prompted judge against the fine-tuned judge on the same labelled transcripts.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;when fine-tuning beats prompting or RAG&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Fine-tuning wins for behaviour (format, tone, labelling consistency, cost or latency from shorter prompts), not for adding facts, which RAG handles better. In Bastion, a judge that must return a strict verdict cheaply at high volume is a fine-tuning case, while policy lookups stay in RAG.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why must the test set stay out of training?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Otherwise the model has seen the answers and scores are inflated, hiding real quality.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name one risk of distilling from an API model.</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>The student inherits the teacher&#x27;s errors and biases, and the provider&#x27;s terms may restrict training on its outputs.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 39 is lab prep: set up the environment and write the done criteria for Milestone M2.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 38 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
