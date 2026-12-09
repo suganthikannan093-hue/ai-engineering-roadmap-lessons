@@ -2,7 +2,7 @@
 
 Daily visual lessons from a **29-week** (203-day) AI engineering roadmap covering four roles — **AI engineer**, **AI architect**, **AI security engineer**, and **AI platform engineer** — plus a parallel general architecture track.
 
-The plan runs **Mon 19 Oct 2026 – Sun 9 May 2027** (times in Asia/Kolkata). This repository currently publishes **Days 1–38** of 203 as both Markdown and self-contained HTML. New days are added here as they are written.
+The plan runs **Mon 19 Oct 2026 – Sun 9 May 2027** (times in Asia/Kolkata). This repository currently publishes **Days 1–39** of 203 as both Markdown and self-contained HTML. New days are added here as they are written.
 
 The capstone through-line is **Project Bastion**, a threat-modelled, multi-tenant AI agent platform built week by week.
 
@@ -66,6 +66,7 @@ The capstone through-line is **Project Bastion**, a threat-modelled, multi-tenan
 | 36 | Fine-tuning: LoRA, QLoRA, distillation (M2): concepts I | 6: Fine-tuning: LoRA, QLoRA, distillation (M2) | Phase 2: Model fundamentals and fine-tuning | [day-036.md](lessons/day-036.md) | [page](html/day-036.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-036.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-036.html) |
 | 37 | Architecture track: Replication and partitioning | 6: Fine-tuning: LoRA, QLoRA, distillation (M2) | Phase 2: Model fundamentals and fine-tuning | [day-037.md](lessons/day-037.md) | [page](html/day-037.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-037.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-037.html) |
 | 38 | Fine-tuning: LoRA, QLoRA, distillation (M2): concepts II + decision guides | 6: Fine-tuning: LoRA, QLoRA, distillation (M2) | Phase 2: Model fundamentals and fine-tuning | [day-038.md](lessons/day-038.md) | [page](html/day-038.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-038.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-038.html) |
+| 39 | Lab prep: Fine-tuning: LoRA, QLoRA, distillation (M2) | 6: Fine-tuning: LoRA, QLoRA, distillation (M2) | Phase 2: Model fundamentals and fine-tuning | [day-039.md](lessons/day-039.md) | [page](html/day-039.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-039.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-039.html) |
 
 ## Formats
 
