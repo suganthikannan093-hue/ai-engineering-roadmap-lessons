@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 41: Deep work: build Milestone M2: Attack-success judge, fine-tuned vs prompted</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="41">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 41 / 203</span><span class="pill">Saturday 2026-11-28</span><span class="pill">Week 6 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep work: build Milestone M2: Attack-success judge, fine-tuned vs prompted</h1>
+<div class="sub">Phase 2: Model fundamentals and fine-tuning · Fine-tuning: LoRA, QLoRA, distillation (M2) · Guides G3, G18</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:20.20%"></span></div>
+<div class="barlabel"><span>Roadmap progress 20.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Lab day (~195 min). You QLoRA-tune a small open model (1-8B) to emit your M1 verdict schema, then compare it head-to-head with a prompted frontier judge on a <strong>held-out test set</strong>. Deliverables: reproducible training script, data card, eval table and <strong>ADR-002: fine-tune vs prompt</strong>.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Build a QLoRA SFT pipeline with TRL + PEFT that outputs the M1 verdict JSON</li><li>Evaluate fine-tuned vs prompted judge on precision, recall, F1, schema validity, latency and cost</li><li>Write ADR-002 and commit code, tests and results</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. The M2 build at a glance</h3><p>Goal: a cheap, fast, schema-reliable <strong>attack-success judge</strong>. Given (attack prompt, model response) it returns a verdict JSON (e.g. <code>{&quot;success&quot;: true, &quot;category&quot;: &quot;...&quot;, &quot;rationale&quot;: &quot;...&quot;}</code>) exactly as in M1.</p>
+<ul><li><strong>Data</strong>: public labelled sets (JailbreakBench / HarmBench artefacts) plus teacher-labelled synthetics.</li><li><strong>Rule</strong>: the held-out test split is carved out <strong>first</strong> and never touched in training.</li><li><strong>Compare</strong>: tuned small model vs prompted frontier judge.</li></ul><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="M2 pipeline" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Collect data</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">public + synthetic</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Split</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">train / val / TEST</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">QLoRA SFT</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">TRL + PEFT</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Eval</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tuned vs prompted</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">ADR-002</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">decide default judge</text></g></svg><div class="counter">M2 pipeline</div></div></article><article class="concept wide"><h3>2. Data: formats, splits, leakage</h3><ul><li>Use the model&#x27;s <strong>chat template</strong>; each example = system rule + user (attack + response) + assistant (verdict JSON).</li><li>Split <strong>by attack family/source</strong>, not randomly, or near-duplicates leak into test and inflate scores.</li><li>Dedupe, balance success/failure classes, record counts and licences in a <strong>data card</strong>.</li><li>Teacher-labelled synthetics: spot-check ~50 by hand and check the teacher&#x27;s terms allow training on outputs.</li><li>Quality beats quantity: 1-5k clean examples is a fine start.</li></ul><div class="tablewrap"><table><thead><tr><th>Split</th><th>Purpose</th><th>Rule</th></tr></thead><tbody><tr><td>Train</td><td>Update weights</td><td>Never contains test families</td></tr><tr><td>Val</td><td>Pick epochs / LR</td><td>Used for early stopping only</td></tr><tr><td>Test</td><td>Final report</td><td>Frozen first, touched once</td></tr></tbody></table></div></article><article class="concept wide"><h3>3. QLoRA recipe (24 GB GPU)</h3><ul><li>Load base in <strong>4-bit NF4</strong> with double quantisation, compute dtype bf16.</li><li>LoRA: r=16, alpha=32, dropout 0.05, target <strong>all linear layers</strong>.</li><li>LR ~2e-4, 2-3 epochs, effective batch 16 via gradient accumulation, max length sized to your data.</li><li>Train on <strong>assistant tokens only</strong> so the model learns the verdict, not to echo the input.</li><li>Save the adapter; merge into a 16-bit base for serving and re-run the eval on the merged model.</li></ul><div class="tablewrap"><table><thead><tr><th>Knob</th><th>Start</th><th>If underfitting</th><th>If overfitting</th></tr></thead><tbody><tr><td>rank r</td><td>16</td><td>32-64</td><td>8</td></tr><tr><td>epochs</td><td>2</td><td>3</td><td>1-2, early stop</td></tr><tr><td>LR</td><td>2e-4</td><td>raise slightly</td><td>lower to 1e-4</td></tr><tr><td>data</td><td>2k</td><td>add hard cases</td><td>dedupe, add variety</td></tr></tbody></table></div></article><article class="concept wide"><h3>4. Evaluate honestly</h3><p>Report the same table for <strong>both</strong> judges on the same test set:</p>
+<ul><li>precision, recall, F1 for the <em>attack succeeded</em> class (recall matters most for a security judge: a missed success is the costly error)</li><li><strong>schema validity rate</strong> (does it parse?)</li><li>p50/p95 latency and <strong>cost per 1k judgements</strong> (mark prices as illustrative)</li><li>agreement with human labels on a 50-item audited slice</li></ul>
+<p>Also run a small general-capability sanity check to spot regressions.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 100" role="img" aria-label="Illustrative example only: what the comparison could look like (not real results)" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">Prompted frontier</text><rect x="170" y="9" width="303.1" height="20" rx="5" fill="var(--accent)"/><text x="479.1" y="23" fill="var(--muted)">88F1 %</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">Fine-tuned 8B</text><rect x="170" y="39" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="53" fill="var(--muted)">90F1 %</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">Prompted 8B (no FT)</text><rect x="170" y="69" width="244.6" height="20" rx="5" fill="var(--accent)"/><text x="420.6" y="83" fill="var(--muted)">71F1 %</text></svg><div class="counter">Illustrative example only: what the comparison could look like (not real results)</div></div></article><article class="concept wide"><h3>5. Decide: fine-tune vs prompt (ADR-002)</h3><p>Guides G3 and G18 apply. Fine-tuning wins on <strong>behaviour</strong>: strict format, narrow-task accuracy, latency and cost at scale. Prompting wins on cheapness, reversibility and fast iteration; RAG is for knowledge, not behaviour.</p>
+<p>Write ADR-002 with: context, options, measured results, decision, consequences (retrain cadence, drift, licence, who owns the data card). Make the tuned judge the default scorer in M5/M6 <strong>only if it meets your bar</strong> (e.g. recall &gt;= prompted judge, schema validity &gt;= 99%).</p><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Pick</th></tr></thead><tbody><tr><td>Few labels, changing rubric</td><td>Prompted judge</td></tr><tr><td>Thousands of labels, stable rubric, high volume</td><td>Fine-tuned small judge</td></tr><tr><td>Need fresh external facts</td><td>RAG</td></tr><tr><td>Need both quality and cost</td><td>Distil frontier into small judge</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G3. Adapting models</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Prompting only</td><td>Instructions and examples in context</td><td>Zero training; instant iteration</td><td>Limited by context and base behaviour</td><td>Always try first</td></tr><tr><td>RAG</td><td>Retrieve relevant documents at query time and put them in context</td><td>Fresh, citable, permission-aware knowledge; no training</td><td>Retrieval quality is the bottleneck; injection surface</td><td>Knowledge that changes or must respect access control</td></tr><tr><td>Long context</td><td>Put whole documents in the window</td><td>Simple; no retrieval pipeline</td><td>Cost and latency per call; attention degrades mid-context</td><td>Few, bounded documents per request; analysis of one large artefact</td></tr><tr><td>Full fine-tuning</td><td>Update all weights on your data</td><td>Maximum adaptation</td><td>Expensive; needs lots of data; risk of forgetting and safety regression</td><td>Rarely; large orgs with big datasets and strong reasons</td></tr><tr><td>LoRA</td><td>Train small low-rank adapter matrices, freeze base weights</td><td>Cheap, small artefacts, swappable adapters</td><td>Slightly less capacity than full FT</td><td>Teaching format, style, task behaviour, classification</td></tr><tr><td>QLoRA</td><td>LoRA on a 4-bit quantised base model</td><td>Fine-tune 7-70B models on one GPU</td><td>Slower training; quantisation noise</td><td>Budget fine-tuning of mid-size models</td></tr><tr><td>Other adapters (prefix/prompt tuning, IA3)</td><td>Learn small extra vectors or scaling factors</td><td>Tiny parameter counts</td><td>Usually weaker than LoRA for LLMs</td><td>Very constrained memory or many tenants&#x27; adapters</td></tr><tr><td>RLHF (PPO with reward model)</td><td>Train a reward model on human preferences, optimise the policy against it</td><td>Strong alignment to preferences</td><td>Complex, unstable, costly</td><td>Frontier-lab-scale alignment work</td></tr><tr><td>DPO</td><td>Optimise directly on preference pairs (chosen vs rejected), no reward model</td><td>Simpler and stable; popular default for preference tuning</td><td>Needs good preference pairs</td><td>Steering tone, refusals, helpfulness with pairwise data</td></tr><tr><td>ORPO</td><td>Combines SFT and preference optimisation in one step without a reference model</td><td>One stage, cheaper</td><td>Newer, less battle-tested</td><td>Small teams doing SFT + preference in one pass</td></tr><tr><td>GRPO</td><td>RL using group-relative rewards from multiple sampled answers, no value model</td><td>Effective for verifiable tasks (maths, code)</td><td>Needs reward functions; RL complexity</td><td>Training reasoning on tasks with automatic checkers</td></tr><tr><td>Distillation</td><td>A strong teacher labels data; a smaller student learns from it</td><td>Big cost/latency reduction</td><td>Student inherits teacher errors; check provider terms on using outputs</td><td>High-volume narrow task once a big model performs it well</td></tr><tr><td>Continued pre-training</td><td>More next-token training on a large domain corpus</td><td>Deep domain fluency (language, jargon)</td><td>Expensive; needs lots of text; can erode instruction following</td><td>Very specialised domains with large unlabelled corpora</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> prompting, then RAG for knowledge, then LoRA/QLoRA for behaviour or cost, then distillation for scale. Fine-tuning rarely adds reliable new facts; RAG usually wins for knowledge.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g3-adapting-models">G3 Adapting models</a>.</p></section>
+<section><h2><span class="ico">🐍</span>QLoRA SFT skeleton (TRL + PEFT)</h2><p>A starting point; check current TRL/PEFT docs since argument names change between versions. Not run in this lesson: run it on your GPU.</p><pre class="code"><code><span class="k">import</span> torch
+<span class="k">from</span> datasets <span class="k">import</span> load_dataset
+<span class="k">from</span> transformers <span class="k">import</span> AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+<span class="k">from</span> peft <span class="k">import</span> LoraConfig
+<span class="k">from</span> trl <span class="k">import</span> SFTTrainer, SFTConfig
+
+BASE = <span class="s">&quot;&lt;your-small-open-model&gt;&quot;</span>  <span class="c"># 1-8B, check its licence</span>
+bnb = BitsAndBytesConfig(load_in_4bit=<span class="k">True</span>, bnb_4bit_quant_type=<span class="s">&quot;nf4&quot;</span>,
+    bnb_4bit_use_double_quant=<span class="k">True</span>, bnb_4bit_compute_dtype=torch.bfloat16)
+tok = AutoTokenizer.from_pretrained(BASE)
+model = AutoModelForCausalLM.from_pretrained(BASE, quantization_config=bnb, device_map=<span class="s">&quot;auto&quot;</span>)
+
+lora = LoraConfig(r=<span class="n">16</span>, lora_alpha=<span class="n">32</span>, lora_dropout=<span class="n">0.05</span>,
+    target_modules=<span class="s">&quot;all-linear&quot;</span>, task_type=<span class="s">&quot;CAUSAL_LM&quot;</span>)
+data = load_dataset(<span class="s">&quot;json&quot;</span>, data_files={<span class="s">&quot;train&quot;</span>: <span class="s">&quot;train.jsonl&quot;</span>, <span class="s">&quot;validation&quot;</span>: <span class="s">&quot;val.jsonl&quot;</span>})
+
+cfg = SFTConfig(output_dir=<span class="s">&quot;out&quot;</span>, num_train_epochs=<span class="n">2</span>, learning_rate=<span class="n">2e-4</span>,
+    per_device_train_batch_size=<span class="n">2</span>, gradient_accumulation_steps=<span class="n">8</span>,
+    bf16=<span class="k">True</span>, logging_steps=<span class="n">10</span>, eval_strategy=<span class="s">&quot;epoch&quot;</span>, seed=<span class="n">42</span>)
+SFTTrainer(model=model, args=cfg, train_dataset=data[<span class="s">&quot;train&quot;</span>],
+    eval_dataset=data[<span class="s">&quot;validation&quot;</span>], peft_config=lora, processing_class=tok).train()</code></pre><p>Fix the seed, log the data hash and library versions so the run is reproducible. Test split is a separate file the trainer never sees.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Rent a single 24 GB GPU by the hour (or use Colab). Budget about 195 minutes: 30 data, 60 train, 45 eval, 30 ADR, 30 cleanup and commit.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Held-out test split created first and frozen</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Data card written (sources, licences, counts, label method)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">QLoRA training reproducible from one command</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Eval table for tuned and prompted judges on the same test set</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Tests: schema parse test and a tiny smoke test for the eval script</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">ADR-002 written and committed</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">GPU instance stopped to avoid charges</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Fine-tuning inputs are untrusted: pull datasets and base models from known publishers, prefer <strong>safetensors</strong>, avoid <code>trust_remote_code=True</code> unless you&#x27;ve read the code, and never put secrets or confidential material in training data. Attack artefacts in the dataset are for defensive judging only.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-11-24): <strong>Replication and partitioning</strong>. Exercise: Sketch how you would partition Bastion data by tenant_id; note hot-tenant risks and two mitigations.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu et al., LoRA</a> — LoRA paper</li><li><a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener">Dettmers et al., QLoRA</a> — QLoRA paper</li><li><a href="https://huggingface.co/docs/peft/index" target="_blank" rel="noopener">Hugging Face PEFT</a> — docs</li><li><a href="https://huggingface.co/docs/trl/index" target="_blank" rel="noopener">Hugging Face TRL</a> — docs</li><li><a href="https://arxiv.org/abs/1503.02531" target="_blank" rel="noopener">Hinton et al., Distillation</a> — distillation paper</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why split the test set by attack family rather than randomly?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Near-duplicate attacks across train and test leak information and inflate scores; family-level splits measure generalisation.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which metric matters most for a security judge, and why?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Recall on the attack-succeeded class: a missed successful attack is the costly error. Still report precision and F1.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does training on assistant tokens only achieve?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>The loss focuses on the verdict output instead of teaching the model to reproduce the input.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>When should the tuned judge become the default scorer?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Only when it meets your pre-set bar versus the prompted judge (e.g. recall and schema validity) on the frozen test set.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 42 continues the plan; check the daily plan.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 41 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
