@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 43: Inference fundamentals and serving engines: concepts I</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="43">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 43 / 203</span><span class="pill">Monday 2026-11-30</span><span class="pill">Week 7 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Inference fundamentals and serving engines: concepts I</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Inference fundamentals and serving engines · Guides G11</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:21.18%"></span></div>
+<div class="barlabel"><span>Roadmap progress 21.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>LLM serving has two phases: <strong>prefill</strong> (process the whole prompt in parallel, compute-bound) and <strong>decode</strong> (generate one token at a time, memory-bandwidth-bound). You judge it with <strong>TTFT</strong>, <strong>TPOT</strong> and <strong>throughput</strong>. The <strong>KV cache</strong> avoids recomputing past tokens, <strong>PagedAttention</strong> stops it wasting GPU memory, and <strong>continuous batching</strong> keeps the GPU busy.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain prefill vs decode and why they behave differently</li><li>Define TTFT, TPOT and throughput and how they trade off</li><li>Explain the KV cache, PagedAttention and continuous batching</li><li>Skim decision guide G11 and note one choice relevant to Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. Prefill vs decode</h3><p>Every request has two phases.</p>
+<ul><li><strong>Prefill</strong>: the model reads the whole prompt in one parallel pass and builds the KV cache. It is <strong>compute-bound</strong> (big matrix multiplies), so long prompts cost real GPU time.</li><li><strong>Decode</strong>: the model emits one token per step, each step reading all weights and the whole KV cache. It is <strong>memory-bandwidth-bound</strong>, so the GPU is mostly waiting on memory.</li></ul>
+<p>Bastion example: a long judge prompt with a big rubric makes prefill heavy, while a short JSON verdict makes decode short.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Life of one request" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prompt</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">N tokens</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prefill</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">parallel, compute-bound</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">First token</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">TTFT ends</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Decode</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">1 token/step, memory-bound</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Done</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">EOS or max tokens</text></g></svg><div class="counter">Life of one request</div></div></article><article class="concept wide"><h3>2. TTFT, TPOT and throughput</h3><p>Three numbers describe serving quality.</p>
+<ul><li><strong>TTFT</strong> (time to first token): queue wait + prefill. It drives how responsive a chat feels.</li><li><strong>TPOT</strong> (time per output token): the gap between tokens during decode. It drives streaming speed.</li><li><strong>Throughput</strong>: total tokens per second across all users. It drives cost per token.</li></ul>
+<p>Bigger batches raise throughput but also raise TPOT and TTFT for each user. Set an SLO (for example p95 TTFT under 1s) and then maximise throughput within it.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 130" role="img" aria-label="Illustrative: batch size trades per-user speed for total throughput (example numbers)" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">Throughput, batch 1</text><rect x="170" y="9" width="22.1" height="20" rx="5" fill="var(--accent)"/><text x="198.1" y="23" fill="var(--muted)">1relative</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">Throughput, batch 8</text><rect x="170" y="39" width="132.9" height="20" rx="5" fill="var(--accent)"/><text x="308.9" y="53" fill="var(--muted)">6relative</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">Throughput, batch 32</text><rect x="170" y="69" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="83" fill="var(--muted)">14relative</text><text x="162" y="113" text-anchor="end" fill="var(--ink)">Per-user speed, batch 32</text><rect x="170" y="99" width="11.1" height="20" rx="5" fill="var(--accent)"/><text x="187.1" y="113" fill="var(--muted)">0.5relative</text></svg><div class="counter">Illustrative: batch size trades per-user speed for total throughput (example numbers)</div></div><div class="tablewrap"><table><thead><tr><th>Metric</th><th>What it measures</th><th>Mostly driven by</th><th>Who cares</th></tr></thead><tbody><tr><td>TTFT</td><td>Delay to first token</td><td>Queueing, prompt length, prefill speed</td><td>Interactive users</td></tr><tr><td>TPOT</td><td>Speed of streaming</td><td>Decode memory bandwidth, batch size</td><td>Chat and agents</td></tr><tr><td>Throughput</td><td>Tokens/s overall</td><td>Batching, GPU count, quantisation</td><td>Finance, batch jobs</td></tr><tr><td>E2E latency</td><td>TTFT + TPOT x output tokens</td><td>All of the above</td><td>Pipelines, judges</td></tr></tbody></table></div></article><article class="concept wide"><h3>3. KV cache and PagedAttention</h3><p>During decode, attention needs the keys and values of all earlier tokens. Recomputing them each step would be wasteful, so the engine stores them: the <strong>KV cache</strong>. It grows with sequence length and with the number of concurrent requests, and often consumes more GPU memory than people expect.</p>
+<p>Naive servers reserve one contiguous block per request sized for the maximum length, which wastes memory through fragmentation. <strong>PagedAttention</strong> (Kwon et al., vLLM) splits the cache into fixed-size <strong>blocks</strong> mapped through a page table, like OS virtual memory. Waste drops sharply, and shared prefixes (a common system prompt) can reuse blocks.</p>
+<p>Rough size: 2 x layers x KV heads x head dim x bytes x tokens, per request.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Paged KV cache" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Request</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">logical tokens</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Block table</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">maps to blocks</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">GPU blocks</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">16 tokens each</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prefix sharing</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">reuse system prompt</text></g></svg><div class="counter">Paged KV cache</div></div></article><article class="concept wide"><h3>4. Continuous batching</h3><p><strong>Static batching</strong> waits for a full batch and holds it until the slowest request finishes. <strong>Continuous (in-flight) batching</strong> schedules at every decode step: finished requests leave and new ones join immediately. The GPU stays full, and short requests are not trapped behind long ones.</p>
+<p>Related knobs: max concurrent sequences, max batched tokens, and <strong>chunked prefill</strong>, which splits long prompts so they do not stall decoding users.</p><div class="tablewrap"><table><thead><tr><th>Approach</th><th>Behaviour</th><th>Downside</th></tr></thead><tbody><tr><td>Static batching</td><td>Wait, run batch, wait again</td><td>Idle GPU, head-of-line blocking</td></tr><tr><td>Continuous batching</td><td>Join and leave each step</td><td>Needs a smart scheduler</td></tr><tr><td>Chunked prefill</td><td>Long prompts split into pieces</td><td>Slightly slower TTFT for that prompt</td></tr></tbody></table></div></article><article class="concept wide"><h3>5. Decision guide G11 (skim)</h3><p>G11 helps you choose a serving engine. Skim it and note one choice for Bastion: for a self-hosted judge model, a PagedAttention-based engine such as <strong>vLLM</strong> is a sensible default for throughput, while managed APIs suit low volume. Record which SLO (TTFT or throughput) matters most for your judge workload, since a batch judge favours throughput.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G11. Model serving and inference optimisation</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Estimate KV cache size (Python)</h2><p>Rough sizing for a Llama-style 8B model in fp16 (example architecture numbers; check your model config).</p><pre class="code"><code>layers, kv_heads, head_dim, bytes_ = <span class="n">32</span>, <span class="n">8</span>, <span class="n">128</span>, <span class="n">2</span>
+per_token = <span class="n">2</span> * layers * kv_heads * head_dim * bytes_
+<span class="b">print</span>(<span class="s">&#x27;KV bytes/token:&#x27;</span>, per_token)
+<span class="k">for</span> tokens, users <span class="k">in</span> [(<span class="n">2048</span>, <span class="n">1</span>), (<span class="n">2048</span>, <span class="n">32</span>), (<span class="n">8192</span>, <span class="n">32</span>)]:
+    gb = per_token * tokens * users / <span class="n">1e9</span>
+    <span class="b">print</span>(<span class="s">f&#x27;</span>{users}<span class="s"> users x </span>{tokens}<span class="s"> tokens = </span>{gb:<span class="s">.1f</span>}<span class="s"> GB</span><span class="s">&#x27;</span>)</code></pre><p>Notice how concurrency and context length multiply. This is why KV memory, not weights, often limits batch size.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Budget about 45 minutes: 20 reading, 20 writing, 5 recall check.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Read the vLLM docs overview and the PagedAttention paper abstract and intro</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write bastion/notes/week-07.md with a section per concept and one Bastion example each</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Answer all recall prompts from memory, then check them</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit the note</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Model servers often ship with no auth. Bind Ollama to localhost; put vLLM behind auth; set max model length and max concurrent sequences.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-01): <strong>Consensus basics; idempotency, retries and backoff</strong>. Exercise: Add idempotency keys to Bastion triage write paths (design note); list which calls are safe to retry.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li>vLLM docs: <a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">https://docs.vllm.ai/en/latest/</a></li><li>Kwon et al., PagedAttention: <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">https://arxiv.org/abs/2309.06180</a></li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is prefill compute-bound but decode memory-bound?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Prefill processes many tokens in parallel (large matrix multiplies). Decode handles one token per step per request, reading all weights and the KV cache for little compute.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What do TTFT and TPOT each measure?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>TTFT is delay until the first token (queue + prefill). TPOT is the time between subsequent tokens.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What problem does PagedAttention solve?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>KV cache memory fragmentation and over-reservation, by storing it in fixed-size blocks via a page table, enabling more concurrent requests and prefix sharing.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is continuous batching better than static batching?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Requests join and leave at every step, so the GPU stays busy and short requests are not blocked by long ones.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 44: more inference fundamentals, concepts II.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 43 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
