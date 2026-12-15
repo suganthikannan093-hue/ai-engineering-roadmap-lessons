@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 45: Inference fundamentals and serving engines: concepts II + decision guides</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="45">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 45 / 203</span><span class="pill">Wednesday 2026-12-02</span><span class="pill">Week 7 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Inference fundamentals and serving engines: concepts II + decision guides</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Inference fundamentals and serving engines · Guides G11, G12</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:22.17%"></span></div>
+<div class="barlabel"><span>Roadmap progress 22.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Prefix caching</strong> lets the serving engine skip prefill for prompt tokens it has already processed, which cuts TTFT and cost when many requests share a system prompt. An <strong>OpenAI-compatible server</strong> speaks the same <code>/v1/chat/completions</code> API as OpenAI, so your client can switch between Ollama, vLLM, SGLang and hosted providers by changing <code>base_url</code>. <strong>Ollama/llama.cpp</strong> are built for local, low-concurrency use on CPUs and consumer GPUs; <strong>vLLM/SGLang</strong> are built for high-throughput GPU serving with continuous batching and paged KV caches. Today you also skim <strong>G11</strong> (serving engines) and <strong>G12</strong> (caching) and note one choice for Bastion.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain prefix caching: what is reused, when it helps, and how to lay out prompts for it</li><li>Explain what an OpenAI-compatible server is and what is (and isn&#x27;t) guaranteed to be compatible</li><li>Compare Ollama/llama.cpp with vLLM/SGLang and say when to pick each</li><li>Skim decision guides G11 and G12 and note one choice relevant to Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. Prefix caching</h3><p>If two requests start with the same tokens, their KV cache for that shared part is identical. <strong>Prefix caching</strong> keeps those KV blocks after a request finishes and reuses them for the next request with the same prefix, so the engine only runs prefill on the part that differs.</p>
+<ul><li><strong>vLLM automatic prefix caching (APC)</strong> hashes KV blocks (each block includes its parent prefix), so a block is reused only when the whole prefix up to it matches. It is enabled by default in current vLLM releases; check your version.</li><li><strong>SGLang RadixAttention</strong> stores prefixes in a radix tree and schedules requests so that ones sharing a prefix run close together, which raises the hit rate.</li><li><strong>Hosted providers</strong> offer the same idea as <strong>prompt caching</strong>: cached input tokens are billed at a discount and arrive faster.</li></ul>
+<p>When it helps: a long shared system prompt, a fixed rubric, tool definitions, a shared document in RAG, or multi-turn chat where each turn repeats the history. When it does little: short prompts, or prompts whose very first tokens differ every time (a timestamp or request ID at the top defeats it).</p>
+<p><strong>Layout rule:</strong> put stable content first and variable content last.</p>
+<p>Bastion example: the LLM judge sends the same long policy rubric with every item to classify. With prefix caching, the rubric&#x27;s KV blocks are computed once and reused, so each judgement only prefills the item under test.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Two judge requests sharing a rubric prefix" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Request A</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">rubric + item 1</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prefill rubric</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">KV blocks stored</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Request B</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">rubric + item 2</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Cache hit</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">reuse rubric blocks</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prefill item 2 only</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">lower TTFT</text></g></svg><div class="counter">Two judge requests sharing a rubric prefix</div></div><div class="tablewrap"><table><thead><tr><th>Prompt layout</th><th>Prefix cache effect</th></tr></thead><tbody><tr><td>[system rubric] [tools] [item]</td><td>Long shared prefix: high hit rate</td></tr><tr><td>[request id] [system rubric] [item]</td><td>Prefix differs from token 1: almost no hits</td></tr><tr><td>[item] [system rubric]</td><td>Shared part is not a prefix: no reuse</td></tr><tr><td>Multi-turn chat, history appended</td><td>Each turn reuses the previous turns</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Like a compiler that keeps the compiled standard library around: every program that starts with the same includes skips recompiling them.</div></article><article class="concept wide"><h3>2. OpenAI-compatible servers</h3><p>The <strong>OpenAI Chat Completions API</strong> (<code>POST /v1/chat/completions</code> with <code>model</code> and <code>messages</code>) became a de facto standard. Most serving engines implement it, so the same client code works against different backends:</p>
+<ul><li><strong>vLLM</strong>: <code>vllm serve &lt;model&gt;</code> starts an OpenAI-compatible server (default port 8000).</li><li><strong>SGLang</strong>: <code>python -m sglang.launch_server --model-path &lt;model&gt;</code> exposes <code>/v1/chat/completions</code> (default port 30000).</li><li><strong>Ollama</strong>: serves an OpenAI-compatible endpoint at <code>http://localhost:11434/v1</code>.</li><li><strong>llama.cpp</strong>: <code>llama-server</code> offers OpenAI-compatible routes.</li></ul>
+<p>The client only changes <code>base_url</code>, the model name and (sometimes) the API key. The official OpenAI SDKs accept a <code>base_url</code> override for exactly this.</p>
+<p><strong>What is not guaranteed:</strong> compatibility is partial. Features such as tool calling, structured outputs (<code>response_format</code> / JSON schema), logprobs, usage fields, streaming chunk details and error formats can differ between engines and versions. Test the features your app relies on against each backend rather than assuming parity.</p>
+<p>Bastion example: Bastion&#x27;s judge client can point at a hosted provider in production and at a local Ollama or a rented-GPU vLLM server in the lab, with no change beyond configuration.</p><div class="diagram"><pre class="mermaid">flowchart LR
+  B[Bastion judge client] --&gt;|base_url| G{OpenAI-compatible API}
+  G --&gt; H[Hosted provider]
+  G --&gt; O[Ollama :11434/v1]
+  G --&gt; V[vLLM :8000/v1]
+  G --&gt; S[SGLang :30000/v1]</pre><div class="mermaid-fallback"><p class="counter">Diagram source (Mermaid CDN unavailable):</p><pre class="code">flowchart LR
+  B[Bastion judge client] --&gt;|base_url| G{OpenAI-compatible API}
+  G --&gt; H[Hosted provider]
+  G --&gt; O[Ollama :11434/v1]
+  G --&gt; V[vLLM :8000/v1]
+  G --&gt; S[SGLang :30000/v1]</pre></div><div class="counter">One client, many backends</div></div></article><article class="concept wide"><h3>3. Ollama/llama.cpp vs vLLM/SGLang</h3><p><strong>llama.cpp</strong> is a C/C++ inference engine focused on running quantised <strong>GGUF</strong> models efficiently on CPUs, Apple Silicon and consumer GPUs. <strong>Ollama</strong> wraps llama.cpp (and has added other backends) with easy model pulls, a model file format and a local server, which makes it the quickest way to run a model on a laptop.</p>
+<p><strong>vLLM</strong> and <strong>SGLang</strong> are GPU serving engines designed for many concurrent users: PagedAttention or radix-based KV management, continuous batching, prefix caching, tensor parallelism across GPUs, and broad support for Hugging Face model formats and quantisation.</p>
+<p>The difference is the workload they optimise for, not just speed. A single user chatting with a 7-8B quantised model on a laptop is fine on Ollama. Dozens of concurrent judge calls on a data-centre GPU want vLLM or SGLang, where continuous batching keeps the GPU full.</p>
+<p>Bastion example: this week&#x27;s lab serves the same model with Ollama locally and vLLM (or SGLang) on a rented GPU and benchmarks both with GuideLLM at concurrency 1, 8 and 32. Expect the gap to widen as concurrency rises.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 130" role="img" aria-label="Illustrative only (example shape, not measured): throughput vs concurrency" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">Ollama, concurrency 1</text><rect x="170" y="9" width="22.1" height="20" rx="5" fill="var(--accent)"/><text x="198.1" y="23" fill="var(--muted)">1relative tokens/s</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">vLLM, concurrency 1</text><rect x="170" y="39" width="33.2" height="20" rx="5" fill="var(--accent)"/><text x="209.2" y="53" fill="var(--muted)">1.5relative tokens/s</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">Ollama, concurrency 32</text><rect x="170" y="69" width="66.4" height="20" rx="5" fill="var(--accent)"/><text x="242.4" y="83" fill="var(--muted)">3relative tokens/s</text><text x="162" y="113" text-anchor="end" fill="var(--ink)">vLLM, concurrency 32</text><rect x="170" y="99" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="113" fill="var(--muted)">14relative tokens/s</text></svg><div class="counter">Illustrative only (example shape, not measured): throughput vs concurrency</div></div><div class="tablewrap"><table><thead><tr><th></th><th>Ollama / llama.cpp</th><th>vLLM / SGLang</th></tr></thead><tbody><tr><td>Target hardware</td><td>CPU, Apple Silicon, consumer GPUs</td><td>Data-centre GPUs (NVIDIA, AMD and others)</td></tr><tr><td>Model format</td><td>GGUF quantised files</td><td>Hugging Face weights; FP8, AWQ, GPTQ and more</td></tr><tr><td>Concurrency</td><td>Low; a few parallel requests</td><td>High; continuous batching</td></tr><tr><td>Prefix reuse</td><td>Prompt/KV cache reuse for sequential requests</td><td>APC (vLLM), RadixAttention (SGLang) across many requests</td></tr><tr><td>Setup effort</td><td>Very low: install, pull, run</td><td>Moderate: GPU, drivers, flags</td></tr><tr><td>Choose when</td><td>Local dev, edge, demos, small internal tools</td><td>Shared services, batch judging, production throughput</td></tr></tbody></table></div></article><article class="concept wide"><h3>4. Decision guides G11 and G12 (skim)</h3><p><strong>G11 (serving):</strong> vLLM is the default general-purpose GPU engine; SGLang is worth benchmarking when prefixes are heavily shared or outputs are structured; llama.cpp/Ollama fit laptops, edge and dev. Prefix caching is listed as an optimisation to use when prompts share long prefixes.</p>
+<p><strong>G12 (caching):</strong> prefix caching is one of five caching options. Compare it with exact response caching, semantic caching, provider prompt caching and embedding caches. The G12 rule matches today&#x27;s layout rule: stable content first, variable content last, and every cache key includes tenant ID and model version.</p>
+<p><strong>One choice for Bastion:</strong> self-host the judge on vLLM with prefix caching, and keep the rubric as the fixed prefix of every judge prompt. For local development, keep Ollama behind the same OpenAI-compatible client.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G11. Model serving and inference optimisation</h3><p>Engines from G11. For this week&#x27;s lab you compare the last row with the first two.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p><h3>G12. Caching</h3><p>Caching options from G12. Prefix caching (self-hosted KV / prefix cache) and provider prompt caching both depend on stable prefixes.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Exact response cache</td><td>Key = hash(model, params, full prompt), value = response</td><td>Simple, safe, deterministic</td><td>Low hit rate for free text</td><td>Repeated identical calls (classification, triage of duplicates, evals)</td></tr><tr><td>Semantic cache</td><td>Embed the query; return a cached answer if a similar query is within a threshold</td><td>Higher hit rate for FAQs</td><td>Wrong answers for &quot;similar but different&quot; queries; cross-tenant leakage risk</td><td>FAQ-style, low-risk, single-tenant or tenant-scoped keys only</td></tr><tr><td>Provider prompt caching</td><td>Provider caches the processed prefix of long prompts; cached input tokens billed at a discount</td><td>Big cost and latency savings with no app logic</td><td>Requires stable prefixes; TTLs; provider-specific</td><td>Long stable system prompts, tool specs, documents</td></tr><tr><td>Self-hosted KV / prefix cache</td><td>Engine reuses attention KV state for shared prefixes (vLLM APC, SGLang RadixAttention; LMCache for offload/sharing)</td><td>Throughput and TTFT gains</td><td>Memory pressure; routing must be cache-aware</td><td>Self-hosted serving with shared prefixes</td></tr><tr><td>Embedding / retrieval cache</td><td>Cache embeddings of documents and frequent queries</td><td>Saves embedding cost</td><td>Invalidate on model change</td><td>High-volume RAG</td></tr></tbody></table></div><div class="rule"><strong>Rule:</strong> put stable content first (system prompt, tools, documents) and variable content last to maximise prefix-cache hits. Every cache key must include tenant ID and model version.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g12-caching">G12 Caching</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Measure shared prefixes (standard library)</h2><p>A small simulation of how much prefill a prefix cache can skip, comparing a good prompt layout with a bad one.</p><pre class="code"><code><span class="k">def</span> <span class="f">shared_prefix</span>(a, b):
+    n = <span class="n">0</span>
+    <span class="k">for</span> x, y <span class="k">in</span> <span class="b">zip</span>(a, b):
+        <span class="k">if</span> x != y:
+            <span class="k">break</span>
+        n += <span class="n">1</span>
+    <span class="k">return</span> n
+
+<span class="k">def</span> <span class="f">cache_savings</span>(prompts):
+    <span class="s">&quot;&quot;&quot;Each prompt reuses the longest prefix it shares with any earlier prompt.&quot;&quot;&quot;</span>
+    total = reused = <span class="n">0</span>
+    <span class="k">for</span> i, p <span class="k">in</span> <span class="b">enumerate</span>(prompts):
+        best = <span class="b">max</span>((shared_prefix(p, q) <span class="k">for</span> q <span class="k">in</span> prompts[:i]), default=<span class="n">0</span>)
+        total += <span class="b">len</span>(p)
+        reused += best
+    <span class="k">return</span> reused, total
+
+rubric = <span class="s">&quot;You are a safety judge. Apply this rubric:&quot;</span>.split() + [<span class="s">f&quot;</span><span class="s">rule</span>{i}<span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">40</span>)]
+items = [[<span class="s">f&quot;</span><span class="s">item</span>{k}<span class="s">&quot;</span>, <span class="s">&quot;text&quot;</span>, <span class="s">&quot;here&quot;</span>] <span class="k">for</span> k <span class="k">in</span> <span class="b">range</span>(<span class="n">5</span>)]
+
+good = [rubric + it <span class="k">for</span> it <span class="k">in</span> items]                                   <span class="c"># stable first</span>
+bad = [[<span class="s">f&quot;</span><span class="s">req</span>{k}<span class="s">&quot;</span>] + rubric + it <span class="k">for</span> k, it <span class="k">in</span> <span class="b">enumerate</span>(items)]        <span class="c"># id first</span>
+
+<span class="k">for</span> name, prompts <span class="k">in</span> [(<span class="s">&quot;stable first&quot;</span>, good), (<span class="s">&quot;request id first&quot;</span>, bad)]:
+    reused, total = cache_savings(prompts)
+    <span class="b">print</span>(<span class="s">f&quot;</span>{name:<span class="s">18</span>}<span class="s"> reused </span>{reused:<span class="s">4d</span>}<span class="s">/</span>{total}<span class="s"> prompt tokens (</span>{reused/total:<span class="s">.0%</span>}<span class="s">)</span><span class="s">&quot;</span>)</code></pre><p>With the rubric first, every request after the first reuses the whole rubric. With a unique request ID at the start, nothing is reusable, even though the text is otherwise identical. Real engines cache in blocks, so the real saving is rounded down to whole blocks.</p></section>
+<section><h2><span class="ico">🐍</span>Call any OpenAI-compatible server (curl and Python)</h2><p>The same request works against Ollama, vLLM, SGLang or a hosted provider; only the URL, model name and key change.</p><pre class="code"><code><span class="c"># Ollama (after: ollama pull llama3.2)</span>
+curl http://localhost:<span class="n">11434</span>/v1/chat/completions \
+  -H <span class="s">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="s">&#x27;{&quot;model&quot;: &quot;llama3.2&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hi&quot;}]}&#x27;</span>
+
+<span class="c"># Python with the official OpenAI SDK pointed at a local server</span>
+<span class="k">from</span> openai <span class="k">import</span> OpenAI
+
+client = OpenAI(base_url=<span class="s">&quot;http://localhost:8000/v1&quot;</span>, api_key=<span class="s">&quot;EMPTY&quot;</span>)  <span class="c"># vLLM default port</span>
+resp = client.chat.completions.create(
+    model=<span class="s">&quot;my-local-model&quot;</span>,
+    messages=[
+        {<span class="s">&quot;role&quot;</span>: <span class="s">&quot;system&quot;</span>, <span class="s">&quot;content&quot;</span>: RUBRIC},   <span class="c"># stable prefix first</span>
+        {<span class="s">&quot;role&quot;</span>: <span class="s">&quot;user&quot;</span>, <span class="s">&quot;content&quot;</span>: item},       <span class="c"># variable part last</span>
+    ],
+    temperature=<span class="n">0</span>,
+)
+<span class="b">print</span>(resp.choices[<span class="n">0</span>].message.content)</code></pre><p>Only the Python prefix simulation above was executed for this lesson; this snippet needs a running server. Keep backend settings in configuration (environment variables), not in code, so switching engines is a config change.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Budget about 60-90 minutes: reading, then writing <code>bastion/notes/week-07.md</code>, then the recall check. Task: read the listed resources and write a one-page note covering each concept with one Bastion example.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Read the BentoML LLM Inference Handbook sections on prefix caching and serving engines</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Skim the Ollama and SGLang READMEs for their OpenAI-compatible endpoints</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Add sections to bastion/notes/week-07.md: prefix caching, OpenAI-compatible servers, Ollama/llama.cpp vs vLLM/SGLang, each with one Bastion example</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Skim G11 and G12 and write down one choice for Bastion</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Run the shared-prefix simulation and try moving the request ID to the end</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Answer all recall prompts from memory, then check them</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Note committed with a section per concept</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p><strong>Prefix caches can leak across tenants through timing.</strong> If a shared KV cache serves several users, an attacker can send prompts that guess a victim&#x27;s prefix and measure TTFT: a cache hit is faster than a miss. Research has shown this can reveal cached prefixes on shared inference services. Mitigations: isolate caches per tenant where the threat matters (for example, cache salts in vLLM tie cached blocks to a per-request salt), avoid sharing caches across trust boundaries, and never put secrets in shared prefixes. Also remember that an OpenAI-compatible server such as a local vLLM or Ollama often starts <strong>without authentication</strong>; bind it to localhost or put it behind an authenticating gateway before exposing it on a network.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-01): <strong>Consensus basics; idempotency, retries and backoff</strong>. Exercise: Add idempotency keys to Bastion triage write paths (design note); list which calls are safe to retry.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://bentoml.com/llm/" target="_blank" rel="noopener">BentoML LLM Inference Handbook</a> — Serving concepts, engines and optimisation techniques</li><li><a href="https://github.com/ollama/ollama" target="_blank" rel="noopener">Ollama</a> — Local model runner with an OpenAI-compatible API</li><li><a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">SGLang</a> — GPU serving engine with RadixAttention</li><li><a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html" target="_blank" rel="noopener">vLLM automatic prefix caching</a> — How APC hashes and reuses KV blocks</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;prefix caching&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Prefix caching keeps the KV cache of prompt prefixes and reuses it when later requests start with the same tokens, so only the new part is prefilled. In Bastion, every judge call starts with the same long rubric, so the rubric is prefilled once and reused for each item.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does putting a request ID at the start of a prompt defeat prefix caching?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>The cache only reuses an exact matching prefix. A unique ID at the first token makes every prefix different from the start, so no later block can match.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;OpenAI-compatible servers&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>They implement the OpenAI Chat Completions API, so a client can switch backends by changing base_url, model and key. In Bastion, the judge client can target a hosted provider, Ollama or vLLM through configuration, but features like structured outputs should be tested per backend.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;Ollama/llama.cpp vs vLLM/SGLang&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Ollama/llama.cpp run quantised GGUF models well on CPUs, Apple Silicon and consumer GPUs at low concurrency; vLLM/SGLang use continuous batching and paged KV caches for high-throughput GPU serving. Bastion&#x27;s week 7 lab benchmarks the same model on both to see how the gap grows with concurrency.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How can a shared prefix cache leak information?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Cache hits return the first token faster than misses, so timing differences can reveal whether a guessed prefix was recently processed by another user. Per-tenant cache isolation or cache salts reduce this.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 46: lab prep for this week&#x27;s lab, serving the same model with Ollama locally and vLLM (or SGLang) on a rented GPU, and writing the done criteria before coding.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 45 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
