@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 46: Lab prep: Inference fundamentals and serving engines</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="46">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 46 / 203</span><span class="pill">Thursday 2026-12-03</span><span class="pill">Week 7 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab prep: Inference fundamentals and serving engines</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Inference fundamentals and serving engines · Guides G11</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:22.66%"></span></div>
+<div class="barlabel"><span>Roadmap progress 22.7%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Saturday&#x27;s lab serves <strong>the same model</strong> with <strong>Ollama locally</strong> and <strong>vLLM (or SGLang) on a rented GPU</strong>, benchmarks both with <strong>GuideLLM</strong> at <strong>concurrency 1, 8 and 32</strong>, and charts <strong>TTFT, TPOT and tokens/sec</strong>. Today is setup only: choose and record the model, install Ollama and GuideLLM, plan the GPU rental with a <strong>spend cap</strong>, lock the benchmark design so the comparison is fair, run a skeleton that writes <code>guidellm_plan.sh</code> and <code>TODO-saturday.md</code>, and write the <strong>done criteria</strong> before any benchmarking. Plan about 60 minutes: ~10 revisiting the week&#x27;s metrics, ~35 setup, ~15 done criteria and TODO.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Prepare the environment for the Week 7 serving lab: Ollama locally, vLLM or SGLang on a rented GPU, GuideLLM</li><li>Turn the week&#x27;s concepts (prefill/decode, TTFT, TPOT, throughput) into a fair, repeatable benchmark design</li><li>Use G11 to decide which engines to compare and how to read the results</li><li>Write the lab&#x27;s done criteria, Saturday TODO and risk list before benchmarking</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. What Saturday&#x27;s lab asks for</h3><p><strong>Lab:</strong> <em>Serve the same model with Ollama locally and vLLM (or SGLang) on a rented GPU. Benchmark with GuideLLM at concurrency 1/8/32; chart TTFT, TPOT, tokens/sec. Skim G11 for engine choice.</em></p>
+<p><strong>Done when</strong> (from the plan): the lab runs end to end, and tests or measurements are recorded in the repo.</p>
+<p><strong>Today&#x27;s done criteria</strong> (lab prep): the environment runs (deps installed, keys and budgets configured), and a skeleton is committed with a TODO list for Saturday.</p>
+<p>The lab answers a practical question for Bastion: <em>for the same model, how do a laptop-class local runner and a GPU serving engine behave as concurrency rises, and which one fits Bastion&#x27;s judge workload?</em> Day 45 predicted that the gap widens with concurrency; Saturday you replace that prediction with your own measurements.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Week 7 lab, from setup to decision." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Same model</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">one family, both engines</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Ollama</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">local, :11434</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">vLLM / SGLang</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">rented GPU</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">GuideLLM</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">concurrency 1 / 8 / 32</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Charts</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">TTFT, TPOT, tokens/s</text><line x1="182" y1="161.0" x2="210" y2="161.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">G11 choice</text><text x="299.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">engine for Bastion</text></g></svg><div class="counter">Week 7 lab, from setup to decision.</div></div></article><article class="concept wide"><h3>2. Prefill vs decode, seen through the benchmark</h3><p>Quick recap from Day 43: <strong>prefill</strong> reads the whole prompt in parallel (compute-bound) and ends when the first token is produced; <strong>decode</strong> then produces one token per step (memory-bandwidth-bound).</p>
+<p>For the lab, this tells you <strong>what each metric is sensitive to</strong>:</p>
+<ul><li><strong>TTFT</strong> mostly reflects queueing plus prefill, so it grows with prompt length and with load.</li><li><strong>TPOT</strong> reflects decode step time, so it grows as more sequences share the GPU and each decode step does more memory work.</li><li><strong>Throughput</strong> depends on how well the engine keeps many sequences decoding together.</li></ul>
+<p>So keep prompt and output lengths <strong>fixed</strong> across engines and concurrency levels. If they vary, you cannot tell whether a slower TTFT came from the engine or from a longer prompt. GuideLLM&#x27;s synthetic data (<code>prompt_tokens</code>, <code>output_tokens</code>) makes this easy.</p>
+<p>Also remember <strong>prefix caching</strong>: identical synthetic prompts can be served partly from cache and make prefill look faster than it is. Either accept that as part of the engine&#x27;s behaviour and note it, or vary the prompts; just do the same for both engines.</p><div class="diagram"><pre class="mermaid">flowchart LR
+  Q[Queue wait] --&gt; T[TTFT]
+  P[Prefill: prompt length, compute] --&gt; T
+  D[Decode steps: batch size, memory bandwidth] --&gt; TP[TPOT]
+  B[Continuous batching, KV cache capacity] --&gt; TH[Throughput: tokens/s]
+  T --&gt; E[End-to-end latency]
+  TP --&gt; E</pre><div class="mermaid-fallback"><p class="counter">Diagram source (Mermaid CDN unavailable):</p><pre class="code">flowchart LR
+  Q[Queue wait] --&gt; T[TTFT]
+  P[Prefill: prompt length, compute] --&gt; T
+  D[Decode steps: batch size, memory bandwidth] --&gt; TP[TPOT]
+  B[Continuous batching, KV cache capacity] --&gt; TH[Throughput: tokens/s]
+  T --&gt; E[End-to-end latency]
+  TP --&gt; E</pre></div><div class="counter">Which phase drives which metric.</div></div></article><article class="concept wide"><h3>3. TTFT, TPOT and throughput: how GuideLLM reports them</h3><p>GuideLLM sends requests to any OpenAI-compatible server and records per-request timings. Its reports include:</p>
+<ul><li><strong>TTFT</strong> (time to first token), in ms</li><li><strong>TPOT</strong> (time per output token, <em>including</em> the first token) and <strong>ITL</strong> (inter-token latency, <em>excluding</em> the first token), both in ms</li><li><strong>Output tokens per second</strong> and <strong>total tokens per second</strong> across all requests (throughput)</li><li>Request latency, request concurrency, and error counts</li></ul>
+<p>Report <strong>percentiles, not just averages</strong>: p50 shows the typical request, p95 shows the slow tail users notice. The skeleton&#x27;s summary script pulls TTFT and TPOT p50/p95 plus mean output tokens/sec for each concurrency level.</p>
+<p>The concurrency sweep uses GuideLLM&#x27;s <code>concurrent</code> profile: <code>--profile kind=concurrent --override profile.streams 1,8,32</code> runs three sub-benchmarks that each keep 1, 8 or 32 requests in flight.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 100" role="img" aria-label="Illustrative only (example shape from toy timings in the skeleton, not measured): TTFT p50 in ms by concurrency" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">Concurrency 1</text><rect x="170" y="9" width="34.0" height="20" rx="5" fill="var(--accent)"/><text x="210.0" y="23" fill="var(--muted)">80ms</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">Concurrency 8</text><rect x="170" y="39" width="73.0" height="20" rx="5" fill="var(--accent)"/><text x="249.0" y="53" fill="var(--muted)">172ms</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">Concurrency 32</text><rect x="170" y="69" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="83" fill="var(--muted)">730ms</text></svg><div class="counter">Illustrative only (example shape from toy timings in the skeleton, not measured): TTFT p50 in ms by concurrency</div></div><div class="tablewrap"><table><thead><tr><th>Lab metric</th><th>GuideLLM field</th><th>Read it as</th><th>Expected shape as concurrency rises</th></tr></thead><tbody><tr><td>TTFT</td><td><code>time_to_first_token_ms</code></td><td>Responsiveness; queueing + prefill</td><td>Flat at low load, then rises as requests queue</td></tr><tr><td>TPOT</td><td><code>time_per_output_token_ms</code></td><td>Streaming speed per user</td><td>Rises gradually as decode steps serve more sequences</td></tr><tr><td>Throughput</td><td><code>output_tokens_per_second</code></td><td>Total output tokens/s across requests</td><td>Rises, then flattens when the GPU saturates</td></tr></tbody></table></div></article><article class="concept wide"><h3>4. Designing a fair comparison</h3><p>A benchmark only means something if the two sides differ in <strong>one</strong> thing: the serving setup. Lock these choices today:</p>
+<p>1. <strong>Same model family and size.</strong> Ollama serves <strong>GGUF</strong> quantised files; vLLM/SGLang serve <strong>Hugging Face</strong> weights (often BF16/FP16). Record the exact Ollama tag and its quantisation, and the HF model id with a <strong>pinned revision</strong>. If the quantisations differ, say so in the results: part of the gap is precision, which Week 8 studies.</p>
+<p>2. <strong>Same workload.</strong> Same <code>prompt_tokens</code>, <code>output_tokens</code> and concurrency levels for both engines.</p>
+<p>3. <strong>Same client and machine.</strong> Run GuideLLM from the same machine for both; for the GPU server, measure through the SSH tunnel and note that network latency is included.</p>
+<p>4. <strong>Warm up first.</strong> The first requests pay for model loading and compilation. Send a few requests before timing, or discard them.</p>
+<p>5. <strong>Enough samples.</strong> Use a fixed <code>--constraint kind=max_duration,seconds=60</code> (or <code>max_requests</code>) per level so each point has enough requests for a meaningful p95.</p>
+<p>6. <strong>Record the environment.</strong> Engine versions, flags, GPU type, hardware of the local machine, date.</p>
+<p>Hardware differs by design (laptop vs rented GPU), so the result compares <em>setups you would actually use</em>, not engines on identical hardware. State that in the write-up.</p><div class="tablewrap"><table><thead><tr><th>Variable</th><th>Keep fixed</th><th>Record</th></tr></thead><tbody><tr><td>Model</td><td>Same family and size</td><td>Ollama tag + quantisation; HF id + revision</td></tr><tr><td>Prompt / output length</td><td>e.g. 512 / 128 tokens</td><td>Values used</td></tr><tr><td>Concurrency</td><td>1, 8, 32</td><td>GuideLLM <code>streams</code></td></tr><tr><td>Duration</td><td>e.g. 60 s per level</td><td>Constraint used</td></tr><tr><td>Client location</td><td>Same machine for both</td><td>Tunnel or local</td></tr><tr><td>Server flags</td><td>Defaults unless changed on purpose</td><td>max model length, max concurrent sequences, prefix caching</td></tr></tbody></table></div></article><article class="concept wide"><h3>5. Environment plan: local, rented GPU, budget</h3><p><strong>Local:</strong> install Ollama, pull a small instruct model (1-3B is plenty for a laptop), and confirm <code>http://127.0.0.1:11434/v1/models</code> answers. Install GuideLLM in its <strong>own</strong> virtual environment (it needs Python 3.11-3.15) so its dependencies do not clash with a serving engine.</p>
+<p><strong>Rented GPU:</strong> a 24 GB GPU (L4/A10G class, the G11 dev tier) is enough for a small model. Before starting it:</p>
+<ul><li>Pick the provider and image (CUDA drivers ready), and note the <strong>hourly price</strong> (prices change; check the provider&#x27;s page).</li><li>Set a <strong>spend cap</strong> or billing alert, and a reminder to <strong>destroy</strong> the instance after the lab. Stopped instances can still bill for storage on some providers.</li><li>Plan access: SSH key, and an <strong>SSH tunnel</strong> to reach the server instead of opening its port.</li></ul>
+<p>The skeleton estimates GPU hours as benchmark time plus about an hour for setup and retries, and checks the estimate against your cap. Setup and model downloads are usually the biggest time sink, so consider starting the GPU environment today only if you can finish quickly, otherwise leave it for Saturday and keep the instance off until then.</p><div class="analogy"><b>Analogy:</b> Treat the rented GPU like a taxi meter: decide the budget before you get in, and make sure it is switched off when you leave.</div></article><article class="concept wide"><h3>6. Write done criteria before benchmarking</h3><p>In <code>serving-lab/TODO-saturday.md</code>, turn the lab into checkable items:</p>
+<ul><li>Ollama locally and vLLM/SGLang on the GPU both answer <code>/v1/chat/completions</code> for the same model</li><li>GuideLLM results exist for <strong>both</strong> engines at concurrency <strong>1, 8 and 32</strong></li><li>A summary table and <strong>charts</strong> of TTFT, TPOT and tokens/sec vs concurrency, one line per engine</li><li>Environment recorded: model ids, quantisation, versions, GPU, flags</li><li>A short G11 note: which engine for Bastion&#x27;s judge, and why</li><li>Security items from the Week 7 lens applied; rented GPU destroyed</li></ul>
+<p>Name the <strong>top risk</strong>. For this lab the likely ones are <strong>time</strong> (installing vLLM, downloading models, driver mismatches) and <strong>cost</strong> (a GPU left running). <strong>Security</strong> matters too: an unauthenticated model server exposed on a public IP can be used by anyone. Mitigate with a small model, separate virtual environments, a spend cap, a teardown reminder and the security settings below.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Today vs Saturday." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Today</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">install, plan, skeleton</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">TODO committed</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">done criteria written</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Friday</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">recall + security lens</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Saturday</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">serve, benchmark, chart</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Sunday</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ship + security lens</text></g></svg><div class="counter">Today vs Saturday.</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G11. Model serving and inference optimisation</h3><p>Engines from G11. Saturday&#x27;s lab compares the last row (Ollama / llama.cpp) with vLLM or SGLang. Use the results to decide which engine Bastion&#x27;s judge should use: a batch judge cares most about throughput within its latency budget, a laptop demo cares about simplicity.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p></section>
+<section><h2><span class="ico">🐍</span>serving_lab_prep.py: runnable skeleton (standard library only)</h2><p>Checks the environment, probes OpenAI-compatible servers at <code>/v1/models</code>, shows how TTFT and TPOT are computed from streamed token arrival times (toy timings), estimates GPU hours and cost against a spend cap, and writes <code>serving-lab/guidellm_plan.sh</code> and <code>serving-lab/TODO-saturday.md</code>. Edit the <code>CONFIG</code> block with your model, GPU and prices.</p><pre class="code"><code><span class="s">&quot;&quot;&quot;serving_lab_prep.py - Day 46 skeleton for the Week 7 serving lab.
+
+Standard library only. No GPU and no model download needed.
+Today it checks the environment, probes OpenAI-compatible servers, turns
+streamed per-token timings into TTFT / TPOT, estimates time and cost, and
+writes the GuideLLM plan plus TODO-saturday.md for Saturday.
+
+Usage:
+  python3 serving_lab_prep.py                      # env check, metrics demo, plan, TODO
+  python3 serving_lab_prep.py --probe NAME=BASE_URL # also check a running server
+&quot;&quot;&quot;</span>
+<span class="k">from</span> __future__ <span class="k">import</span> annotations
+
+<span class="k">import</span> argparse
+<span class="k">import</span> importlib.util
+<span class="k">import</span> json
+<span class="k">import</span> os
+<span class="k">import</span> platform
+<span class="k">import</span> shutil
+<span class="k">import</span> statistics
+<span class="k">import</span> subprocess
+<span class="k">import</span> sys
+<span class="k">import</span> urllib.error
+<span class="k">import</span> urllib.request
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+ROOT = Path(<span class="s">&quot;serving-lab&quot;</span>)
+
+<span class="c"># ---------- lab configuration: edit these today ----------</span>
+CONFIG = {
+    <span class="s">&quot;model_family&quot;</span>: <span class="s">&quot;&lt;small instruct model, e.g. a 1-3B model&gt;&quot;</span>,
+    <span class="s">&quot;ollama_tag&quot;</span>: <span class="s">&quot;&lt;ollama model tag&gt;&quot;</span>,            <span class="c"># GGUF quantisation, record it</span>
+    <span class="s">&quot;hf_model_id&quot;</span>: <span class="s">&quot;&lt;org/model on Hugging Face&gt;&quot;</span>,  <span class="c"># vLLM / SGLang weights</span>
+    <span class="s">&quot;hf_revision&quot;</span>: <span class="s">&quot;&lt;commit sha&gt;&quot;</span>,                 <span class="c"># pin it</span>
+    <span class="s">&quot;gpu_engine&quot;</span>: <span class="s">&quot;vllm&quot;</span>,                          <span class="c"># or &quot;sglang&quot;</span>
+    <span class="s">&quot;gpu_type&quot;</span>: <span class="s">&quot;&lt;e.g. 24 GB L4 / A10G&gt;&quot;</span>,
+    <span class="s">&quot;gpu_hourly_usd&quot;</span>: <span class="n">0.80</span>,                        <span class="c"># ILLUSTRATIVE price; use your provider&#x27;s</span>
+    <span class="s">&quot;spend_cap_usd&quot;</span>: <span class="n">10.0</span>,
+    <span class="s">&quot;prompt_tokens&quot;</span>: <span class="n">512</span>,
+    <span class="s">&quot;output_tokens&quot;</span>: <span class="n">128</span>,
+    <span class="s">&quot;concurrency&quot;</span>: [<span class="n">1</span>, <span class="n">8</span>, <span class="n">32</span>],
+    <span class="s">&quot;seconds_per_run&quot;</span>: <span class="n">60</span>,
+    <span class="s">&quot;warmup_factor&quot;</span>: <span class="n">1.3</span>,                          <span class="c"># setup, model load, warm-up overhead</span>
+}
+
+SERVERS = {  <span class="c"># name: (base_url, env var holding its API key, or None)</span>
+    <span class="s">&quot;ollama&quot;</span>: (<span class="s">&quot;http://127.0.0.1:11434/v1&quot;</span>, <span class="k">None</span>),
+    <span class="s">&quot;vllm&quot;</span>: (<span class="s">&quot;http://127.0.0.1:8000/v1&quot;</span>, <span class="s">&quot;VLLM_API_KEY&quot;</span>),
+    <span class="s">&quot;sglang&quot;</span>: (<span class="s">&quot;http://127.0.0.1:30000/v1&quot;</span>, <span class="s">&quot;SGLANG_API_KEY&quot;</span>),
+}
+
+
+<span class="c"># ---------- 1. environment ----------</span>
+<span class="k">def</span> <span class="f">tool_version</span>(cmd: <span class="b">list</span>[<span class="b">str</span>]) -&gt; <span class="b">str</span>:
+    <span class="k">if</span> <span class="k">not</span> shutil.which(cmd[<span class="n">0</span>]):
+        <span class="k">return</span> <span class="s">&quot;not found&quot;</span>
+    <span class="k">try</span>:
+        out = subprocess.run(cmd, capture_output=<span class="k">True</span>, text=<span class="k">True</span>, timeout=<span class="n">10</span>)
+        <span class="k">return</span> (out.stdout <span class="k">or</span> out.stderr).strip().splitlines()[<span class="n">0</span>]
+    <span class="k">except</span> <span class="b">Exception</span> <span class="k">as</span> exc:  <span class="c"># noqa: BLE001</span>
+        <span class="k">return</span> <span class="s">f&quot;</span><span class="s">error: </span>{exc}<span class="s">&quot;</span>
+
+
+<span class="k">def</span> <span class="f">env_report</span>() -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    lines = [<span class="s">f&quot;</span><span class="s">python </span>{platform.python_version()}<span class="s"> on </span>{platform.system()}<span class="s"> </span>{platform.machine()}<span class="s">&quot;</span>]
+    lines.append(<span class="s">f&quot;</span><span class="s">ollama: </span>{tool_version([<span class="s">&#x27;ollama&#x27;</span>, <span class="s">&#x27;--version&#x27;</span>])}<span class="s">&quot;</span>)
+    lines.append(<span class="s">f&quot;</span><span class="s">guidellm: </span>{<span class="s">&#x27;installed&#x27;</span> <span class="k">if</span> shutil.which(<span class="s">&#x27;guidellm&#x27;</span>) <span class="k">else</span> <span class="s">&#x27;not found&#x27;</span>}<span class="s">&quot;</span>)
+    lines.append(<span class="s">f&quot;</span><span class="s">nvidia-smi (GPU): </span>{tool_version([<span class="s">&#x27;nvidia-smi&#x27;</span>, <span class="s">&#x27;--query-gpu=name,memory.total&#x27;</span>, <span class="s">&#x27;--format=csv,noheader&#x27;</span>])}<span class="s">&quot;</span>)
+    <span class="k">for</span> var <span class="k">in</span> (<span class="s">&quot;HF_TOKEN&quot;</span>, <span class="s">&quot;VLLM_API_KEY&quot;</span>):
+        lines.append(<span class="s">f&quot;</span>{var}<span class="s">: </span>{<span class="s">&#x27;set&#x27;</span> <span class="k">if</span> os.environ.get(var) <span class="k">else</span> <span class="s">&#x27;not set&#x27;</span>}<span class="s">&quot;</span>)
+    <span class="k">return</span> lines
+
+
+<span class="c"># ---------- 2. probe an OpenAI-compatible server ----------</span>
+<span class="k">def</span> <span class="f">probe</span>(base_url: <span class="b">str</span>, api_key: <span class="b">str</span> | <span class="k">None</span> = <span class="k">None</span>, timeout: <span class="b">float</span> = <span class="n">5.0</span>) -&gt; <span class="b">dict</span>:
+    req = urllib.request.Request(base_url.rstrip(<span class="s">&quot;/&quot;</span>) + <span class="s">&quot;/models&quot;</span>)
+    <span class="k">if</span> api_key:
+        req.add_header(<span class="s">&quot;Authorization&quot;</span>, <span class="s">f&quot;</span><span class="s">Bearer </span>{api_key}<span class="s">&quot;</span>)
+    <span class="k">try</span>:
+        <span class="k">with</span> urllib.request.urlopen(req, timeout=timeout) <span class="k">as</span> resp:
+            data = json.load(resp)
+        <span class="k">return</span> {<span class="s">&quot;ok&quot;</span>: <span class="k">True</span>, <span class="s">&quot;models&quot;</span>: [m.get(<span class="s">&quot;id&quot;</span>) <span class="k">for</span> m <span class="k">in</span> data.get(<span class="s">&quot;data&quot;</span>, [])]}
+    <span class="k">except</span> urllib.error.HTTPError <span class="k">as</span> exc:
+        <span class="k">return</span> {<span class="s">&quot;ok&quot;</span>: <span class="k">False</span>, <span class="s">&quot;error&quot;</span>: <span class="s">f&quot;</span><span class="s">HTTP </span>{exc.code}<span class="s">&quot;</span>}
+    <span class="k">except</span> <span class="b">Exception</span> <span class="k">as</span> exc:  <span class="c"># noqa: BLE001</span>
+        <span class="k">return</span> {<span class="s">&quot;ok&quot;</span>: <span class="k">False</span>, <span class="s">&quot;error&quot;</span>: <span class="b">type</span>(exc).<span class="b">__name__</span>}
+
+
+<span class="c"># ---------- 3. TTFT / TPOT from streamed token arrival times ----------</span>
+<span class="k">def</span> <span class="f">request_metrics</span>(sent: <span class="b">float</span>, arrivals: <span class="b">list</span>[<span class="b">float</span>]) -&gt; <span class="b">dict</span>:
+    <span class="s">&quot;&quot;&quot;arrivals: time each streamed token arrived. TTFT ends at the first token.&quot;&quot;&quot;</span>
+    ttft = arrivals[<span class="n">0</span>] - sent
+    gaps = [b - a <span class="k">for</span> a, b <span class="k">in</span> <span class="b">zip</span>(arrivals, arrivals[<span class="n">1</span>:])]
+    tpot = statistics.mean(gaps) <span class="k">if</span> gaps <span class="k">else</span> <span class="n">0.0</span>
+    e2e = arrivals[-<span class="n">1</span>] - sent
+    <span class="k">return</span> {<span class="s">&quot;ttft_ms&quot;</span>: ttft * <span class="n">1000</span>, <span class="s">&quot;tpot_ms&quot;</span>: tpot * <span class="n">1000</span>,
+            <span class="s">&quot;out_tokens&quot;</span>: <span class="b">len</span>(arrivals), <span class="s">&quot;e2e_ms&quot;</span>: e2e * <span class="n">1000</span>}
+
+
+<span class="k">def</span> <span class="f">percentile</span>(values: <span class="b">list</span>[<span class="b">float</span>], p: <span class="b">float</span>) -&gt; <span class="b">float</span>:
+    s = <span class="b">sorted</span>(values)
+    k = (<span class="b">len</span>(s) - <span class="n">1</span>) * p
+    lo, hi = <span class="b">int</span>(k), <span class="b">min</span>(<span class="b">int</span>(k) + <span class="n">1</span>, <span class="b">len</span>(s) - <span class="n">1</span>)
+    <span class="k">return</span> s[lo] + (s[hi] - s[lo]) * (k - lo)
+
+
+<span class="k">def</span> <span class="f">toy_stream</span>(sent: <span class="b">float</span>, queue_s: <span class="b">float</span>, prefill_s: <span class="b">float</span>, step_s: <span class="b">float</span>, n: <span class="b">int</span>) -&gt; <span class="b">list</span>[<span class="b">float</span>]:
+    first = sent + queue_s + prefill_s
+    <span class="k">return</span> [first + i * step_s <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(n)]
+
+
+<span class="k">def</span> <span class="f">metrics_demo</span>() -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    <span class="c"># Toy timings (made up) that mimic rising load: more queueing and slower decode steps.</span>
+    scenarios = {<span class="s">&quot;concurrency 1&quot;</span>: (<span class="n">0.00</span>, <span class="n">0.08</span>, <span class="n">0.012</span>),
+                 <span class="s">&quot;concurrency 8&quot;</span>: (<span class="n">0.05</span>, <span class="n">0.10</span>, <span class="n">0.018</span>),
+                 <span class="s">&quot;concurrency 32&quot;</span>: (<span class="n">0.40</span>, <span class="n">0.15</span>, <span class="n">0.035</span>)}
+    lines = []
+    <span class="k">for</span> name, (queue, prefill, step) <span class="k">in</span> scenarios.items():
+        runs = [request_metrics(<span class="n">0.0</span>, toy_stream(<span class="n">0.0</span>, queue * (<span class="n">1</span> + j / <span class="n">10</span>), prefill, step, <span class="n">128</span>))
+                <span class="k">for</span> j <span class="k">in</span> <span class="b">range</span>(<span class="n">10</span>)]
+        ttfts = [r[<span class="s">&quot;ttft_ms&quot;</span>] <span class="k">for</span> r <span class="k">in</span> runs]
+        lines.append(<span class="s">f&quot;</span>{name:<span class="s">15s</span>}<span class="s"> TTFT p50 </span>{statistics.median(ttfts):<span class="s">6.0f</span>}<span class="s"> ms  </span><span class="s">&quot;</span>
+                     <span class="s">f&quot;</span><span class="s">p95 </span>{percentile(ttfts, <span class="n">0.95</span>):<span class="s">6.0f</span>}<span class="s"> ms  </span><span class="s">&quot;</span>
+                     <span class="s">f&quot;</span><span class="s">TPOT </span>{statistics.mean(r[<span class="s">&#x27;tpot_ms&#x27;</span>] <span class="k">for</span> r <span class="k">in</span> runs):<span class="s">5.1f</span>}<span class="s"> ms  </span><span class="s">&quot;</span>
+                     <span class="s">f&quot;</span><span class="s">E2E p50 </span>{statistics.median(r[<span class="s">&#x27;e2e_ms&#x27;</span>] <span class="k">for</span> r <span class="k">in</span> runs):<span class="s">6.0f</span>}<span class="s"> ms</span><span class="s">&quot;</span>)
+    <span class="k">return</span> lines
+
+
+<span class="c"># ---------- 4. time and cost estimate ----------</span>
+<span class="k">def</span> <span class="f">estimate</span>(cfg: <span class="b">dict</span>) -&gt; <span class="b">dict</span>:
+    runs = <span class="b">len</span>(cfg[<span class="s">&quot;concurrency&quot;</span>]) * <span class="n">2</span>            <span class="c"># two engines</span>
+    bench_s = runs * cfg[<span class="s">&quot;seconds_per_run&quot;</span>] * cfg[<span class="s">&quot;warmup_factor&quot;</span>]
+    gpu_hours = bench_s / <span class="n">3600</span> + <span class="n">1.0</span>               <span class="c"># + ~1 h for setup, downloads, retries</span>
+    <span class="k">return</span> {<span class="s">&quot;runs&quot;</span>: runs, <span class="s">&quot;gpu_hours&quot;</span>: gpu_hours,
+            <span class="s">&quot;cost_usd&quot;</span>: gpu_hours * cfg[<span class="s">&quot;gpu_hourly_usd&quot;</span>],
+            <span class="s">&quot;within_cap&quot;</span>: gpu_hours * cfg[<span class="s">&quot;gpu_hourly_usd&quot;</span>] &lt;= cfg[<span class="s">&quot;spend_cap_usd&quot;</span>]}
+
+
+<span class="c"># ---------- 5. GuideLLM plan and Saturday TODO ----------</span>
+<span class="k">def</span> <span class="f">guidellm_commands</span>(cfg: <span class="b">dict</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    streams = <span class="s">&quot;,&quot;</span>.join(<span class="b">str</span>(c) <span class="k">for</span> c <span class="k">in</span> cfg[<span class="s">&quot;concurrency&quot;</span>])
+    targets = {<span class="s">&quot;ollama&quot;</span>: SERVERS[<span class="s">&quot;ollama&quot;</span>][<span class="n">0</span>].removesuffix(<span class="s">&quot;/v1&quot;</span>),
+               cfg[<span class="s">&quot;gpu_engine&quot;</span>]: SERVERS[cfg[<span class="s">&quot;gpu_engine&quot;</span>]][<span class="n">0</span>].removesuffix(<span class="s">&quot;/v1&quot;</span>)}
+    cmds = []
+    <span class="k">for</span> engine, target <span class="k">in</span> targets.items():
+        cmds.append(
+            <span class="s">f&quot;</span><span class="s">guidellm run \\\n</span><span class="s">&quot;</span>
+            <span class="s">f&quot;</span><span class="s">  --backend kind=openai_http,target=</span>{target}<span class="s">,model=</span>{cfg[<span class="s">&#x27;ollama_tag&#x27;</span>] <span class="k">if</span> engine == <span class="s">&#x27;ollama&#x27;</span> <span class="k">else</span> cfg[<span class="s">&#x27;hf_model_id&#x27;</span>]}<span class="s"> \\\n</span><span class="s">&quot;</span>
+            <span class="s">f&quot;</span><span class="s">  --tokenizer kind=huggingface_auto,model=</span>{cfg[<span class="s">&#x27;hf_model_id&#x27;</span>]}<span class="s"> \\\n</span><span class="s">&quot;</span>
+            <span class="s">f&quot;</span><span class="s">  --profile kind=concurrent --override profile.streams </span>{streams}<span class="s"> \\\n</span><span class="s">&quot;</span>
+            <span class="s">f&quot;</span><span class="s">  --constraint kind=max_duration,seconds=</span>{cfg[<span class="s">&#x27;seconds_per_run&#x27;</span>]}<span class="s"> \\\n</span><span class="s">&quot;</span>
+            <span class="s">f&quot;</span><span class="s">  --data kind=synthetic_text,prompt_tokens=</span>{cfg[<span class="s">&#x27;prompt_tokens&#x27;</span>]}<span class="s">,output_tokens=</span>{cfg[<span class="s">&#x27;output_tokens&#x27;</span>]}<span class="s"> \\\n</span><span class="s">&quot;</span>
+            <span class="s">f&quot;</span><span class="s">  --output kind=json,path=results/</span>{engine}<span class="s">.json</span><span class="s">&quot;</span>)
+    <span class="k">return</span> cmds
+
+
+TODO = <span class="s">&quot;&quot;&quot;# TODO for Saturday: Week 7 serving lab
+
+## Setup (finish today)
+- [ ] Ollama installed locally, bound to 127.0.0.1, model pulled
+- [ ] Rented GPU chosen, spend cap set, auto-shutdown or destroy reminder
+- [ ] vLLM (or SGLang) and GuideLLM installed in separate virtual environments
+- [ ] Skeleton committed
+
+## Saturday
+- [ ] Start Ollama locally; start vLLM/SGLang on the GPU with auth and limits
+- [ ] Smoke test: one chat completion per server via /v1/chat/completions
+- [ ] Warm up each server, then run the GuideLLM plan at concurrency {conc}
+- [ ] Extract TTFT, TPOT (p50/p95) and output tokens/sec per engine and concurrency
+- [ ] Chart the three metrics vs concurrency, one line per engine
+- [ ] Record model ids, quantisation, versions, GPU and flags for reproducibility
+- [ ] Skim G11 and write the engine choice for Bastion&#x27;s judge
+- [ ] Security: Ollama on localhost only; GPU server reached over an SSH tunnel or behind auth; max model length and max concurrent sequences set
+- [ ] Stop and destroy the rented GPU; confirm billing stopped
+&quot;&quot;&quot;</span>
+
+
+<span class="k">def</span> <span class="f">main</span>() -&gt; <span class="b">int</span>:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(<span class="s">&quot;--probe&quot;</span>, action=<span class="s">&quot;append&quot;</span>, default=[], metavar=<span class="s">&quot;NAME=BASE_URL&quot;</span>)
+    args = ap.parse_args()
+
+    <span class="b">print</span>(<span class="s">&quot;== environment ==&quot;</span>)
+    <span class="k">for</span> line <span class="k">in</span> env_report():
+        <span class="b">print</span>(<span class="s">&quot; &quot;</span>, line)
+
+    <span class="b">print</span>(<span class="s">&quot;== server probes (/v1/models) ==&quot;</span>)
+    probes = <span class="b">dict</span>(p.split(<span class="s">&quot;=&quot;</span>, <span class="n">1</span>) <span class="k">for</span> p <span class="k">in</span> args.probe) <span class="k">or</span> {k: v[<span class="n">0</span>] <span class="k">for</span> k, v <span class="k">in</span> SERVERS.items()}
+    <span class="k">for</span> name, url <span class="k">in</span> probes.items():
+        key_var = SERVERS.get(name, (<span class="k">None</span>, <span class="k">None</span>))[<span class="n">1</span>]
+        res = probe(url, os.environ.get(key_var) <span class="k">if</span> key_var <span class="k">else</span> <span class="k">None</span>)
+        <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  </span>{name:<span class="s">7s</span>}<span class="s"> </span>{url:<span class="s">32s</span>}<span class="s"> </span><span class="s">&quot;</span> + (<span class="s">f&quot;</span><span class="s">ok, models=</span>{res[<span class="s">&#x27;models&#x27;</span>]}<span class="s">&quot;</span> <span class="k">if</span> res[<span class="s">&quot;ok&quot;</span>] <span class="k">else</span> <span class="s">f&quot;</span><span class="s">not reachable (</span>{res[<span class="s">&#x27;error&#x27;</span>]}<span class="s">)</span><span class="s">&quot;</span>))
+
+    <span class="b">print</span>(<span class="s">&quot;== TTFT / TPOT from streamed tokens (toy timings) ==&quot;</span>)
+    <span class="k">for</span> line <span class="k">in</span> metrics_demo():
+        <span class="b">print</span>(<span class="s">&quot; &quot;</span>, line)
+
+    est = estimate(CONFIG)
+    <span class="b">print</span>(<span class="s">&quot;== budget (illustrative price) ==&quot;</span>)
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  </span>{est[<span class="s">&#x27;runs&#x27;</span>]}<span class="s"> benchmark runs, ~</span>{est[<span class="s">&#x27;gpu_hours&#x27;</span>]:<span class="s">.2f</span>}<span class="s"> GPU hours, </span><span class="s">&quot;</span>
+          <span class="s">f&quot;</span><span class="s">~$</span>{est[<span class="s">&#x27;cost_usd&#x27;</span>]:<span class="s">.2f</span>}<span class="s"> at $</span>{CONFIG[<span class="s">&#x27;gpu_hourly_usd&#x27;</span>]:<span class="s">.2f</span>}<span class="s">/h, </span><span class="s">&quot;</span>
+          <span class="s">f&quot;</span><span class="s">cap $</span>{CONFIG[<span class="s">&#x27;spend_cap_usd&#x27;</span>]:<span class="s">.2f</span>}<span class="s">: </span>{<span class="s">&#x27;within cap&#x27;</span> <span class="k">if</span> est[<span class="s">&#x27;within_cap&#x27;</span>] <span class="k">else</span> <span class="s">&#x27;OVER CAP&#x27;</span>}<span class="s">&quot;</span>)
+
+    (ROOT / <span class="s">&quot;results&quot;</span>).mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+    (ROOT / <span class="s">&quot;guidellm_plan.sh&quot;</span>).write_text(<span class="s">&quot;#!/usr/bin/env bash\nset -euo pipefail\n\n&quot;</span>
+                                           + <span class="s">&quot;\n\n&quot;</span>.join(guidellm_commands(CONFIG)) + <span class="s">&quot;\n&quot;</span>)
+    (ROOT / <span class="s">&quot;TODO-saturday.md&quot;</span>).write_text(TODO.<span class="b">format</span>(conc=<span class="s">&quot;/&quot;</span>.join(<span class="b">map</span>(<span class="b">str</span>, CONFIG[<span class="s">&quot;concurrency&quot;</span>]))))
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">== wrote </span>{ROOT}<span class="s">/guidellm_plan.sh and </span>{ROOT}<span class="s">/TODO-saturday.md ==</span><span class="s">&quot;</span>)
+    <span class="k">return</span> <span class="n">0</span>
+
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    <span class="k">raise</span> <span class="b">SystemExit</span>(main())</code></pre><p>Run it with <code>python3 serving_lab_prep.py</code>; add <code>--probe NAME=BASE_URL</code> to check a specific server. The real output and the generated plan are in the next block.</p></section>
+<section><h2><span class="ico">🐍</span>Output of serving_lab_prep.py and the generated GuideLLM plan (real run)</h2><p>Output on the preparation machine, where Ollama, GuideLLM and a GPU were not installed and no servers were running, followed by the <code>serving-lab/guidellm_plan.sh</code> it wrote.</p><pre class="code"><code>== environment ==
+  python <span class="n">3.13</span><span class="n">.5</span> on Linux x86_64
+  ollama: <span class="k">not</span> found
+  guidellm: <span class="k">not</span> found
+  nvidia-smi (GPU): <span class="k">not</span> found
+  HF_TOKEN: <span class="k">not</span> <span class="b">set</span>
+  VLLM_API_KEY: <span class="k">not</span> <span class="b">set</span>
+== server probes (/v1/models) ==
+  ollama  http://<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">11434</span>/v1        <span class="k">not</span> reachable (URLError)
+  vllm    http://<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">8000</span>/v1         <span class="k">not</span> reachable (URLError)
+  sglang  http://<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">30000</span>/v1        <span class="k">not</span> reachable (URLError)
+== TTFT / TPOT <span class="k">from</span> streamed tokens (toy timings) ==
+  concurrency <span class="n">1</span>   TTFT p50     <span class="n">80</span> ms  p95     <span class="n">80</span> ms  TPOT  <span class="n">12.0</span> ms  E2E p50   <span class="n">1604</span> ms
+  concurrency <span class="n">8</span>   TTFT p50    <span class="n">172</span> ms  p95    <span class="n">193</span> ms  TPOT  <span class="n">18.0</span> ms  E2E p50   <span class="n">2458</span> ms
+  concurrency <span class="n">32</span>  TTFT p50    <span class="n">730</span> ms  p95    <span class="n">892</span> ms  TPOT  <span class="n">35.0</span> ms  E2E p50   <span class="n">5175</span> ms
+== budget (illustrative price) ==
+  <span class="n">6</span> benchmark runs, ~<span class="n">1.13</span> GPU hours, ~$<span class="n">0.90</span> at $<span class="n">0.80</span>/h, cap $<span class="n">10.00</span>: within cap
+== wrote serving-lab/guidellm_plan.sh <span class="k">and</span> serving-lab/TODO-saturday.md ==
+
+<span class="c"># ---- serving-lab/guidellm_plan.sh ----</span>
+<span class="c">#!/usr/bin/env bash</span>
+<span class="b">set</span> -euo pipefail
+
+guidellm run \
+  --backend kind=openai_http,target=http://<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">11434</span>,model=&lt;ollama model tag&gt; \
+  --tokenizer kind=huggingface_auto,model=&lt;org/model on Hugging Face&gt; \
+  --profile kind=concurrent --override profile.streams <span class="n">1</span>,<span class="n">8</span>,<span class="n">32</span> \
+  --constraint kind=max_duration,seconds=<span class="n">60</span> \
+  --data kind=synthetic_text,prompt_tokens=<span class="n">512</span>,output_tokens=<span class="n">128</span> \
+  --output kind=json,path=results/ollama.json
+
+guidellm run \
+  --backend kind=openai_http,target=http://<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">8000</span>,model=&lt;org/model on Hugging Face&gt; \
+  --tokenizer kind=huggingface_auto,model=&lt;org/model on Hugging Face&gt; \
+  --profile kind=concurrent --override profile.streams <span class="n">1</span>,<span class="n">8</span>,<span class="n">32</span> \
+  --constraint kind=max_duration,seconds=<span class="n">60</span> \
+  --data kind=synthetic_text,prompt_tokens=<span class="n">512</span>,output_tokens=<span class="n">128</span> \
+  --output kind=json,path=results/vllm.json</code></pre><p>The <code>not found</code> and <code>not reachable</code> lines are expected before setup; after installing and starting the servers they should change. A successful probe looks like <code>mock  http://127.0.0.1:18000/v1  ok, models=[&#x27;mock-model&#x27;]</code> (checked against a local mock server). The TTFT/TPOT rows use <strong>toy timings</strong> to show the calculation; they are not measurements. The tokenizer is set explicitly to the Hugging Face model id because GuideLLM loads a tokenizer from the model name, and Ollama&#x27;s GGUF tags are not Hugging Face ids.</p></section>
+<section><h2><span class="ico">🐍</span>summarize_guidellm.py: results to table and CSV (standard library only)</h2><p>Saturday you run this on the GuideLLM JSON reports to get one row per engine and concurrency, ready for charting.</p><pre class="code"><code><span class="s">&quot;&quot;&quot;summarize_guidellm.py - turn GuideLLM JSON reports into one table and a CSV for charting.
+
+Standard library only. Usage:
+  python3 summarize_guidellm.py ENGINE=results/ENGINE.json [ENGINE=...]
+Checked against GuideLLM 0.9.0 output; field names can change between versions.
+&quot;&quot;&quot;</span>
+<span class="k">from</span> __future__ <span class="k">import</span> annotations
+
+<span class="k">import</span> csv
+<span class="k">import</span> json
+<span class="k">import</span> sys
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+
+<span class="k">def</span> <span class="f">stat</span>(metrics: <span class="b">dict</span>, name: <span class="b">str</span>, field: <span class="b">str</span>) -&gt; <span class="b">float</span> | <span class="k">None</span>:
+    block = (metrics.get(name) <span class="k">or</span> {}).get(<span class="s">&quot;successful&quot;</span>) <span class="k">or</span> {}
+    <span class="k">if</span> field == <span class="s">&quot;mean&quot;</span>:
+        <span class="k">return</span> block.get(<span class="s">&quot;mean&quot;</span>)
+    <span class="k">return</span> (block.get(<span class="s">&quot;percentiles&quot;</span>) <span class="k">or</span> {}).get(field)
+
+
+<span class="k">def</span> <span class="f">rows_from</span>(engine: <span class="b">str</span>, path: <span class="b">str</span>) -&gt; <span class="b">list</span>[<span class="b">dict</span>]:
+    report = json.loads(Path(path).read_text())
+    rows = []
+    <span class="k">for</span> b <span class="k">in</span> report[<span class="s">&quot;benchmarks&quot;</span>]:
+        m = b[<span class="s">&quot;metrics&quot;</span>]
+        strat = b[<span class="s">&quot;config&quot;</span>].get(<span class="s">&quot;strategy&quot;</span>, {})
+        rows.append({
+            <span class="s">&quot;engine&quot;</span>: engine,
+            <span class="s">&quot;concurrency&quot;</span>: strat.get(<span class="s">&quot;streams&quot;</span>) <span class="k">or</span> strat.get(<span class="s">&quot;max_concurrency&quot;</span>),
+            <span class="s">&quot;ttft_p50_ms&quot;</span>: stat(m, <span class="s">&quot;time_to_first_token_ms&quot;</span>, <span class="s">&quot;p50&quot;</span>),
+            <span class="s">&quot;ttft_p95_ms&quot;</span>: stat(m, <span class="s">&quot;time_to_first_token_ms&quot;</span>, <span class="s">&quot;p95&quot;</span>),
+            <span class="s">&quot;tpot_p50_ms&quot;</span>: stat(m, <span class="s">&quot;time_per_output_token_ms&quot;</span>, <span class="s">&quot;p50&quot;</span>),
+            <span class="s">&quot;tpot_p95_ms&quot;</span>: stat(m, <span class="s">&quot;time_per_output_token_ms&quot;</span>, <span class="s">&quot;p95&quot;</span>),
+            <span class="s">&quot;output_tok_s&quot;</span>: stat(m, <span class="s">&quot;output_tokens_per_second&quot;</span>, <span class="s">&quot;mean&quot;</span>),
+        })
+    <span class="k">return</span> rows
+
+
+<span class="k">def</span> <span class="f">fmt</span>(v) -&gt; <span class="b">str</span>:
+    <span class="k">return</span> <span class="s">&quot;-&quot;</span> <span class="k">if</span> v <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> (<span class="s">f&quot;</span>{v:<span class="s">.1f</span>}<span class="s">&quot;</span> <span class="k">if</span> <span class="b">isinstance</span>(v, <span class="b">float</span>) <span class="k">else</span> <span class="b">str</span>(v))
+
+
+<span class="k">def</span> <span class="f">main</span>(argv: <span class="b">list</span>[<span class="b">str</span>]) -&gt; <span class="b">int</span>:
+    <span class="k">if</span> <span class="k">not</span> argv:
+        <span class="b">print</span>(<span class="b">__doc__</span>)
+        <span class="k">return</span> <span class="n">2</span>
+    rows = [r <span class="k">for</span> arg <span class="k">in</span> argv <span class="k">for</span> r <span class="k">in</span> rows_from(*arg.split(<span class="s">&quot;=&quot;</span>, <span class="n">1</span>))]
+    cols = [<span class="s">&quot;engine&quot;</span>, <span class="s">&quot;concurrency&quot;</span>, <span class="s">&quot;ttft_p50_ms&quot;</span>, <span class="s">&quot;ttft_p95_ms&quot;</span>, <span class="s">&quot;tpot_p50_ms&quot;</span>, <span class="s">&quot;tpot_p95_ms&quot;</span>, <span class="s">&quot;output_tok_s&quot;</span>]
+    <span class="b">print</span>(<span class="s">&quot;  &quot;</span>.join(<span class="s">f&quot;</span>{c:<span class="s">&gt;12s</span>}<span class="s">&quot;</span> <span class="k">for</span> c <span class="k">in</span> cols))
+    <span class="k">for</span> r <span class="k">in</span> rows:
+        <span class="b">print</span>(<span class="s">&quot;  &quot;</span>.join(<span class="s">f&quot;</span>{fmt(r[c]):<span class="s">&gt;12s</span>}<span class="s">&quot;</span> <span class="k">for</span> c <span class="k">in</span> cols))
+    <span class="k">with</span> <span class="b">open</span>(<span class="s">&quot;summary.csv&quot;</span>, <span class="s">&quot;w&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    <span class="b">print</span>(<span class="s">&quot;wrote summary.csv&quot;</span>)
+    <span class="k">return</span> <span class="n">0</span>
+
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    <span class="k">raise</span> <span class="b">SystemExit</span>(main(sys.argv[<span class="n">1</span>:]))</code></pre><p>The real output on a mock report is in the next block.</p></section>
+<section><h2><span class="ico">🐍</span>Output of summarize_guidellm.py on a mock GuideLLM report (real run)</h2><p>A GuideLLM 0.9.0 report produced against a <strong>local mock server</strong> (fixed ~50 ms first-token delay and ~10 ms per token, 6 requests per level), used only to check that the parser reads the right fields.</p><pre class="code"><code>      engine   concurrency   ttft_p50_ms   ttft_p95_ms   tpot_p50_ms   tpot_p95_ms  output_tok_s
+        mock             <span class="n">1</span>          <span class="n">50.8</span>          <span class="n">51.1</span>          <span class="n">12.7</span>          <span class="n">12.7</span>          <span class="n">74.4</span>
+        mock             <span class="n">2</span>          <span class="n">50.8</span>          <span class="n">51.1</span>          <span class="n">12.7</span>          <span class="n">12.7</span>         <span class="n">148.7</span>
+wrote summary.csv</code></pre><p>These numbers describe the mock, not a real model. On Saturday run <code>python3 summarize_guidellm.py ollama=results/ollama.json vllm=results/vllm.json</code>, then chart <code>summary.csv</code> (for example with matplotlib, or a spreadsheet). If a field name changes in a newer GuideLLM version, inspect the JSON keys and adjust.</p></section>
+<section><h2><span class="ico">🐍</span>Setup commands for today (reference; run the parts that apply)</h2><p>Install and smoke-test steps for Ollama, GuideLLM and the rented GPU. Not executed for this lesson: they need installs, a GPU and a rental account.</p><pre class="code"><code><span class="c"># ---- Local machine (today) ----</span>
+<span class="c"># Ollama: install from https://ollama.com (Linux: the official install script), then:</span>
+ollama --version
+ollama pull &lt;ollama model tag&gt;            <span class="c"># record the tag and its quantisation</span>
+curl -s http://<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">11434</span>/v1/models   <span class="c"># Ollama serves its OpenAI-compatible API here</span>
+
+<span class="c"># GuideLLM in its own environment (Python 3.11-3.15)</span>
+python3 -m venv .venv-bench &amp;&amp; source .venv-bench/<span class="b">bin</span>/activate
+pip install <span class="s">&quot;guidellm[recommended]&quot;</span>
+guidellm --version
+
+<span class="c"># ---- Rented GPU (today or Saturday; billable from the moment it starts) ----</span>
+nvidia-smi                                 <span class="c"># GPU name, memory, driver</span>
+python3 -m venv .venv-serve &amp;&amp; source .venv-serve/<span class="b">bin</span>/activate
+pip install vllm                           <span class="c"># or: pip install &quot;sglang[all]&quot;</span>
+<span class="c"># Start with auth and limits (see the security note); keep it off the public internet:</span>
+export VLLM_API_KEY=<span class="s">&quot;$(openssl rand -hex 24)&quot;</span>   <span class="c"># generate on the GPU box; never commit it</span>
+vllm serve &lt;org/model on Hugging Face&gt; --revision &lt;commit sha&gt; \
+  --api-key <span class="s">&quot;$VLLM_API_KEY&quot;</span> --<span class="b">max</span>-model-<span class="b">len</span> <span class="n">4096</span> --<span class="b">max</span>-num-seqs <span class="n">32</span>
+<span class="c"># SGLang alternative: python -m sglang.launch_server --model-path &lt;org/model&gt; --api-key &quot;$SGLANG_API_KEY&quot;</span>
+
+<span class="c"># Reach the GPU server from your laptop through an SSH tunnel instead of opening a port:</span>
+ssh -N -L <span class="n">8000</span>:<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">8000</span> &lt;user&gt;@&lt;gpu-host&gt;
+curl -s http://<span class="n">127.0</span><span class="n">.0</span><span class="n">.1</span>:<span class="n">8000</span>/v1/models -H <span class="s">&quot;Authorization: Bearer $VLLM_API_KEY&quot;</span></code></pre><p>Keep the API key in an environment variable on the GPU box, never in git. Flags such as <code>--max-model-len</code> and <code>--max-num-seqs</code> exist in current vLLM; check names against your installed version with <code>vllm serve --help</code>.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Set up and start the Week 7 serving lab so Saturday begins with the first benchmark run. Do not run the full benchmark today. Budget about 60 minutes: ~10 revisiting metrics, ~35 setup, ~15 done criteria and TODO.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Re-read the Week 7 lab and this week&#x27;s concepts in bastion/notes/week-07.md</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Pick one small instruct model available for both Ollama and vLLM/SGLang; record the Ollama tag and quantisation, and the HF model id with a pinned revision</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Install Ollama locally, pull the model, and confirm it answers on http://127.0.0.1:11434/v1/models and stays bound to localhost</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Create a separate virtual environment and install GuideLLM; record its version</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Choose the GPU engine (vLLM or SGLang) and a rented GPU (24 GB class is enough for a small model); note the hourly price, set a spend cap or billing alert, and add a teardown reminder</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Plan GPU access over SSH with a tunnel; prepare an API key stored only in an environment variable</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Lock the benchmark design: prompt/output tokens, concurrency 1/8/32, duration per level, warm-up</label></li><li><input type="checkbox" id="t7" aria-label="task 8"><label for="t7">Run serving_lab_prep.py, check the budget estimate, and review serving-lab/guidellm_plan.sh</label></li><li><input type="checkbox" id="t8" aria-label="task 9"><label for="t8">Optionally run summarize_guidellm.py on a short smoke-test report to confirm it parses</label></li><li><input type="checkbox" id="t9" aria-label="task 10"><label for="t9">Finish serving-lab/TODO-saturday.md with the done criteria, top risk and time-box; commit the skeleton</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p><strong>Week 7 security lens:</strong> <em>Model servers often ship with no auth. Bind Ollama to localhost; put vLLM behind auth; set max model length and max concurrent sequences.</em></p>
+<p>For this lab:</p>
+<ul><li><strong>Ollama</strong> binds to <code>127.0.0.1:11434</code> by default. Keep it there; do not set <code>OLLAMA_HOST=0.0.0.0</code> for the lab.</li><li><strong>vLLM</strong> has no authentication unless you configure it. Start it with <code>--api-key</code> (or <code>VLLM_API_KEY</code>). Note that vLLM&#x27;s docs warn the key only protects endpoints under <code>/v1</code>, <code>/v2</code>, <code>/inference</code> and <code>/cohere</code>; other routes such as <code>/invocations</code> and <code>/metrics</code> stay open. So also keep the port off the public internet: bind to localhost on the GPU box and reach it through an <strong>SSH tunnel</strong>, or put it behind an authenticating proxy or firewall rule.</li><li><strong>Limits:</strong> set <code>--max-model-len</code> and <code>--max-num-seqs</code> (or SGLang equivalents) so one huge request or a flood of requests cannot exhaust GPU memory.</li><li><strong>Secrets:</strong> keep API keys and rental-provider tokens in environment variables, never in the repo or in committed command output.</li></ul></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-01): <strong>Consensus basics; idempotency, retries and backoff</strong>. Exercise: Add idempotency keys to Bastion triage write paths (design note); list which calls are safe to retry.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM docs</a> — Installation, <code>vllm serve</code>, OpenAI-compatible server and engine flags</li><li><a href="https://github.com/vllm-project/guidellm" target="_blank" rel="noopener">GuideLLM</a> — Benchmark tool named in the lab; profiles, constraints and outputs</li><li><a href="https://github.com/vllm-project/guidellm/blob/main/docs/en/guides/metrics.md" target="_blank" rel="noopener">GuideLLM metrics guide</a> — Definitions of TTFT, TPOT, ITL and tokens per second</li><li><a href="https://docs.ollama.com/api/openai-compatibility" target="_blank" rel="noopener">Ollama OpenAI compatibility</a> — Ollama&#x27;s /v1 endpoints used by GuideLLM</li><li><a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">Ollama FAQ</a> — Default bind address 127.0.0.1 and OLLAMA_HOST; parallel requests</li><li><a href="https://docs.vllm.ai/en/latest/usage/security/" target="_blank" rel="noopener">vLLM security guide</a> — What --api-key does and does not protect</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What will &#x27;done&#x27; look like for this week&#x27;s lab?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>The same model served by Ollama locally and by vLLM (or SGLang) on a rented GPU, GuideLLM results for both at concurrency 1, 8 and 32, charts of TTFT, TPOT and tokens/sec vs concurrency, the environment recorded in the repo, and a G11-based engine choice for Bastion. Today is done when the environment runs (deps installed, keys and budgets configured) and the skeleton is committed with a TODO list for Saturday.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk (cost, security, time) is most likely to derail it?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Usually time: installing vLLM or SGLang, downloading models and fixing driver or CUDA mismatches can eat the session. Cost is next: a rented GPU keeps billing while idle. Security risk comes from exposing an unauthenticated model server. Mitigate with a small model, separate virtual environments, a spend cap, a teardown reminder, and localhost binding plus an SSH tunnel or auth.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why keep prompt and output lengths fixed across engines and concurrency levels?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>TTFT depends on prompt length (prefill) and TPOT and throughput depend on output length. If lengths vary, you cannot tell whether a difference came from the engine or the workload.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How do TTFT and TPOT relate to prefill and decode?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>TTFT covers queue wait plus prefill and ends at the first token. TPOT is the average time per output token during decode, which is memory-bandwidth-bound and slows as more sequences share the GPU.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why might &#x27;the same model&#x27; still differ between Ollama and vLLM?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Ollama serves GGUF quantised files, while vLLM usually serves Hugging Face weights (often BF16/FP16). Different precision changes speed, memory and sometimes quality, so record the quantisation for each side.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is --api-key alone not enough to secure a vLLM server?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>It only protects endpoints under certain path prefixes (/v1, /v2, /inference, /cohere). Other endpoints on the same server, such as /invocations and /metrics, remain unauthenticated, so also restrict network access with localhost binding, an SSH tunnel, a firewall or an authenticating proxy.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 47 is a short review: active recall of this week&#x27;s inference concepts (prefill vs decode, TTFT/TPOT/throughput, KV cache and PagedAttention, continuous batching, prefix caching, OpenAI-compatible servers, Ollama/llama.cpp vs vLLM/SGLang), plus the security lens on model servers with no auth.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 46 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
