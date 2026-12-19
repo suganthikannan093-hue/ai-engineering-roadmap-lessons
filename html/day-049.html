@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 49: Ship week 7: finish lab, security lens, tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="49">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 49 / 203</span><span class="pill">Sunday 2026-12-06</span><span class="pill">Week 7 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship week 7: finish lab, security lens, tracker</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Inference fundamentals and serving engines · Guides G11, G12</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:24.14%"></span></div>
+<div class="barlabel"><span>Roadmap progress 24.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Today is a <strong>ship day</strong> for Week 7 (inference fundamentals and serving engines), about 150 minutes. No new theory: you finish the Day 48 serving lab (Ollama on your laptop vs vLLM or SGLang on a rented GPU, benchmarked with GuideLLM at concurrency 1, 8 and 32), check it against the done criteria, apply the <strong>security lens</strong> (model servers often ship with no auth), record the <strong>G11/G12 engine choice</strong>, and fill in your tracker row and brag doc. Shipped means a reviewer can rerun your lab from <code>RESULTS.md</code> and see how the servers were locked down.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Finish and verify the Week 7 serving lab artefact</li><li>Apply the security lens: localhost binding, auth, tunnel, and request limits</li><li>Update docs/PROGRESS.md and your brag doc</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. Ship checklist (about 150 minutes)</h3><p>Verify first, write second, record last. Do not write the engine choice from memory before the measurements are checked.</p>
+<ul><li><strong>0:00-0:40</strong> Finish loose ends from Day 48: any missing concurrency level, chart, or test.</li><li><strong>0:40-1:10</strong> Verify acceptance: the lab runs end to end, tests pass, measurements and environment are recorded.</li><li><strong>1:10-1:40</strong> Apply the security lens and save the evidence.</li><li><strong>1:40-2:05</strong> Write the G11/G12 engine choice as a short decision note.</li><li><strong>2:05-2:30</strong> Update <code>docs/PROGRESS.md</code> and your brag doc, commit, push, and confirm the GPU is destroyed.</li></ul><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Ship flow for Week 7." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Finish</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">loose ends</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Verify</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">done criteria</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Secure</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">lens evidence</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Decide</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">G11/G12 note</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Track</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">commit, tear down</text></g></svg><div class="counter">Ship flow for Week 7.</div></div></article><article class="concept wide"><h3>2. Acceptance audit for the serving lab</h3><p>The plan&#x27;s done criteria are: <em>week&#x27;s lab artefact committed</em>, <em>security lens item written down</em>, and <em>tracker row filled (hours, outcome, guides)</em>. Day 48 added the lab&#x27;s own checks. Walk each row and link evidence. If something is missing, write a <strong>dated gap</strong> with the next step instead of ticking it.</p><div class="tablewrap"><table><thead><tr><th>Check</th><th>Evidence</th><th>If missing</th></tr></thead><tbody><tr><td>Both servers benchmarked</td><td><code>results/ollama.json</code> and <code>results/vllm.json</code> (or <code>results/sglang.json</code>), each with concurrency 1, 8 and 32</td><td>Rerun the missing level with <code>guidellm_plan.sh</code>; note it if the GPU time budget ran out</td></tr><tr><td>Summary table and charts</td><td><code>results/serving_table.md</code> and <code>results/serving_charts.png</code> with TTFT, TPOT and output tokens/sec</td><td>Run <code>summarize_guidellm.py</code> and <code>chart_serving.py</code></td></tr><tr><td>Tests pass</td><td><code>python3 -m unittest -v test_serving_lab.py</code> is green</td><td>Fix the missing level or the parser, then rerun</td></tr><tr><td>Reproducible setup</td><td><code>results/environment.md</code>: model ids, quantisation, versions, GPU, flags such as max model length and max concurrent sequences</td><td>Run <code>record_environment.py</code> and fill any blank</td></tr><tr><td>Interpretation</td><td><code>RESULTS.md</code>: table, charts, what the curve shapes mean, caveats, engine choice</td><td>Write it from the table; name the caveats</td></tr><tr><td>Tear-down</td><td>GPU instance destroyed, billing stopped, key files deleted</td><td>Do it now and check the provider&#x27;s billing page</td></tr></tbody></table></div></article><article class="concept wide"><h3>3. Make the comparison fair before you quote it</h3><p>A ship day is when you check that the numbers mean what <code>RESULTS.md</code> says.</p>
+<ul><li><strong>Different setups by design.</strong> The laptop and the rented GPU differ in hardware, and GGUF weights can differ in precision from the HF weights. Say so next to the table; the lab compares <em>setups you would actually use</em>, not engines on identical hardware.</li><li><strong>Prefix cache.</strong> Repeated synthetic prompts can be partly served from cache, which lowers TTFT on a rerun. Check the <code>prefix_cache_hit</code> column, and restart the server between comparable runs if needed.</li><li><strong>Tail latency.</strong> A p95 far above p50 means some requests waited much longer than typical. Few successful requests at a level make p95 unreliable, so look at the error counts.</li><li><strong>Warm-up and tunnel.</strong> Cold starts and SSH tunnel latency inflate the first requests, especially at concurrency 1.</li></ul><div class="tablewrap"><table><thead><tr><th>Observation</th><th>Likely explanation</th><th>Check</th></tr></thead><tbody><tr><td>TTFT jumps at concurrency 8 on Ollama</td><td>Requests queue behind limited parallel slots</td><td><code>OLLAMA_NUM_PARALLEL</code>, <code>ollama ps</code></td></tr><tr><td>Throughput flat across all levels</td><td>Server saturated or parallelism limited</td><td>Errors, server logs, <code>nvidia-smi</code></td></tr><tr><td>TTFT unusually low on a rerun</td><td>Prefix cache hits from the earlier run</td><td><code>prefix_cache_hit</code> column; restart server</td></tr><tr><td>Errors at concurrency 32</td><td>Limits, timeouts or memory pressure</td><td>Error column, <code>--max-num-seqs</code>, logs</td></tr></tbody></table></div></article><article class="concept wide"><h3>4. Security lens: model servers often ship with no auth</h3><p><strong>Week 7 security lens:</strong> <em>Model servers often ship with no auth. Bind Ollama to localhost; put vLLM behind auth; set max model length and max concurrent sequences.</em></p>
+<p>Write this down as a short note with evidence from your lab:</p>
+<ul><li><strong>Ollama:</strong> listening on <code>127.0.0.1:11434</code> only; <code>OLLAMA_HOST=0.0.0.0</code> never set.</li><li><strong>vLLM / SGLang:</strong> started with <code>--host 127.0.0.1</code> and <code>--api-key</code>. The vLLM key protects routes under <code>/v1</code>, <code>/v2</code>, <code>/inference</code> and <code>/cohere</code>, but not routes such as <code>/metrics</code>, so the port must not be open to the internet. Reach it through the SSH tunnel.</li><li><strong>Verify, don&#x27;t assume:</strong> <code>check_listeners.py</code> on both machines shows every model-server port is localhost only. Save the output.</li><li><strong>Limits:</strong> max model length and max concurrent sequences set, so one long or large request cannot exhaust GPU memory. A benchmark at concurrency 32 is itself a load test.</li><li><strong>Secrets:</strong> the GuideLLM key came from <code>api_key_file</code>; key files stayed outside the repo with mode 600; no rental-provider tokens or raw logs with headers were committed.</li><li><strong>Prefix cache across tenants:</strong> if a server is later shared, isolate prefix caches, because timing differences between hits and misses can leak information (G12: every cache key includes tenant ID and model version).</li></ul><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Defence in depth for a model server." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bind</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">127.0.0.1</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Auth</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">--api-key</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Tunnel</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">SSH, no public port</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Limits</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">max length, max seqs</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Verify</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">check_listeners.py</text></g></svg><div class="counter">Defence in depth for a model server.</div></div></article><article class="concept wide"><h3>5. Engine choice with G11 and G12</h3><p>The milestone names no ADR this week, so record the decision as a short note in <code>RESULTS.md</code> (or a half-page ADR if you keep a decision log).</p>
+<p><strong>G11 (engines).</strong> Ollama / llama.cpp suit laptops, edge, development and small internal tools; they are not built for high-concurrency serving. vLLM is the default general-purpose GPU serving engine. SGLang is strong when prompts share prefixes, for agents and structured generation, and should be benchmarked against vLLM.</p>
+<p>Write the choice as one sentence with evidence: <em>workload</em> (batch judging of many items vs a laptop demo), <em>constraint</em> (a latency budget such as p95 TTFT, and cost), <em>measurement</em> (throughput and tail latency at the concurrency the judge will use), <em>decision</em>.</p>
+<p><strong>G12 (caching).</strong> Bastion&#x27;s judge sends the same long rubric with every item. Putting the rubric first lets vLLM automatic prefix caching or SGLang RadixAttention reuse it and lower TTFT. Mention the measured prefix cache hit rate if it affected your numbers.</p><div class="tablewrap"><table><thead><tr><th>Workload</th><th>Likely choice</th><th>Why</th></tr></thead><tbody><tr><td>Batch judge scoring many items at once</td><td>vLLM or SGLang on a GPU</td><td>Continuous batching keeps throughput rising further as concurrency grows</td></tr><tr><td>Judge with one long shared rubric</td><td>SGLang or vLLM with prefix caching</td><td>Shared prefix reused from the KV cache (G12)</td></tr><tr><td>Developer running one evaluation locally</td><td>Ollama</td><td>Zero-ops setup on a laptop; low concurrency is fine</td></tr><tr><td>Demo on a machine with no GPU</td><td>Ollama / llama.cpp</td><td>Runs on CPU or Apple Silicon with GGUF</td></tr></tbody></table></div></article><article class="concept wide"><h3>6. What a reviewer would challenge first</h3><ul><li>Were the two engines compared on different hardware or precision, and does <code>RESULTS.md</code> say so?</li><li>Were prefix cache hits ruled out as the reason for a low TTFT?</li><li>Are there enough successful requests at each level for p95 to mean anything?</li><li>Is there evidence, not just a claim, that the servers were bound to localhost and behind auth?</li><li>Was the rented GPU destroyed?</li></ul>
+<p><strong>One-sentence outcome (example):</strong> <em>I served the same small model with Ollama and a GPU engine, measured how TTFT, TPOT and throughput change with concurrency, and chose an engine for the judge from those measurements.</em></p></article><article class="concept"><h3>7. Tracker and brag doc</h3><p>Fill one row for Week 7 in <code>docs/PROGRESS.md</code>: hours spent, outcome, guides touched (G11, G12). In the brag doc add a line with a <em>measurable</em> result from your own run, for example how throughput or p95 TTFT changed between concurrency 1 and 32 for each engine. Use only your measured numbers, and keep confidential or employer-specific details out.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G11. Model serving and inference optimisation</h3><p>Engines from G11. The lab compared the last row (Ollama / llama.cpp) with vLLM or SGLang. Choose by workload: a batch judge cares about throughput within a latency budget; a laptop demo cares about zero-ops setup.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p><h3>G12. Caching</h3><p>Caching options from G12. The relevant row is &#x27;Self-hosted KV / prefix cache&#x27;. Check prefix cache hits before crediting an engine with a faster TTFT, and keep cache keys scoped per tenant and model version.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Exact response cache</td><td>Key = hash(model, params, full prompt), value = response</td><td>Simple, safe, deterministic</td><td>Low hit rate for free text</td><td>Repeated identical calls (classification, triage of duplicates, evals)</td></tr><tr><td>Semantic cache</td><td>Embed the query; return a cached answer if a similar query is within a threshold</td><td>Higher hit rate for FAQs</td><td>Wrong answers for &quot;similar but different&quot; queries; cross-tenant leakage risk</td><td>FAQ-style, low-risk, single-tenant or tenant-scoped keys only</td></tr><tr><td>Provider prompt caching</td><td>Provider caches the processed prefix of long prompts; cached input tokens billed at a discount</td><td>Big cost and latency savings with no app logic</td><td>Requires stable prefixes; TTLs; provider-specific</td><td>Long stable system prompts, tool specs, documents</td></tr><tr><td>Self-hosted KV / prefix cache</td><td>Engine reuses attention KV state for shared prefixes (vLLM APC, SGLang RadixAttention; LMCache for offload/sharing)</td><td>Throughput and TTFT gains</td><td>Memory pressure; routing must be cache-aware</td><td>Self-hosted serving with shared prefixes</td></tr><tr><td>Embedding / retrieval cache</td><td>Cache embeddings of documents and frequent queries</td><td>Saves embedding cost</td><td>Invalidate on model change</td><td>High-volume RAG</td></tr></tbody></table></div><div class="rule"><strong>Rule:</strong> put stable content first (system prompt, tools, documents) and variable content last to maximise prefix-cache hits. Every cache key must include tenant ID and model version.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g12-caching">G12 Caching</a>.</p></section>
+<section><h2><span class="ico">🐍</span>ship_check_week7.py: a read-only pre-ship check</h2><p>Standard library only. Run it from inside serving-lab/. It lists the expected lab files, flags concurrency levels missing from the GuideLLM outputs, and scans committed files for API keys, tokens and private keys. It changes nothing. It was run on an example serving-lab/ folder built from Day 48&#x27;s example GuideLLM outputs, which are not measurements.</p><pre class="code"><code><span class="c">#!/usr/bin/env python3</span>
+<span class="s">&quot;&quot;&quot;ship_check_week7.py - read-only pre-ship check for the Week 7 serving lab.
+Run from inside serving-lab/:  python3 ship_check_week7.py
+&quot;&quot;&quot;</span>
+<span class="k">import</span> json
+<span class="k">import</span> pathlib
+<span class="k">import</span> re
+<span class="k">import</span> sys
+
+ROOT = pathlib.Path(<span class="s">&quot;.&quot;</span>)
+LEVELS = {<span class="n">1</span>, <span class="n">8</span>, <span class="n">32</span>}
+EXPECTED = [
+    <span class="s">&quot;TODO-saturday.md&quot;</span>,
+    <span class="s">&quot;guidellm_plan.sh&quot;</span>,
+    <span class="s">&quot;results/ollama.json&quot;</span>,
+    <span class="s">&quot;results/serving_table.md&quot;</span>,
+    <span class="s">&quot;results/serving_charts.png&quot;</span>,
+    <span class="s">&quot;results/environment.md&quot;</span>,
+    <span class="s">&quot;RESULTS.md&quot;</span>,
+]
+GPU_RESULTS = [<span class="s">&quot;results/vllm.json&quot;</span>, <span class="s">&quot;results/sglang.json&quot;</span>]
+SECRET_PATTERNS = [
+    (<span class="s">&quot;OpenAI-style key&quot;</span>, re.<span class="b">compile</span>(<span class="s">r&quot;\bsk-[A-Za-z0-9_-]{16,}&quot;</span>)),
+    (<span class="s">&quot;GitHub token&quot;</span>, re.<span class="b">compile</span>(<span class="s">r&quot;\bgh[pousr]_[A-Za-z0-9]{20,}&quot;</span>)),
+    (<span class="s">&quot;cloud access key id&quot;</span>, re.<span class="b">compile</span>(<span class="s">r&quot;\bAKIA[0-9A-Z]{16}\b&quot;</span>)),
+    (<span class="s">&quot;private key block&quot;</span>, re.<span class="b">compile</span>(<span class="s">r&quot;-----BEGIN [A-Z ]*PRIVATE KEY-----&quot;</span>)),
+    (<span class="s">&quot;auth header value&quot;</span>, re.<span class="b">compile</span>(<span class="s">r&quot;(?i)authorization\s*[:=]\s*[\&quot;&#x27;]?bearer\s+[A-Za-z0-9._-]{8,}&quot;</span>)),
+]
+TEXT_SUFFIXES = {<span class="s">&quot;.md&quot;</span>, <span class="s">&quot;.txt&quot;</span>, <span class="s">&quot;.json&quot;</span>, <span class="s">&quot;.csv&quot;</span>, <span class="s">&quot;.sh&quot;</span>, <span class="s">&quot;.py&quot;</span>, <span class="s">&quot;.toml&quot;</span>, <span class="s">&quot;.yaml&quot;</span>, <span class="s">&quot;.yml&quot;</span>, <span class="s">&quot;.env&quot;</span>, <span class="s">&quot;.log&quot;</span>}
+
+
+<span class="k">def</span> <span class="f">concurrency_levels</span>(path):
+    <span class="s">&quot;&quot;&quot;Read the concurrency of each benchmark from a GuideLLM JSON file.
+
+    GuideLLM stores it in benchmarks[i][&quot;config&quot;][&quot;strategy&quot;] as &quot;streams&quot;
+    (and &quot;max_concurrency&quot;). Other layouts fall back to any numeric field
+    whose name contains &quot;concurren&quot;.
+    &quot;&quot;&quot;</span>
+    data = json.loads(path.read_text())
+    found = <span class="b">set</span>()
+    benchmarks = data.get(<span class="s">&quot;benchmarks&quot;</span>, []) <span class="k">if</span> <span class="b">isinstance</span>(data, <span class="b">dict</span>) <span class="k">else</span> []
+    <span class="k">for</span> bench <span class="k">in</span> benchmarks:
+        strategy = bench.get(<span class="s">&quot;config&quot;</span>, {}).get(<span class="s">&quot;strategy&quot;</span>, {}) <span class="k">if</span> <span class="b">isinstance</span>(bench, <span class="b">dict</span>) <span class="k">else</span> {}
+        <span class="k">for</span> key <span class="k">in</span> (<span class="s">&quot;streams&quot;</span>, <span class="s">&quot;max_concurrency&quot;</span>):
+            value = strategy.get(key)
+            <span class="k">if</span> <span class="b">isinstance</span>(value, (<span class="b">int</span>, <span class="b">float</span>)):
+                found.add(<span class="b">int</span>(value))
+                <span class="k">break</span>
+    <span class="k">if</span> found:
+        <span class="k">return</span> found
+
+    <span class="k">def</span> <span class="f">walk</span>(node, key=<span class="k">None</span>):
+        <span class="k">if</span> <span class="b">isinstance</span>(node, <span class="b">dict</span>):
+            <span class="k">for</span> k, v <span class="k">in</span> node.items():
+                walk(v, k)
+        <span class="k">elif</span> <span class="b">isinstance</span>(node, <span class="b">list</span>):
+            <span class="k">for</span> v <span class="k">in</span> node:
+                walk(v, key)
+        <span class="k">elif</span> key <span class="k">and</span> <span class="s">&quot;concurren&quot;</span> <span class="k">in</span> key.lower() <span class="k">and</span> <span class="b">isinstance</span>(node, (<span class="b">int</span>, <span class="b">float</span>)):
+            found.add(<span class="b">int</span>(node))
+
+    walk(data)
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="f">main</span>():
+    problems = <span class="n">0</span>
+    <span class="b">print</span>(<span class="s">&quot;== Expected files ==&quot;</span>)
+    <span class="k">for</span> rel <span class="k">in</span> EXPECTED:
+        ok = (ROOT / rel).exists()
+        problems += <span class="k">not</span> ok
+        <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  [</span>{<span class="s">&#x27;ok&#x27;</span> <span class="k">if</span> ok <span class="k">else</span> <span class="s">&#x27;MISSING&#x27;</span>}<span class="s">] </span>{rel}<span class="s">&quot;</span>)
+    gpu = [rel <span class="k">for</span> rel <span class="k">in</span> GPU_RESULTS <span class="k">if</span> (ROOT / rel).exists()]
+    problems += <span class="k">not</span> gpu
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  [</span>{<span class="s">&#x27;ok&#x27;</span> <span class="k">if</span> gpu <span class="k">else</span> <span class="s">&#x27;MISSING&#x27;</span>}<span class="s">] GPU engine results (</span>{<span class="s">&#x27; or &#x27;</span>.join(GPU_RESULTS)}<span class="s">)</span><span class="s">&quot;</span>)
+
+    <span class="b">print</span>(<span class="s">&quot;== Concurrency levels 1/8/32 ==&quot;</span>)
+    <span class="k">for</span> rel <span class="k">in</span> [<span class="s">&quot;results/ollama.json&quot;</span>] + gpu:
+        path = ROOT / rel
+        <span class="k">if</span> <span class="k">not</span> path.exists():
+            <span class="k">continue</span>
+        <span class="k">try</span>:
+            levels = concurrency_levels(path)
+        <span class="k">except</span> (json.JSONDecodeError, <span class="b">UnicodeDecodeError</span>) <span class="k">as</span> exc:
+            problems += <span class="n">1</span>
+            <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  [BAD JSON] </span>{rel}<span class="s">: </span>{exc}<span class="s">&quot;</span>)
+            <span class="k">continue</span>
+        missing = <span class="b">sorted</span>(LEVELS - levels)
+        problems += <span class="b">bool</span>(missing)
+        shown = <span class="s">&quot;, &quot;</span>.join(<span class="b">map</span>(<span class="b">str</span>, <span class="b">sorted</span>(levels))) <span class="k">or</span> <span class="s">&quot;none found&quot;</span>
+        <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  [</span>{<span class="s">&#x27;ok&#x27;</span> <span class="k">if</span> <span class="k">not</span> missing <span class="k">else</span> <span class="s">&#x27;CHECK&#x27;</span>}<span class="s">] </span>{rel}<span class="s">: levels </span>{shown}<span class="s">&quot;</span>
+              + (<span class="s">f&quot;</span><span class="s">; missing </span>{missing}<span class="s">&quot;</span> <span class="k">if</span> missing <span class="k">else</span> <span class="s">&quot;&quot;</span>))
+
+    <span class="b">print</span>(<span class="s">&quot;== Secret scan (text files) ==&quot;</span>)
+    hits = <span class="n">0</span>
+    <span class="k">for</span> path <span class="k">in</span> <span class="b">sorted</span>(ROOT.rglob(<span class="s">&quot;*&quot;</span>)):
+        <span class="k">if</span> <span class="k">not</span> path.is_file() <span class="k">or</span> path.suffix.lower() <span class="k">not</span> <span class="k">in</span> TEXT_SUFFIXES:
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="b">any</span>(part.startswith(<span class="s">&quot;.venv&quot;</span>) <span class="k">or</span> part == <span class="s">&quot;.git&quot;</span> <span class="k">for</span> part <span class="k">in</span> path.parts):
+            <span class="k">continue</span>
+        text = path.read_text(errors=<span class="s">&quot;ignore&quot;</span>)
+        <span class="k">for</span> label, pattern <span class="k">in</span> SECRET_PATTERNS:
+            <span class="k">if</span> pattern.search(text):
+                hits += <span class="n">1</span>
+                <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  [FOUND] </span>{label}<span class="s"> in </span>{path}<span class="s">&quot;</span>)
+    problems += hits
+    <span class="k">if</span> <span class="k">not</span> hits:
+        <span class="b">print</span>(<span class="s">&quot;  [ok] no key, token or private-key patterns found&quot;</span>)
+
+    <span class="b">print</span>(<span class="s">&quot;== Result ==&quot;</span>)
+    <span class="k">if</span> problems:
+        <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">  </span>{problems}<span class="s"> item(s) to fix or explain before shipping</span><span class="s">&quot;</span>)
+        <span class="k">return</span> <span class="n">1</span>
+    <span class="b">print</span>(<span class="s">&quot;  all checks passed; still confirm the GPU is destroyed and billing stopped&quot;</span>)
+    <span class="k">return</span> <span class="n">0</span>
+
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    sys.<span class="b">exit</span>(main())</code></pre><p>The level check reads each benchmark&#x27;s config.strategy.streams from the GuideLLM JSON, the same field Day 48&#x27;s charts call concurrency, and falls back to other layouts. If no level can be read it prints &#x27;none found&#x27;, which is a prompt to check by hand, not a failure of the lab. A non-zero exit means something needs fixing or a dated gap note. The secret scan is a safety net, not a guarantee: also check that key files live outside the repo.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish the lab, check acceptance criteria, write the security lens note and the engine-choice decision, then update docs/PROGRESS.md. Budget about 150 minutes.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Loose ends from Day 48 finished (missing levels, charts or tests)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1"><code>ship_check_week7.py</code> run and every MISSING or FOUND item fixed or noted as a dated gap</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Week&#x27;s lab artefact committed: code, <code>results/</code>, <code>RESULTS.md</code>, tests</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3"><code>RESULTS.md</code> states the hardware and precision caveats and the prefix cache check</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Security lens item written down with evidence: localhost binding, <code>--api-key</code>, SSH tunnel, max model length, max concurrent sequences, <code>check_listeners.py</code> output</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">G11/G12 engine choice for Bastion&#x27;s judge written as one sentence with evidence</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Tracker row filled in <code>docs/PROGRESS.md</code> (hours, outcome, guides)</label></li><li><input type="checkbox" id="t7" aria-label="task 8"><label for="t7">Brag doc entry added with a measured result</label></li><li><input type="checkbox" id="t8" aria-label="task 9"><label for="t8">GPU instance destroyed, billing stopped, tunnel closed, local key files deleted</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Model servers often ship with no auth. Bind Ollama to localhost; put vLLM behind auth and reach it over an SSH tunnel; set max model length and max concurrent sequences. Verify with <code>check_listeners.py</code> rather than assuming.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-01): <strong>Consensus basics; idempotency, retries and backoff</strong>. Exercise: Add idempotency keys to Bastion triage write paths (design note); list which calls are safe to retry.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM docs</a> — Server flags: host, API key, max model length, max concurrent sequences</li><li><a href="https://docs.vllm.ai/en/latest/usage/security/" target="_blank" rel="noopener">vLLM security guide</a> — What --api-key protects and what it does not</li><li><a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html" target="_blank" rel="noopener">vLLM automatic prefix caching</a> — G12 self-hosted prefix cache</li><li><a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">Kwon et al., PagedAttention</a> — KV cache memory management behind vLLM&#x27;s concurrency</li><li><a href="https://bentoml.com/llm/" target="_blank" rel="noopener">BentoML LLM Inference Handbook</a> — Inference metrics, batching and engine comparisons</li><li><a href="https://github.com/ollama/ollama" target="_blank" rel="noopener">Ollama</a> — Local model server</li><li><a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">Ollama FAQ</a> — Default bind address and OLLAMA_NUM_PARALLEL</li><li><a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">SGLang</a> — Alternative GPU engine with RadixAttention</li><li><a href="https://github.com/vllm-project/guidellm" target="_blank" rel="noopener">GuideLLM</a> — Benchmark outputs you are verifying today</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the one-sentence outcome of this week?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Example: I served the same small model with Ollama and a GPU engine, measured how TTFT, TPOT and throughput change with concurrency, and chose an engine for the judge from those measurements.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would a reviewer challenge first?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Whether the comparison accounts for different hardware and precision, whether prefix cache hits explain a low TTFT, and whether there is evidence the servers were localhost-only and behind auth.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is an API key on vLLM not enough on its own?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>The key protects routes such as /v1, /v2, /inference and /cohere, but not routes such as /metrics, so the port should stay on localhost and be reached over an SSH tunnel.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why set max model length and max concurrent sequences?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>They bound KV cache and memory use, so one very long request or a burst of requests cannot exhaust GPU memory.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why can a rerun show a lower TTFT than the first run?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Repeated prompts may be partly served from the prefix cache; check the prefix_cache_hit column.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which engine does G11 suggest for a laptop demo, and which for a batch judge on a GPU?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Ollama / llama.cpp for the laptop demo; vLLM (or SGLang, benchmarked against vLLM) for GPU batch serving.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 50 starts Week 8: quantisation, batching and hosted-vs-self-hosted economics (concepts I).</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 49 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
