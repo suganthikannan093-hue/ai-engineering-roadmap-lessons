@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 50: Quantisation, batching and hosted-vs-self-hosted economics: concepts I</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="50">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 50 / 203</span><span class="pill">Monday 2026-12-07</span><span class="pill">Week 8 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Quantisation, batching and hosted-vs-self-hosted economics: concepts I</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Quantisation, batching and hosted-vs-self-hosted economics · Guides G1</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:24.63%"></span></div>
+<div class="barlabel"><span>Roadmap progress 24.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Quantisation stores model weights in fewer bits: <strong>FP16/BF16</strong> use 16 bits, <strong>INT8</strong> and <strong>FP8</strong> use 8, and <strong>4-bit</strong> formats (AWQ, GPTQ, GGUF) use about 4. Fewer bits shrink memory and usually speed up <strong>decode</strong>, which is limited by memory bandwidth, but they can cost some quality. GPU memory has to hold the <strong>weights</strong>, the <strong>KV cache</strong> and runtime overhead, so a smaller model leaves room for more concurrent requests.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain FP16/BF16, INT8, FP8 and 4-bit formats (AWQ, GPTQ, GGUF)</li><li>Explain the quality vs speed vs memory trade-off</li><li>Estimate GPU memory from weights plus KV cache plus overhead</li><li>Skim decision guide G1 and note one choice relevant to Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. Number formats: FP16/BF16, INT8, FP8, 4-bit</h3><p>A weight is a number. The format decides how many bits store it, and how those bits split between <strong>range</strong> (how large a value can be) and <strong>precision</strong> (how finely nearby values are separated).</p>
+<ul><li><strong>FP16</strong>: 16 bits, 1 sign + 5 exponent + 10 mantissa. Good precision, but a narrow range, so large values can overflow.</li><li><strong>BF16</strong>: 16 bits, 1 sign + 8 exponent + 7 mantissa. The same range as FP32, with less precision. It is the usual 16-bit format for modern LLMs.</li><li><strong>INT8</strong>: 8-bit integers plus a scale. <strong>LLM.int8()</strong> keeps rare outlier channels in FP16. <strong>SmoothQuant</strong> moves activation outliers into the weights so both weights and activations can be INT8.</li><li><strong>FP8</strong>: 8-bit floats. <strong>E4M3</strong> favours precision and is common for weights and activations; <strong>E5M2</strong> favours range. Needs hardware with FP8 tensor cores (NVIDIA Hopper and newer, and some other accelerators).</li><li><strong>4-bit</strong>: about 4 bits per weight, usually with a scale per group of weights.</li><li><strong>GPTQ</strong>: post-training, layer by layer, uses a small calibration set and adjusts remaining weights to compensate for rounding error.</li><li><strong>AWQ</strong>: activation-aware. It finds the weight channels that matter most for the activations and protects them by scaling, rather than by keeping them in higher precision.</li><li><strong>GGUF</strong>: the llama.cpp file format. Its K-quants (for example <code>Q4_K_M</code>) use blocks with their own scales, and some tensors stay at more bits. It runs on CPUs, Apple Silicon and GPUs.</li></ul>
+<p><strong>Weight-only</strong> quantisation shrinks the weights and dequantises them for the multiply. <strong>Weight-and-activation</strong> quantisation (common with INT8 and FP8) also shrinks activations, which helps the compute-heavy prefill phase.</p>
+<p>Group scales and zero-points add a little storage, so a &quot;4-bit&quot; checkpoint is often closer to 4.5 bits per weight.</p>
+<p>Bastion example: the week 8 lab runs the M2 judge in BF16 and again in 4-bit, then re-runs the M2 eval to see whether the verdicts change.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 100" role="img" aria-label="Illustrative weight memory for an 8-billion-parameter model (parameters x bytes per weight; ignores scale overhead)" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">FP16 / BF16 (2 bytes)</text><rect x="170" y="9" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="23" fill="var(--muted)">16GB</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">INT8 / FP8 (1 byte)</text><rect x="170" y="39" width="155.0" height="20" rx="5" fill="var(--accent)"/><text x="331.0" y="53" fill="var(--muted)">8GB</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">4-bit (~0.5 byte)</text><rect x="170" y="69" width="77.5" height="20" rx="5" fill="var(--accent)"/><text x="253.5" y="83" fill="var(--muted)">4GB</text></svg><div class="counter">Illustrative weight memory for an 8-billion-parameter model (parameters x bytes per weight; ignores scale overhead)</div></div><div class="tablewrap"><table><thead><tr><th>Format</th><th>Bits</th><th>Typical use</th><th>Watch out for</th></tr></thead><tbody><tr><td>FP16</td><td>16</td><td>Inference baseline on older GPUs</td><td>Narrow range, overflow risk</td></tr><tr><td>BF16</td><td>16</td><td>Default 16-bit format for modern LLMs</td><td>Same memory as FP16</td></tr><tr><td>INT8</td><td>8</td><td>Weight-only, or weights + activations with SmoothQuant</td><td>Outlier activations need care</td></tr><tr><td>FP8</td><td>8</td><td>Serving on Hopper-class GPUs and newer</td><td>Needs FP8 hardware support</td></tr><tr><td>AWQ 4-bit</td><td>~4</td><td>GPU serving, protects important channels</td><td>Small quality drop; check your task</td></tr><tr><td>GPTQ 4-bit</td><td>~4</td><td>GPU serving of calibrated checkpoints</td><td>Depends on calibration data</td></tr><tr><td>GGUF Q4_K_M</td><td>~4-5</td><td>llama.cpp / Ollama on CPU, Mac, consumer GPU</td><td>Kernel and hardware differ from GPU 4-bit</td></tr></tbody></table></div></article><article class="concept wide"><h3>2. Quality vs speed vs memory</h3><p>Quantisation is a three-way trade.</p>
+<ul><li><strong>Memory</strong> falls almost in proportion to the bits per weight. An 8B model is about 16 GB in BF16 and about 4 GB at 4 bits, before scale overhead.</li><li><strong>Speed</strong> depends on the phase. <strong>Decode</strong> reads the weights from memory for every generated token, so smaller weights usually raise decode speed and tokens per second, especially at small batch sizes. <strong>Prefill</strong> is compute-bound, so weight-only 4-bit helps less there, and dequantisation can even slow it. FP8 and INT8 that also quantise activations can speed up prefill on hardware with matching tensor cores.</li><li><strong>Quality</strong> usually drops a little. 8-bit is often close to the 16-bit baseline. 4-bit is often usable but can hurt tasks that need precise reasoning, calibrated scores or strict output formats. Below 4 bits the drop is usually larger. The drop depends on the model, the method and the task, so measure it on your own eval rather than trusting a generic perplexity number.</li></ul>
+<p>A practical order: start from BF16, try FP8 or INT8 if the hardware supports it, then try 4-bit AWQ or GPTQ (or a GGUF K-quant on llama.cpp) and compare on the task eval. Keep the higher-precision model if the 4-bit eval misses your bar.</p>
+<p>Bastion example: a judge that must emit valid JSON verdicts can fail in a way perplexity hides, such as broken JSON or shifted scores. Re-running the M2 eval on both precisions is the check.</p><div class="tablewrap"><table><thead><tr><th>Choice</th><th>Memory</th><th>Decode speed</th><th>Quality risk</th><th>Choose when</th></tr></thead><tbody><tr><td>BF16 / FP16</td><td>Baseline</td><td>Baseline</td><td>Lowest</td><td>Quality bar is strict, or memory is plentiful</td></tr><tr><td>FP8</td><td>About half</td><td>Often faster; prefill can improve</td><td>Usually small</td><td>GPU has FP8 tensor cores</td></tr><tr><td>INT8</td><td>About half</td><td>Often faster decode</td><td>Usually small</td><td>You want a middle ground, including some CPU paths</td></tr><tr><td>4-bit AWQ / GPTQ</td><td>About a quarter</td><td>Often faster decode at low batch</td><td>Small to moderate; task-dependent</td><td>Memory is tight or you want more KV-cache room</td></tr><tr><td>GGUF 4-bit</td><td>About a quarter</td><td>Good on CPU / Mac / consumer GPU</td><td>Small to moderate</td><td>Local or laptop serving with llama.cpp or Ollama</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Like compressing photos: a smaller file is easier to store and send, but heavy compression can blur details you only notice when you zoom in on the task that matters.</div></article><article class="concept wide"><h3>3. GPU memory sizing</h3><p>A serving GPU has to fit three things at once:</p>
+<ul><li><strong>Weights</strong>: parameters x bytes per weight, plus quantisation scales.</li><li><strong>KV cache</strong>: grows with context length and with concurrent requests. From Day 43, bytes per token ≈ <code>2 x layers x KV heads x head dim x bytes per element</code>. The KV cache is often kept in FP16/BF16 even when weights are 4-bit, unless you also quantise the cache.</li><li><strong>Overhead</strong>: activations, CUDA context, and workspace. Engines also reserve a fraction of memory; vLLM&#x27;s <code>gpu_memory_utilization</code> defaults to leaving some headroom, and the rest is available for weights and KV cache.</li></ul>
+<p>Rough budget:</p>
+<p><code>weights + KV cache + overhead &lt;= GPU memory x usable fraction</code></p>
+<p>So the memory left for KV cache is what limits concurrency. Quantising weights frees memory that can become more concurrent sequences or longer contexts. If the weights alone do not fit, use a smaller model, a lower bit width, or split the model across GPUs (tensor parallelism).</p>
+<p>Example arithmetic, using Llama-style 8B shapes (32 layers, 8 KV heads, head dim 128) and FP16 KV: about 128 KiB of KV per token. One 2,048-token request is about 0.27 GB of KV. These are planning estimates, not measurements; check the model config.</p>
+<p>Bastion example: if the judge runs many items at once, the question is not only &quot;does the model fit?&quot; but &quot;how many concurrent judge requests fit after the weights?&quot; A 4-bit judge on the same GPU can leave room for a larger batch, which is one reason the week 8 lab compares BF16 and 4-bit.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="What has to fit on one GPU" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">GPU memory</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">e.g. 24 GB</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Weights</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">params x bytes</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">KV cache</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tokens x concurrency</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Overhead</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">activations, runtime</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Headroom</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">left unused on purpose</text></g></svg><div class="counter">What has to fit on one GPU</div></div></article><article class="concept wide"><h3>4. Decision guide G1 (skim)</h3><p>G1 is about <strong>model choice</strong>: frontier hosted APIs, open-weight models hosted by a provider, self-hosted open weights, small specialised models, reasoning vs standard models, and routing or cascades.</p>
+<p>Skim it and note one choice for Bastion. Quantisation matters most for the <strong>self-hosted open-weight</strong> row: 4-bit or FP8 can make a judge fit on a smaller GPU and leave KV-cache room, but only if the M2 eval still passes. If quality drops or volume is low, a hosted API can still be the cheaper and simpler choice. Day 52 covers the cost comparison; today just record which G1 option your judge is on and whether quantisation would change that choice.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G1. Model choice</h3><p>Model-choice options from G1. For today, note whether Bastion&#x27;s judge is a hosted API or self-hosted open weights, and whether a quantised self-hosted model would change that choice.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Frontier proprietary API</td><td>Largest hosted models (OpenAI, Anthropic, Google, etc.) over an API</td><td>Best quality and tool use; no ops; fast to start</td><td>Per-token cost; data leaves your boundary; vendor changes and deprecations; rate limits</td><td>Quality matters most, traffic is spiky or small, or you are prototyping</td></tr><tr><td>Open-weight model, hosted by a provider</td><td>Llama, Qwen, Mistral, DeepSeek, Gemma etc. via a hosted inference provider</td><td>Cheaper than frontier; can switch providers; same weights self-hostable later</td><td>Quality gap on hard tasks; provider variance in quantisation and limits</td><td>Good-enough quality at lower cost; you want an exit path to self-hosting</td></tr><tr><td>Open-weight model, self-hosted</td><td>You run the weights (vLLM/SGLang) on your GPUs</td><td>Data stays inside; fine-tunable; predictable cost at high utilisation; can run attacker models providers refuse</td><td>GPU ops burden; idle GPUs burn money; you own safety and updates</td><td>Steady high volume, data residency, custom fine-tunes, red-team attacker/judge models</td></tr><tr><td>Small or specialised model</td><td>0.5-8B models, classifiers, fine-tuned task models</td><td>Very low latency and cost; runs on CPU/edge or one small GPU</td><td>Narrow; brittle outside its task</td><td>High-volume narrow tasks: classification, extraction, routing, guard models, judges</td></tr><tr><td>Reasoning models</td><td>Models that spend extra &quot;thinking&quot; tokens before answering (configurable effort)</td><td>Much better at multi-step maths, code, planning, hard analysis</td><td>Slower, more expensive, sometimes over-think simple tasks</td><td>Hard reasoning, complex agents&#x27; planning steps, offline analysis; not for simple extraction or chat</td></tr><tr><td>Non-reasoning (standard) models</td><td>Answer directly, single pass</td><td>Fast, cheap, predictable latency</td><td>Weaker on multi-step problems</td><td>Most production calls: extraction, classification, summarisation, RAG answers</td></tr><tr><td>Routing / cascades</td><td>A router picks a model per request, or a cheap model answers first and escalates on low confidence</td><td>Large cost savings at similar quality</td><td>Router errors; more moving parts and evals</td><td>High volume with mixed difficulty; once you have evals to measure quality per route</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> start with a frontier model to set the quality ceiling, build evals, then move each step to the cheapest model that passes. Keep a provider abstraction (gateway) so swapping is a config change.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g1-model-choice">G1 Model choice</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Estimate weights and KV cache memory (Python)</h2><p>Planning estimate for a Llama-style 8B model. Architecture numbers are examples; read them from the model config before relying on the result. KV is assumed to stay in FP16.</p><pre class="code"><code>params_b = <span class="n">8</span>
+<span class="k">for</span> name, bytes_per_weight <span class="k">in</span> [(<span class="s">&quot;BF16&quot;</span>, <span class="n">2</span>), (<span class="s">&quot;FP8/INT8&quot;</span>, <span class="n">1</span>), (<span class="s">&quot;4-bit&quot;</span>, <span class="n">0.5</span>)]:
+    <span class="b">print</span>(<span class="s">f&quot;</span>{name}<span class="s"> weights: </span>{params_b * bytes_per_weight:<span class="s">.1f</span>}<span class="s"> GB</span><span class="s">&quot;</span>)
+
+layers, kv_heads, head_dim, kv_bytes = <span class="n">32</span>, <span class="n">8</span>, <span class="n">128</span>, <span class="n">2</span>
+kv_per_token = <span class="n">2</span> * layers * kv_heads * head_dim * kv_bytes
+<span class="b">print</span>(<span class="s">&quot;KV bytes/token:&quot;</span>, kv_per_token)
+
+gpu_gb, usable = <span class="n">24</span>, <span class="n">0.90</span>
+budget = gpu_gb * usable
+<span class="k">for</span> name, weight_gb <span class="k">in</span> [(<span class="s">&quot;BF16&quot;</span>, <span class="n">16.0</span>), (<span class="s">&quot;4-bit&quot;</span>, <span class="n">4.0</span>)]:
+    overhead_gb = <span class="n">1.0</span>  <span class="c"># illustrative</span>
+    kv_room = budget - weight_gb - overhead_gb
+    tokens = kv_room * <span class="n">1e9</span> / kv_per_token
+    <span class="b">print</span>(<span class="s">f&quot;</span>{name}<span class="s">: KV room </span>{kv_room:<span class="s">.1f</span>}<span class="s"> GB ~ </span>{tokens:<span class="s">,.0f</span>}<span class="s"> tokens ~ </span>{tokens/<span class="n">2048</span>:<span class="s">.0f</span>}<span class="s"> requests of 2048 tokens</span><span class="s">&quot;</span>)</code></pre><p>The 4-bit weights leave much more of the same GPU for the KV cache, so more concurrent requests can fit. The 1 GB overhead and 90% usable fraction are illustrative placeholders, not measured values.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Budget about 45 minutes: 20 reading, 20 writing, 5 recall check.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Read the Hugging Face quantisation overview, and skim the llama.cpp README for GGUF quant names</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write bastion/notes/week-08.md with a section per concept (number formats, quality vs speed vs memory, GPU memory sizing) and one Bastion example each</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Note one G1 choice for Bastion&#x27;s judge</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Answer all recall prompts from memory, then check them</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Commit the note</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>OWASP LLM03 Supply Chain. Scan with <a href="https://github.com/protectai/modelscan" target="_blank" rel="noopener">ModelScan</a>; prefer safetensors; pin model revisions; look at <a href="https://github.com/sigstore/model-transparency" target="_blank" rel="noopener">Sigstore model signing</a>.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-08): <strong>Exactly-once myths, backpressure and overload</strong>. Exercise: Define Bastion&#x27;s load-shedding policy: what gets queued, what gets rejected, and the user-visible error.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://huggingface.co/docs/transformers/main/en/quantization/overview" target="_blank" rel="noopener">Hugging Face quantisation overview</a> — Methods and formats supported by Transformers</li><li><a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp</a> — GGUF format and local CPU/GPU inference</li><li><a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ paper</a> — Activation-aware weight quantization</li><li><a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">GPTQ paper</a> — Post-training quantization for generative transformers</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;FP16/BF16, INT8, FP8, 4-bit&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>FP16 and BF16 store each weight in 16 bits (BF16 keeps FP32&#x27;s range with less precision). INT8 and FP8 use 8 bits, and 4-bit methods such as AWQ, GPTQ and GGUF K-quants use about 4 bits plus scales. In Bastion, the week 8 lab serves the M2 judge in BF16 and in 4-bit and compares the eval.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why can 4-bit weights speed up decode more than prefill?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Decode is memory-bandwidth-bound and reads the weights for each new token, so smaller weights mean less data to read. Prefill is compute-bound, so weight-only quantisation helps less unless activations are quantised too and the hardware has matching kernels.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;quality vs speed vs memory&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Fewer bits per weight cut memory and often raise decode speed, but can reduce quality, especially on precise or structured tasks. The right point on that trade is the lowest precision that still passes the task eval. In Bastion, a 4-bit judge is only acceptable if the M2 eval, including valid JSON verdicts, stays within the quality bar.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;GPU memory sizing&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>GPU memory must hold the weights, the KV cache and runtime overhead, within a usable fraction of the card. The KV cache grows with context length and concurrency, so memory left after the weights limits how many requests run together. In Bastion, quantising the judge weights can free KV-cache room for more concurrent eval items on the same GPU.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is a 4-bit checkpoint often a bit larger than parameters x 0.5 bytes?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Quantisation stores scales, and sometimes zero-points, for groups of weights, so the average is often around 4.5 bits per weight rather than exactly 4.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 51: architecture track on exactly-once myths, backpressure and overload.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 50 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
