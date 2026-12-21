@@ -2,7 +2,7 @@
 
 Daily visual lessons from a **29-week** (203-day) AI engineering roadmap covering four roles — **AI engineer**, **AI architect**, **AI security engineer**, and **AI platform engineer** — plus a parallel general architecture track.
 
-The plan runs **Mon 19 Oct 2026 – Sun 9 May 2027** (times in Asia/Kolkata). This repository currently publishes **Days 1–50** of 203 as both Markdown and self-contained HTML. New days are added here as they are written.
+The plan runs **Mon 19 Oct 2026 – Sun 9 May 2027** (times in Asia/Kolkata). This repository currently publishes **Days 1–51** of 203 as both Markdown and self-contained HTML. New days are added here as they are written.
 
 The capstone through-line is **Project Bastion**, a threat-modelled, multi-tenant AI agent platform built week by week.
 
@@ -78,6 +78,7 @@ The capstone through-line is **Project Bastion**, a threat-modelled, multi-tenan
 | 48 | Deep work: lab — Inference fundamentals and serving engines | 7: Inference fundamentals and serving engines | Phase 3: Model serving and GPU infrastructure | [day-048.md](lessons/day-048.md) | [page](html/day-048.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-048.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-048.html) |
 | 49 | Ship week 7: finish lab, security lens, tracker | 7: Inference fundamentals and serving engines | Phase 3: Model serving and GPU infrastructure | [day-049.md](lessons/day-049.md) | [page](html/day-049.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-049.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-049.html) |
 | 50 | Quantisation, batching and hosted-vs-self-hosted economics: concepts I | 8: Quantisation, batching and hosted-vs-self-hosted economics | Phase 3: Model serving and GPU infrastructure | [day-050.md](lessons/day-050.md) | [page](html/day-050.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-050.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-050.html) |
+| 51 | Architecture track: Exactly-once myths, backpressure and overload | 8: Quantisation, batching and hosted-vs-self-hosted economics | Phase 3: Model serving and GPU infrastructure | [day-051.md](lessons/day-051.md) | [page](html/day-051.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-051.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-051.html) |
 
 ## Formats
 
