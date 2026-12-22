@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 52: Quantisation, batching and hosted-vs-self-hosted economics: concepts II + decision guides</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="52">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 52 / 203</span><span class="pill">Wednesday 2026-12-09</span><span class="pill">Week 8 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Quantisation, batching and hosted-vs-self-hosted economics: concepts II + decision guides</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Quantisation, batching and hosted-vs-self-hosted economics · Guides G1, G11</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:25.62%"></span></div>
+<div class="barlabel"><span>Roadmap progress 25.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>A self-hosted GPU costs the same per hour whether it is busy or idle, so the <strong>cost per million tokens</strong> depends mostly on <strong>utilisation</strong>: the share of its peak throughput you actually use. At low utilisation that cost rises sharply, which is why <strong>hosted APIs</strong> usually win for small, spiky or early-stage traffic, while <strong>self-hosting</strong> wins when volume is steady and high, or when data residency, custom models or red-team models require it. <strong>Continuous batching</strong> raises the throughput a GPU can reach, which lowers the cost per token at a given load. Today you also skim <strong>G1</strong> (model choice) and <strong>G11</strong> (serving) and note one choice for Bastion.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain why continuous batching raises GPU utilisation and throughput</li><li>Calculate self-hosted cost per million tokens at 20%, 50% and 80% utilisation</li><li>Decide when hosted wins and when self-hosted wins, including non-cost factors</li><li>Skim decision guides G1 and G11 and note one choice relevant to Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>1. Continuous batching: keeping the GPU busy</h3><p>A GPU is efficient when it processes many sequences at once. How requests are grouped into a batch decides how much of that capacity you use.</p>
+<ul><li><strong>Static batching</strong>: the server collects a batch, runs it until the <em>longest</em> request finishes, and only then starts the next batch. Short requests sit finished while long ones keep going, so slots are wasted.</li><li><strong>Continuous batching</strong> (also called in-flight or iteration-level batching): the engine schedules at every decoding step. When one request finishes, its slot is freed and a waiting request joins immediately. The batch stays full as long as there is work.</li></ul>
+<p>vLLM, SGLang and TensorRT-LLM use continuous batching by default. It is one of the main reasons dedicated serving engines reach much higher throughput than a naive loop.</p>
+<p>Limits still apply: the <strong>KV cache</strong> memory caps how many sequences fit at once, and past that point requests queue and latency rises. Larger batches improve <strong>throughput</strong> but can increase <strong>per-request latency</strong>, so the right batch size depends on your latency target.</p>
+<p>Bastion example: an eval run sends hundreds of judge items. With continuous batching, finished items are replaced straight away, so the GPU stays busy and the whole eval costs less per item.</p><div class="diagram"><pre class="mermaid">flowchart LR
+  subgraph S[Static batching]
+    S1[Batch of 4 starts together] --&gt; S2[Short requests finish early and wait]
+    S2 --&gt; S3[Next batch starts only after the longest finishes]
+  end
+  subgraph C[Continuous batching]
+    C1[Requests run step by step] --&gt; C2[A request finishes: slot freed]
+    C2 --&gt; C3[Waiting request joins next step]
+    C3 --&gt; C1
+  end</pre><div class="mermaid-fallback"><p class="counter">Diagram source (Mermaid CDN unavailable):</p><pre class="code">flowchart LR
+  subgraph S[Static batching]
+    S1[Batch of 4 starts together] --&gt; S2[Short requests finish early and wait]
+    S2 --&gt; S3[Next batch starts only after the longest finishes]
+  end
+  subgraph C[Continuous batching]
+    C1[Requests run step by step] --&gt; C2[A request finishes: slot freed]
+    C2 --&gt; C3[Waiting request joins next step]
+    C3 --&gt; C1
+  end</pre></div><div class="counter">Static vs continuous batching over decoding steps</div></div><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Static batching</th><th>Continuous batching</th></tr></thead><tbody><tr><td>When requests join</td><td>Only at batch start</td><td>Every decoding step</td></tr><tr><td>Finished requests</td><td>Hold their slot until the batch ends</td><td>Leave immediately</td></tr><tr><td>GPU utilisation</td><td>Lower when output lengths vary</td><td>Higher</td></tr><tr><td>Typical use</td><td>Simple offline scripts</td><td>Default in modern serving engines</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Like a restaurant that seats a new party as soon as a table frees up, instead of waiting for every table in the room to finish before seating anyone.</div></article><article class="concept wide"><h3>2. Utilisation-driven cost per million tokens</h3><p>With a hosted API you pay per token. With self-hosting you pay for <strong>GPU time</strong>, whether or not requests arrive. So the self-hosted cost per token is set by how much of the GPU&#x27;s capacity you use.</p>
+<p><strong>Formula (always-on GPU):</strong></p>
+<p><code>cost per 1M tokens = (GPU $/hour × replicas × hours) / (tokens served in those hours / 1,000,000)</code></p>
+<p>where <code>tokens served = peak tokens/sec × utilisation × seconds</code>.</p>
+<p>Because the numerator is fixed, <strong>halving utilisation doubles the cost per token</strong>. A GPU that is 20% busy costs about four times as much per token as the same GPU at 80%.</p>
+<p>What counts as cost:</p>
+<ul><li>GPU rental or purchase amortised over time, plus storage, networking and monitoring.</li><li><strong>Replicas for availability</strong>: two replicas for redundancy roughly double the cost if each is only partly loaded.</li><li><strong>Engineering time</strong> to deploy, patch, monitor and upgrade the stack. This is easy to forget and can dominate at small scale.</li><li>Idle periods: nights, weekends and gaps between eval runs all lower average utilisation.</li></ul>
+<p>Ways to raise utilisation: batch offline work (evals, backfills) into busy windows, autoscale down or to zero when idle, share a GPU across models where isolation allows, and use quantisation so a smaller or cheaper GPU can serve the model.</p>
+<p>Bastion example: the week 8 lab builds a cost spreadsheet comparing self-hosted serving at 20%, 50% and 80% utilisation against two hosted APIs.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 130" role="img" aria-label="Illustrative self-hosted cost per 1M tokens at one GPU of $1/hour and 1,500 tokens/sec peak (example numbers, not real prices)" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">10% utilisation</text><rect x="170" y="9" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="23" fill="var(--muted)">1.85$/1M</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">20% utilisation</text><rect x="170" y="39" width="155.8" height="20" rx="5" fill="var(--accent)"/><text x="331.8" y="53" fill="var(--muted)">0.93$/1M</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">50% utilisation</text><rect x="170" y="69" width="62.0" height="20" rx="5" fill="var(--accent)"/><text x="238.0" y="83" fill="var(--muted)">0.37$/1M</text><text x="162" y="113" text-anchor="end" fill="var(--ink)">80% utilisation</text><rect x="170" y="99" width="38.5" height="20" rx="5" fill="var(--accent)"/><text x="214.5" y="113" fill="var(--muted)">0.23$/1M</text></svg><div class="counter">Illustrative self-hosted cost per 1M tokens at one GPU of $1/hour and 1,500 tokens/sec peak (example numbers, not real prices)</div></div><div class="tablewrap"><table><thead><tr><th>Cost driver</th><th>Effect on self-hosted cost per token</th><th>Lever</th></tr></thead><tbody><tr><td>Low average utilisation</td><td>Raises it sharply</td><td>Batch offline jobs, scale to zero, share capacity</td></tr><tr><td>Redundant replicas</td><td>Multiplies GPU hours</td><td>Size redundancy to the availability target</td></tr><tr><td>Ops and engineering time</td><td>Adds fixed monthly cost</td><td>Managed serving, or count it in the model</td></tr><tr><td>Slow kernels or no batching</td><td>Lowers peak throughput</td><td>Continuous batching, quantisation, tuned engine</td></tr></tbody></table></div></article><article class="concept wide"><h3>3. When hosted wins vs self-hosted</h3><p>Compare the <strong>full</strong> cost of each option at your expected utilisation, then check the non-cost constraints.</p>
+<p><strong>Hosted usually wins when:</strong></p>
+<ul><li>Traffic is small, spiky or unpredictable, so a dedicated GPU would sit idle most of the time.</li><li>You are prototyping or still changing models often.</li><li>You need frontier-model quality or features that open-weight models do not match for your task.</li><li>You do not want to run GPU infrastructure, drivers, upgrades and on-call.</li></ul>
+<p><strong>Self-hosted usually wins when:</strong></p>
+<ul><li>Volume is steady and high enough to keep GPUs busy, so cost per token falls below the hosted price.</li><li><strong>Data residency or privacy</strong> rules require prompts and outputs to stay inside your boundary.</li><li>You need a <strong>custom fine-tune</strong>, a specific quantisation, or control over versions and deprecations.</li><li>You run <strong>red-team attacker or judge models</strong> that hosted providers may refuse or filter.</li><li>Latency or throughput must be tuned tightly, for example with prefix caching or custom batching.</li></ul>
+<p><strong>Middle options:</strong> an open-weight model served by a hosted inference provider gives lower cost than frontier APIs and an exit path to self-hosting later. A gateway or provider abstraction keeps switching a configuration change.</p>
+<p>A fair comparison uses the <strong>same quality bar</strong>: compare cost per <em>successful, eval-passing</em> result, not raw tokens. A cheaper model that fails the eval more often can cost more overall.</p>
+<p>Bastion example: the judge might run on a hosted API during development, then move to a self-hosted quantised open-weight model if eval volume becomes steady and high, provided the M2 eval still passes.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="A simple decision path for hosted vs self-hosted" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Measure</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">volume, pattern, quality</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">bar</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Hard constraints?</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">residency, custom or</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">red-team model</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Estimate cost</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">self-hosted at real</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">utilisation</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Compare</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">cost per eval-passing</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">result</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="149.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Decide</text><text x="95.0" y="165.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">hosted, hosted</text><text x="95.0" y="181.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">open-weight, or</text></g></svg><div class="counter">A simple decision path for hosted vs self-hosted</div></div><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Likely choice</th><th>Why</th></tr></thead><tbody><tr><td>Prototype, low traffic</td><td>Hosted frontier API</td><td>No ops, best quality ceiling, pay only for use</td></tr><tr><td>Spiky production traffic</td><td>Hosted, possibly open-weight provider</td><td>Idle GPUs would dominate cost</td></tr><tr><td>Steady high volume</td><td>Self-hosted</td><td>High utilisation lowers cost per token</td></tr><tr><td>Strict data residency</td><td>Self-hosted or private deployment</td><td>Data stays in your boundary</td></tr><tr><td>Attacker or uncensored judge model</td><td>Self-hosted</td><td>Providers may refuse or filter such use</td></tr><tr><td>Mixed difficulty, high volume</td><td>Routing or cascade</td><td>Cheap model first, escalate when needed</td></tr></tbody></table></div></article><article class="concept wide"><h3>4. Decision guides G1 and G11 (skim)</h3><p><strong>G1, model choice:</strong> frontier proprietary API, hosted open-weight model, self-hosted open-weight model, small or specialised model, reasoning vs non-reasoning models, and routing or cascades. The default is to start with a frontier model to set the quality ceiling, build evals, then move each step to the cheapest model that passes, behind a provider abstraction.</p>
+<p><strong>G11, model serving:</strong> engines (vLLM, SGLang, TensorRT-LLM, llama.cpp/Ollama), Kubernetes platforms, and optimisation techniques such as continuous batching, prefix caching, quantisation and parallelism. Each technique changes either peak throughput or the GPU you need, and so changes the cost per token.</p>
+<p>For your note, pick <strong>one</strong> choice for Bastion, for example: &quot;Keep the judge on a hosted API until monthly eval volume keeps a GPU above the break-even utilisation, then re-evaluate self-hosting with the 4-bit model if the M2 eval passes.&quot;</p><div class="analogy"><b>Analogy:</b> G1 picks <em>which</em> model and <em>who</em> runs it; G11 picks <em>how</em> it is served. Cost per token is where the two decisions meet.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G1. Model choice</h3><p>Model-choice options from G1. Focus on the hosted vs self-hosted rows and the conditions in &#x27;Choose when&#x27;.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Frontier proprietary API</td><td>Largest hosted models (OpenAI, Anthropic, Google, etc.) over an API</td><td>Best quality and tool use; no ops; fast to start</td><td>Per-token cost; data leaves your boundary; vendor changes and deprecations; rate limits</td><td>Quality matters most, traffic is spiky or small, or you are prototyping</td></tr><tr><td>Open-weight model, hosted by a provider</td><td>Llama, Qwen, Mistral, DeepSeek, Gemma etc. via a hosted inference provider</td><td>Cheaper than frontier; can switch providers; same weights self-hostable later</td><td>Quality gap on hard tasks; provider variance in quantisation and limits</td><td>Good-enough quality at lower cost; you want an exit path to self-hosting</td></tr><tr><td>Open-weight model, self-hosted</td><td>You run the weights (vLLM/SGLang) on your GPUs</td><td>Data stays inside; fine-tunable; predictable cost at high utilisation; can run attacker models providers refuse</td><td>GPU ops burden; idle GPUs burn money; you own safety and updates</td><td>Steady high volume, data residency, custom fine-tunes, red-team attacker/judge models</td></tr><tr><td>Small or specialised model</td><td>0.5-8B models, classifiers, fine-tuned task models</td><td>Very low latency and cost; runs on CPU/edge or one small GPU</td><td>Narrow; brittle outside its task</td><td>High-volume narrow tasks: classification, extraction, routing, guard models, judges</td></tr><tr><td>Reasoning models</td><td>Models that spend extra &quot;thinking&quot; tokens before answering (configurable effort)</td><td>Much better at multi-step maths, code, planning, hard analysis</td><td>Slower, more expensive, sometimes over-think simple tasks</td><td>Hard reasoning, complex agents&#x27; planning steps, offline analysis; not for simple extraction or chat</td></tr><tr><td>Non-reasoning (standard) models</td><td>Answer directly, single pass</td><td>Fast, cheap, predictable latency</td><td>Weaker on multi-step problems</td><td>Most production calls: extraction, classification, summarisation, RAG answers</td></tr><tr><td>Routing / cascades</td><td>A router picks a model per request, or a cheap model answers first and escalates on low confidence</td><td>Large cost savings at similar quality</td><td>Router errors; more moving parts and evals</td><td>High volume with mixed difficulty; once you have evals to measure quality per route</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> start with a frontier model to set the quality ceiling, build evals, then move each step to the cheapest model that passes. Keep a provider abstraction (gateway) so swapping is a config change.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g1-model-choice">G1 Model choice</a>.</p><h3>G11. Model serving and inference optimisation</h3><p>Optimisation techniques from G11. Continuous batching, prefix caching and quantisation all raise throughput or cut the GPU needed, which lowers self-hosted cost per token.</p><div class="tablewrap"><table><thead><tr><th>Technique</th><th>How it works</th><th>Use when</th></tr></thead><tbody><tr><td>Continuous batching</td><td>Add/remove requests from the running batch every step</td><td>Always (engines do this by default)</td></tr><tr><td>Prefix caching</td><td>Reuse KV cache for shared prompt prefixes</td><td>Shared long system prompts, RAG over common docs, multi-turn</td></tr><tr><td>Speculative decoding</td><td>Small draft model (or EAGLE heads, n-grams) proposes tokens; big model verifies in one pass</td><td>Latency-sensitive, low-to-medium concurrency</td></tr><tr><td>Weight quantisation: GPTQ / AWQ (4-bit)</td><td>Post-training 4-bit weights with calibration</td><td>Fit bigger models on smaller GPUs</td></tr><tr><td>FP8 (weights/activations)</td><td>8-bit floating point on Hopper/Ada/Blackwell GPUs</td><td>Near-lossless speed-up on modern GPUs</td></tr><tr><td>GGUF</td><td>llama.cpp format with many quantisation levels</td><td>CPU/Apple/edge serving</td></tr><tr><td>Tensor parallelism</td><td>Split each layer across GPUs in a node</td><td>Model does not fit on one GPU; lower latency</td></tr><tr><td>Pipeline parallelism</td><td>Split layers across GPUs/nodes</td><td>Very large models across nodes</td></tr><tr><td>Disaggregated prefill/decode</td><td>Separate GPU pools for prompt processing and token generation</td><td>Large scale with long prompts</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Cost per million tokens vs utilisation (Python, standard library)</h2><p>Compares an always-on self-hosted GPU at several utilisation levels with two hosted APIs. Every price and throughput number is an <strong>illustrative placeholder</strong>; replace them with your own quotes and a measured benchmark.</p><pre class="code"><code>HOURS = <span class="n">730</span>  <span class="c"># illustrative hours per month</span>
+
+<span class="k">def</span> <span class="f">self_hosted_per_million</span>(gpu_per_hour, replicas, peak_tokens_per_sec, utilisation):
+    monthly_cost = gpu_per_hour * replicas * HOURS
+    monthly_tokens = peak_tokens_per_sec * utilisation * <span class="n">3600</span> * HOURS
+    <span class="k">return</span> monthly_cost / (monthly_tokens / <span class="n">1e6</span>)
+
+<span class="k">def</span> <span class="f">hosted_per_million</span>(price_in, price_out, input_share):
+    <span class="k">return</span> price_in * input_share + price_out * (<span class="n">1</span> - input_share)
+
+<span class="c"># All prices below are ILLUSTRATIVE placeholders, not real quotes.</span>
+gpu_per_hour, replicas, peak_tps = <span class="n">1.00</span>, <span class="n">1</span>, <span class="n">1500</span>
+hosted_a = hosted_per_million(<span class="n">0.20</span>, <span class="n">0.80</span>, input_share=<span class="n">0.7</span>)   <span class="c"># small hosted model</span>
+hosted_b = hosted_per_million(<span class="n">2.50</span>, <span class="n">10.00</span>, input_share=<span class="n">0.7</span>)  <span class="c"># frontier hosted model</span>
+
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Hosted A (illustrative): $</span>{hosted_a:<span class="s">.2f</span>}<span class="s"> per 1M tokens</span><span class="s">&quot;</span>)
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Hosted B (illustrative): $</span>{hosted_b:<span class="s">.2f</span>}<span class="s"> per 1M tokens</span><span class="s">&quot;</span>)
+<span class="b">print</span>(<span class="s">f&quot;</span>{<span class="s">&#x27;utilisation&#x27;</span>:<span class="s">&gt;11</span>}<span class="s"> </span>{<span class="s">&#x27;self-hosted $/1M&#x27;</span>:<span class="s">&gt;17</span>}<span class="s"> </span>{<span class="s">&#x27;vs hosted A&#x27;</span>:<span class="s">&gt;12</span>}<span class="s">&quot;</span>)
+<span class="k">for</span> u <span class="k">in</span> (<span class="n">0.05</span>, <span class="n">0.10</span>, <span class="n">0.20</span>, <span class="n">0.50</span>, <span class="n">0.80</span>):
+    c = self_hosted_per_million(gpu_per_hour, replicas, peak_tps, u)
+    <span class="b">print</span>(<span class="s">f&quot;</span>{u:<span class="s">&gt;10.0%</span>}<span class="s"> </span>{c:<span class="s">&gt;17.2f</span>}<span class="s"> </span>{<span class="s">&#x27;cheaper&#x27;</span> <span class="k">if</span> c &lt; hosted_a <span class="k">else</span> <span class="s">&#x27;dearer&#x27;</span>:<span class="s">&gt;12</span>}<span class="s">&quot;</span>)
+
+<span class="c"># Break-even utilisation against hosted A</span>
+full = self_hosted_per_million(gpu_per_hour, replicas, peak_tps, <span class="n">1.0</span>)
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Break-even utilisation vs hosted A: </span>{full / hosted_a:<span class="s">.0%</span>}<span class="s">&quot;</span>)</code></pre><p>The self-hosted cost per million tokens falls as utilisation rises, because the monthly GPU cost is fixed while more tokens share it. The break-even line shows the utilisation above which self-hosting becomes cheaper than hosted A for these example numbers. Real comparisons should also add replica redundancy, storage and engineering time, and compare cost per eval-passing result.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Budget about 90 minutes: 30 reading, 40 writing and running the cost example, 20 on the decision guides and recall check. Task: read the listed resources and write a one-page note in <code>bastion/notes/week-08.md</code> covering each concept with one Bastion example.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Read the Anyscale article on continuous batching</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Skim the AWQ paper abstract and introduction for how 4-bit weights affect memory and speed</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Add sections to bastion/notes/week-08.md: continuous batching, utilisation-driven cost per million tokens, when hosted wins vs self-hosted, each with one Bastion example</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Run the cost example and replace the illustrative numbers with one GPU price and one benchmark you look up</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Skim G1 and G11 and write down one choice for Bastion</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Answer all recall prompts from memory, then check them</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Note committed with a section per concept</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p><strong>Hosted vs self-hosted is also a security and privacy decision.</strong> With a hosted API, prompts and outputs leave your boundary, so check the provider&#x27;s data retention, training-use and regional terms, and avoid sending secrets or sensitive data you do not need to send. Self-hosting keeps data inside, but moves responsibility to you: model files are part of the <strong>software supply chain</strong> (OWASP LLM03). Download from trusted sources, prefer <strong>safetensors</strong> over pickle-based formats that can execute code on load, pin model revisions, scan files with a tool such as ModelScan, and keep the serving endpoint authenticated and off the public network.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-08): <strong>Exactly-once myths, backpressure and overload</strong>. Exercise: Define Bastion&#x27;s load-shedding policy: what gets queued, what gets rejected, and the user-visible error.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.anyscale.com/blog/continuous-batching-llm-inference" target="_blank" rel="noopener">Anyscale, continuous batching</a> — How iteration-level batching improves throughput</li><li><a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ paper</a> — Activation-aware weight quantization</li><li><a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Artificial Analysis</a> — Independent price, latency and quality comparisons (from G1)</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;utilisation-driven cost per million tokens&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>A self-hosted GPU costs a fixed amount per hour, so the cost per million tokens equals that hourly cost divided by the tokens actually served; lower utilisation means fewer tokens share the same cost. Halving utilisation roughly doubles the cost per token. In Bastion, eval runs that leave a GPU idle between runs raise the cost per judged item, so batching evals or scaling down helps.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;when hosted wins vs self-hosted&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Hosted APIs usually win for small, spiky or early-stage traffic and when you want no GPU operations, because you pay only for tokens used. Self-hosting wins when volume is steady and high enough to keep GPUs busy, or when data residency, custom fine-tunes or red-team models require control. In Bastion, the judge can start on a hosted API and move to a self-hosted quantised model once eval volume is steady and the M2 eval still passes.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does continuous batching differ from static batching?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Static batching runs a batch until its longest request finishes before starting the next, so short requests leave slots idle. Continuous batching schedules every decoding step, freeing slots as requests finish and adding waiting requests immediately, which keeps the GPU busier and raises throughput.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should you compare cost per eval-passing result rather than cost per token?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A cheaper model or setup that fails the quality eval more often needs retries or produces worse results, so its real cost can be higher. Comparing at the same quality bar keeps the hosted vs self-hosted decision fair.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name two costs that a simple GPU-hour calculation often leaves out.</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Extra replicas for redundancy or availability, and engineering and operations time for deployment, patching, monitoring and upgrades. Storage and networking are also often missed.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Day 53: lab prep for quantisation, batching and hosted-vs-self-hosted economics.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 52 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
