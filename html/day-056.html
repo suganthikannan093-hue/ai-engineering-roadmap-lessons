@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 56: Ship week 8: finish lab, security lens, tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="56">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 56 / 203</span><span class="pill">Sunday 2026-12-13</span><span class="pill">Week 8 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship week 8: finish lab, security lens, tracker</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Quantisation, batching and hosted-vs-self-hosted economics · Guides G1, G11</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:27.59%"></span></div>
+<div class="barlabel"><span>Roadmap progress 27.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Raw benchmark CSVs sitting in a feature branch do not move an architecture forward. Today you audit Week 8&#x27;s BF16 vs 4-bit lab against your pre-committed done criteria, verify the OWASP LLM03 supply-chain controls, record your Bastion G1/G11 recommendation, and update <code>docs/PROGRESS.md</code> and your brag doc.</p>
+<p><strong>Prerequisites:</strong> Days 53–55 (manifest, security gate, and quantisation/cost lab artefacts).</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Verify Week 8&#x27;s lab artefacts against pre-committed acceptance criteria and document any dated gaps honestly</li><li>Complete and document the OWASP LLM03 supply-chain security lens for Bastion&#x27;s model artefacts</li><li>Record Bastion&#x27;s G1/G11 precision and hosted-vs-self-hosted recommendation with break-even utilisation</li><li>Update <code>docs/PROGRESS.md</code> and your Principal-track brag doc with measurable engineering outcomes</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Pre-ship audit: separating verified measurements from assumptions</h3><p><strong>What problem existed before:</strong> Engineering write-ups routinely blur measured lab numbers with back-of-the-envelope spreadsheets, causing leadership to approve budgets on unverified throughput assumptions.</p>
+<p><strong>How to ship with Principal-level rigor:</strong> Audit four things before merging Week 8:</p>
+<p>1. <strong>Fairness check:</strong> Did BF16 and 4-bit use the exact same M2 held-out SHA, prompt template, and <code>temperature=0</code>?</p>
+<p>2. <strong>Cost completeness:</strong> Does <code>cost_comparison.csv</code> state input assumptions (GPU $/hr, input/output token ratio, peak sustained tok/s at p95 SLO, and whether HA standby capacity is included)?</p>
+<p>3. <strong>Supply-chain provenance:</strong> Are model commit SHAs, <code>safetensors</code> verification, and ModelScan output recorded?</p>
+<p>4. <strong>Honest gaps:</strong> If GPU hardware was unavailable and results are theoretical/local-only, label them explicitly with a dated gap rather than hiding it.</p><div class="tablewrap"><table><thead><tr><th>Audit item</th><th>Pass criterion</th><th>If not met</th></tr></thead><tbody><tr><td>Quality delta (BF16 vs 4-bit)</td><td>F1 drop ≤ 1.5 pp &amp; JSON validity ≥ 99%</td><td>Keep BF16 or test FP8 / higher-bit GGUF</td></tr><tr><td>Cost model</td><td>20/50/80% util vs 2 hosted APIs + break-even %</td><td>Recompute with explicit input/output token mix</td></tr><tr><td>OWASP LLM03 gate</td><td>ModelScan clean, safetensors only, SHA pinned</td><td>Block merge until unsafe pickle/unpinned ref removed</td></tr><tr><td>GPU hygiene</td><td>Rented GPU terminated, billing verified $0/hr</td><td>Terminate immediately and verify provider console</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> A pre-ship audit is like a Production Readiness Review (PRR) checklist before opening external traffic to a new Kubernetes service. <strong>Where the analogy breaks down:</strong> A traditional PRR focuses on uptime and rollback; an AI serving PRR must also verify <em>model provenance</em> and <em>evaluation regression gates</em> because a silent weight change can break business logic while HTTP 200s stay at 100%.</div></article><article class="concept wide"><h3>Executive summary &amp; Principal-level decision framing</h3><p>Before closing Week 8, write a 6-line executive recommendation in <code>bastion/notes/week-08-summary.md</code> answering:</p>
+<ul><li><strong>Business problem:</strong> Reduce Bastion&#x27;s attack-success judging cost and latency without missing security regressions.</li><li><strong>Recommendation:</strong> State clearly whether Bastion should run 4-bit AWQ self-hosted, BF16 self-hosted, or a hosted API right now—and at what monthly token volume (or utilisation %) you will revisit the decision.</li><li><strong>Risks &amp; mitigations:</strong> Supply-chain poisoning (mitigated via ModelScan + safetensors + Sigstore) and tail-latency spikes under burst load (mitigated via Day 51&#x27;s admission control + Day 59&#x27;s KEDA autoscaling).</li></ul>
+<p>This note feeds directly into <strong>ADR-003 (Hosted vs Self-Hosted)</strong> in Week 9&#x27;s Milestone M3!</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Week 8 ship flow feeding directly into Week 9 Milestone M3 (ADR-003)" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Lab Audit</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Quality + Cost +</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Provenance</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">OWASP LLM03 Gate</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ModelScan + SHA +</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Safetensors</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Week 8 Summary</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Break-even &amp; revisit</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">trigger</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Week 9 M3 Input</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Feeds K8s deploy &amp; ADR-003</text></g></svg><div class="counter">Week 8 ship flow feeding directly into Week 9 Milestone M3 (ADR-003)</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G1. Model choice</h3><p>Finalise your Week 8 G1 model &amp; precision choice for Bastion&#x27;s judge.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Frontier proprietary API</td><td>Largest hosted models (OpenAI, Anthropic, Google, etc.) over an API</td><td>Best quality and tool use; no ops; fast to start</td><td>Per-token cost; data leaves your boundary; vendor changes and deprecations; rate limits</td><td>Quality matters most, traffic is spiky or small, or you are prototyping</td></tr><tr><td>Open-weight model, hosted by a provider</td><td>Llama, Qwen, Mistral, DeepSeek, Gemma etc. via a hosted inference provider</td><td>Cheaper than frontier; can switch providers; same weights self-hostable later</td><td>Quality gap on hard tasks; provider variance in quantisation and limits</td><td>Good-enough quality at lower cost; you want an exit path to self-hosting</td></tr><tr><td>Open-weight model, self-hosted</td><td>You run the weights (vLLM/SGLang) on your GPUs</td><td>Data stays inside; fine-tunable; predictable cost at high utilisation; can run attacker models providers refuse</td><td>GPU ops burden; idle GPUs burn money; you own safety and updates</td><td>Steady high volume, data residency, custom fine-tunes, red-team attacker/judge models</td></tr><tr><td>Small or specialised model</td><td>0.5-8B models, classifiers, fine-tuned task models</td><td>Very low latency and cost; runs on CPU/edge or one small GPU</td><td>Narrow; brittle outside its task</td><td>High-volume narrow tasks: classification, extraction, routing, guard models, judges</td></tr><tr><td>Reasoning models</td><td>Models that spend extra &quot;thinking&quot; tokens before answering (configurable effort)</td><td>Much better at multi-step maths, code, planning, hard analysis</td><td>Slower, more expensive, sometimes over-think simple tasks</td><td>Hard reasoning, complex agents&#x27; planning steps, offline analysis; not for simple extraction or chat</td></tr><tr><td>Non-reasoning (standard) models</td><td>Answer directly, single pass</td><td>Fast, cheap, predictable latency</td><td>Weaker on multi-step problems</td><td>Most production calls: extraction, classification, summarisation, RAG answers</td></tr><tr><td>Routing / cascades</td><td>A router picks a model per request, or a cheap model answers first and escalates on low confidence</td><td>Large cost savings at similar quality</td><td>Router errors; more moving parts and evals</td><td>High volume with mixed difficulty; once you have evals to measure quality per route</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> start with a frontier model to set the quality ceiling, build evals, then move each step to the cheapest model that passes. Keep a provider abstraction (gateway) so swapping is a config change.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g1-model-choice">G1 Model choice</a>.</p><h3>G11. Model serving and inference optimisation</h3><p>Finalise your Week 8 G11 serving &amp; batching notes before deploying to Kubernetes in Week 9.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Read-only Week 8 pre-ship audit script (Python stdlib)</h2><p>Run this stdlib script against your <code>lab-week08/</code> folder before committing to verify required artefacts exist, no secrets leaked, and no unpinned placeholders remain.</p><pre class="code"><code><span class="c">#!/usr/bin/env python3</span>
+<span class="s">&quot;&quot;&quot;day056_preship_audit.py — Read-only Week 8 ship checker (stdlib only).&quot;&quot;&quot;</span>
+<span class="k">import</span> re
+<span class="k">import</span> sys
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+REQUIRED = [<span class="s">&quot;manifest.json&quot;</span>, <span class="s">&quot;cost_comparison.csv&quot;</span>]
+SECRET_RE = re.<span class="b">compile</span>(<span class="s">r&quot;(?:sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9_]{12,}|AKIA[A-Z0-9]{12,})&quot;</span>)
+PLACEHOLDER_RE = re.<span class="b">compile</span>(<span class="s">r&quot;REPLACE_WITH_&quot;</span>)
+
+<span class="k">def</span> <span class="f">audit</span>(lab_dir: Path) -&gt; <span class="b">int</span>:
+    issues: <span class="b">list</span>[<span class="b">str</span>] = []
+    <span class="k">for</span> name <span class="k">in</span> REQUIRED:
+        <span class="k">if</span> <span class="k">not</span> (lab_dir / name).exists():
+            issues.append(<span class="s">f&quot;</span><span class="s">MISSING required artefact: </span>{lab_dir / name}<span class="s">&quot;</span>)
+    <span class="k">for</span> p <span class="k">in</span> <span class="b">sorted</span>(lab_dir.rglob(<span class="s">&quot;*&quot;</span>)):
+        <span class="k">if</span> <span class="k">not</span> p.is_file() <span class="k">or</span> p.stat().st_size &gt; <span class="n">2_000_000</span>:
+            <span class="k">continue</span>
+        txt = p.read_text(encoding=<span class="s">&quot;utf-8&quot;</span>, errors=<span class="s">&quot;ignore&quot;</span>)
+        <span class="k">if</span> SECRET_RE.search(txt):
+            issues.append(<span class="s">f&quot;</span><span class="s">SECRET-LIKE TOKEN detected in </span>{p}<span class="s">&quot;</span>)
+        <span class="k">if</span> PLACEHOLDER_RE.search(txt):
+            issues.append(<span class="s">f&quot;</span><span class="s">UNFILLED PLACEHOLDER in </span>{p}<span class="s">&quot;</span>)
+    <span class="k">if</span> issues:
+        <span class="b">print</span>(<span class="s">&quot;PRE-SHIP AUDIT FAILED:&quot;</span>)
+        <span class="k">for</span> i <span class="k">in</span> issues:
+            <span class="b">print</span>(<span class="s">&quot;  -&quot;</span>, i)
+        <span class="k">return</span> <span class="n">1</span>
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">PRE-SHIP AUDIT PASSED for </span>{lab_dir}<span class="s"> (</span>{<span class="b">len</span>(REQUIRED)}<span class="s"> required files present, 0 leaks).</span><span class="s">&quot;</span>)
+    <span class="k">return</span> <span class="n">0</span>
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    target = Path(sys.argv[<span class="n">1</span>]) <span class="k">if</span> <span class="b">len</span>(sys.argv) &gt; <span class="n">1</span> <span class="k">else</span> Path(<span class="s">&quot;lab-week08&quot;</span>)
+    <span class="k">raise</span> <span class="b">SystemExit</span>(audit(target))</code></pre><p>This read-only script checks for missing deliverables, secret-shaped strings, and unfilled <code>REPLACE_WITH_*</code> placeholders before you push your Week 8 commit.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish Week 8&#x27;s lab, verify all acceptance criteria, write down the OWASP LLM03 security lens findings, and update <code>docs/PROGRESS.md</code> and your brag doc.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Run <code>day056_preship_audit.py</code> on <code>lab-week08/</code> and resolve any missing files or placeholders</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Commit Week 8 lab artefacts (eval results, <code>cost_comparison.csv</code>, and <code>week-08-summary.md</code>)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Document OWASP LLM03 supply-chain controls (ModelScan, safetensors, pinned SHA, Sigstore plan)</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Update <code>docs/PROGRESS.md</code> tracker row (hours spent, outcome, guides G1 &amp; G11) and add one measurable bullet to your brag doc</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>OWASP LLM03 Supply Chain: Confirm every model reference committed in Week 8 uses <code>safetensors</code>, a pinned revision SHA, <code>trust_remote_code=False</code>, and a recorded ModelScan result (or a dated TODO if running local-only).</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-08): <strong>Exactly-once myths, backpressure and overload</strong>. Exercise: Define Bastion&#x27;s load-shedding policy: what gets queued, what gets rejected, and the user-visible error.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://github.com/protectai/modelscan" target="_blank" rel="noopener">Protect AI ModelScan</a></li><li><a href="https://github.com/sigstore/model-transparency" target="_blank" rel="noopener">Sigstore model-transparency</a></li><li><a href="https://genai.owasp.org/llmrisk/llm032025-supply-chain/" target="_blank" rel="noopener">OWASP LLM03:2025 Supply Chain</a></li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the one-sentence outcome of Week 8 for Project Bastion?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>We quantified the exact quality-vs-VRAM-vs-cost trade-off between BF16 and 4-bit serving for Bastion&#x27;s M2 judge and established the utilisation break-even threshold against hosted APIs under an OWASP LLM03 model-intake gate.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would a Principal reviewer challenge first in your Week 8 hosted-vs-self-hosted cost spreadsheet?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>They would challenge hidden fixed costs (idle night/weekend GPU hours, HA redundancy, egress/storage, and ops/on-call time), whether peak throughput was measured at the required p95 TTFT/TPOT SLO rather than unconstrained batching, and whether 4-bit degraded rare high-severity attack classes.</div><small>A2</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 57 · Monday 2026-12-14 · 45 min</strong> — GPUs on Kubernetes, KServe/Ray and autoscaling (M3): concepts I</p><ul><li>Explain: NVIDIA GPU Operator</li><li>Explain: time-slicing/MIG</li><li>Explain: DRA</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 56 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

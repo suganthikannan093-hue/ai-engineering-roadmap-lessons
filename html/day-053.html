@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 53: Lab prep: Quantisation, batching and hosted-vs-self-hosted economics</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="53">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 53 / 203</span><span class="pill">Thursday 2026-12-10</span><span class="pill">Week 8 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab prep: Quantisation, batching and hosted-vs-self-hosted economics</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Quantisation, batching and hosted-vs-self-hosted economics · Guides G1</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:26.11%"></span></div>
+<div class="barlabel"><span>Roadmap progress 26.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Before you burn GPU hours on Saturday comparing BF16 vs 4-bit serving for Bastion&#x27;s M2 attack-success judge, you need an apples-to-apples harness, pinned model revisions, a spend cap, and explicit done criteria. Skipping lab prep turns a 3-hour experiment into a 6-hour debugging session over mismatched prompts, unpinned checkpoints, and misleading latency numbers.</p>
+<p><strong>Prerequisites:</strong> Days 50 and 52 (quantisation formats, VRAM sizing, utilisation-driven cost per million tokens) and Milestone M2&#x27;s frozen held-out eval set.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Prepare the local + GPU lab scaffolding for comparing BF16 and 4-bit (AWQ/GGUF) variants of Bastion&#x27;s M2 judge</li><li>Pin exact model revisions and quantisation configs so Saturday&#x27;s eval measures precision, not drift</li><li>Define measurable done criteria, budget guardrails, and failure-mode checks before renting a GPU</li><li>Apply Decision Guide G1 to choose the candidate model size and quantisation target for Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Why lab prep prevents confounded quantisation experiments</h3><p><strong>What problem existed before:</strong> Teams frequently run a BF16 model with one prompt template and engine, then test a 4-bit GGUF or AWQ build with a different chat template, temperature, or context limit—and falsely blame quantisation for a 5-point F1 drop.</p>
+<p><strong>Why ad-hoc runs fail:</strong> Quantisation changes weight rounding noise, which disproportionately affects structured JSON schema adherence and borderline classification decisions (like Bastion&#x27;s attack-success verdicts). If decoding parameters (<code>temperature=0</code>, <code>max_tokens</code>, <code>seed</code>), prompt bytes, or model commit SHAs vary between runs, the signal is buried in noise.</p>
+<p><strong>So you lock an experiment manifest first:</strong> A single YAML/JSON manifest pins the exact Hugging Face repo + commit SHA, the quantisation method (BF16 baseline vs 4-bit AWQ or Q4_K_M GGUF), the frozen M2 held-out test set hash, and a hard GPU spend cap.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Controlled quantisation experiment pipeline: only weight precision changes between Run A and Run B" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Frozen M2 Eval Set</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">SHA-256 pinned JSONL</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run A: BF16 Baseline</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Pinned SHA, temp=0</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run B: 4-bit</text><text x="503.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">AWQ/GGUF</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Same prompts, temp=0</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Diff Report</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">F1, JSON validity, VRAM,</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">TPS</text></g></svg><div class="counter">Controlled quantisation experiment pipeline: only weight precision changes between Run A and Run B</div></div><div class="analogy"><b>Analogy:</b> Locking an experiment manifest is like pinning container image digests (<code>@sha256:...</code>) before a canary load test instead of deploying <code>:latest</code>. <strong>Where the analogy breaks down:</strong> Two container builds from the same Dockerfile are functionally identical; two 4-bit quantisations of the same base weights (e.g., AWQ vs GPTQ vs GGUF Q4_K_M) use different calibration datasets and group sizes, so their behaviour on edge-case security prompts can diverge even from the same base SHA.</div></article><article class="concept wide"><h3>Choosing BF16 vs INT8/FP8 vs 4-bit (AWQ, GPTQ, GGUF) for Saturday</h3><p><strong>How it works internally:</strong> An 8B-parameter model in BF16 uses ~16 GB for weights alone (2 bytes/param). On a 24 GB GPU (e.g., L4 or RTX 4090), that leaves ~6–7 GB for KV cache and CUDA activations after runtime overhead—limiting concurrency. Quantising weights to 4-bit drops weight memory to ~4.5–5.5 GB (including scales and zero-points), freeing ~16+ GB for KV cache and higher batching.</p>
+<p><strong>Worked theoretical estimate (not a measured benchmark):</strong> For an 8B model with 32 layers, 8 KV heads (GQA), head_dim=128, in FP16 KV cache: each token consumes <code>2 (K,V) × 32 × 8 × 128 × 2 bytes ≈ 131 KB/token</code>. A 4,096-token context needs ~537 MB per concurrent request. Freeing 11 GB of VRAM via 4-bit weights theoretically increases max concurrent 4k-context sequences by ~20 slots before KV-cache preemption.</p>
+<p><strong>Trade-offs &amp; troubleshooting:</strong> Watch for (1) <strong>dequantisation overhead</strong> at high batch sizes (compute-bound prefill can be slower in W4A16 than FP8 on Hopper/Ada GPUs), (2) <strong>calibration drift</strong> if the AWQ/GPTQ calibration set lacked security/JSON prompts, and (3) <strong>schema breakage</strong> where 4-bit models drop closing braces or hallucinate enum labels.</p><div class="tablewrap"><table><thead><tr><th>Format</th><th>Weight bytes/param (approx.)</th><th>8B weight VRAM (theoretical)</th><th>Best fit for Saturday&#x27;s lab</th><th>Primary risk to verify</th></tr></thead><tbody><tr><td>BF16 (baseline)</td><td>2.0 B</td><td>~16.0 GB</td><td>Reference quality &amp; schema bar</td><td>Tight KV headroom on 24 GB GPU</td></tr><tr><td>FP8 (E4M3)</td><td>1.0 B</td><td>~8.0 GB</td><td>Ada/Hopper GPUs (L4, L40S, H100)</td><td>Requires FP8 tensor core support</td></tr><tr><td>4-bit AWQ (W4A16)</td><td>~0.55–0.65 B</td><td>~4.8–5.5 GB</td><td>vLLM on 24 GB GPU, high concurrency</td><td>Calibration mismatch on judge prompts</td></tr><tr><td>4-bit GGUF (Q4_K_M)</td><td>~0.60 B</td><td>~4.9 GB</td><td>Local CPU/Apple Silicon via llama.cpp/Ollama</td><td>Different runtime than production vLLM</td></tr></tbody></table></div></article><article class="concept wide"><h3>Budget, hardware, and Principal-level framing before you rent</h3><p><strong>What infrastructure is required:</strong> Either a single 24 GB GPU (e.g., NVIDIA L4 or A10G) for 2–3 hours (typically under $5 total on spot/on-demand cloud GPU providers—verify current provider pricing before launch) or a local GGUF run paired with a short rented GPU run for BF16/AWQ.</p>
+<p><strong>Principal-level architecture review lens:</strong> Before touching a GPU, write down the decision threshold in plain business terms: <em>&quot;We will adopt 4-bit AWQ for Bastion&#x27;s M2 judge only if F1 drops by ≤1.5 percentage points, JSON schema validity stays ≥99.0%, and p95 latency at concurrency 8 improves or halves GPU cost per million tokens.&quot;</em> Without a pre-committed acceptance bar, teams rationalize mediocre results after the fact.</p><div class="analogy"><b>Analogy:</b> Setting a pre-committed quality/cost bar is like defining an SLO and error budget before a migration instead of declaring victory from whatever graph looks green. <strong>Where the analogy breaks down:</strong> Infrastructure SLOs are usually monotonic (lower latency is always better), whereas quantisation trades continuous numerical error against discrete semantic failures (a single flipped attack-success verdict can mask a real exploit).</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G1. Model choice</h3><p>For Bastion&#x27;s M2 judge lab, use G1 to justify why a small open-weight model (7B–8B) in BF16 vs 4-bit is the right comparison target against a hosted frontier baseline.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Frontier proprietary API</td><td>Largest hosted models (OpenAI, Anthropic, Google, etc.) over an API</td><td>Best quality and tool use; no ops; fast to start</td><td>Per-token cost; data leaves your boundary; vendor changes and deprecations; rate limits</td><td>Quality matters most, traffic is spiky or small, or you are prototyping</td></tr><tr><td>Open-weight model, hosted by a provider</td><td>Llama, Qwen, Mistral, DeepSeek, Gemma etc. via a hosted inference provider</td><td>Cheaper than frontier; can switch providers; same weights self-hostable later</td><td>Quality gap on hard tasks; provider variance in quantisation and limits</td><td>Good-enough quality at lower cost; you want an exit path to self-hosting</td></tr><tr><td>Open-weight model, self-hosted</td><td>You run the weights (vLLM/SGLang) on your GPUs</td><td>Data stays inside; fine-tunable; predictable cost at high utilisation; can run attacker models providers refuse</td><td>GPU ops burden; idle GPUs burn money; you own safety and updates</td><td>Steady high volume, data residency, custom fine-tunes, red-team attacker/judge models</td></tr><tr><td>Small or specialised model</td><td>0.5-8B models, classifiers, fine-tuned task models</td><td>Very low latency and cost; runs on CPU/edge or one small GPU</td><td>Narrow; brittle outside its task</td><td>High-volume narrow tasks: classification, extraction, routing, guard models, judges</td></tr><tr><td>Reasoning models</td><td>Models that spend extra &quot;thinking&quot; tokens before answering (configurable effort)</td><td>Much better at multi-step maths, code, planning, hard analysis</td><td>Slower, more expensive, sometimes over-think simple tasks</td><td>Hard reasoning, complex agents&#x27; planning steps, offline analysis; not for simple extraction or chat</td></tr><tr><td>Non-reasoning (standard) models</td><td>Answer directly, single pass</td><td>Fast, cheap, predictable latency</td><td>Weaker on multi-step problems</td><td>Most production calls: extraction, classification, summarisation, RAG answers</td></tr><tr><td>Routing / cascades</td><td>A router picks a model per request, or a cheap model answers first and escalates on low confidence</td><td>Large cost savings at similar quality</td><td>Router errors; more moving parts and evals</td><td>High volume with mixed difficulty; once you have evals to measure quality per route</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> start with a frontier model to set the quality ceiling, build evals, then move each step to the cheapest model that passes. Keep a provider abstraction (gateway) so swapping is a config change.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g1-model-choice">G1 Model choice</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Runnable lab-prep scaffold: manifest &amp; preflight check (Python stdlib)</h2><p>Run this pure-stdlib script on Thursday to generate Saturday&#x27;s pinned experiment manifest, verify your M2 eval dataset hash, and emit a TODO checklist. It requires no GPU.</p><pre class="code"><code><span class="c">#!/usr/bin/env python3</span>
+<span class="s">&quot;&quot;&quot;day053_prep.py — Generate Saturday&#x27;s pinned quantisation lab manifest (stdlib only).&quot;&quot;&quot;</span>
+<span class="k">import</span> hashlib
+<span class="k">import</span> json
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+MANIFEST = {
+    <span class="s">&quot;lab&quot;</span>: <span class="s">&quot;week-08-quantisation-and-economics&quot;</span>,
+    <span class="s">&quot;budget_cap_usd&quot;</span>: <span class="n">5.00</span>,
+    <span class="s">&quot;eval_dataset&quot;</span>: <span class="s">&quot;bastion/evals/m2_heldout.jsonl&quot;</span>,
+    <span class="s">&quot;decoding&quot;</span>: {<span class="s">&quot;temperature&quot;</span>: <span class="n">0.0</span>, <span class="s">&quot;max_tokens&quot;</span>: <span class="n">256</span>, <span class="s">&quot;seed&quot;</span>: <span class="n">42</span>},
+    <span class="s">&quot;acceptance_bar&quot;</span>: {
+        <span class="s">&quot;max_f1_drop_pp&quot;</span>: <span class="n">1.5</span>,
+        <span class="s">&quot;min_json_schema_validity&quot;</span>: <span class="n">0.99</span>,
+        <span class="s">&quot;concurrency_levels&quot;</span>: [<span class="n">1</span>, <span class="n">8</span>, <span class="n">32</span>],
+    },
+    <span class="s">&quot;runs&quot;</span>: [
+        {
+            <span class="s">&quot;id&quot;</span>: <span class="s">&quot;bf16-baseline&quot;</span>,
+            <span class="s">&quot;precision&quot;</span>: <span class="s">&quot;bf16&quot;</span>,
+            <span class="s">&quot;engine&quot;</span>: <span class="s">&quot;vllm&quot;</span>,
+            <span class="s">&quot;model_repo&quot;</span>: <span class="s">&quot;REPLACE_WITH_BASE_OR_MERGED_M2_REPO&quot;</span>,
+            <span class="s">&quot;revision&quot;</span>: <span class="s">&quot;REPLACE_WITH_40_CHAR_COMMIT_SHA&quot;</span>,
+        },
+        {
+            <span class="s">&quot;id&quot;</span>: <span class="s">&quot;awq-4bit&quot;</span>,
+            <span class="s">&quot;precision&quot;</span>: <span class="s">&quot;awq-w4a16&quot;</span>,
+            <span class="s">&quot;engine&quot;</span>: <span class="s">&quot;vllm&quot;</span>,
+            <span class="s">&quot;model_repo&quot;</span>: <span class="s">&quot;REPLACE_WITH_AWQ_REPO&quot;</span>,
+            <span class="s">&quot;revision&quot;</span>: <span class="s">&quot;REPLACE_WITH_40_CHAR_COMMIT_SHA&quot;</span>,
+        },
+    ],
+    <span class="s">&quot;cost_model_utilisations&quot;</span>: [<span class="n">0.20</span>, <span class="n">0.50</span>, <span class="n">0.80</span>],
+    <span class="s">&quot;hosted_comparators&quot;</span>: [<span class="s">&quot;hosted-frontier-api&quot;</span>, <span class="s">&quot;hosted-small-api&quot;</span>],
+}
+
+<span class="k">def</span> <span class="f">sha256_file</span>(path: Path) -&gt; <span class="b">str</span>:
+    h = hashlib.sha256()
+    <span class="k">with</span> path.<span class="b">open</span>(<span class="s">&quot;rb&quot;</span>) <span class="k">as</span> f:
+        <span class="k">for</span> chunk <span class="k">in</span> <span class="b">iter</span>(<span class="k">lambda</span>: f.read(<span class="n">65536</span>), <span class="s">b&quot;&quot;</span>):
+            h.update(chunk)
+    <span class="k">return</span> h.hexdigest()
+
+<span class="k">def</span> <span class="f">main</span>() -&gt; <span class="k">None</span>:
+    out_dir = Path(<span class="s">&quot;lab-week08&quot;</span>)
+    out_dir.mkdir(exist_ok=<span class="k">True</span>)
+    eval_path = Path(MANIFEST[<span class="s">&quot;eval_dataset&quot;</span>])
+    MANIFEST[<span class="s">&quot;eval_dataset_sha256&quot;</span>] = (
+        sha256_file(eval_path) <span class="k">if</span> eval_path.exists() <span class="k">else</span> <span class="s">&quot;MISSING_CREATE_OR_POINT_TO_M2_EVAL&quot;</span>
+    )
+    manifest_file = out_dir / <span class="s">&quot;manifest.json&quot;</span>
+    manifest_file.write_text(json.dumps(MANIFEST, indent=<span class="n">2</span>) + <span class="s">&quot;\n&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>)
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Wrote </span>{manifest_file}<span class="s"> (eval_sha256=</span>{MANIFEST[<span class="s">&#x27;eval_dataset_sha256&#x27;</span>][:<span class="n">16</span>]}<span class="s">...)</span><span class="s">&quot;</span>)
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    main()</code></pre><p>This script is syntax-checked and uses only the Python standard library. Replace the <code>REPLACE_WITH_*</code> placeholders with your exact Hugging Face commit SHAs before Saturday so your BF16 and 4-bit runs are reproducible and auditable.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Set up and start: prepare the environment, manifest, and done criteria for running Bastion&#x27;s M2 judge in BF16 and 4-bit and re-running the M2 eval on Saturday.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Create <code>lab-week08/manifest.json</code> with pinned model repo IDs, 40-char commit SHAs, and <code>temperature=0</code> decoding settings</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Verify the M2 held-out eval dataset exists and record its SHA-256 hash</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write explicit pass/fail acceptance criteria (max F1 drop, min JSON schema validity, VRAM headroom, spend cap)</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Confirm GPU provider spend alert / auto-shutdown timer is configured (no idle billing)</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Commit the lab skeleton and Saturday TODO list to your Bastion repo</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p><strong>OWASP LLM03 Supply Chain (prep check):</strong> Pin every model checkpoint by full commit SHA (never floating <code>main</code>), prefer <code>safetensors</code> over pickle (<code>.bin</code>/<code>.pt</code>), and never pass <code>trust_remote_code=True</code> on untrusted third-party quantised repos. On Friday (Day 54) you will run ModelScan and review Sigstore model signing.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>Tie back to Day 51&#x27;s architecture track (<strong>Exactly-once myths, backpressure and overload</strong>): quantisation increases max KV-cache concurrency on the same GPU, which raises the threshold where Bastion&#x27;s load-shedding admission controller must start returning <code>429</code>/<code>503</code> with <code>Retry-After</code>.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://huggingface.co/docs/transformers/main/en/quantization/overview" target="_blank" rel="noopener">Hugging Face quantisation overview</a> — Format comparison and supported backends</li><li><a href="https://docs.vllm.ai/en/latest/features/quantization/" target="_blank" rel="noopener">vLLM Quantization documentation</a> — AWQ, GPTQ, FP8 flags and GPU compatibility</li><li><a href="https://genai.owasp.org/llmrisk/llm032025-supply-chain/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications (LLM03 Supply Chain)</a> — Model provenance and artefact integrity</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What will &#x27;done&#x27; look like for Week 8&#x27;s lab, and why must you write the acceptance bar before running the GPU?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Done means BF16 and 4-bit runs are evaluated on the exact same SHA-pinned M2 held-out set with identical decoding settings, recording F1, JSON validity, VRAM, latency/throughput, plus a 20/50/80% utilisation cost table against two hosted APIs. Pre-committing the bar prevents post-hoc rationalization of quality regressions.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk (cost, security, time) is most likely to derail Saturday&#x27;s lab, and how does prep mitigate it?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Time and cost are most likely to derail it—specifically spending GPU rental hours debugging mismatched chat templates, downloading huge weights repeatedly, or forgetting to terminate the instance. Pinning SHAs, pre-testing the eval harness locally, and setting an auto-shutdown timer mitigate both.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Architecture-review question: Why can a 4-bit AWQ model still lose to FP8 or BF16 on throughput at very high batch sizes?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>4-bit W4A16 accelerates memory-bandwidth-bound decode (loading fewer bytes per token), but at large batch sizes or long prefills the GPU becomes compute-bound and extra dequantisation instructions can erode the speedup compared to native FP8 tensor-core GEMMs.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 54 · Friday 2026-12-11 · 30 min</strong> — Recall + security lens: Quantisation, batching and hosted-vs-self-hosted economics</p><ul><li>Active recall of the week&#x27;s concepts</li><li>Read and act on the week&#x27;s security lens</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 53 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

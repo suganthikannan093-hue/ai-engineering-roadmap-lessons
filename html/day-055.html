@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 55: Deep work: lab — Quantisation, batching and hosted-vs-self-hosted economics</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="55">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 55 / 203</span><span class="pill">Saturday 2026-12-12</span><span class="pill">Week 8 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep work: lab — Quantisation, batching and hosted-vs-self-hosted economics</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · Quantisation, batching and hosted-vs-self-hosted economics · Guides G1, G11</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:27.09%"></span></div>
+<div class="barlabel"><span>Roadmap progress 27.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Slide-deck rules of thumb (&#x27;4-bit is always 4× cheaper&#x27;) collapse in production. Today you run a controlled lab comparing Bastion&#x27;s M2 judge in BF16 vs 4-bit on the frozen held-out eval set, and build a utilisation-driven cost model (20%, 50%, 80% utilisation) against two hosted APIs so your architecture recommendation rests on numbers, not folklore.</p>
+<p><strong>Prerequisites:</strong> Day 53 manifest (<code>lab-week08/manifest.json</code>), Day 54 ModelScan check, and Milestone M2&#x27;s frozen eval set.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Run Bastion&#x27;s M2 judge in BF16 and 4-bit (AWQ or GGUF) against the frozen M2 held-out eval set</li><li>Measure precision, recall, F1, JSON schema validity, peak VRAM, TTFT, TPOT, and throughput across concurrencies</li><li>Build a transparent cost model comparing self-hosted GPUs at 20%, 50%, and 80% utilisation against two hosted APIs</li><li>Commit reproducible evaluation code, raw results, and a written break-even analysis to the Bastion repo</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>How to run a fair BF16 vs 4-bit benchmark without fooling yourself</h3><p><strong>What problem existed before:</strong> Benchmarks often report peak single-batch throughput at 100% synthetic saturation and ignore KV-cache growth, schema failures, or prompt-cache warm-up bias.</p>
+<p><strong>How it works internally:</strong> During <strong>prefill</strong>, the GPU processes all input tokens in parallel (compute-bound). During <strong>decode</strong>, each output token reads all model weights plus the growing KV cache from HBM (memory-bandwidth bound). Quantising weights from BF16 to 4-bit cuts weight HBM traffic by ~3.5–4×, which directly reduces TPOT at low concurrency and frees HBM for larger continuous batches at high concurrency.</p>
+<p><strong>Troubleshooting during the lab:</strong></p>
+<ul><li><strong>OOM on BF16 at concurrency 32:</strong> Lower <code>--gpu-memory-utilization</code> (e.g., <code>0.90</code>) or cap <code>--max-model-len</code> to your actual M2 judge prompt+output ceiling (e.g., <code>4096</code>) instead of the model&#x27;s 128k default—otherwise vLLM pre-allocates huge KV blocks unnecessarily.</li><li><strong>Silent JSON truncation:</strong> Track <code>finish_reason == &#x27;length&#x27;</code> separately from parse errors so you don&#x27;t blame quantisation for a too-small <code>max_tokens</code>.</li></ul><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Week 8 Deep Work Lab execution flow" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">1. ModelScan + Pin</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verify safetensors &amp; SHA</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">2. Serve BF16</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Run M2 eval + bench</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">(c=1,8,32)</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">3. Serve 4-bit AWQ</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Same eval + bench</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">(c=1,8,32)</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">4. Cost Spreadsheet</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">20/50/80% util vs 2 hosted</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">APIs</text></g></svg><div class="counter">Week 8 Deep Work Lab execution flow</div></div><div class="analogy"><b>Analogy:</b> Capping <code>--max-model-len</code> in vLLM is like setting realistic Kubernetes pod <code>memory.limits</code> and JVM <code>-Xmx</code> instead of letting the runtime reserve every byte on the node. <strong>Where the analogy breaks down:</strong> In a JVM, heap is shared across arbitrary objects; in vLLM, PagedAttention reserves a contiguous pool of KV-cache blocks at startup based on <code>gpu-memory-utilization</code>, and exceeding it forces sequence preemption/recomputation rather than a simple GC pause.</div></article><article class="concept wide"><h3>Worked numerical example: Utilisation-driven cost per million tokens (illustrative)</h3><p><strong>Calculation methodology (theoretical example—substitute your own measured throughput and live cloud/API prices):</strong></p>
+<p>Suppose a rented GPU costs <code>$1.20/hour</code> (illustrative) and sustains <code>600 output tokens/sec</code> at target p95 latency when saturated (<code>100%</code> utilisation). Over 1 hour at 100% utilisation, it produces <code>600 × 3,600 = 2.16M tokens</code>, giving <code>$1.20 / 2.16 = $0.56 / 1M tokens</code>.</p>
+<p>Now apply realistic average utilisation across a 24-hour diurnal curve:</p>
+<ul><li>At <strong>80% utilisation:</strong> <code>$0.56 / 0.80 = $0.70 / 1M tokens</code></li><li>At <strong>50% utilisation:</strong> <code>$0.56 / 0.50 = $1.11 / 1M tokens</code></li><li>At <strong>20% utilisation:</strong> <code>$0.56 / 0.20 = $2.78 / 1M tokens</code></li></ul>
+<p><strong>What this proves:</strong> Even if self-hosted hardware looks cheaper at 100% synthetic saturation, a realistic 20% average utilisation makes it <strong>4× more expensive per token</strong>—often losing to a hosted small-model API unless you autoscale to zero or bin-pack batch workloads.</p><div class="diagram"><svg class="bars" viewBox="0 0 560 130" role="img" aria-label="Illustrative self-hosted cost per 1M tokens vs average GPU utilisation ($1.20/hr, 600 tok/s peak — theoretical example)" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">100% util (synthetic)</text><rect x="170" y="9" width="62.4" height="20" rx="5" fill="var(--accent)"/><text x="238.4" y="23" fill="var(--muted)">0.56 $/1M tok</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">80% util (batch/steady)</text><rect x="170" y="39" width="78.1" height="20" rx="5" fill="var(--accent)"/><text x="254.1" y="53" fill="var(--muted)">0.7 $/1M tok</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">50% util (typical prod)</text><rect x="170" y="69" width="123.8" height="20" rx="5" fill="var(--accent)"/><text x="299.8" y="83" fill="var(--muted)">1.11 $/1M tok</text><text x="162" y="113" text-anchor="end" fill="var(--ink)">20% util (bursty/low)</text><rect x="170" y="99" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="113" fill="var(--muted)">2.78 $/1M tok</text></svg><div class="counter">Illustrative self-hosted cost per 1M tokens vs average GPU utilisation ($1.20/hr, 600 tok/s peak — theoretical example)</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G1. Model choice</h3><p>Record how your measured BF16 vs 4-bit quality delta updates Bastion&#x27;s G1 model selection.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Frontier proprietary API</td><td>Largest hosted models (OpenAI, Anthropic, Google, etc.) over an API</td><td>Best quality and tool use; no ops; fast to start</td><td>Per-token cost; data leaves your boundary; vendor changes and deprecations; rate limits</td><td>Quality matters most, traffic is spiky or small, or you are prototyping</td></tr><tr><td>Open-weight model, hosted by a provider</td><td>Llama, Qwen, Mistral, DeepSeek, Gemma etc. via a hosted inference provider</td><td>Cheaper than frontier; can switch providers; same weights self-hostable later</td><td>Quality gap on hard tasks; provider variance in quantisation and limits</td><td>Good-enough quality at lower cost; you want an exit path to self-hosting</td></tr><tr><td>Open-weight model, self-hosted</td><td>You run the weights (vLLM/SGLang) on your GPUs</td><td>Data stays inside; fine-tunable; predictable cost at high utilisation; can run attacker models providers refuse</td><td>GPU ops burden; idle GPUs burn money; you own safety and updates</td><td>Steady high volume, data residency, custom fine-tunes, red-team attacker/judge models</td></tr><tr><td>Small or specialised model</td><td>0.5-8B models, classifiers, fine-tuned task models</td><td>Very low latency and cost; runs on CPU/edge or one small GPU</td><td>Narrow; brittle outside its task</td><td>High-volume narrow tasks: classification, extraction, routing, guard models, judges</td></tr><tr><td>Reasoning models</td><td>Models that spend extra &quot;thinking&quot; tokens before answering (configurable effort)</td><td>Much better at multi-step maths, code, planning, hard analysis</td><td>Slower, more expensive, sometimes over-think simple tasks</td><td>Hard reasoning, complex agents&#x27; planning steps, offline analysis; not for simple extraction or chat</td></tr><tr><td>Non-reasoning (standard) models</td><td>Answer directly, single pass</td><td>Fast, cheap, predictable latency</td><td>Weaker on multi-step problems</td><td>Most production calls: extraction, classification, summarisation, RAG answers</td></tr><tr><td>Routing / cascades</td><td>A router picks a model per request, or a cheap model answers first and escalates on low confidence</td><td>Large cost savings at similar quality</td><td>Router errors; more moving parts and evals</td><td>High volume with mixed difficulty; once you have evals to measure quality per route</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> start with a frontier model to set the quality ceiling, build evals, then move each step to the cheapest model that passes. Keep a provider abstraction (gateway) so swapping is a config change.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g1-model-choice">G1 Model choice</a>.</p><h3>G11. Model serving and inference optimisation</h3><p>Use G11 to document the serving engine and quantisation choice alongside your measured concurrency curves.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Runnable cost-model generator: 20/50/80% utilisation vs two hosted APIs (Python stdlib)</h2><p>Run this pure-stdlib script after your GPU measurements (or with clearly labelled illustrative inputs first) to generate <code>cost_comparison.csv</code> and find the break-even utilisation against two hosted APIs.</p><pre class="code"><code><span class="c">#!/usr/bin/env python3</span>
+<span class="s">&quot;&quot;&quot;day055_cost_model.py — Self-hosted (20/50/80% util) vs two hosted APIs (stdlib only).
+NOTE: Default numbers below are ILLUSTRATIVE placeholders, NOT live vendor prices or benchmarks.
+Replace with your measured tokens/sec and current provider pricing before committing.
+&quot;&quot;&quot;</span>
+<span class="k">import</span> csv
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+@dataclass
+<span class="k">class</span> <span class="f">SelfHostedScenario</span>:
+    name: <span class="b">str</span>
+    gpu_hourly_usd: <span class="b">float</span>          <span class="c"># e.g., rented GPU $/hr (include storage/egress if material)</span>
+    peak_total_tok_per_sec: <span class="b">float</span>  <span class="c"># measured combined input+output tok/s at target p95 SLO</span>
+    is_measured: <span class="b">bool</span> = <span class="k">False</span>
+
+@dataclass
+<span class="k">class</span> <span class="f">HostedAPI</span>:
+    name: <span class="b">str</span>
+    input_usd_per_1m: <span class="b">float</span>
+    output_usd_per_1m: <span class="b">float</span>
+    input_share: <span class="b">float</span> = <span class="n">0.75</span>      <span class="c"># fraction of tokens that are input prompts</span>
+
+    <span class="k">def</span> <span class="f">blended_usd_per_1m</span>(<span class="k">self</span>) -&gt; <span class="b">float</span>:
+        <span class="k">return</span> <span class="k">self</span>.input_share * <span class="k">self</span>.input_usd_per_1m + (<span class="n">1.0</span> - <span class="k">self</span>.input_share) * <span class="k">self</span>.output_usd_per_1m
+
+<span class="k">def</span> <span class="f">self_hosted_usd_per_1m</span>(s: SelfHostedScenario, utilisation: <span class="b">float</span>) -&gt; <span class="b">float</span>:
+    <span class="k">if</span> utilisation &lt;= <span class="n">0</span> <span class="k">or</span> s.peak_total_tok_per_sec &lt;= <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;utilisation and throughput must be positive&quot;</span>)
+    effective_tok_per_hr = s.peak_total_tok_per_sec * <span class="n">3600.0</span> * utilisation
+    <span class="k">return</span> s.gpu_hourly_usd / (effective_tok_per_hr / <span class="n">1_000_000.0</span>)
+
+<span class="k">def</span> <span class="f">break_even_utilisation</span>(s: SelfHostedScenario, target_usd_per_1m: <span class="b">float</span>) -&gt; <span class="b">float</span>:
+    <span class="k">return</span> (s.gpu_hourly_usd * <span class="n">1_000_000.0</span>) / (s.peak_total_tok_per_sec * <span class="n">3600.0</span> * target_usd_per_1m)
+
+<span class="k">def</span> <span class="f">main</span>() -&gt; <span class="k">None</span>:
+    <span class="c"># ILLUSTRATIVE PLACEHOLDERS — replace with your Saturday measurements &amp; live pricing</span>
+    scenarios = [
+        SelfHostedScenario(<span class="s">&quot;L4-24GB-BF16 (illustrative)&quot;</span>, gpu_hourly_usd=<span class="n">0.90</span>, peak_total_tok_per_sec=<span class="n">320.0</span>),
+        SelfHostedScenario(<span class="s">&quot;L4-24GB-AWQ4 (illustrative)&quot;</span>, gpu_hourly_usd=<span class="n">0.90</span>, peak_total_tok_per_sec=<span class="n">650.0</span>),
+    ]
+    hosted = [
+        HostedAPI(<span class="s">&quot;Hosted-Small-API (illustrative)&quot;</span>, input_usd_per_1m=<span class="n">0.30</span>, output_usd_per_1m=<span class="n">1.20</span>),
+        HostedAPI(<span class="s">&quot;Hosted-Frontier-API (illustrative)&quot;</span>, input_usd_per_1m=<span class="n">3.00</span>, output_usd_per_1m=<span class="n">15.00</span>),
+    ]
+    utils = [<span class="n">0.20</span>, <span class="n">0.50</span>, <span class="n">0.80</span>]
+
+    rows = []
+    <span class="k">for</span> s <span class="k">in</span> scenarios:
+        <span class="k">for</span> u <span class="k">in</span> utils:
+            cost = self_hosted_usd_per_1m(s, u)
+            rows.append({
+                <span class="s">&quot;option&quot;</span>: s.name,
+                <span class="s">&quot;utilisation_pct&quot;</span>: <span class="b">int</span>(u * <span class="n">100</span>),
+                <span class="s">&quot;usd_per_1m_tokens&quot;</span>: <span class="b">round</span>(cost, <span class="n">4</span>),
+                <span class="s">&quot;measured&quot;</span>: s.is_measured,
+            })
+    <span class="k">for</span> h <span class="k">in</span> hosted:
+        rows.append({
+            <span class="s">&quot;option&quot;</span>: h.name,
+            <span class="s">&quot;utilisation_pct&quot;</span>: <span class="s">&quot;pay-per-token&quot;</span>,
+            <span class="s">&quot;usd_per_1m_tokens&quot;</span>: <span class="b">round</span>(h.blended_usd_per_1m(), <span class="n">4</span>),
+            <span class="s">&quot;measured&quot;</span>: <span class="k">False</span>,
+        })
+
+    out = Path(<span class="s">&quot;cost_comparison.csv&quot;</span>)
+    <span class="k">with</span> out.<span class="b">open</span>(<span class="s">&quot;w&quot;</span>, newline=<span class="s">&quot;&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        w = csv.DictWriter(f, fieldnames=[<span class="s">&quot;option&quot;</span>, <span class="s">&quot;utilisation_pct&quot;</span>, <span class="s">&quot;usd_per_1m_tokens&quot;</span>, <span class="s">&quot;measured&quot;</span>])
+        w.writeheader()
+        w.writerows(rows)
+
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Wrote </span>{out}<span class="s"> (</span>{<span class="b">len</span>(rows)}<span class="s"> rows).</span><span class="s">&quot;</span>)
+    <span class="k">for</span> s <span class="k">in</span> scenarios:
+        <span class="k">for</span> h <span class="k">in</span> hosted:
+            be = break_even_utilisation(s, h.blended_usd_per_1m()) * <span class="n">100.0</span>
+            <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Break-even </span>{s.name}<span class="s"> vs </span>{h.name}<span class="s">: </span>{be:<span class="s">.1f</span>}<span class="s">% utilisation</span><span class="s">&quot;</span>)
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    main()</code></pre><p>This script is runnable with Python stdlib and clearly tags default values as illustrative placeholders (<code>is_measured=False</code>). After running your GPU benchmark on Saturday, plug in your measured tokens/sec and current provider pricing, flip <code>is_measured=True</code>, and commit the resulting <code>cost_comparison.csv</code>.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Run the M2 judge in BF16 and 4-bit, re-run the M2 held-out eval, and build the 20/50/80% utilisation cost spreadsheet against two hosted APIs. <strong>Hardware note:</strong> If you do not have GPU access today, run the cost model with clearly labelled illustrative assumptions, run local GGUF via Ollama/llama.cpp if available, and mark GPU BF16/AWQ measurements as <code>UNVERIFIED — requires 24 GB GPU</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Verify <code>modelscan</code> passed and commit SHAs match <code>lab-week08/manifest.json</code></label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Run M2 held-out eval on BF16 baseline and record F1, precision, recall, JSON validity, peak VRAM, TTFT/TPOT</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Run M2 held-out eval on 4-bit (AWQ or GGUF) with identical prompts and <code>temperature=0</code></label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Generate <code>cost_comparison.csv</code> for self-hosted at 20%, 50%, 80% utilisation vs two hosted APIs and compute break-even utilisation</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Terminate the rented GPU instance immediately after collecting results and verify $0 ongoing spend</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Commit scripts, raw JSONL results, and <code>cost_comparison.csv</code> to the Bastion repo</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Do not log raw API keys or sensitive prompts into <code>cost_comparison.csv</code> or benchmark JSONL files. Keep rented GPU endpoints bound to localhost over an SSH tunnel or protected by an API key, and destroy the instance volume when done.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-08): <strong>Exactly-once myths, backpressure and overload</strong>. Exercise: Define Bastion&#x27;s load-shedding policy: what gets queued, what gets rejected, and the user-visible error.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://huggingface.co/docs/transformers/main/en/quantization/overview" target="_blank" rel="noopener">Hugging Face quantisation overview</a></li><li><a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp repository</a></li><li><a href="https://www.anyscale.com/blog/continuous-batching-llm-inference" target="_blank" rel="noopener">Anyscale: Continuous batching for LLM inference</a></li><li><a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ: Activation-aware Weight Quantization (arXiv:2306.00978)</a></li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What surprised you most when comparing BF16 and 4-bit on Bastion&#x27;s M2 judge (or what is the #1 failure mode you should inspect first)?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Inspect borderline classification flips and JSON schema violations first. Aggregate F1 can look almost unchanged while a specific attack category (e.g., indirect prompt injection) degrades sharply under 4-bit quantisation.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>If self-hosted AWQ-4bit needs 65% utilisation to beat a hosted small-model API on pure token cost, when might you STILL choose self-hosted?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>When hard constraints override unit token cost: strict data residency/privacy rules, custom fine-tuned weights unavailable on hosted APIs, uncensored red-teaming/judge workloads blocked by provider content filters, or predictable latency SLAs without third-party rate limits.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does <code>break_even_utilisation</code> jump dramatically if you include engineering ops cost and standby HA replicas?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Adding a second GPU replica for high availability doubles fixed hourly cost at the same traffic volume, doubling the break-even utilisation threshold—and on-call/Kubernetes maintenance adds a fixed monthly floor that pay-per-token APIs avoid.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 56 · Sunday 2026-12-13 · 150 min</strong> — Ship week 8: finish lab, security lens, tracker</p><ul><li>Finish and verify</li><li>Apply the security lens</li><li>Update progress tracker and brag doc</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 55 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
