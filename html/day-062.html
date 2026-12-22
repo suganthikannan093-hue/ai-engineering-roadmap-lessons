@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 62: Deep work: build Milestone M3: Self-hosted inference on Kubernetes + hosted-vs-local report</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="62">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 62 / 203</span><span class="pill">Saturday 2026-12-19</span><span class="pill">Week 9 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep work: build Milestone M3: Self-hosted inference on Kubernetes + hosted-vs-local report</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · GPUs on Kubernetes, KServe/Ray and autoscaling (M3) · Guides G11, G17</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:30.54%"></span></div>
+<div class="barlabel"><span>Roadmap progress 30.5%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Everything in Phase 3 converges today. You are building <strong>Milestone M3</strong>: provisioning a scale-to-zero Kubernetes GPU node pool via Terraform/OpenTofu + GitOps, deploying Bastion&#x27;s M2 judge on vLLM via KServe or Ray Serve, wiring <code>bastion-triage</code> to switch hosted vs self-hosted by config, demonstrating KEDA autoscaling, running the benchmark + M2 eval report, and verifying auth + NetworkPolicy.</p>
+<p><strong>Prerequisites:</strong> Days 57–61 (M3 Terraform/K8s/security skeleton, <code>bastion-triage</code> backend switch, and Week 8&#x27;s cost model).</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Provision a single-GPU scale-to-zero Kubernetes node pool via Terraform/OpenTofu and deploy vLLM (via KServe or Ray Serve) via GitOps in under 30 minutes</li><li>Verify <code>bastion-triage</code> switches seamlessly between hosted and self-hosted backends purely by configuration</li><li>Demonstrate LLM-metric autoscaling (KEDA or Ray Serve) under burst load and collect TTFT, TPOT, throughput, cost, and M2 F1 across concurrencies</li><li>Verify authentication, Pod Security <code>restricted</code>, and NetworkPolicy (including metadata block), then scale GPU nodes back to zero</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Milestone M3 execution runbook (timed &lt;30 min deploy -&gt; benchmark -&gt; teardown)</h3><p><strong>Phase 1 — Provision &amp; GitOps Sync (target &lt;30 min, timed with a stopwatch):</strong></p>
+<p>1. Run <code>terraform apply</code> (or <code>tofu apply</code>) to create the tainted single-GPU node pool (<code>min_node_count = 0</code>, <code>max_node_count = 2</code>).</p>
+<p>2. Reconcile <code>bastion-inference</code> via ArgoCD/GitOps (Namespace, SA, NetworkPolicy, Secret, KServe <code>InferenceService</code> or RayService, KEDA <code>ScaledObject</code>).</p>
+<p>3. Record elapsed wall-clock time until <code>/v1/models</code> returns HTTP 200 with your API key.</p>
+<p><strong>Phase 2 — Security &amp; Config-Switch Verification:</strong></p>
+<p>4. Confirm unauthenticated request returns <code>401</code> and an in-cluster pod outside <code>bastion-app</code> is blocked by NetworkPolicy.</p>
+<p>5. Run <code>bastion-triage</code> smoke suite with <code>BASTION_LLM_BACKEND=hosted</code>, then flip to <code>BASTION_LLM_BACKEND=self_hosted</code>—zero code edits.</p>
+<p><strong>Phase 3 — Benchmark, M2 Quality &amp; Autoscaling Proof:</strong></p>
+<p>6. Run GuideLLM at concurrencies <code>1, 8, 32</code> and capture TTFT, TPOT, tokens/sec, and <code>vllm:gpu_cache_usage_perc</code>.</p>
+<p>7. Capture <code>kubectl get pods -n bastion-inference -w</code> or KEDA events showing scale-out under load.</p>
+<p>8. Run the frozen M2 held-out eval against the live K8s endpoint.</p>
+<p><strong>Phase 4 — Immediate Teardown / Scale-to-Zero:</strong></p>
+<p>9. Scale <code>minReplicas: 0</code> (or <code>terraform destroy</code> the GPU pool) and confirm zero running GPU nodes.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Milestone M3 end-to-end build &amp; verification sequence" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">1. IaC + GitOps</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">&lt;30 min to /v1/models 200</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">2. Auth &amp; NetPol</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">401 unauth + metadata</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">blocked</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">3. Switch + Bench</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">c=1,8,32 + KEDA scale</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">event</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">4. M2 Eval + Zero</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Record report &amp; scale to 0</text></g></svg><div class="counter">Milestone M3 end-to-end build &amp; verification sequence</div></div><div class="analogy"><b>Analogy:</b> Running a timed empty-cluster-to-serving build is like a Chaos / DR GameDay where you prove your GitOps repo can rebuild production from scratch inside your RTO (&lt;30 min), rather than assuming &#x27;the YAML probably still works&#x27;. <strong>Where the analogy breaks down:</strong> In a standard web DR drill, image pulls take seconds; in GPU DR, regional GPU capacity shortages and multi-GB weight hydration dominate your RTO—which is why pre-mirroring weights to regional storage is essential.</div></article><article class="concept wide"><h3>Troubleshooting common Milestone M3 failure modes</h3><p>Expect and diagnose these four classic Kubernetes GPU issues quickly:</p>
+<ul><li><strong>Pod stuck in <code>Pending</code> (<code>Insufficient nvidia.com/gpu</code>):</strong> Check node taint vs pod <code>tolerations</code>, confirm GPU Operator / GKE device plugin DaemonSet is <code>Ready</code>, and verify regional GPU quota wasn&#x27;t exhausted.</li><li><strong><code>CrashLoopBackOff</code> on non-root / read-only rootfs:</strong> vLLM or Hugging Face tries to write to <code>/.cache</code> or <code>/tmp</code>. Mount an <code>emptyDir</code> at <code>/tmp</code> and set <code>HF_HOME=/tmp/hf</code>, <code>XDG_CACHE_HOME=/tmp/cache</code>, <code>VLLM_CACHE_ROOT=/tmp/vllm</code>.</li><li><strong>KEDA never scales up:</strong> Verify Prometheus is scraping vLLM <code>/metrics</code> (check NetworkPolicy allows ingress from <code>monitoring</code> namespace!) and that PromQL label names match your deployed ServiceMonitor.</li><li><strong>Timeout on first request after scale-to-zero:</strong> Increase gateway timeout or configure hosted-API fallback during cold start.</li></ul><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>First command to run</th><th>Root cause &amp; fix</th></tr></thead><tbody><tr><td>Pod <code>Pending</code></td><td><code>kubectl describe pod -n bastion-inference</code></td><td>Missing GPU taint toleration or cloud GPU quota exhausted</td></tr><tr><td><code>Read-only file system</code> crash</td><td><code>kubectl logs -n bastion-inference &lt;pod&gt;</code></td><td>Mount <code>emptyDir</code> at <code>/tmp</code> and redirect <code>HF_HOME</code>/<code>VLLM_CACHE_ROOT</code></td></tr><tr><td>KEDA stuck at 1 replica</td><td><code>kubectl describe scaledobject -n bastion-inference</code></td><td>NetworkPolicy blocking Prometheus scrape or wrong PromQL metric label</td></tr><tr><td><code>401</code> from <code>bastion-triage</code></td><td>Check Secret mount &amp; <code>BASTION_VLLM_API_KEY</code> env</td><td>Secret key mismatch between vLLM <code>--api-key</code> and gateway client</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G11. Model serving and inference optimisation</h3><p>Record the exact G11 configuration you deployed in M3 (engine, quantisation, max-model-len, GPU SKU).</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p><h3>G17. Platform: gateways, queues, multi-tenancy, deployment</h3><p>Record how G17&#x27;s gateway routing, authentication, and autoscaling decisions behaved under M3 load.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>LiteLLM Proxy</td><td>Broad provider coverage, budgets, routing, open source</td><td>You operate it</td><td>Default self-hosted gateway</td></tr><tr><td>Portkey Gateway</td><td>Good observability and guardrail hooks</td><td>Another moving part</td><td>Teams wanting gateway + obs together</td></tr><tr><td>Kong AI Gateway / Envoy AI Gateway</td><td>Fits existing API-gateway estates, policies as config</td><td>Heavier; GenAI features still maturing</td><td>Enterprises already on Kong or Envoy</td></tr><tr><td>Cloud API management (Azure APIM GenAI, AWS, Cloudflare AI Gateway)</td><td>Managed, integrates with cloud IAM</td><td>Cloud lock-in</td><td>Cloud-standardised estates</td></tr><tr><td>Custom reverse proxy</td><td>Full control</td><td>You build everything</td><td>Unusual requirements</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g17-platform-gateways-queues-multi-tenancy-deployment">G17 Platform: gateways, queues, multi-tenancy, deployment</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Runnable M3 verification &amp; report collector (Python stdlib)</h2><p>Run this pure-stdlib script against your deployed endpoint (or a local mock during dry-run) to verify auth enforcement (<code>401</code> without key, <code>200</code> with key), record deploy timing, and write a structured <code>m3_verification.json</code> summary.</p><pre class="code"><code><span class="c">#!/usr/bin/env python3</span>
+<span class="s">&quot;&quot;&quot;day062_m3_verify.py — Verify M3 endpoint auth, latency, and record evidence (stdlib only).&quot;&quot;&quot;</span>
+<span class="k">import</span> json
+<span class="k">import</span> os
+<span class="k">import</span> time
+<span class="k">import</span> urllib.error
+<span class="k">import</span> urllib.request
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="k">def</span> <span class="f">probe</span>(url: <span class="b">str</span>, api_key: <span class="b">str</span> | <span class="k">None</span>) -&gt; <span class="b">tuple</span>[<span class="b">int</span>, <span class="b">float</span>]:
+    req = urllib.request.Request(url, method=<span class="s">&quot;GET&quot;</span>)
+    <span class="k">if</span> api_key:
+        req.add_header(<span class="s">&quot;Authorization&quot;</span>, <span class="s">f&quot;</span><span class="s">Bearer </span>{api_key}<span class="s">&quot;</span>)
+    t0 = time.perf_counter()
+    <span class="k">try</span>:
+        <span class="k">with</span> urllib.request.urlopen(req, timeout=<span class="n">15</span>) <span class="k">as</span> resp:
+            <span class="k">return</span> resp.status, (time.perf_counter() - t0) * <span class="n">1000.0</span>
+    <span class="k">except</span> urllib.error.HTTPError <span class="k">as</span> e:
+        <span class="k">return</span> e.code, (time.perf_counter() - t0) * <span class="n">1000.0</span>
+
+<span class="k">def</span> <span class="f">main</span>() -&gt; <span class="k">None</span>:
+    base = os.environ.get(<span class="s">&quot;BASTION_LLM_BASE_URL&quot;</span>, <span class="s">&quot;&quot;</span>).rstrip(<span class="s">&quot;/&quot;</span>)
+    key = os.environ.get(<span class="s">&quot;BASTION_VLLM_API_KEY&quot;</span>, <span class="s">&quot;&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> base:
+        <span class="b">print</span>(<span class="s">&quot;DRY-RUN: Set BASTION_LLM_BASE_URL and BASTION_VLLM_API_KEY to probe a live M3 endpoint.&quot;</span>)
+        <span class="k">return</span>
+    models_url = <span class="s">f&quot;</span>{base}<span class="s">/models</span><span class="s">&quot;</span>
+    unauth_status, _ = probe(models_url, api_key=<span class="k">None</span>)
+    auth_status, auth_ms = probe(models_url, api_key=key)
+    report = {
+        <span class="s">&quot;endpoint&quot;</span>: models_url,
+        <span class="s">&quot;unauthenticated_status&quot;</span>: unauth_status,
+        <span class="s">&quot;auth_enforced&quot;</span>: unauth_status <span class="k">in</span> (<span class="n">401</span>, <span class="n">403</span>),
+        <span class="s">&quot;authenticated_status&quot;</span>: auth_status,
+        <span class="s">&quot;models_probe_ms&quot;</span>: <span class="b">round</span>(auth_ms, <span class="n">2</span>),
+        <span class="s">&quot;verified_at_utc&quot;</span>: time.strftime(<span class="s">&quot;%Y-%m-%dT%H:%M:%SZ&quot;</span>, time.gmtime()),
+    }
+    Path(<span class="s">&quot;m3_verification.json&quot;</span>).write_text(json.dumps(report, indent=<span class="n">2</span>) + <span class="s">&quot;\n&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>)
+    <span class="b">print</span>(json.dumps(report, indent=<span class="n">2</span>))
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    main()</code></pre><p>This script is syntax-checked and uses only Python stdlib. It never prints or writes the API key value, only the HTTP status codes and probe latency.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Build Milestone M3: deploy self-hosted inference on Kubernetes (prefer a single-GPU node pool that scales to zero) via Terraform/OpenTofu + GitOps, wire <code>bastion-triage</code> config switching, capture autoscaling &amp; benchmark evidence, and verify auth + NetworkPolicy. <strong>Hardware note:</strong> If cloud GPU hardware is unavailable today, complete all IaC, GitOps manifests, <code>kind</code> dry-runs, and <code>bastion-triage</code> config-switch tests, and mark live GPU benchmark/autoscaling rows explicitly as <code>UNVERIFIED — pending GPU cluster</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Deploy GPU node pool + vLLM (KServe or Ray Serve) via Terraform/OpenTofu + GitOps and record elapsed deploy time (&lt;30 min target)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Verify <code>bastion-triage</code> switches between <code>hosted</code> and <code>self_hosted</code> via config only (with automated tests)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Run <code>day062_m3_verify.py</code> to confirm unauthenticated <code>401</code>/<code>403</code> and authenticated <code>200</code>, plus verify NetworkPolicy blocks metadata</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Demonstrate autoscaling under burst load and record TTFT/TPOT/throughput/cost + M2 quality across concurrencies</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Scale GPU node pool back to zero (or destroy) immediately after collecting measurements and verify $0 idle spend</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Commit all IaC, GitOps YAML, scripts, and benchmark report to the Bastion repo</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Never commit kubeconfigs, cloud service-account JSON keys, or <code>BASTION_VLLM_API_KEY</code> into Git. Confirm <code>NetworkPolicy</code> and Pod Security <code>restricted</code> are active before sending real eval traffic.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-15): <strong>Architecture styles: layered and modular monolith</strong>. Exercise: Draw Bastion as a modular monolith with module boundaries (triage, retrieval, agent, harness, gateway).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/" target="_blank" rel="noopener">Kubernetes: Schedule GPUs</a></li><li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html" target="_blank" rel="noopener">NVIDIA GPU Operator</a></li><li><a href="https://kserve.github.io/website/docs/model-serving/generative-inference/overview" target="_blank" rel="noopener">KServe Generative Inference</a></li><li><a href="https://docs.ray.io/en/latest/serve/llm/index.html" target="_blank" rel="noopener">Ray Serve LLM</a></li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What surprised you in today&#x27;s Milestone M3 build (or what is the biggest operational gap between local vLLM and Kubernetes vLLM)?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>The biggest gap is lifecycle friction: cold-start hydration (node + CUDA image + multi-GB weights), non-root cache directory mounts under Pod Security <code>restricted</code>, and tuning Prometheus + KEDA cooldowns so autoscaling reacts fast without flapping expensive GPUs.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would you measure next after Milestone M3 is running?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Measure p99 TTFT during scale-out transitions (when KEDA is still booting replica #2), prefix-cache hit rate under realistic Bastion system prompts, and failover latency when <code>bastion-triage</code> falls back from self-hosted to a hosted API during GPU exhaustion.</div><small>A2</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 63 · Sunday 2026-12-20 · 150 min</strong> — Finish, verify acceptance criteria and ship Milestone M3</p><ul><li>Finish and verify</li><li>Apply the security lens</li><li>Update progress tracker and brag doc</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 62 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 57: GPUs on Kubernetes, KServe/Ray and autoscaling (M3): concepts I</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="57">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 57 / 203</span><span class="pill">Monday 2026-12-14</span><span class="pill">Week 9 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>GPUs on Kubernetes, KServe/Ray and autoscaling (M3): concepts I</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · GPUs on Kubernetes, KServe/Ray and autoscaling (M3) · Guides G11</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:28.08%"></span></div>
+<div class="barlabel"><span>Roadmap progress 28.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Running <code>vllm serve</code> on a single rented VM gets you a demo, not a platform. The moment you need declarative rollouts, multi-model isolation, scale-to-zero GPU node pools, and GitOps auditability, you need Kubernetes to understand GPUs—without turning every cluster upgrade into a CUDA driver nightmare.</p>
+<p><strong>Prerequisites:</strong> Week 7–8 serving &amp; quantisation fundamentals (Days 43–56) and standard Kubernetes scheduling (node selectors, taints/tolerations, DaemonSets).</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain what the NVIDIA GPU Operator automates and why manual GPU node configuration fails at scale</li><li>Compare GPU sharing mechanisms: exclusive allocation, time-slicing, MIG (Multi-Instance GPU), and Kubernetes DRA (Dynamic Resource Allocation)</li><li>Design dedicated GPU node pools with taints/tolerations and compare KServe InferenceService vs LLMInferenceService</li><li>Skim Decision Guide G11 and record one Kubernetes serving choice for Project Bastion (Milestone M3)</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>NVIDIA GPU Operator: solving the GPU node lifecycle problem</h3><p><strong>What problem existed before:</strong> Before the GPU Operator, every Kubernetes GPU node required manually baking matching Linux kernel headers, NVIDIA host drivers, the NVIDIA Container Toolkit (<code>nvidia-container-runtime</code>), the Kubernetes NVIDIA Device Plugin, and DCGM monitoring exporters into VM images. A single GKE/OS kernel patch could silently break CUDA across the pool.</p>
+<p><strong>So you use the NVIDIA GPU Operator:</strong> It runs as a Kubernetes Operator deploying a coordinated set of DaemonSets (driver container or host-driver integration, Container Toolkit, Device Plugin, Node Feature Discovery, and DCGM Exporter). On managed Kubernetes like GKE, the cloud provider can also manage the driver layer directly—avoid running both managed GKE drivers and the GPU Operator&#x27;s driver DaemonSet at the same time.</p>
+<p><strong>How requests and data flow:</strong> Node Feature Discovery labels nodes with GPU hardware metadata -&gt; Device Plugin advertises <code>nvidia.com/gpu</code> extended resources to <code>kubelet</code> -&gt; <code>kube-scheduler</code> places pods requesting <code>nvidia.com/gpu: 1</code> onto tainted GPU nodes -&gt; Container Toolkit injects GPU devices and driver libraries into the vLLM container -&gt; DCGM Exporter scrapes GPU utilisation, VRAM, temperature, and XID errors into Prometheus.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="NVIDIA GPU Operator control and telemetry flow on a Kubernetes GPU node" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">NFD + Driver</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Labels GPU model &amp; CUDA</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Device Plugin</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Advertises nvidia.com/gpu</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Container Toolkit</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Mounts GPU into vLLM pod</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">DCGM Exporter</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">VRAM, util &amp; XID -&gt;</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Prometheus</text></g></svg><div class="counter">NVIDIA GPU Operator control and telemetry flow on a Kubernetes GPU node</div></div><div class="analogy"><b>Analogy:</b> The NVIDIA GPU Operator is like a CNI + CSI operator bundle for accelerators: instead of SSHing into nodes to configure networking or storage drivers, DaemonSets reconcile the node stack declaratively. <strong>Where the analogy breaks down:</strong> Unlike stateless CNI upgrades, reloading a GPU kernel driver disrupts every in-flight CUDA context on the node—requiring graceful pod draining and cordoning before driver rollouts.</div></article><article class="concept wide"><h3>GPU sharing &amp; scheduling: Exclusive vs Time-Slicing vs MIG vs DRA</h3><p><strong>What problem existed before:</strong> Kubernetes extended resources (<code>nvidia.com/gpu</code>) are strictly integers. Requesting <code>0.5</code> GPUs is rejected. If you run a small 3B classifier or dev pod on an 80 GB H100, 90% of the GPU sits idle while costing full hourly rates.</p>
+<p><strong>How the alternatives work internally:</strong></p>
+<ul><li><strong>Time-Slicing:</strong> The Device Plugin advertises 1 physical GPU as <em>N</em> logical replicas. Pods share the same compute and VRAM without hardware memory isolation—one pod&#x27;s OOM or runaway kernel can crash or starve neighbours.</li><li><strong>MIG (Multi-Instance GPU):</strong> Supported on datacenter GPUs (A100, H100, H200, B200; <em>not</em> L4/A10G). Hardware physically partitions SMs, L2 cache, and HBM into isolated slices (e.g., <code>1g.10gb</code>, <code>3g.40gb</code>) with hard fault and memory isolation.</li><li><strong>DRA (Dynamic Resource Allocation):</strong> Kubernetes&#x27; next-generation API (<code>resource.k8s.io</code>) replacing rigid integer extended resources. <code>ResourceClaim</code> and <code>DeviceClass</code> let pods request structured GPU attributes (minimum VRAM, NVLink topology, MIG profile, shared vs exclusive) cleanly through the scheduler.</li></ul><div class="tablewrap"><table><thead><tr><th>Mechanism</th><th>Memory &amp; fault isolation</th><th>Hardware requirement</th><th>Best fit</th><th>Primary limitation</th></tr></thead><tbody><tr><td>Exclusive (<code>nvidia.com/gpu: 1</code>)</td><td>Full (dedicated GPU)</td><td>Any NVIDIA GPU</td><td>Production LLM serving (vLLM)</td><td>Wastes VRAM for tiny models</td></tr><tr><td>Time-Slicing</td><td>None (shared VRAM/compute)</td><td>Any NVIDIA GPU</td><td>Dev/test, small non-critical embeddings</td><td>Noisy neighbour &amp; shared OOM blast radius</td></tr><tr><td>MIG</td><td>Hardware-enforced (SM + HBM)</td><td>A100 / H100 / H200 / B200</td><td>Multi-tenant production inference</td><td>Fixed slice profiles; reconfiguring requires draining</td></tr><tr><td>Kubernetes DRA</td><td>Depends on driver/claim mode</td><td>K8s 1.32+ (GA in 1.34) + DRA driver</td><td>Topology-aware &amp; attribute-based GPU scheduling</td><td>Newer ecosystem; verify cluster &amp; driver support</td></tr></tbody></table></div></article><article class="concept wide"><h3>Dedicated GPU node pools &amp; KServe InferenceService vs LLMInferenceService</h3><p><strong>Node pool hygiene:</strong> Always isolate GPUs into dedicated node pools with taints (<code>nvidia.com/gpu=present:NoSchedule</code>), explicit instance types (e.g., GKE <code>g2-standard-4</code> with L4), and scale-to-zero enabled (<code>minNodes: 0</code>) for dev/staging. Without taints, general CPU pods (monitoring agents, web backends) land on expensive GPU nodes and block autoscaler scale-down.</p>
+<p><strong>KServe InferenceService vs LLMInferenceService:</strong> Standard KServe <code>InferenceService</code> wraps single-pod or Knative-backed model servers (vLLM, Triton, Hugging Face) with storage initializers, canary traffic splitting, and scale-to-zero. Newer KServe <code>LLMInferenceService</code> extends this for generative LLMs—supporting Kubernetes Gateway API Inference Extension, KV-cache-aware routing, multi-node tensor/pipeline parallelism, and disaggregated prefill/decode pools.</p><div class="analogy"><b>Analogy:</b> KServe <code>InferenceService</code> is to model serving what a Kubernetes Deployment + Service + Ingress + Knative Route is to a web microservice, with model-weight downloading baked in. <strong>Where the analogy breaks down:</strong> A web container starts in 2 seconds and scales on CPU%; an LLM pod downloads gigabytes of weights, allocates GPU HBM for KV cache, and must route/scale on KV-cache pressure and waiting-queue depth rather than CPU.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G11. Model serving and inference optimisation</h3><p>For Milestone M3, use G11 to decide whether Bastion&#x27;s Kubernetes deployment uses KServe (with vLLM) or Ray Serve LLM on a single-GPU scale-to-zero node pool.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Declarative KServe InferenceService for Bastion&#x27;s M2 judge (illustrative YAML)</h2><p>Illustrative KServe manifest showing GPU taint toleration, pinned model storage URI, <code>--max-model-len</code> cap, and hardened container security context. Requires a Kubernetes cluster with KServe and NVIDIA GPU support.</p><pre class="code"><code><span class="c"># Illustrative KServe InferenceService (requires K8s + KServe + GPU node pool)</span>
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: bastion-m2-judge
+  namespace: bastion-inference
+spec:
+  predictor:
+    minReplicas: <span class="n">0</span>
+    maxReplicas: <span class="n">2</span>
+    serviceAccountName: bastion-judge-sa
+    tolerations:
+      - key: <span class="s">&quot;nvidia.com/gpu&quot;</span>
+        operator: <span class="s">&quot;Exists&quot;</span>
+        effect: <span class="s">&quot;NoSchedule&quot;</span>
+    nodeSelector:
+      cloud.google.com/gke-accelerator: nvidia-l4
+    model:
+      modelFormat:
+        name: huggingface
+      runtime: kserve-huggingfaceserver
+      storageUri: <span class="s">&quot;gs://bastion-models-private/m2-judge-awq@sha256-pinned&quot;</span>
+      args:
+        - <span class="s">&quot;--model_name=bastion-m2-judge&quot;</span>
+        - <span class="s">&quot;--quantization=awq&quot;</span>
+        - <span class="s">&quot;--max_model_len=4096&quot;</span>
+        - <span class="s">&quot;--gpu_memory_utilization=0.90&quot;</span>
+      resources:
+        limits:
+          nvidia.com/gpu: <span class="s">&quot;1&quot;</span>
+          memory: <span class="s">&quot;16Gi&quot;</span>
+        requests:
+          nvidia.com/gpu: <span class="s">&quot;1&quot;</span>
+          cpu: <span class="s">&quot;2&quot;</span>
+          memory: <span class="s">&quot;12Gi&quot;</span>
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true</code></pre><p>Notice the explicit <code>tolerations</code> and <code>nodeSelector</code> (so the pod lands only on the dedicated L4 node pool), <code>minReplicas: 0</code> (to avoid idle GPU spend), and <code>securityContext</code> hardening. We will add NetworkPolicy and metadata blocking on Day 61.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Read the Kubernetes GPU scheduling and NVIDIA GPU Operator docs, then write a one-page note in <code>bastion/notes/week-09.md</code> covering each concept with one Bastion example.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Create <code>bastion/notes/week-09.md</code> with dedicated sections for GPU Operator, time-slicing vs MIG vs DRA, node pools, and KServe</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Document which GPU sharing mode fits Bastion&#x27;s M2 judge (and why time-slicing is rejected for production multi-tenant security workloads)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write one G11 choice for Bastion&#x27;s Milestone M3 Kubernetes serving layer</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Answer all recall prompts from memory before flipping the quiz cards</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Never schedule multi-tenant security workloads on GPU time-slicing: shared VRAM and lack of hardware fault isolation create both denial-of-service and side-channel risks. Use exclusive GPUs or hardware MIG slices with dedicated namespaces and ServiceAccounts.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>Tomorrow (Day 58) is the Week 9 architecture track: <strong>Architecture styles: layered and modular monolith</strong>. You will draw Bastion&#x27;s module boundaries (<code>triage</code>, <code>retrieval</code>, <code>agent</code>, <code>harness</code>, <code>gateway</code>) so the Kubernetes inference endpoint you design today plugs cleanly behind a single interface.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/" target="_blank" rel="noopener">Kubernetes: Schedule GPUs</a></li><li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html" target="_blank" rel="noopener">NVIDIA GPU Operator documentation</a></li><li><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/" target="_blank" rel="noopener">Kubernetes Dynamic Resource Allocation (DRA)</a></li><li><a href="https://kserve.github.io/website/docs/model-serving/generative-inference/overview" target="_blank" rel="noopener">KServe Generative Inference overview</a></li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does Kubernetes require taints on GPU node pools, and what breaks if you omit them?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Without taints (e.g., <code>nvidia.com/gpu=present:NoSchedule</code>), ordinary CPU pods get scheduled onto expensive GPU nodes, wasting GPU capacity and preventing the Cluster Autoscaler from scaling idle GPU nodes down to zero.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Compare MIG and GPU time-slicing: when is each appropriate?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>MIG physically partitions SMs and HBM in hardware (A100/H100/H200/B200) providing strict memory and fault isolation for production multi-tenancy. Time-slicing shares one GPU with no memory isolation—acceptable for dev/test or trusted low-utilization embeddings, unsafe for untrusted or latency-critical production workloads.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What limitation of Kubernetes extended resources (<code>nvidia.com/gpu: 1</code>) does Dynamic Resource Allocation (DRA) solve?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Extended resources only express opaque integer counts. DRA (<code>ResourceClaim</code>/<code>DeviceClass</code>) allows structured, attribute- and topology-aware requests (e.g., minimum VRAM, MIG profile, NVLink affinity, or explicit sharing policies) directly in the Kubernetes scheduler.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Principal-level question: When migrating Bastion from a single VM to Kubernetes GPU serving, what operational cost increases immediately and how do you justify it?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Control-plane complexity, cold-start latency (container + weight download), and driver/operator upgrade coordination increase immediately. You justify it when you need declarative GitOps rollouts, scale-to-zero cost control, strict tenant NetworkPolicies, and multi-model lifecycle management.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 58 · Tuesday 2026-12-15 · 120 min</strong> — Architecture track: Architecture styles: layered and modular monolith</p><ul><li>Understand: Architecture styles: layered and modular monolith</li><li>Complete the architecture exercise and commit it under <code>bastion/docs/architecture/</code></li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 57 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

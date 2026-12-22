@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 58: Architecture track: Architecture styles: layered and modular monolith</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="58">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 58 / 203</span><span class="pill">Tuesday 2026-12-15</span><span class="pill">Week 9 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture track: Architecture styles: layered and modular monolith</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · GPUs on Kubernetes, KServe/Ray and autoscaling (M3) · Guides G19, G19</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:28.57%"></span></div>
+<div class="barlabel"><span>Roadmap progress 28.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Many teams jump straight to 8 microservices for a brand-new AI platform—paying the distributed-systems tax (network latency, version skew, distributed transactions, 8 CI pipelines) before their domain boundaries are even stable. Today you compare layered architecture against a modular monolith and design Project Bastion&#x27;s five internal module boundaries (<code>triage</code>, <code>retrieval</code>, <code>agent</code>, <code>harness</code>, <code>gateway</code>) so you can evolve cleanly without premature distribution.</p>
+<p><strong>Prerequisites:</strong> Day 51 (exactly-once myths, backpressure) and Decision Guide G19 (Architecture styles).</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Distinguish layered architecture (technical horizontal slices) from a modular monolith (domain-aligned vertical modules with enforced boundaries)</li><li>Apply Martin Fowler&#x27;s Monolith First principle and Decision Guide G19 to AI platform design</li><li>Draw Project Bastion as a modular monolith with explicit boundaries (<code>triage</code>, <code>retrieval</code>, <code>agent</code>, <code>harness</code>, <code>gateway</code>) and state one concrete trade-off</li><li>Identify which single component in Bastion genuinely warrants a separate deployment boundary (the GPU inference runtime) and why</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Layered architecture vs Modular Monolith: why horizontal layers rot</h3><p><strong>What problem existed before:</strong> Classic N-tier layered architecture splits code horizontally by technical role (<code>controllers/</code>, <code>services/</code>, <code>repositories/</code>, <code>models/</code>). Changing one business capability—like adding a tenant quota check to Bastion&#x27;s triage workflow—forces edits across every layer, and any service class ends up importing any repository class, producing a &#x27;big ball of mud&#x27;.</p>
+<p><strong>Why jumping to microservices too early fails:</strong> Splitting unstable domain boundaries across network hops turns refactoring into coordinated multi-repo schema migrations, adds tail latency, and multiplies operational surface area (mTLS, retries, distributed tracing) for a small team.</p>
+<p><strong>So you build a Modular Monolith:</strong> One deployable unit (for the control/application plane), partitioned vertically by domain (<code>triage</code>, <code>retrieval</code>, <code>agent</code>, <code>harness</code>, <code>gateway</code>). Each module owns its internal data models and exposes a narrow public Python/TypeScript interface. Cross-module calls happen in-process through that public API—never by importing another module&#x27;s internals or querying another module&#x27;s database tables directly.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Project Bastion as a Modular Monolith (control plane) calling an isolated GPU Inference Runtime" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">gateway</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Auth, quotas, routing</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">triage &amp; retrieval</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verdicts, RAG, evals</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">agent &amp; harness</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tools, red-team runs</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">vLLM / KServe</text><text x="707.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">(separate)</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Isolated GPU scaling</text></g></svg><div class="counter">Project Bastion as a Modular Monolith (control plane) calling an isolated GPU Inference Runtime</div></div><div class="analogy"><b>Analogy:</b> A modular monolith is like organizing a Terraform repo into well-scoped modules with explicit <code>variables.tf</code> and <code>outputs.tf</code> applied from one state per environment, instead of dumping 5,000 resources into a single <code>main.tf</code> OR splitting into 40 separate remote states on day one. <strong>Where the analogy breaks down:</strong> Terraform modules only enforce boundaries at plan/apply time; a runtime modular monolith shares one process memory space and crash domain—so an OOM in <code>retrieval</code> can take down <code>gateway</code> unless you enforce resource limits or isolate heavy workers.</div></article><article class="concept wide"><h3>Where to draw the process boundary in an AI platform (Principal-level judgment)</h3><p><strong>Why Bastion is NOT 100% one process:</strong> In AI platforms, hardware heterogeneity forces <em>one</em> early physical split: the <strong>GPU inference engine</strong> (vLLM/KServe/Ray Serve) must live in its own deployment unit because it requires GPU nodes, CUDA libraries, gigabyte weight caches, and independent autoscaling.</p>
+<p><strong>Everything else stays a modular monolith until scaling or team autonomy demands extraction:</strong> Keep <code>gateway</code>, <code>triage</code>, <code>retrieval</code>, <code>agent</code>, and <code>harness</code> as strictly bounded packages inside one repository and deployable service (with optional async worker replicas from the same image). Enforce import boundaries in CI (e.g., <code>import-linter</code> in Python) so <code>triage</code> can only call <code>gateway.client</code>, never <code>gateway._internal</code>.</p><div class="tablewrap"><table><thead><tr><th>Style</th><th>Deployment unit</th><th>Domain boundary enforcement</th><th>Scaling granularity</th><th>Best fit for Bastion today</th></tr></thead><tbody><tr><td>Layered Monolith</td><td>Single binary/image</td><td>Weak (technical layers leak across features)</td><td>Whole app</td><td>Avoid—causes tight coupling across AI features</td></tr><tr><td>Modular Monolith</td><td>Single control-plane image + isolated GPU serving</td><td>Strong (package APIs + CI import linter + table ownership)</td><td>Control plane vs GPU pool independently</td><td>Recommended default for Bastion</td></tr><tr><td>Microservices</td><td>1+ services per domain</td><td>Physical (network API + separate DBs)</td><td>Per-domain</td><td>Revisit only when independent teams/SLOs justify the ops tax</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G19. Architecture styles</h3><p>Use G19 to justify choosing a Modular Monolith for Bastion&#x27;s application plane while isolating GPU model serving as a separate runtime.</p><div class="tablewrap"><table><thead><tr><th>Style</th><th>Idea</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Layered / modular monolith</td><td>One deployable, clear internal modules</td><td>Simple ops, easy refactor, strong consistency</td><td>Scaling and team autonomy limits</td><td>Early Bastion; most internal tools</td></tr><tr><td>Microservices</td><td>Independently deployable services by business capability</td><td>Team autonomy, selective scale</td><td>Distributed complexity, data coupling</td><td>Clear bounded contexts and platform maturity</td></tr><tr><td>Event-driven</td><td>Services communicate via events/messages</td><td>Loose coupling, resilience</td><td>Eventual consistency, harder tracing</td><td>Fan-out, audit streams, async AI jobs</td></tr><tr><td>CQRS</td><td>Separate read and write models</td><td>Optimise each side</td><td>Two models to keep in sync</td><td>Read-heavy dashboards vs write-heavy command paths</td></tr><tr><td>Event sourcing</td><td>Persist state as an append-only event log</td><td>Full history, rebuildable projections</td><td>Complexity, PII retention challenges</td><td>Audit-critical domains</td></tr><tr><td>Serverless / FaaS</td><td>Event-triggered functions, managed scale</td><td>No servers for spiky loads</td><td>Cold starts, time limits, vendor coupling</td><td>Spiky, short tasks (webhooks, light transforms)</td></tr><tr><td>Cell-based</td><td>Independent copies of the stack, routed by partition key</td><td>Blast-radius control</td><td>Routing and more infra</td><td>Multi-tenant platforms at serious scale</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> modular monolith with clear modules early; extract inference, gateway and sandbox as separate services when scaling or isolation demands it; use cells for tenant blast-radius later.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g19-architecture-styles">G19 Architecture styles</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Enforcing modular monolith boundaries in CI (Python stdlib import checker)</h2><p>A modular monolith only stays modular if boundaries are mechanically enforced. Run this pure-stdlib AST import checker in CI to verify that Bastion modules only import each other&#x27;s public <code>api.py</code>, never private internals.</p><pre class="code"><code><span class="c">#!/usr/bin/env python3</span>
+<span class="s">&quot;&quot;&quot;day058_boundary_check.py — Verify modular monolith import boundaries (stdlib AST).&quot;&quot;&quot;</span>
+<span class="k">import</span> ast
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+MODULES = {<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;triage&quot;</span>, <span class="s">&quot;retrieval&quot;</span>, <span class="s">&quot;agent&quot;</span>, <span class="s">&quot;harness&quot;</span>}
+<span class="c"># Allowed cross-module public entrypoints: &lt;module&gt;.api</span>
+ALLOWED_DEPS = {
+    <span class="s">&quot;gateway&quot;</span>: <span class="b">set</span>(),
+    <span class="s">&quot;triage&quot;</span>: {<span class="s">&quot;gateway&quot;</span>},
+    <span class="s">&quot;retrieval&quot;</span>: {<span class="s">&quot;gateway&quot;</span>},
+    <span class="s">&quot;agent&quot;</span>: {<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;retrieval&quot;</span>},
+    <span class="s">&quot;harness&quot;</span>: {<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;triage&quot;</span>, <span class="s">&quot;agent&quot;</span>},
+}
+
+<span class="k">def</span> <span class="f">check_source</span>(owner_module: <span class="b">str</span>, source: <span class="b">str</span>, filename: <span class="b">str</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    violations: <span class="b">list</span>[<span class="b">str</span>] = []
+    tree = ast.parse(source, filename=filename)
+    <span class="k">for</span> node <span class="k">in</span> ast.walk(tree):
+        <span class="k">if</span> <span class="b">isinstance</span>(node, ast.ImportFrom) <span class="k">and</span> node.module:
+            parts = node.module.split(<span class="s">&quot;.&quot;</span>)
+            <span class="k">if</span> <span class="b">len</span>(parts) &gt;= <span class="n">2</span> <span class="k">and</span> parts[<span class="n">0</span>] == <span class="s">&quot;bastion&quot;</span> <span class="k">and</span> parts[<span class="n">1</span>] <span class="k">in</span> MODULES:
+                target = parts[<span class="n">1</span>]
+                <span class="k">if</span> target == owner_module:
+                    <span class="k">continue</span>
+                <span class="k">if</span> target <span class="k">not</span> <span class="k">in</span> ALLOWED_DEPS[owner_module]:
+                    violations.append(<span class="s">f&quot;</span>{filename}<span class="s">: </span>{owner_module}<span class="s"> must not depend on </span>{target}<span class="s">&quot;</span>)
+                <span class="k">elif</span> <span class="b">len</span>(parts) &lt; <span class="n">3</span> <span class="k">or</span> parts[<span class="n">2</span>] != <span class="s">&quot;api&quot;</span>:
+                    violations.append(<span class="s">f&quot;</span>{filename}<span class="s">: </span>{owner_module}<span class="s"> must import bastion.</span>{target}<span class="s">.api, not </span>{node.module}<span class="s">&quot;</span>)
+    <span class="k">return</span> violations
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    sample_bad = <span class="s">&quot;from bastion.gateway._internal_pool import raw_client\n&quot;</span>
+    sample_good = <span class="s">&quot;from bastion.gateway.api import invoke_model\n&quot;</span>
+    <span class="b">print</span>(<span class="s">&quot;Bad import violations:&quot;</span>, check_source(<span class="s">&quot;triage&quot;</span>, sample_bad, <span class="s">&quot;bastion/triage/judge.py&quot;</span>))
+    <span class="b">print</span>(<span class="s">&quot;Good import violations:&quot;</span>, check_source(<span class="s">&quot;triage&quot;</span>, sample_good, <span class="s">&quot;bastion/triage/judge.py&quot;</span>))</code></pre><p>This script runs with Python stdlib and demonstrates how architectural fitness functions turn whiteboard module boundaries into automated CI checks.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Draw Project Bastion as a modular monolith with explicit module boundaries (<code>triage</code>, <code>retrieval</code>, <code>agent</code>, <code>harness</code>, <code>gateway</code>), commit a ≤1-page architecture note under <code>bastion/docs/architecture/</code>, and state one concrete trade-off.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Create <code>bastion/docs/architecture/modular-monolith.md</code> (≤1 page) with a module diagram showing <code>gateway</code>, <code>triage</code>, <code>retrieval</code>, <code>agent</code>, <code>harness</code>, plus the isolated GPU serving boundary</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Define the allowed dependency direction (acyclic graph) and data/table ownership per module</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">State at least one explicit trade-off (e.g., shared process failure domain &amp; coordinated deploys vs zero distributed-transaction overhead)</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Define the concrete trigger that would cause you to extract a module into its own service later (e.g., independent team ownership, security blast-radius isolation for <code>agent</code> tool execution, or distinct scaling profile)</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p><strong>Security boundary warning:</strong> Inside a modular monolith, all modules share OS process memory and the pod&#x27;s ServiceAccount. That means untrusted <code>agent</code> code/tool execution or model inference MUST still be sandboxed outside the monolith&#x27;s trust boundary (separate pod/container with restricted Pod Security and least-privilege IAM).</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-15): <strong>Architecture styles: layered and modular monolith</strong>. Exercise: Draw Bastion as a modular monolith with module boundaries (triage, retrieval, agent, harness, gateway).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/" target="_blank" rel="noopener">Richards &amp; Ford: Fundamentals of Software Architecture (2nd ed.)</a> — Layered and modular monolith styles</li><li><a href="https://martinfowler.com/bliki/MonolithFirst.html" target="_blank" rel="noopener">Martin Fowler: Monolith First</a> — Why successful microservice systems almost always start as monoliths</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the key structural difference between a layered monolith and a modular monolith?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>A layered monolith partitions code horizontally by technical concern (API, business logic, DB), causing feature changes to cut across everything. A modular monolith partitions code vertically by business domain with explicit public interfaces, private internals, and owned data schemas.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should Bastion&#x27;s GPU inference engine live outside the modular monolith even on Day 1?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Because LLM inference has radically different hardware (GPUs), dependencies (CUDA/vLLM), cold-start times (multi-GB weight loads), and scaling curves than the CPU-bound control plane. Coupling them would force every API replica to hold an expensive GPU.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Architecture-review question: Which of Bastion&#x27;s five modules (<code>gateway</code>, <code>triage</code>, <code>retrieval</code>, <code>agent</code>, <code>harness</code>) is most likely to be extracted into a separate service first, and why?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Either <code>gateway</code> (to act as a shared, ultra-low-latency multi-tenant ingress/policy plane across many apps) or <code>agent</code> tool-execution workers (for hard security sandboxing and blast-radius isolation when executing untrusted tool calls).</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 59 · Wednesday 2026-12-16 · 90 min</strong> — GPUs on Kubernetes, KServe/Ray and autoscaling (M3): concepts II + decision guides</p><ul><li>Explain: Ray Serve LLM</li><li>Explain: KEDA autoscaling</li><li>Explain: cold starts</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 58 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 59: GPUs on Kubernetes, KServe/Ray and autoscaling (M3): concepts II + decision guides</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="59">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 59 / 203</span><span class="pill">Wednesday 2026-12-16</span><span class="pill">Week 9 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>GPUs on Kubernetes, KServe/Ray and autoscaling (M3): concepts II + decision guides</h1>
+<div class="sub">Phase 3: Model serving and GPU infrastructure · GPUs on Kubernetes, KServe/Ray and autoscaling (M3) · Guides G11, G17</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:29.06%"></span></div>
+<div class="barlabel"><span>Roadmap progress 29.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Standard Kubernetes HPA scales on CPU and memory utilisation—which are completely blind to LLM serving bottlenecks. A vLLM pod can have 15% CPU utilisation while its GPU KV cache is 98% full and 40 requests are stalled in the waiting queue. And when a new GPU pod finally spins up, downloading a 16 GB model from the internet causes a 3–5 minute cold start.</p>
+<p><strong>Prerequisites:</strong> Day 57 (GPU Operator, node pools, KServe) and Day 43 (KV cache, continuous batching, TTFT/TPOT).</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Compare Ray Serve LLM with KServe for multi-model routing, LoRA multiplexing, and Python-native orchestration</li><li>Design KEDA autoscaling policies driven by LLM-native metrics (vLLM waiting queue depth and KV-cache utilisation) instead of CPU%</li><li>Break down the cold-start budget (node provisioning + image pull + weight download + CUDA graph warmup) and apply model-weight caching strategies</li><li>Apply Decision Guides G11 and G17 to select Bastion&#x27;s serving and autoscaling stack for Milestone M3</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Ray Serve LLM vs KServe: choosing your Kubernetes serving abstraction</h3><p><strong>What problem existed before:</strong> Deploying raw Kubernetes <code>Deployment</code> manifests for vLLM works for one static model, but quickly breaks down when you need OpenAI-compatible multi-model routing, dynamic LoRA adapter loading, autoscaling on request queues, or multi-node tensor/pipeline parallelism.</p>
+<p><strong>How the two main options work:</strong></p>
+<ul><li><strong>KServe (on Kubernetes):</strong> Kubernetes-native CRDs (<code>InferenceService</code>, <code>LLMInferenceService</code>) that align cleanly with GitOps/ArgoCD, Gateway API, and platform-engineering teams who already manage everything as YAML.</li><li><strong>Ray Serve LLM (via KubeRay):</strong> Runs a Ray cluster inside Kubernetes with Python-native composition (<code>LLMConfig</code>, <code>build_openai_app</code>). Excels when you need complex multi-step Python pipelines (router -&gt; guardrails -&gt; vLLM -&gt; post-processor), dynamic LoRA multiplexing, or elastic scaling across Ray worker groups.</li></ul><div class="tablewrap"><table><thead><tr><th>Dimension</th><th>KServe (+ vLLM)</th><th>Ray Serve LLM (+ KubeRay)</th></tr></thead><tbody><tr><td>Control plane style</td><td>Kubernetes CRDs + YAML (ArgoCD-friendly)</td><td>Python API + KubeRay CRD (<code>RayService</code>)</td></tr><tr><td>Autoscaling</td><td>Knative / KEDA on Prometheus/vLLM metrics</td><td>Built-in Ray Serve autoscaler on ongoing requests + KubeRay</td></tr><tr><td>Multi-node TP/PP</td><td>Supported via <code>LLMInferenceService</code> / LeaderWorkerSet</td><td>Native Ray placement groups across nodes</td></tr><tr><td>Best fit</td><td>Platform teams standardising on K8s CRDs &amp; GitOps</td><td>ML/AI teams composing Python pipelines &amp; multi-LoRA serving</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> KServe is like using Kubernetes Ingress/Gateway API + Deployments directly, whereas Ray Serve is like running an application-level actor mesh (similar to Erlang/Akka) inside Kubernetes. <strong>Where the analogy breaks down:</strong> Ray manages its own object store and placement groups across GPUs, meaning debugging a hung pod requires inspecting <em>both</em> Kubernetes events and the Ray dashboard.</div></article><article class="concept wide"><h3>KEDA autoscaling on LLM metrics (why CPU HPA fails)</h3><p><strong>Why CPU-based HPA fails:</strong> In vLLM, the heavy work happens on the GPU, not the host CPU. Under heavy concurrency, CPU stays low while <code>vllm:num_requests_waiting</code> spikes and <code>vllm:gpu_cache_usage_perc</code> approaches <code>1.0</code> (causing KV preemption and 10× TTFT spikes).</p>
+<p><strong>So you use KEDA (<code>ScaledObject</code>) + Prometheus:</strong> Scrape vLLM&#x27;s <code>/metrics</code> endpoint into Prometheus, then configure a KEDA <code>ScaledObject</code> to scale replicas when:</p>
+<ul><li><code>vllm:num_requests_waiting &gt; 4</code> (queue depth trigger), OR</li><li><code>vllm:gpu_cache_usage_perc &gt; 0.80</code> (KV-cache pressure trigger before preemption starts).</li></ul>
+<p><strong>Stability guardrails:</strong> Always configure a <strong>cooldown / stabilization window</strong> (e.g., 300–600 seconds on scale-down) so you don&#x27;t flap expensive GPU pods every minute, and pair KEDA with Day 51&#x27;s admission control (<code>429 Retry-After</code>) while new replicas are warming up.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="KEDA LLM-aware autoscaling loop" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">vLLM /metrics</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">waiting_reqs &amp; kv_cache_%</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prometheus</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Scrapes every 10–15s</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">KEDA ScaledObject</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Evaluates PromQL trigger</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">K8s Deployment + CA</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Scales pods &amp; GPU nodes</text></g></svg><div class="counter">KEDA LLM-aware autoscaling loop</div></div></article><article class="concept wide"><h3>Anatomy of a GPU cold start &amp; model-weight caching</h3><p><strong>Worked theoretical cold-start budget (illustrative, varies by cloud &amp; model size):</strong></p>
+<p>1. <strong>GPU node provisioning (Cluster Autoscaler / Karpenter / GKE NAP):</strong> 60–180 s (slowest step when scaling from 0 nodes).</p>
+<p>2. <strong>Container image pull (vLLM + CUDA image is ~6–12 GB):</strong> 30–90 s unless pre-baked or image-streamed (e.g., GKE Image Streaming / SOCI).</p>
+<p>3. <strong>Model weight download (e.g., 5 GB AWQ or 16 GB BF16):</strong> 15–120 s from object storage (GCS/S3) vs 3–8 s from local NVMe.</p>
+<p>4. <strong>Model load + CUDA graph capture:</strong> 15–45 s (<code>--enforce-eager</code> cuts warmup time at the cost of slightly lower decode throughput).</p>
+<p><strong>How to cut cold starts from ~5 minutes to &lt;45 seconds:</strong></p>
+<ul><li><strong>Keep 1 warm standby node (or use fast-provisioning GPU pools)</strong> for latency-sensitive prod; scale to zero only for dev/batch.</li><li><strong>Enable image streaming</strong> (GKE Image Streaming) or slim custom vLLM images.</li><li><strong>Cache weights close to the GPU:</strong> Mirror weights into regional object storage (GCS/S3 in the <em>same region</em> as the cluster—never pull from public Hugging Face Hub at pod startup!), or mount a shared read-only <strong>PVC / Filestore / local NVMe host cache</strong> (<code>ReadOnlyMany</code>).</li></ul><div class="diagram"><svg class="bars" viewBox="0 0 560 160" role="img" aria-label="Illustrative cold-start breakdown: unoptimized HF pull vs regional GCS + image streaming (theoretical estimate)" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><text x="162" y="23" text-anchor="end" fill="var(--ink)">GPU node spin-up</text><rect x="170" y="9" width="293.7" height="20" rx="5" fill="var(--accent)"/><text x="469.7" y="23" fill="var(--muted)">90 s</text><text x="162" y="53" text-anchor="end" fill="var(--ink)">vLLM image pull (cold)</text><rect x="170" y="39" width="195.8" height="20" rx="5" fill="var(--accent)"/><text x="371.8" y="53" fill="var(--muted)">60 s</text><text x="162" y="83" text-anchor="end" fill="var(--ink)">Weights from public HF</text><rect x="170" y="69" width="310.0" height="20" rx="5" fill="var(--accent)"/><text x="486.0" y="83" fill="var(--muted)">95 s</text><text x="162" y="113" text-anchor="end" fill="var(--ink)">Weights from regional GCS</text><rect x="170" y="99" width="58.7" height="20" rx="5" fill="var(--accent)"/><text x="234.7" y="113" fill="var(--muted)">18 s</text><text x="162" y="143" text-anchor="end" fill="var(--ink)">CUDA graph warmup</text><rect x="170" y="129" width="81.6" height="20" rx="5" fill="var(--accent)"/><text x="257.6" y="143" fill="var(--muted)">25 s</text></svg><div class="counter">Illustrative cold-start breakdown: unoptimized HF pull vs regional GCS + image streaming (theoretical estimate)</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G11. Model serving and inference optimisation</h3><p>Compare KServe vs Ray Serve LLM vs raw vLLM Deployment for Bastion&#x27;s M3 self-hosted judge.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strengths</th><th>Watch-outs</th><th>Choose when</th></tr></thead><tbody><tr><td>vLLM</td><td>PagedAttention, continuous batching, prefix caching, wide model and hardware support, OpenAI-compatible API</td><td>Many knobs; fast-moving releases</td><td>Default general-purpose GPU serving</td></tr><tr><td>SGLang</td><td>Very fast runtime, RadixAttention prefix reuse, strong structured-output and multi-turn performance</td><td>Smaller ops ecosystem than vLLM</td><td>Heavy prefix sharing, agents, structured generation; benchmark against vLLM</td></tr><tr><td>TGI (Hugging Face)</td><td>Mature, simple</td><td>Now in maintenance mode; Hugging Face recommends vLLM/SGLang going forward</td><td>Existing deployments only; do not start new work on TGI</td></tr><tr><td>TensorRT-LLM (+ Triton / NVIDIA Dynamo)</td><td>Highest performance on NVIDIA GPUs via compiled engines; Dynamo adds distributed/disaggregated serving</td><td>Build/compile step per model and GPU; NVIDIA-only</td><td>Very high volume on fixed models where every percent matters</td></tr><tr><td>llama.cpp / Ollama</td><td>CPU, Apple Silicon and consumer GPUs; GGUF quantisation</td><td>Not built for high-concurrency serving</td><td>Laptops, edge, dev environments, small internal tools</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g11-model-serving-and-inference-optimisation">G11 Model serving and inference optimisation</a>.</p><h3>G17. Platform: gateways, queues, multi-tenancy, deployment</h3><p>Review G17 for gateway, queueing, and deployment trade-offs when wiring KEDA autoscaling into Bastion.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>LiteLLM Proxy</td><td>Broad provider coverage, budgets, routing, open source</td><td>You operate it</td><td>Default self-hosted gateway</td></tr><tr><td>Portkey Gateway</td><td>Good observability and guardrail hooks</td><td>Another moving part</td><td>Teams wanting gateway + obs together</td></tr><tr><td>Kong AI Gateway / Envoy AI Gateway</td><td>Fits existing API-gateway estates, policies as config</td><td>Heavier; GenAI features still maturing</td><td>Enterprises already on Kong or Envoy</td></tr><tr><td>Cloud API management (Azure APIM GenAI, AWS, Cloudflare AI Gateway)</td><td>Managed, integrates with cloud IAM</td><td>Cloud lock-in</td><td>Cloud-standardised estates</td></tr><tr><td>Custom reverse proxy</td><td>Full control</td><td>You build everything</td><td>Unusual requirements</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g17-platform-gateways-queues-multi-tenancy-deployment">G17 Platform: gateways, queues, multi-tenancy, deployment</a>.</p></section>
+<section><h2><span class="ico">🐍</span>KEDA ScaledObject driven by vLLM waiting queue &amp; KV cache (illustrative YAML)</h2><p>Illustrative KEDA <code>ScaledObject</code> that scales Bastion&#x27;s vLLM deployment using Prometheus metrics from vLLM&#x27;s <code>/metrics</code> endpoint rather than CPU.</p><pre class="code"><code><span class="c"># Illustrative KEDA ScaledObject (requires KEDA + Prometheus scraping vLLM /metrics)</span>
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: bastion-m2-judge-scaler
+  namespace: bastion-inference
+spec:
+  scaleTargetRef:
+    name: bastion-m2-judge
+  minReplicaCount: <span class="n">0</span>          <span class="c"># Set to 1 in prod if cold-start SLO &lt; 60s</span>
+  maxReplicaCount: <span class="n">3</span>
+  cooldownPeriod: <span class="n">300</span>         <span class="c"># Wait 5 min before scaling down to avoid GPU flapping</span>
+  pollingInterval: <span class="n">15</span>
+  triggers:
+    - <span class="b">type</span>: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring.svc:<span class="n">9090</span>
+        metricName: vllm_waiting_requests
+        query: <span class="b">sum</span>(vllm:num_requests_waiting{namespace=<span class="s">&quot;bastion-inference&quot;</span>,model_name=<span class="s">&quot;bastion-m2-judge&quot;</span>})
+        threshold: <span class="s">&quot;4&quot;</span>
+    - <span class="b">type</span>: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring.svc:<span class="n">9090</span>
+        metricName: vllm_kv_cache_usage
+        query: avg(vllm:gpu_cache_usage_perc{namespace=<span class="s">&quot;bastion-inference&quot;</span>,model_name=<span class="s">&quot;bastion-m2-judge&quot;</span>})
+        threshold: <span class="s">&quot;0.80&quot;</span></code></pre><p>Notice the two complementary triggers: <code>num_requests_waiting</code> catches burst concurrency immediately, while <code>gpu_cache_usage_perc</code> scales out <em>before</em> KV-cache exhaustion triggers request preemption. Setting <code>cooldownPeriod: 300</code> prevents costly scale-down/scale-up thrashing.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Read the KServe Generative Inference and Ray Serve LLM docs, then extend <code>bastion/notes/week-09.md</code> with Ray Serve LLM, KEDA autoscaling, cold starts, and model-weight caching—plus your G11 &amp; G17 choices for Milestone M3.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Add sections to <code>bastion/notes/week-09.md</code> for Ray Serve LLM, KEDA autoscaling, cold starts, and model-weight caching</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write down Bastion&#x27;s cold-start budget and choose a weight-caching strategy (regional object storage mirror vs read-only PVC)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Document your G11 (KServe vs Ray Serve) and G17 (gateway/queue/deployment) choices for Milestone M3</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Answer all recall prompts from memory before flipping the cards</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Mirroring model weights into a private regional bucket (GCS/S3) or read-only PVC is both a <strong>performance</strong> win (faster cold starts) and a <strong>security</strong> win: GPU serving pods no longer need outbound internet egress to Hugging Face Hub, letting you enforce default-deny egress NetworkPolicies.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-15): <strong>Architecture styles: layered and modular monolith</strong>. Exercise: Draw Bastion as a modular monolith with module boundaries (triage, retrieval, agent, harness, gateway).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://kserve.github.io/website/docs/model-serving/generative-inference/overview" target="_blank" rel="noopener">KServe Generative Inference overview</a></li><li><a href="https://docs.ray.io/en/latest/serve/llm/index.html" target="_blank" rel="noopener">Ray Serve LLM documentation</a></li><li><a href="https://keda.sh/docs/latest/scalers/prometheus/" target="_blank" rel="noopener">KEDA Prometheus Scaler docs</a></li><li><a href="https://docs.vllm.ai/en/latest/serving/metrics.html" target="_blank" rel="noopener">vLLM Production Metrics reference</a></li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;Ray Serve LLM&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Ray Serve LLM is a Python-native model-serving layer on Ray/KubeRay that provides OpenAI-compatible routing, dynamic LoRA multiplexing, multi-node parallelism, and request-queue autoscaling. In Bastion, it is an alternative to KServe when you want to compose guardrails, routing, and vLLM serving in Python.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;KEDA autoscaling&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>KEDA is a Kubernetes event-driven autoscaler that scales Deployments (including to zero) based on external metrics like Prometheus PromQL queries instead of CPU%. In Bastion, KEDA scales vLLM replicas on <code>vllm:num_requests_waiting</code> and <code>vllm:gpu_cache_usage_perc</code>.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;cold starts&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>A GPU cold start is the total delay from zero replicas to first served token: GPU node provisioning, multi-GB container image pull, model weight download, and CUDA graph warmup. In Bastion, mirroring weights to regional storage and setting <code>minReplicas: 1</code> for interactive prod keeps cold starts from breaching triage SLOs.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Principal-level question: If your KEDA <code>ScaledObject</code> has <code>minReplicaCount: 0</code> on a scale-to-zero GPU pool, what happens to the first user request after 30 minutes of idle time?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Without a request-buffering activator (like Knative Activator or KEDA HTTP Add-on), the request fails immediately with 503. Even <em>with</em> an activator, the user waits 2–5 minutes for node + image + weight + CUDA warmup unless you route cold-start fallback traffic to a hosted API at the gateway.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 60 · Thursday 2026-12-17 · 60 min</strong> — Lab prep: GPUs on Kubernetes, KServe/Ray and autoscaling (M3)</p><ul><li>Prepare the environment and scaffolding for this week&#x27;s lab</li><li>Write the lab&#x27;s done criteria before coding</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 59 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
