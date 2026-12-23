@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-002: GPU Software Stack — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.65rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;overflow-wrap:normal;word-break:normal}
+.tbl-wrap{overflow-x:auto;max-width:100%;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+svg{max-width:100%;height:auto;display:block;margin:10px auto}
+details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.nav-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.nav-foot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><a href="../../index.html">← Lesson Index</a> · <a href="../INFRA-002.md">Markdown</a> · <a href="../../tracks/personalized-ai-platform-architect.md">8-Week Track</a></div>
+    <button class="btn" id="themeBtn" type="button">Toggle Theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-002 (Module 2 of 15)</span>
+    <h1>GPU Software Stack for Kubernetes AI Platforms</h1>
+    <div class="meta">
+      <span>⏱ 60–75 min</span>
+      <span>📚 Prereqs: <a href="INFRA-001.html">INFRA-001</a>, <a href="../../html/day-057.html">Day 57</a></span>
+      <span>🎯 Focus: Drivers, CUDA, Container Toolkit/CDI, GPU Operator, DCGM</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Concise Summary</h2>
+    <p>GPU containers rely on a strict boundary: the <strong>container image</strong> carries user-space CUDA runtime and math libraries (<code>libcudart</code>, cuBLAS, cuDNN, NCCL), while the <strong>Kubernetes node</strong> provides the Linux kernel driver (<code>nvidia.ko</code>) and injects <code>libcuda.so</code> plus <code>/dev/nvidiaX</code> via the <strong>NVIDIA Container Toolkit (CDI)</strong> and <strong>Device Plugin</strong>. Automating this stack with the <strong>GPU Operator</strong> (or GKE managed GPU drivers) and monitoring it with <strong>DCGM-Exporter</strong> prevents driver skew and silent hardware faults.</p>
+  </div>
+
+  <div class="card">
+    <h2>Layered Kubernetes GPU Software Stack</h2>
+    <svg viewBox="0 0 760 290" role="img" aria-label="Layered GPU Software Stack on Kubernetes from vLLM Pod down to GPU Silicon">
+      <rect x="20" y="14" width="720" height="58" rx="10" fill="#1d4ed8"/>
+      <text x="380" y="38" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">1. Inference Pod (Non-Privileged Container Image)</text>
+      <text x="380" y="57" fill="#dbeafe" font-size="11" text-anchor="middle">vLLM / SGLang / PyTorch · CUDA Runtime (libcudart) · cuBLAS · cuDNN · NCCL · Triton</text>
+
+      <rect x="20" y="84" width="350" height="62" rx="10" fill="#0f766e"/>
+      <text x="195" y="108" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">2. containerd + Container Toolkit (CDI)</text>
+      <text x="195" y="128" fill="#ccfbf1" font-size="10.5" text-anchor="middle">Injects /dev/nvidiaX &amp; host libcuda.so</text>
+
+      <rect x="390" y="84" width="350" height="62" rx="10" fill="#0369a1"/>
+      <text x="565" y="108" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">3. K8s Device Plugin / DRA &amp; DCGM</text>
+      <text x="565" y="128" fill="#e0f2fe" font-size="10.5" text-anchor="middle">Advertises nvidia.com/gpu · Exports Prometheus/Xid</text>
+
+      <rect x="20" y="158" width="720" height="52" rx="10" fill="#334155"/>
+      <text x="380" y="180" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">4. Host Linux Kernel &amp; NVIDIA Driver (nvidia.ko / nvidia-uvm.ko)</text>
+      <text x="380" y="198" fill="#cbd5e1" font-size="11" text-anchor="middle">Managed by NVIDIA GPU Operator (ClusterPolicy) or GKE Managed GPU Stack</text>
+
+      <rect x="20" y="222" width="720" height="52" rx="10" fill="#7c3aed"/>
+      <text x="380" y="244" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">5. Physical GPU Silicon (L4 sm_89 · A100 sm_80 · H100/H200 sm_90)</text>
+      <text x="380" y="262" fill="#ede9fe" font-size="11" text-anchor="middle">PCIe / NVLink / MIG Hardware Partitions / HBM ECC</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>Compatibility Invariants &amp; Failure Modes</h2>
+    <div class="callout"><strong>Golden Rule:</strong> <code>Host Driver Max CUDA Version &gt;= Container CUDA Runtime Version</code>, AND container kernels must include your node pool's GPU architecture (<code>sm_80</code>, <code>sm_89</code>, or <code>sm_90</code>).</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Failure Symptom</th><th>Root Cause</th><th>Platform Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>CUDA driver version is insufficient</code></td><td>Container CUDA runtime newer than host driver max CUDA</td><td>Gate image CUDA version vs node pool driver in CI/GitOps</td></tr>
+          <tr><td><code>no kernel image is available</code></td><td>Image missing compiled kernels for target GPU <code>sm_XX</code></td><td>Pin <code>nodeSelector</code> to GPU SKU + verify arches in build</td></tr>
+          <tr><td>Sudden crash / NCCL hang + Xid 48/79</td><td>Uncorrectable HBM ECC error or GPU fell off PCIe bus</td><td>DCGM Health Checks + Node Problem Detector auto-cordon</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hands-On CI/GitOps Compatibility Validator (Python stdlib)</h2>
+    <pre><code>NODE_POOLS = {
+    "gke-l4-pool":   {"driver_max_cuda": (12, 4), "arch": "sm_89"},
+    "gke-a100-pool": {"driver_max_cuda": (12, 2), "arch": "sm_80"},
+    "gke-h100-pool": {"driver_max_cuda": (12, 6), "arch": "sm_90"},
+}
+def validate(image_cuda, arches, pool_name):
+    p = NODE_POOLS[pool_name]
+    errs = []
+    if image_cuda > p["driver_max_cuda"]:
+        errs.append(f"CUDA skew: {image_cuda} > {p['driver_max_cuda']}")
+    if p["arch"] not in arches:
+        errs.append(f"Missing arch: {p['arch']}")
+    return errs or ["PASS"]
+
+print("H100:", validate((12, 4), {"sm_80", "sm_89", "sm_90"}, "gke-h100-pool"))
+print("A100:", validate((12, 4), {"sm_89", "sm_90"}, "gke-a100-pool"))</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Interactive Recall Quiz</h2>
+    <details><summary>1. Why should a vLLM container image never bundle the NVIDIA Linux kernel driver?</summary><p>Kernel drivers (<code>nvidia.ko</code>) must match the host Linux kernel and run on the node. The NVIDIA Container Toolkit/CDI injects the host's matching <code>libcuda.so</code> and allocated <code>/dev/nvidiaX</code> devices at pod startup.</p></details>
+    <details><summary>2. When should you use GKE's managed GPU stack vs self-managing the NVIDIA GPU Operator?</summary><p>Default to GKE's managed GPU driver &amp; monitoring on GKE for minimal operational overhead and COS integration; choose the NVIDIA GPU Operator for multi-cloud/bare-metal consistency or declarative MIG Manager CRDs.</p></details>
+    <details><summary>3. Should inference pods run with privileged: true to access GPUs?</summary><p>No. Container Toolkit/CDI exposes only the allocated GPU device nodes so inference pods can run under Pod Security <code>restricted</code> (non-root, no privilege escalation, read-only root filesystem).</p></details>
+  </div>
+
+  <div class="principle">Memorable Principle: "The container brings CUDA user-space libraries; the node brings the kernel driver and silicon—treat their compatibility matrix as an automated CI/GitOps gate, never a runtime surprise."</div>
+
+  <div class="nav-foot">
+    <a href="INFRA-001.html">← Previous: INFRA-001 GPU Hardware Architecture</a>
+    <a href="../../tracks/personalized-ai-platform-architect.md">Personalized 8-Week Track →</a>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

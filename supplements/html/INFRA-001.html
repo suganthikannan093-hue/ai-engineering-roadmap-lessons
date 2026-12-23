@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-001: GPU Hardware Architecture — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.65rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;overflow-wrap:normal;word-break:normal}
+.tbl-wrap{overflow-x:auto;max-width:100%;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+svg{max-width:100%;height:auto;display:block;margin:10px auto}
+details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.nav-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.nav-foot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><a href="../../index.html">← Lesson Index</a> · <a href="../INFRA-001.md">Markdown</a> · <a href="../../tracks/personalized-ai-platform-architect.md">8-Week Track</a></div>
+    <button class="btn" id="themeBtn" type="button">Toggle Theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-001 (Module 1 of 15)</span>
+    <h1>GPU Hardware Architecture for AI Platform Engineers</h1>
+    <div class="meta">
+      <span>⏱ 60–75 min</span>
+      <span>📚 Prereqs: <a href="../../html/day-024.html">Day 24</a>, <a href="../../html/day-043.html">Day 43</a></span>
+      <span>🎯 Focus: SMs, Tensor Cores, HBM vs GDDR, Roofline Model</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Concise Summary</h2>
+    <p>LLM inference operates in two completely different physical regimes: <strong>prefill</strong> (compute-bound matrix-matrix math on <strong>Tensor Cores</strong>) and <strong>decode</strong> (memory-bandwidth-bound weight streaming from <strong>HBM/GDDR VRAM</strong>). Sizing Kubernetes GPU node pools on VRAM capacity alone—ignoring memory bandwidth, FP8 support, and MIG isolation—causes missed TPOT/TTFT SLOs and wasted cloud spend.</p>
+  </div>
+
+  <div class="card">
+    <h2>GPU Memory Hierarchy &amp; Compute Architecture</h2>
+    <svg viewBox="0 0 760 280" role="img" aria-label="GPU Architecture Diagram showing SMs, Tensor Cores, L2 Cache, HBM VRAM, and Host PCIe">
+      <rect x="10" y="10" width="740" height="260" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5"/>
+      <text x="26" y="34" fill="currentColor" font-size="14" font-weight="700">Data-Center GPU (e.g., H100 / A100) vs Host PCIe</text>
+      <rect x="26" y="50" width="160" height="190" rx="10" fill="#1e293b" stroke="#64748b"/>
+      <text x="106" y="80" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">Host CPU &amp; DDR5</text>
+      <text x="106" y="102" fill="#cbd5e1" font-size="11" text-anchor="middle">512 GB – 2 TB RAM</text>
+      <text x="106" y="122" fill="#cbd5e1" font-size="11" text-anchor="middle">~200–400 GB/s</text>
+      <rect x="44" y="155" width="124" height="58" rx="6" fill="#334155"/>
+      <text x="106" y="180" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">PCIe Gen4/Gen5</text>
+      <text x="106" y="198" fill="#e2e8f0" font-size="10" text-anchor="middle">32–64 GB/s (Slow!)</text>
+
+      <line x1="186" y1="184" x2="224" y2="184" stroke="#f59e0b" stroke-width="2.5"/>
+      <polygon points="224,179 234,184 224,189" fill="#f59e0b"/>
+
+      <rect x="238" y="50" width="235" height="92" rx="10" fill="#1d4ed8"/>
+      <text x="355" y="74" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">SMs #0..N (Compute Tiles)</text>
+      <text x="355" y="95" fill="#dbeafe" font-size="11" text-anchor="middle">Tensor Cores (GEMMs: FP16/BF16/FP8)</text>
+      <text x="355" y="113" fill="#dbeafe" font-size="11" text-anchor="middle">CUDA Cores (Norm, RoPE, Softmax)</text>
+      <text x="355" y="131" fill="#93c5fd" font-size="10" text-anchor="middle">On-chip SRAM / L1 (~20+ TB/s)</text>
+
+      <rect x="492" y="50" width="240" height="92" rx="10" fill="#0f766e"/>
+      <text x="612" y="74" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Prefill vs Decode Regimes</text>
+      <text x="612" y="96" fill="#ccfbf1" font-size="11" text-anchor="middle">Prefill: GEMM → Compute-Bound</text>
+      <text x="612" y="114" fill="#ccfbf1" font-size="11" text-anchor="middle">Decode (b=1): GEMV → BW-Bound</text>
+      <text x="612" y="132" fill="#99f6e4" font-size="10" text-anchor="middle">Batching raises FLOPs/byte</text>
+
+      <rect x="238" y="156" width="494" height="36" rx="8" fill="#334155"/>
+      <text x="485" y="179" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Shared L2 Cache (40–50 MB Chip-Wide SRAM)</text>
+
+      <rect x="238" y="204" width="494" height="44" rx="8" fill="#7c3aed"/>
+      <text x="485" y="224" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">HBM2e / HBM3 / HBM3e VRAM (2.0 – 4.8 TB/s) or GDDR6 (300–864 GB/s)</text>
+      <text x="485" y="240" fill="#ede9fe" font-size="10" text-anchor="middle">Model Weights + KV Cache + Activations + CUDA Runtime Overhead</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>Worked Theoretical Roofline Comparison</h2>
+    <div class="callout"><strong>Theoretical Estimate Notice:</strong> Numbers below use published vendor datasheet bandwidth and FLOPs. Measured serving throughput is typically 50%–75% of the theoretical ceiling due to attention KV reads, kernel overhead, and scheduling.</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>GPU SKU</th><th>VRAM &amp; Type</th><th>Bandwidth</th><th>BF16 Ridge Point</th><th>8B BF16 (16 GB) Ideal b=1 Ceiling</th><th>Best Platform Fit</th></tr></thead>
+        <tbody>
+          <tr><td><strong>NVIDIA L4</strong></td><td>24 GB GDDR6</td><td>300 GB/s</td><td>~403 FLOPs/B</td><td>~18.8 tok/s (INT4: ~68 tok/s)</td><td>Small/quant models, guardrails, embeddings</td></tr>
+          <tr><td><strong>NVIDIA L40S</strong></td><td>48 GB GDDR6</td><td>864 GB/s</td><td>~419 FLOPs/B</td><td>~54.0 tok/s</td><td>Mid-size quantized models, no NVLink</td></tr>
+          <tr><td><strong>NVIDIA A100 80GB</strong></td><td>80 GB HBM2e</td><td>2,039 GB/s</td><td>~153 FLOPs/B</td><td>~127.4 tok/s</td><td>70B INT4/BF16 multi-GPU + MIG isolation</td></tr>
+          <tr><td><strong>NVIDIA H100 SXM</strong></td><td>80 GB HBM3</td><td>3,350 GB/s</td><td>~295 FLOPs/B</td><td>~209.4 tok/s</td><td>High-concurrency 70B FP8, low TPOT SLOs</td></tr>
+          <tr><td><strong>NVIDIA H200 SXM</strong></td><td>141 GB HBM3e</td><td>4,800 GB/s</td><td>~206 FLOPs/B</td><td>~300.0 tok/s</td><td>Long-context RAG &amp; huge KV cache pools</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hands-On Theoretical Roofline Estimator (Python stdlib)</h2>
+    <pre><code>GPUS = {
+    "L4_GDDR6":   {"bw_gbs": 300,  "bf16_tflops": 121},
+    "L40S_GDDR6": {"bw_gbs": 864,  "bf16_tflops": 362},
+    "A100_80GB":  {"bw_gbs": 2039, "bf16_tflops": 312},
+    "H100_SXM":   {"bw_gbs": 3350, "bf16_tflops": 989},
+}
+model_gb = 16.0  # 8B BF16 weights (theoretical)
+for name, s in GPUS.items():
+    ideal = s["bw_gbs"] / model_gb
+    ridge = (s["bf16_tflops"] * 1000.0) / s["bw_gbs"]
+    print(f"{name:11s} | Ridge: {ridge:5.0f} FLOPs/B | Ideal b=1: {ideal:5.1f} tok/s | Est(65%): {ideal*0.65:5.1f} tok/s")</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Interactive Recall Quiz</h2>
+    <details><summary>1. Why is single-request LLM decode memory-bandwidth bound rather than compute bound?</summary><p>Generating one token streams the entire model's weights and active KV cache from VRAM while executing only ~2 FLOPs per weight byte—far below a GPU's roofline ridge point (~150–400 FLOPs/byte).</p></details>
+    <details><summary>2. Why can nvidia-smi report 95% GPU-Util while Tensor Cores sit mostly idle?</summary><p><code>nvidia-smi</code> GPU-Util only measures whether <em>any</em> kernel was active during the sampling interval. Use DCGM profiling metrics (<code>DCGM_FI_PROF_PIPE_TENSOR_ACTIVE</code> and <code>DCGM_FI_PROF_DRAM_ACTIVE</code>) to distinguish compute vs bandwidth saturation.</p></details>
+    <details><summary>3. When do you need MIG instead of Kubernetes GPU time-slicing?</summary><p>When multi-tenant security or strict latency isolation requires hardware-enforced partitioning of SMs, L2 cache, and HBM memory channels (supported on A100/H100/H200). Time-slicing provides zero hardware memory or fault isolation.</p></details>
+  </div>
+
+  <div class="principle">Memorable Principle: "Prefill buys Tensor Core FLOPs; decode buys HBM bandwidth; concurrency buys VRAM for KV cache—never size an AI cluster on VRAM gigabytes alone."</div>
+
+  <div class="nav-foot">
+    <a href="../../tracks/personalized-ai-platform-architect.md">← Personalized 8-Week Track</a>
+    <a href="INFRA-002.html">Next: INFRA-002 GPU Software Stack →</a>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>
