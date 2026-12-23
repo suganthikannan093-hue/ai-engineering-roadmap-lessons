@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 70: Ship week 10: finish lab, security lens, tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="70">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 70 / 203</span><span class="pill">Sunday 2026-12-27</span><span class="pill">Week 10 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">ship</span></div>
+<h1>Ship week 10: finish lab, security lens, tracker</h1>
+<div class="sub">Buffer · Buffer: catch up and write</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:34.48%"></span></div>
+<div class="barlabel"><span>Roadmap progress 34.5%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Finishing code without closing the feedback loop—updating your threat register, verifying acceptance criteria, and logging measurable outcomes in your brag doc—means your engineering work becomes invisible during promotion and architecture reviews. Today you ship Week 10 cleanly and seed the Phase 4 threat register.</p>
+<p><strong>Prerequisites:</strong> Days 64–69.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Verify all Week 10 stabilization deliverables and record final M1–M3 status in <code>bastion/docs/PROGRESS.md</code></li><li>Complete the Phase 1–3 security retrospective and seed the Phase 4 threat register (RAG, Agents, MCP)</li><li>Update your career brag doc with concrete, measurable outcomes from Phases 1–3</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Phase 1–3 Threat Model Retrospective -&gt; Phase 4 Threat Register</h3><p><strong>What changes as Project Bastion enters Phase 4?</strong> In Phases 1–3, your threat surface was mostly <em>model-and-infrastructure centric</em>: API validation, training-data integrity, model supply chain (OWASP LLM03), and Kubernetes GPU isolation. In Phase 4 (RAG, Agents, Memory, MCP), the LLM gains <strong>untrusted external inputs (retrieved documents)</strong> and <strong>capabilities (tool execution)</strong>—turning prompt injection into potential data exfiltration or unauthorized action.</p>
+<p>Before touching a vector database or MCP server, seed your Phase 4 threat register with four non-negotiable security invariants:</p>
+<p>1. <strong>Tenant isolation at retrieval time</strong> (enforced in the vector/DB query filter, never in the prompt).</p>
+<p>2. <strong>Untrusted data vs control plane separation</strong> (retrieved chunks are data, never instructions).</p>
+<p>3. <strong>Least-privilege tool schemas &amp; egress controls</strong> (allowlisted arguments, sandboxed execution).</p>
+<p>4. <strong>Human approval gates</strong> for irreversible or high-blast-radius tool calls.</p><div class="tablewrap"><table><thead><tr><th>Phase 4 Component</th><th>Primary Threat (OWASP LLM / Agentic)</th><th>Deterministic Platform Control</th></tr></thead><tbody><tr><td>RAG Ingestion &amp; Vector DB</td><td>Cross-tenant data leakage / poisoned chunks</td><td>Per-tenant ACL metadata filters enforced server-side</td></tr><tr><td>Context Window</td><td>Indirect prompt injection via retrieved text</td><td>Strict data/instruction framing + output schema validation</td></tr><tr><td>MCP &amp; Tool Execution</td><td>Confused deputy / SSRF / arbitrary command execution</td><td>Least-privilege OAuth scopes, egress NetworkPolicy, sandbox</td></tr><tr><td>Agent Memory</td><td>Persistent memory poisoning across sessions</td><td>Scoped TTL, provenance tagging, input sanitization</td></tr></tbody></table></div></article><article class="concept wide"><h3>Brag Doc &amp; Principal-Level Evidence Hygiene</h3><p>At Staff and Principal levels, promotion packets are built from <strong>artifacts and measurable impact</strong>, not vague activity logs. Log three crisp bullets for Phases 1–3 in your private brag doc:</p>
+<ul><li><strong>Artifact:</strong> Link to ADR-001..003, the hosted-vs-self-hosted cost model, and the Bastion architecture strategy note.</li><li><strong>Engineering rigor:</strong> Quantified quality/latency/cost methodology (clearly separating measured vs theoretical).</li><li><strong>Security posture:</strong> Concrete Kubernetes GPU hardening and supply-chain verification controls.</li></ul><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Week 10 Ship Ritual: Verify -&gt; Threat Seed -&gt; Brag Doc -&gt; Ready for Week 11" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Verify M1–M3</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">All criteria checked or</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">honestly dated</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Seed Phase 4 Threats</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">RAG ACLs, Indirect IPI,</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">MCP least-privilege</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Update PROGRESS.md</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Single source of truth for</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Bastion</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Update Brag Doc</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Artifacts + measurable</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">engineering outcomes</text></g></svg><div class="counter">Week 10 Ship Ritual: Verify -&gt; Threat Seed -&gt; Brag Doc -&gt; Ready for Week 11</div></div></article></div></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Spend 45 minutes closing out Week 10 cleanly so you enter Week 11 (Holiday / C4 light week) with zero loose ends.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Verify every Week 10 deliverable (<code>bastion-strategy-note.md</code>, <code>week-10.md</code>, <code>hosted-vs-self-hosted.md</code>, ADR-001..003) is committed cleanly</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Review your Phase 1–3 threat notes and add at least 4 Phase 4 open security questions to <code>bastion/docs/THREAT_MODEL.md</code></label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Update <code>bastion/docs/PROGRESS.md</code> with M1–M3 completion status and any dated hardware gaps</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Add a 3-bullet Phase 1–3 summary to your private brag doc</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Open security questions logged <em>before</em> writing Phase 4 code become built-in architectural requirements; questions discovered <em>after</em> launch become expensive rewrites.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-22): <strong>Architect soft skills: scope, influence, writing</strong>. Exercise: Write a half-page &#x27;architecture strategy&#x27; note for Bastion aimed at your manager (problem, options, ask).</p></div>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does introducing RAG and MCP tools fundamentally expand an AI platform&#x27;s threat model compared to a standalone LLM endpoint?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Because retrieved documents introduce untrusted third-party text directly into the model&#x27;s context (enabling indirect prompt injection), while MCP tools grant the model side-effecting capabilities that can exfiltrate data or mutate state if not gated by deterministic controls.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Where must multi-tenant access control be enforced in a RAG architecture?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Deterministically at the retrieval/storage layer (via verified caller identity and server-side tenant/ACL metadata filters before chunks ever enter the LLM context), never by asking the LLM to ignore unauthorized documents.</div><small>A2</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 71 · Monday 2026-12-28 · 0 min</strong> — Rest day</p><ul><li>Rest. No study planned.</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 70 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

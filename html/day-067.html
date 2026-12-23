@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 67: Lab prep: Buffer: catch up and write</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="67">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 67 / 203</span><span class="pill">Thursday 2026-12-24</span><span class="pill">Week 10 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab prep: Buffer: catch up and write</h1>
+<div class="sub">Buffer · Buffer: catch up and write</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:33.00%"></span></div>
+<div class="barlabel"><span>Roadmap progress 33.0%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Jumping straight into Saturday&#x27;s catch-up lab without a written backlog and clear done criteria turns a 90-minute deep-work session into aimless tinkering. Today you inventory every open M1–M3 gap, scaffold your private hosted-vs-self-hosted engineering write-up, and lock down measurable done criteria before writing a single line of code.</p>
+<p><strong>Prerequisites:</strong> Days 64–66 and your current Project Bastion repository.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Produce a prioritized M1–M3 gap backlog ordered by blast radius (security &amp; reproducibility first, cosmetics last)</li><li>Scaffold the private hosted-vs-self-hosted findings memo with explicit sections for methodology, theoretical vs measured data, and limitations</li><li>Write objective, testable done criteria for Saturday&#x27;s 90-minute deep-work session</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Structuring an Executive-Grade Hosted vs Self-Hosted Write-Up</h3><p><strong>What problem existed before structured engineering write-ups?</strong> Engineers run scattered benchmarks in terminal scrollback, quote a single tokens/sec number in Slack, and leave leadership unable to verify assumptions or reproduce the cost math six months later.</p>
+<p><strong>So you scaffold a reproducible engineering report:</strong></p>
+<p>1. <strong>Decision Summary (Top 5 lines):</strong> Recommended serving mode, break-even utilization %, and revisit triggers.</p>
+<p>2. <strong>Workload &amp; Assumptions:</strong> Input/output token distribution, concurrency tiers, SLO targets (p95 TTFT, p95 TPOT), and pricing snapshot date.</p>
+<p>3. <strong>Theoretical Model vs Measured Evidence:</strong> Clearly separated tables so readers never mistake back-of-the-envelope calculations for live GPU measurements.</p>
+<p>4. <strong>Operational &amp; Security Overhead:</strong> GPU node-pool maintenance, cold-start latency, model-artifact provenance, and on-call burden.</p>
+<p>5. <strong>Limitations &amp; Next Steps:</strong> Explicit statement of any unexecuted hardware tests or synthetic workload caveats.</p><div class="tablewrap"><table><thead><tr><th>Write-Up Section</th><th>What Must Be Included</th><th>Anti-Pattern to Avoid</th></tr></thead><tbody><tr><td>Methodology</td><td>Exact model ID, quantization, concurrency, prompt/output lengths</td><td>Reporting tok/s without concurrency or sequence length</td></tr><tr><td>Cost Model</td><td>Hourly GPU rate, utilization scenarios (20/50/80%), idle cost</td><td>Assuming 100% 24x7 GPU utilization</td></tr><tr><td>Quality Gate</td><td>M2 held-out F1 and JSON schema validity delta</td><td>Comparing cost without verifying output quality</td></tr><tr><td>Confidentiality</td><td>Public/synthetic datasets only; sanitized repo paths</td><td>Copying employer pricing, internal URLs, or proprietary data</td></tr></tbody></table></div></article><article class="concept wide"><h3>Pre-Lab Triage: Ordering M1–M3 Gaps by Impact</h3><p>When you have 90 minutes on Saturday, you cannot fix everything. Triage open items into three buckets:</p>
+<ul><li><strong>P0 (Must close Saturday):</strong> Broken tests, missing NetworkPolicy/PodSecurity verification, unverified ADR-001..003 links, or privacy/secret leaks.</li><li><strong>P1 (Close if time allows):</strong> Benchmark chart polish, additional edge-case unit tests, cleaner Makefile targets.</li><li><strong>P2 (Date and defer):</strong> Nice-to-have refactors or hardware-only GPU sweeps awaiting cloud quota—record a dated note in <code>docs/PROGRESS.md</code> and move on.</li></ul><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Lab Prep Flow: Inventory -&gt; Triage -&gt; Scaffold -&gt; Done Criteria" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Audit M1–M3</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Collect failing tests &amp;</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">missing artifacts</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">P0 / P1 / P2 Triage</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Prioritize security &amp;</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">correctness first</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Scaffold Write-Up</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Separate theoretical vs</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">measured tables</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Lock Done Criteria</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Testable commands for</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Saturday&#x27;s 90m lab</text></g></svg><div class="counter">Lab Prep Flow: Inventory -&gt; Triage -&gt; Scaffold -&gt; Done Criteria</div></div></article></div></section>
+<section><h2><span class="ico">🐍</span>Pre-Publication Sanitization &amp; Evidence Checklist Validator</h2><p>Run this quick stdlib Python check on your drafted write-up before saving or sharing to catch placeholder tokens, missing methodology labels, or accidental secret patterns.</p><pre class="code"><code><span class="k">import</span> re
+
+SECRET_PATTERNS = [
+    (<span class="s">r&quot;sk-[A-Za-z0-9]{20,}&quot;</span>, <span class="s">&quot;Possible API key&quot;</span>),
+    (<span class="s">r&quot;AKIA[0-9A-Z]{16}&quot;</span>, <span class="s">&quot;Possible AWS access key&quot;</span>),
+    (<span class="s">r&quot;-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----&quot;</span>, <span class="s">&quot;Private key block&quot;</span>),
+]
+
+REQUIRED_LABELS = [<span class="s">&quot;assumptions&quot;</span>, <span class="s">&quot;limitations&quot;</span>, <span class="s">&quot;break-even&quot;</span>]
+
+<span class="k">def</span> <span class="f">check_writeup</span>(text: <span class="b">str</span>) -&gt; <span class="b">dict</span>:
+    secret_hits = [label <span class="k">for</span> pat, label <span class="k">in</span> SECRET_PATTERNS <span class="k">if</span> re.search(pat, text)]
+    lower = text.lower()
+    missing = [lbl <span class="k">for</span> lbl <span class="k">in</span> REQUIRED_LABELS <span class="k">if</span> lbl <span class="k">not</span> <span class="k">in</span> lower]
+    <span class="k">return</span> {<span class="s">&quot;secret_hits&quot;</span>: secret_hits, <span class="s">&quot;missing_sections&quot;</span>: missing, <span class="s">&quot;ready&quot;</span>: <span class="k">not</span> secret_hits <span class="k">and</span> <span class="k">not</span> missing}
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    draft = <span class="s">&quot;## Assumptions\nL4 GPU @ 50% util.\n## Break-Even\n42% util.\n## Limitations\nTheoretical model pending live load test.&quot;</span>
+    <span class="b">print</span>(check_writeup(draft))</code></pre><p>Running automated hygiene checks before sharing or committing write-ups prevents both accidental secret leaks and incomplete engineering claims.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Spend 60 minutes setting up your Saturday lab backlog, scaffolding the hosted-vs-self-hosted write-up, and writing testable done criteria.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">List every open M1–M3 item and assign P0, P1, or P2 priority in <code>bastion/docs/week10-backlog.md</code></label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Scaffold <code>bastion/docs/reports/hosted-vs-self-hosted.md</code> with Decision Summary, Assumptions, Theoretical vs Measured tables, Security/Ops overhead, and Limitations</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write 4–6 concrete, command-verifiable done criteria at the top of the backlog for Saturday&#x27;s 90-minute deep-work session</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Verify your local Python/pytest and Terraform/kubectl validation environment runs cleanly</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Check your company publication and IP policy before publishing any engineering write-up externally. Keep private notes strictly free of employer credentials, internal cluster names, or non-public pricing.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-22): <strong>Architect soft skills: scope, influence, writing</strong>. Exercise: Write a half-page &#x27;architecture strategy&#x27; note for Bastion aimed at your manager (problem, options, ask).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://arxiv.org/abs/2501.07238" target="_blank" rel="noopener">Microsoft AI Red Team — Lessons From Red Teaming 100 Generative AI Products</a> — Reference when framing operational and security risk trade-offs in your write-up.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is assuming 100% 24x7 GPU utilization a classic mistake in hosted-vs-self-hosted cost models?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Real enterprise traffic is diurnal and bursty; you must provision for peak SLO headroom and absorb off-peak idle cost. Evaluating 20%, 50%, and 80% utilization bands reveals the true break-even point.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should you do with a P2 hardware-dependent item you cannot finish during the buffer week?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Record it explicitly as a dated gap with clear prerequisites in <code>docs/PROGRESS.md</code> rather than silently skipping it or fabricating benchmark numbers.</div><small>A2</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 68 · Friday 2026-12-25 · 0 min</strong> — Rest day (holiday week)</p><ul><li>Rest. No study planned.</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 67 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

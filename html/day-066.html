@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 66: Buffer: catch up and write: concepts II + decision guides</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="66">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 66 / 203</span><span class="pill">Wednesday 2026-12-23</span><span class="pill">Week 10 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">concepts</span></div>
+<h1>Buffer: catch up and write: concepts II + decision guides</h1>
+<div class="sub">Buffer · Buffer: catch up and write</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:32.51%"></span></div>
+<div class="barlabel"><span>Roadmap progress 32.5%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Most engineers treat AI red teaming as an ad-hoc prompt-jailbreak game. In reality, red-teaming 100+ production generative AI systems revealed that the worst failures happen at <strong>system boundaries</strong>—where models meet retrieval, tools, identity, and human operators. Today you synthesize the empirical lessons from Microsoft AI Red Team&#x27;s 100-product study into concrete architectural decision guides for Project Bastion.</p>
+<p><strong>Prerequisites:</strong> Days 64–65 and familiarity with Project Bastion&#x27;s M1–M3 architecture.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Synthesize the core empirical findings from <em>Lessons From Red Teaming 100 Generative AI Products</em> into platform-level engineering controls</li><li>Distinguish automated red-teaming sweeps from human-led adversarial probing and decide when to use each</li><li>Document one concrete Project Bastion example per red-teaming lesson in <code>bastion/notes/week-10.md</code></li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Eight Empirical Lessons From Red Teaming 100 GenAI Products</h3><p><strong>What problem existed before empirical GenAI red-teaming data?</strong> Teams focused almost exclusively on single-turn safety prompts while ignoring multi-turn erosion, indirect prompt injection, classic AppSec bugs amplified by LLMs, and socio-technical misuse.</p>
+<p><strong>Key architectural takeaways from the 100-product study (arXiv:2501.07238):</strong></p>
+<ul><li><strong>Understand what a system can do and where it is applied:</strong> Threat models must cover the <em>entire application</em> (tools, plugins, data stores, UI), not just the base model weights.</li><li><strong>You don&#x27;t have to compute gradients to break AI:</strong> Simple natural-language, encoding, or multi-turn strategies routinely bypass naive filters without white-box access.</li><li><strong>AI red teaming is not traditional safety benchmarking:</strong> Static benchmarks saturate quickly and miss domain-specific business logic exploits; red teaming explores unknown-unknowns.</li><li><strong>Automation helps scale, but humans find novel failure modes:</strong> Automated harnesses (e.g., PyRIT-style orchestrators) excel at regression coverage and breadth; human red teamers uncover creative multi-step logic chains.</li><li><strong>Classic security still matters:</strong> SSRF, broken RBAC, insecure deserialization, and credential leakage remain top findings—LLMs just create a new untrusted control plane into them.</li></ul><div class="tablewrap"><table><thead><tr><th>Red-Teaming Approach</th><th>Best Used For</th><th>Blind Spots</th><th>Bastion Cadence</th></tr></thead><tbody><tr><td>Static safety benchmarks</td><td>Baseline model intake screening</td><td>Data contamination, ignores Bastion tools &amp; RBAC</td><td>At model onboarding (OWASP LLM03)</td></tr><tr><td>Automated red-teaming harness</td><td>CI/CD regression gates &amp; multi-turn attack suites</td><td>Misses novel business-logic &amp; socio-technical exploits</td><td>Nightly / pre-release CI</td></tr><tr><td>Human expert red teaming</td><td>Pre-launch threat discovery on new agents/tools</td><td>Expensive, non-deterministic, limited scale</td><td>Before major Phase/Milestone launches</td></tr></tbody></table></div></article><article class="concept wide"><h3>Mapping System-Level Failure Modes to Bastion Controls</h3><p><strong>Why model-only guardrails are never enough:</strong> Relying on a system prompt (&#x27;never reveal secrets&#x27;) is like relying on client-side JavaScript validation to enforce database permissions. Defense in depth requires <strong>deterministic platform controls</strong> around the probabilistic model:</p>
+<ul><li><strong>Identity &amp; RBAC at the retrieval/tool layer</strong> (never trust the LLM to filter tenant data).</li><li><strong>Egress &amp; sandbox isolation</strong> (assume an attacker can control tool arguments).</li><li><strong>Human-in-the-loop approval</strong> for high-blast-radius actions (deletes, external sends, privilege changes).</li><li><strong>Continuous telemetry</strong> linking prompts, retrieved chunks, tool calls, and policy decisions.</li></ul><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Defense-in-Depth Control Plane Around a Probabilistic LLM" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="27.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Untrusted Input /</text><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Docs</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Direct &amp; indirect prompt</text><text x="95.0" y="75.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">injection surface</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="27.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Gateway &amp; Input</text><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Policy</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">AuthN, tenant quotas,</text><text x="299.0" y="75.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">PII/injection checks</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">LLM + Context</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Probabilistic reasoning</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">(never trusted for RBAC)</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="27.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Deterministic</text><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Tool/DB Gate</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Per-tenant ACLs, schema</text><text x="707.0" y="75.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">validation, sandbox</text></g></svg><div class="counter">Defense-in-Depth Control Plane Around a Probabilistic LLM</div></div></article></div></section>
+<section><h2><span class="ico">🐍</span>Threat-to-Control Coverage Matrix Generator</h2><p>A compact Python helper to verify that every red-teaming failure class in your Bastion threat register maps to at least one deterministic control (not just a system prompt).</p><pre class="code"><code>THREATS = [
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;T1&quot;</span>, <span class="s">&quot;class&quot;</span>: <span class="s">&quot;Indirect prompt injection via retrieved docs&quot;</span>, <span class="s">&quot;controls&quot;</span>: [<span class="s">&quot;retrieval_acl&quot;</span>, <span class="s">&quot;output_schema_gate&quot;</span>], <span class="s">&quot;prompt_only&quot;</span>: <span class="k">False</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;T2&quot;</span>, <span class="s">&quot;class&quot;</span>: <span class="s">&quot;Cross-tenant context leakage&quot;</span>, <span class="s">&quot;controls&quot;</span>: [<span class="s">&quot;tenant_namespace_filter&quot;</span>, <span class="s">&quot;jwt_scoped_query&quot;</span>], <span class="s">&quot;prompt_only&quot;</span>: <span class="k">False</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;T3&quot;</span>, <span class="s">&quot;class&quot;</span>: <span class="s">&quot;Unauthorized tool execution&quot;</span>, <span class="s">&quot;controls&quot;</span>: [<span class="s">&quot;system_prompt_warning&quot;</span>], <span class="s">&quot;prompt_only&quot;</span>: <span class="k">True</span>},
+]
+
+<span class="k">def</span> <span class="f">check_defense_in_depth</span>(threats: <span class="b">list</span>[<span class="b">dict</span>]) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    findings = []
+    <span class="k">for</span> t <span class="k">in</span> threats:
+        <span class="k">if</span> t.get(<span class="s">&quot;prompt_only&quot;</span>) <span class="k">or</span> <span class="k">not</span> t.get(<span class="s">&quot;controls&quot;</span>):
+            findings.append(<span class="s">f&quot;</span><span class="s">FAIL </span>{t[<span class="s">&#x27;id&#x27;</span>]}<span class="s"> (</span>{t[<span class="s">&#x27;class&#x27;</span>]}<span class="s">): relies on prompt-only or missing deterministic control</span><span class="s">&quot;</span>)
+    <span class="k">return</span> findings
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    issues = check_defense_in_depth(THREATS)
+    <span class="b">print</span>(<span class="s">&quot;Defense-in-depth audit:&quot;</span>, issues <span class="k">or</span> [<span class="s">&quot;ALL PASS&quot;</span>])</code></pre><p>Notice <code>T3</code> fails immediately because a system prompt alone is not a security boundary. Use this pattern as a pre-Phase-4 gate in your Bastion notes.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Synthesize today&#x27;s reading into a crisp one-page architectural note for Project Bastion.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Read Microsoft AI Red Team&#x27;s <em>Lessons From Red Teaming 100 Generative AI Products</em> (focus on the 8 lessons and system-level framing)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write a one-page note in <code>bastion/notes/week-10.md</code> mapping each lesson to one concrete Project Bastion example</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">List at least 3 failure modes where Bastion must enforce deterministic infrastructure controls rather than prompt instructions</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit <code>bastion/notes/week-10.md</code></label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Remember: safety benchmarks test the <em>model in isolation</em>, whereas red teaming tests the <em>deployed system in context</em>. Never approve a RAG or agent launch based solely on upstream model safety cards.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2026-12-22): <strong>Architect soft skills: scope, influence, writing</strong>. Exercise: Write a half-page &#x27;architecture strategy&#x27; note for Bastion aimed at your manager (problem, options, ask).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://arxiv.org/abs/2501.07238" target="_blank" rel="noopener">Microsoft AI Red Team — Lessons From Red Teaming 100 Generative AI Products (arXiv:2501.07238)</a> — Primary reading for today&#x27;s synthesis and decision guide.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is a static safety benchmark insufficient to sign off on a production AI agent?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Static benchmarks evaluate the base model on generic prompts and cannot detect application-specific vulnerabilities such as broken tenant ACLs, indirect prompt injection through retrieved documents, or unsafe tool-parameter handling.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How should automated red teaming and human red teaming complement each other?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Use automated harnesses for breadth, repeatable regression gates in CI/CD, and multi-turn stress coverage; use human red teamers to discover novel multi-step exploits, business-logic flaws, and socio-technical misuse.</div><small>A2</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 67 · Thursday 2026-12-24 · 60 min</strong> — Lab prep: Buffer: catch up and write</p><ul><li>Prepare the environment and scaffolding for this week&#x27;s lab</li><li>Write the lab&#x27;s done criteria before coding</li></ul></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 66 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
