@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-013: AI FinOps — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-013.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-013</span>
+    <h1>AI FinOps: Cost per Million Tokens, Cost per Task/Tenant, Hosted vs Self-Hosted &amp; Break-Even</h1>
+    <div class="meta">
+      <span>Study time: 75–90 min</span>
+      <span>Prerequisites: <a href="INFRA-012.html">INFRA-012 (Autoscaling)</a>, <a href="../../html/day-052.html">Day 52 (Reliability &amp; FinOps)</a></span>
+    </div>
+    <div class="meta" style="margin-top:8px"><span>Calculators: <a href="../../calculators/gpu-rental-cost.html" style="color:var(--accent)">Calc 5: GPU Rental Cost</a> · <a href="../../calculators/hosted-vs-self-hosted-cost.html" style="color:var(--accent)">Calc 6: Hosted vs Self-Hosted</a> · <a href="../../calculators/cost-per-million-tokens.html" style="color:var(--accent)">Calc 7: Cost per 1M Tokens</a> · <a href="../../calculators/capacity-planning.html" style="color:var(--accent)">Calc 10: Capacity Planning</a></span></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Compute Cost per Million Tokens (self-hosted and hosted API), Cost per Task/Agent Run, and Cost per Tenant from first principles</li><li>Build an honest Hosted API vs Self-Hosted GPU break-even model that includes <strong>realistic utilization (25–50%)</strong>, N+1 redundancy, and SRE/platform ops overhead</li><li>Identify the top 5 FinOps levers (model routing, quantization, prefix caching, prompt trimming, reserved/spot capacity) that cut AI spend by 50–80%</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>An AI architecture that works technically but costs $3.00 per $1.00 customer ticket will get shut down by Finance! <strong>AI FinOps</strong> gives Principal Engineers the exact unit-economics math — cost per million tokens, cost per task, GPU utilization efficiency, and honest Hosted-vs-Self-Hosted break-even — so every platform decision has executive-grade ROI.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Compare <strong>Hosted APIs</strong> vs <strong>Self-Hosted GPUs</strong> to <strong>Uber vs Leasing a Car</strong>. If you take 3 rides a week, Uber (pay-per-token API) is dramatically cheaper — zero insurance, zero parking, zero maintenance! If you drive 400 miles every single day with steady traffic, leasing your own car (self-hosted GPU fleet) slashes your cost per mile — <strong>PROVIDED</strong> you actually drive it! If you lease a Ferrari (8× H100) and let it sit parked in the garage 85% of the day (15% utilization), your 'cheap' self-hosted car costs <strong>5× MORE per mile</strong> than Uber!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Teams see a benchmark claiming 'self-hosted H100 serves 2,000 tok/s for $3/hr -&gt; $0.42 per million tokens, 10× cheaper than APIs!' They spin up 8× H100s ($24/hr = $17,520/mo), serve only 15% average traffic across 24 hours, add N+1 HA redundancy ($35,040/mo), and discover their real self-hosted cost is <strong>$12/million tokens — 4× more expensive than the hosted API!</strong></p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Back-of-the-envelope calculations use <strong>peak theoretical throughput at 100% 24×7 utilization</strong> and forget diurnal troughs (nights/weekends), N+1 high availability, and engineering maintenance cost.</p>
+    <h3>So you use AI FinOps</h3>
+    <p>Calculate <strong>Realized Cost per 1M Tokens</strong> using <code>monthly_gpu_cost / (sustained_tok_s × utilization × seconds_per_month / 1e6)</code>, track <strong>Cost per Business Task</strong> (not just raw tokens — an 8-step agent costs 10× more than a 1-step workflow!), and apply <strong>Model Tiering</strong> (route 80% of simple tasks to small/cheap models, 20% to frontier models).</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>Self-Hosted Cost per 1M Tokens:</strong> <code>(Hourly GPU Cost × N_GPUs × HA_Multiplier) / (Sustained_Tok_Per_Sec_Fleet × Avg_Utilization × 3,600 / 1,000,000)</code>. Notice utilization is in the <em>denominator</em>: cutting utilization from 50% to 10% multiplies your token cost by <strong>5×</strong>!</li><li><strong>Hosted API Cost:</strong> <code>(Input_Tokens × Input_Price + Output_Tokens × Output_Price) / 1,000,000</code> (minus prompt-caching discounts, typically 50–90% off cached input tokens). Zero idle cost!</li><li><strong>Break-Even Volume:</strong> <code>Monthly Fixed Self-Hosted Cost (GPUs + Ops) / Hosted Price per 1M Tokens</code>. Below break-even -&gt; Hosted API wins on cost (unless strict data-residency/privacy mandates self-hosting). Above break-even with steady utilization -&gt; Self-Hosted wins!</li><li><strong>Cost per Task &amp; Cost per Tenant:</strong> Every Gateway response logs <code>(tenant_id, workflow_name, model, input_tokens, output_tokens, cached_tokens, estimated_usd)</code> so Finance and Product see exact margin per customer.</li><li><strong>The 5 Highest-Leverage FinOps Optimizations:</strong> (1) <strong>Model Routing</strong> (8B for classification/extraction, 70B/frontier only for hard reasoning -&gt; 50–70% savings), (2) <strong>Quantization</strong> (BF16 -&gt; FP8/INT4 halves GPUs needed -&gt; ~50% savings), (3) <strong>Prefix Caching</strong> (50–80% prefill/input cost savings on agents), (4) <strong>Output Token Caps &amp; Concise Prompts</strong> (output tokens cost 3–5× more than input tokens!), (5) <strong>1-yr/3-yr Reserved GPUs or Spot for Batch</strong> (30–65% off on-demand).</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> Hosted API vs Self-Hosted GPUs is identical to <strong>AWS Lambda (pay-per-invocation) vs Always-On Kubernetes EC2 Nodes</strong> — Lambda wins at low/spiky volume; reserved nodes win at high, steady utilization.</li>
+      <li><strong>Where it breaks down:</strong> In normal cloud FinOps, you can easily downsize an EC2 instance from <code>m6i.4xlarge</code> to <code>m6i.large</code> during low traffic. With a 70B LLM, <strong>VRAM is a hard floor</strong> — you cannot shrink a 70B FP8 model below ~2× 80 GB GPUs even if only 1 user is online at 3 AM!</li>
+    </ul>
+    <div class="principle">Memorable principle: Utilization is king in AI FinOps: an idle GPU is the most expensive token generator on earth — measure cost per business task, not just peak benchmark tok/s.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="AI FinOps loop: attribute every dollar to a tenant/task, choose hosted vs self-hosted honestly, and optimize model tier + utilization." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Meter Everything</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Tokens &amp; $ per tenant/task</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Check Break-Even</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Include real util + HA + Ops</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Route by Tier</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Small model for 80% tasks</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Quantize &amp; Cache</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">FP8 + Prefix Cache + Caps</text></g></svg>
+    <div class="caption">AI FinOps loop: attribute every dollar to a tenant/task, choose hosted vs self-hosted honestly, and optimize model tier + utilization.</div>
+    <pre><code>Monthly Cost ($)
+  ^         /  Hosted API (linear with tokens, $0 idle!)
+  |        /
+  |  -----*------- Self-Hosted GPU Fleet (high fixed floor: GPUs + HA + Ops)
+  |      /|
+  +-----+-+-------------&gt; Monthly Token Volume (Millions)
+        ^ Break-Even Point: Left = Hosted API | Right = Self-Hosted (if steady util!)</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: Honest Hosted vs Self-Hosted Break-Even (Theoretical)</h3><p>Suppose a self-hosted 70B FP8 deployment needs <code>2× H100</code> (<code>$3.00/GPU-hr</code>) with <code>2×</code> HA replicas (<code>4 GPUs total = $12/hr = $8,760/mo</code>) + <code>$2,500/mo</code> amortized platform ops = <strong>$11,260/mo fixed</strong>. A hosted API charges <code>$1.00 / 1M blended tokens</code>. <strong>Break-even volume</strong> = <code>$11,260 / $1.00 = 11.26 Billion tokens/month</code> (<code>~375M tokens/day</code> or <code>~4,340 tok/s</code> average 24×7!). If your app only uses <code>1 Billion tokens/month</code>, hosted API costs <strong>$1,000/mo</strong> vs <strong>$11,260/mo</strong> self-hosted — Hosted API is <strong>11× cheaper</strong>! (Always verify with Calculators 5, 6, and 7.)</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Option</th><th>Fixed Cost</th><th>Variable Cost</th><th>Data Control</th><th>Best When</th></tr></thead>
+      <tbody><tr><td>Hosted API (Pay-per-token)</td><td>$0</td><td>Linear per 1M tokens</td><td>Vendor DPA / Zero-Data-Retention</td><td>Low/spiky volume, rapid prototyping, frontier models</td></tr><tr><td>Self-Hosted On-Demand GPUs</td><td>High (hourly floor)</td><td>Near $0 up to capacity</td><td>Full VPC / Air-gapped</td><td>Medium steady volume or strict data residency</td></tr><tr><td>Self-Hosted Reserved / CUD GPUs</td><td>30–50% lower fixed</td><td>Near $0 up to capacity</td><td>Full VPC</td><td>High, predictable 24×7 volume (&gt; break-even)</td></tr><tr><td>Hybrid (Self-Hosted Base + API Burst)</td><td>Sized for base load</td><td>API pays only for peaks</td><td>Split by sensitivity tier</td><td>Enterprise platforms with sharp daytime peaks</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Default to <strong>Hosted API</strong> (with Zero-Data-Retention DPA) until monthly spend crosses break-even OR regulatory/security policy mandates in-VPC self-hosting.</li><li>Use <strong>Hybrid Architecture</strong> at scale: run Reserved self-hosted GPUs for your steady 24×7 baseline (~60–70% utilization!) and overflow daytime spikes to Hosted API or on-demand GPUs.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Chasing 90% GPU utilization minimizes $/token but leaves zero burst headroom, hurting p95 TTFT/TPOT SLOs.</li><li>Aggressive model routing (sending easy queries to an 8B model) saves 60% cost, but requires a golden eval set to ensure quality does not silently drop.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Hosted vs Self-Hosted Break-Even &amp; Realized $/1M Tokens (stdlib Python)</h2>
+    <p>Computes realistic self-hosted cost per million tokens (factoring in utilization, HA replicas, and ops overhead) and exact monthly break-even volume vs a hosted API.</p>
+    <pre><code>def finops_breakeven(
+    gpus_per_replica: int, ha_replicas: int, gpu_hourly_usd: float,
+    ops_monthly_usd: float, fleet_peak_tok_s: float, avg_utilization: float,
+    hosted_blended_usd_per_1m: float
+) -&gt; dict:
+    &quot;&quot;&quot;Theoretical break-even model between self-hosted GPUs and a hosted API.&quot;&quot;&quot;
+    monthly_gpu_usd = gpus_per_replica * ha_replicas * gpu_hourly_usd * 730
+    total_fixed_usd = monthly_gpu_usd + ops_monthly_usd
+    monthly_tokens_m = (fleet_peak_tok_s * avg_utilization * 730 * 3600) / 1_000_000
+    realized_usd_per_1m = total_fixed_usd / monthly_tokens_m if monthly_tokens_m &gt; 0 else float(&quot;inf&quot;)
+    breakeven_m_tokens = total_fixed_usd / hosted_blended_usd_per_1m
+    return {
+        &quot;monthly_fixed_usd&quot;: round(total_fixed_usd, 2),
+        &quot;realized_self_hosted_usd_per_1m&quot;: round(realized_usd_per_1m, 3),
+        &quot;breakeven_million_tokens_per_month&quot;: round(breakeven_m_tokens, 1),
+        &quot;winner_at_this_util&quot;: &quot;Self-Hosted&quot; if realized_usd_per_1m &lt; hosted_blended_usd_per_1m else &quot;Hosted API&quot;,
+    }
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;At 15% util:&quot;, finops_breakeven(2, 2, 3.0, 2500, 3000, 0.15, 1.50))
+    print(&quot;At 55% util:&quot;, finops_breakeven(2, 2, 3.0, 2500, 3000, 0.55, 1.50))</code></pre>
+    <p><strong>Why this matters:</strong> With the exact same GPUs, at 15% utilization self-hosted costs ~$9.50/1M tokens (Hosted API wins easily!), while at 55% utilization it drops to ~$2.59/1M tokens — showing why utilization is the single biggest lever in AI FinOps.</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Run Calculators 5, 6, and 7 (<code>GPU Rental</code>, <code>Hosted vs Self-Hosted</code>, <code>Cost per 1M Tokens</code>) for your team's realistic monthly volume and export a 1-paragraph CFO summary.</li><li>List 3 ways Project Bastion can cut its monthly LLM bill by 50% without reducing analyst answer quality.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>Monthly LLM bill tripled overnight with no user growth</td><td>A new ReAct agent loop lacked <code>max_steps</code> or a prompt change broke Prefix Caching</td><td>Slice Gateway cost logs by <code>(workflow, tenant_id, model)</code> and enforce hard per-run and per-tenant daily budgets</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>Unmetered AI endpoints are a direct <strong>FinOps + Security</strong> vulnerability (wallet-draining DoS). Enforce hard per-tenant daily/monthly token &amp; dollar quotas at the AI Gateway with automated circuit breakers.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Tag every LLM call with <code>tenant_id</code>, <code>feature_id</code>, <code>model</code>, and <code>env</code> so FinOps dashboards show exact unit economics (<code>$/resolved_ticket</code>, <code>$/active_user/month</code>).</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can compute realized self-hosted $/1M tokens including utilization, HA, and ops overhead.</li><li>Can build a defensible Hosted vs Self-Hosted vs Hybrid executive recommendation.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why do naive self-hosted vs hosted API comparisons often underestimate self-hosted costs by 3–5×?</summary><p>They divide hourly GPU rent by peak 100%-utilization benchmark throughput while ignoring realistic diurnal utilization (20–45%), N+1 high availability replicas, and platform engineering/SRE maintenance costs.</p></details><details><summary>Q2. What is the 'Hybrid FinOps' strategy for spiky enterprise AI traffic?</summary><p>Size Reserved self-hosted GPUs for the steady 24×7 baseline (keeping utilization high at 60–70%) and route daytime peaks or frontier-model escalations to a pay-per-token Hosted API.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. Your CFO says our AI spend jumped from $15K/mo to $90K/mo and wants a 50% reduction in 30 days without hurting quality. What is your plan?</summary><p>1) Attribute spend by feature/tenant/model to find the top 2 cost drivers; 2) enforce prefix-stable prompts + Automatic Prefix Caching; 3) route 70–80% of simple classification/extraction calls from frontier models to small 8B/mini models verified on our golden eval set; 4) cap agent <code>max_steps</code> and output verbosity; 5) right-size or scale-to-zero idle dev/staging GPUs and evaluate reserved commitments for steady baseline.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://www.finops.org/framework/" target="_blank" rel="noopener" style="color:var(--accent)">FinOps Foundation — Cloud &amp; AI FinOps Framework</a> — Inform, Optimize, Operate lifecycle applied to GPU and token economics.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-012.html">← INFRA-012</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-014.html">INFRA-014 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-012: Autoscaling — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-012.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-012</span>
+    <h1>Autoscaling: CPU vs GPU Signals, Request/Token/Queue/KV Pressure, Cold Starts &amp; Scale-to-Zero</h1>
+    <div class="meta">
+      <span>Study time: 60–75 min</span>
+      <span>Prerequisites: <a href="INFRA-011.html">INFRA-011 (AI Reliability)</a>, <a href="../../html/day-059.html">Day 59 (AI Autoscaling)</a></span>
+    </div>
+    <div class="meta" style="margin-top:8px"><span>Calculators: <a href="../../calculators/capacity-planning.html" style="color:var(--accent)">Calc 10: Capacity Planning</a></span></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Explain why default Kubernetes CPU HPA completely fails for GPU LLM pods and which GPU/engine signals actually work</li><li>Compare Request-rate, Token-rate, Waiting-Queue-Depth, and KV-Cache-Pressure scaling signals</li><li>Design a realistic cold-start &amp; scale-to-zero strategy that balances 3-minute GPU boot times against FinOps savings</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>Scaling a normal Node.js microservice takes 5 seconds on CPU%. Scaling a 70B LLM pod takes <strong>2–6 minutes</strong> (provisioning a GPU VM + downloading 75 GB weights + loading VRAM + CUDA graph warmup) and CPU stays near 5% the whole time! This module teaches you how to autoscale GPU fleets <em>before</em> queues melt down.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Imagine managing check-in counters at an airport. <strong>CPU-based autoscaling</strong> is checking how tired the security guard's feet are while ignoring the 200-person line out the door! <strong>Waiting-Queue + KV-Cache-Pressure autoscaling</strong> watches how full the waiting lounge is (<strong>KV cache &gt;= 75%</strong>) and how many people are standing in line (<strong>waiting queue &gt; 2</strong>), and opens a new counter <em>before</em> the line spills into the street. And because opening a GPU counter takes 3 minutes (not 3 seconds!), you keep a <strong>minimum warm buffer</strong> during business hours and only <strong>scale to zero</strong> for dev/nighttime pools where waiting 3 minutes is acceptable!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Teams attach a standard Kubernetes HorizontalPodAutoscaler (<code>targetCPUUtilizationPercentage: 70</code>) to a vLLM deployment. During a huge traffic spike, GPU KV cache hits 100%, 40 requests queue up and time out, and pod CPU sits calmly at 12% — so HPA <strong>never adds a single replica!</strong></p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Even raw <code>DCGM_FI_DEV_GPU_UTIL</code> is a poor scaling signal because a GPU serving just 2 users can report 90% utilization while still having plenty of KV cache and batch headroom for 20 more users!</p>
+    <h3>So you use Autoscaling</h3>
+    <p>Use <strong>KEDA</strong> or <strong>Kubernetes HPA with Prometheus Adapter</strong> scaling on <strong>Inference-Native Signals</strong>: (1) <strong><code>vllm:gpu_cache_usage_perc</code></strong> (scale up around <strong>70–75%</strong>), (2) <strong><code>vllm:num_requests_waiting</code></strong> (scale up when <strong>&gt; 2–4</strong> sustained for 30 s), and (3) <strong>tokens/sec / p95 TTFT</strong> — paired with <strong>warm standby headroom</strong> and <strong>fast NVMe model loading</strong>.</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>KV Cache Pressure (<code>gpu_cache_usage_perc</code>):</strong> The earliest leading indicator of impending preemption storms. Scaling out at 70–75% leaves runway to boot a new replica before hitting 95%+.</li><li><strong>Waiting Queue Depth (<code>num_requests_waiting</code>):</strong> Direct proof that current replicas cannot admit new requests immediately. Great fast-trigger signal.</li><li><strong>Token-Based Scaling (<code>prompt_tokens/s + generation_tokens/s</code>):</strong> Far more accurate than Requests/sec (RPS) because one 16K-token RAG request equals 32× the work of a 500-token chat!</li><li><strong>Cold-Start Anatomy (Why GPUs Scale Slowly):</strong> (a) Cloud VM provision (60–180 s) + (b) Container pull (15–30 s) + (c) Model weight load (15–120 s) + (d) CUDA graph / engine init (15–30 s) = <strong>~2–5 minutes</strong> if a new node is needed, vs <strong>~30–45 seconds</strong> if a warm GPU node is already running!</li><li><strong>Scale-to-Zero Trade-Offs:</strong> Saves 70–85% on dev/staging or overnight batch GPUs, but inflicts a 1–4 minute wait on the first morning user. For production interactive chat, keep <code>minReplicas &gt;= 1</code> (or 2 across zones) during active hours, or route the first cold-start minute to a hosted API fallback!</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> Scaling LLM pods on KV% and waiting queue is like scaling RabbitMQ/Kafka worker pools with KEDA on queue depth instead of CPU%.</li>
+      <li><strong>Where it breaks down:</strong> A CPU worker pod boots in 3 seconds, so reacting <em>after</em> a queue builds is fine. Because a GPU node + 70B model takes 2–4 minutes to become Ready, reactive scaling alone cannot absorb sudden 5× spikes — you MUST combine <strong>proactive buffer headroom (N+1), scheduled pre-scaling, and Gateway fallback/rate-limiting</strong>!</li>
+    </ul>
+    <div class="principle">Memorable principle: Autoscale GPUs on KV cache pressure and waiting queue depth — never CPU% — and always budget for multi-minute cold starts.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Asymmetric GPU autoscaling: scale out early on KV%/queue, scale in slowly to preserve warm prefix caches, and fall back gracefully during cold boots." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Leading Signal</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">KV% &gt; 75% &amp; Queue &gt; 3</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Fast Scale-Out</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">30s window, +1..+2 pods</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Slow Scale-In</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">10-15m cooldown (keep cache)</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Cold Fallback</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Hosted API during 3m boot</text></g></svg>
+    <div class="caption">Asymmetric GPU autoscaling: scale out early on KV%/queue, scale in slowly to preserve warm prefix caches, and fall back gracefully during cold boots.</div>
+    <pre><code>vLLM Metrics (Prometheus) ---&gt; [KEDA / HPA Controller]
+  - gpu_cache_usage_perc &gt; 75%     |
+  - num_requests_waiting &gt; 3       +---&gt; Scale Out Replicas (+1..+N)
+                                   |     (Pre-warmed GPU node + Local NVMe = ~35s!)
+  - scaleDown stabilization: 10m   +---&gt; Slow Scale In (avoid thrashing &amp; dropping prefix caches!)</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: Scale-to-Zero Savings vs Cold-Start Risk (Theoretical)</h3><p>Suppose a staging 70B FP8 pool uses <code>2× H100</code> at <code>$3.00/GPU-hr</code> = <code>$6.00/hr</code>. Running 24×7 (730 hr/mo) costs <strong>$4,380/mo</strong>. If engineers only test 9 AM–6 PM on weekdays (<code>22 days × 9 hr = 198 hr/mo</code>), scaling to zero nights and weekends costs <code>198 × $6.00 = $1,188/mo</code> — saving <strong>$3,192/mo (73%)</strong>! On production interactive traffic, instead of scaling to zero, keep <code>minReplicas=1</code> off-peak and pre-scale to <code>3</code> at 8:45 AM.</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Scaling Signal</th><th>Accuracy for LLMs</th><th>Reaction Speed</th><th>Recommendation</th></tr></thead>
+      <tbody><tr><td>Pod CPU %</td><td>Terrible (stays ~5–15%)</td><td>Never fires</td><td>NEVER use for GPU LLM pods</td></tr><tr><td>Raw GPU Util %</td><td>Poor (saturates at low batch)</td><td>False scale-ups</td><td>Do NOT use as sole signal</td></tr><tr><td>Requests / sec (RPS)</td><td>Medium (ignores prompt length)</td><td>Fast</td><td>Only if prompt lengths are uniform</td></tr><tr><td>KV Cache % + Waiting Queue</td><td>Excellent (direct bottleneck)</td><td>Very fast</td><td>PRIMARY production signal</td></tr><tr><td>Token Rate + p95 TTFT</td><td>Excellent (SLO-aligned)</td><td>Medium</td><td>Best companion metric</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Configure <strong>asymmetric scaling</strong>: fast scale-out (<code>stabilizationWindowSeconds: 30</code>) on <code>KV% &gt; 75%</code> OR <code>waiting_queue &gt; 3</code>, and <strong>slow scale-in</strong> (<code>stabilizationWindowSeconds: 600–900</code>) so you don't flap GPUs and destroy warm prefix caches!</li><li>Use <strong>Scale-to-Zero</strong> for dev, staging, and sporadic batch jobs; keep <code>minReplicas &gt;= 1–2</code> (or hosted-API fallback) for user-facing interactive SLOs.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Keeping 1 warm standby GPU node (over-provisioning) wastes ~$2K–$3K/month per GPU but cuts scale-out from 4 minutes to 35 seconds.</li><li>Aggressive scale-in saves money during brief 5-minute lulls but causes repeated cold-start storms and cache misses when traffic returns.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Asymmetric GPU Autoscaler Decision Engine (stdlib Python)</h2>
+    <p>Implements an asymmetric KEDA-style scaler using KV cache % and waiting queue depth with scale-down cooldown protection.</p>
+    <pre><code>def decide_replicas(
+    current: int, min_rep: int, max_rep: int,
+    avg_kv_pct: float, total_waiting: int, minutes_since_last_scale_up: int
+) -&gt; tuple[int, str]:
+    &quot;&quot;&quot;Scale out fast on KV% or queue; scale in only when quiet AND past 10m cooldown.&quot;&quot;&quot;
+    if (avg_kv_pct &gt;= 75.0 or total_waiting &gt;= 3) and current &lt; max_rep:
+        step = 2 if (avg_kv_pct &gt;= 90.0 or total_waiting &gt;= 10) else 1
+        return min(max_rep, current + step), f&quot;SCALE_OUT (+{step}): kv={avg_kv_pct}%, waiting={total_waiting}&quot;
+    if avg_kv_pct &lt;= 30.0 and total_waiting == 0 and current &gt; min_rep:
+        if minutes_since_last_scale_up &lt; 10:
+            return current, &quot;HOLD: within 10m scale-down stabilization window&quot;
+        return current - 1, &quot;SCALE_IN (-1): sustained low KV% and empty queue&quot;
+    return current, &quot;STEADY: within target operating band&quot;
+
+if __name__ == &quot;__main__&quot;:
+    print(decide_replicas(2, 1, 8, avg_kv_pct=82.0, total_waiting=4, minutes_since_last_scale_up=15))
+    print(decide_replicas(3, 1, 8, avg_kv_pct=20.0, total_waiting=0, minutes_since_last_scale_up=4))
+    print(decide_replicas(3, 1, 8, avg_kv_pct=20.0, total_waiting=0, minutes_since_last_scale_up=12))</code></pre>
+    <p><strong>Why this matters:</strong> Notice the 10-minute stabilization guard prevents flapping (<code>HOLD</code>), while severe saturation (<code>KV &gt;= 90%</code> or <code>waiting &gt;= 10</code>) steps up by <code>+2</code> immediately.</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Open Calculator 10 (Capacity Planning) and size a fleet for 500 peak req/min with N+1 redundancy and a 25% headroom buffer.</li><li>Write a KEDA <code>ScaledObject</code> spec (or pseudocode) querying Prometheus for <code>avg(vllm:gpu_cache_usage_perc) &gt; 0.75</code>.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>HPA scales up to 8 pods, then all 6 new pods sit <code>Pending</code> for 5 minutes</td><td>Cloud Cluster Autoscaler out of regional GPU quota or spot capacity</td><td>Reserve on-demand quota for baseline, configure multi-zone fallback, and add Gateway hosted-API overflow</td></tr><tr><td>Replicas oscillate 2 -&gt; 4 -&gt; 2 -&gt; 4 every 15 minutes</td><td>Missing scale-down stabilization window or scaling on noisy 10-second averages</td><td>Use 60 s rolling average + 10–15 minute scale-down cooldown</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>A malicious tenant can trigger an <strong>Autoscaling / Economic Denial of Sustainability (EDoS)</strong> attack by flooding long prompts to force your cluster to spin up 20 expensive H100 nodes! Always cap <code>maxReplicas</code> AND enforce per-tenant token-rate quotas at the AI Gateway.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Combine <strong>reactive scaling</strong> (KV% + queue) with <strong>scheduled scaling</strong> (pre-warm 15 minutes before known morning peaks) and <strong>admission control</strong> (shed low-priority batch traffic before interactive chat).</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can explain why CPU% and raw GPU% fail as LLM autoscaling triggers.</li><li>Can design an asymmetric scaling policy with cold-start mitigation and EDoS caps.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why does Kubernetes CPU HPA fail on vLLM pods?</summary><p>Because matrix multiplication and KV cache live on the GPU; pod CPU stays near 5–15% even when the GPU is 100% saturated and requests are timing out.</p></details><details><summary>Q2. Why should GPU scale-in be much slower (10–15 min cooldown) than scale-out (30 s)?</summary><p>Because scaling in too fast discards warm KV prefix caches and triggers expensive 2–4 minute cold starts if traffic bounces back minutes later.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. Your traffic jumps 4× every weekday at 9:00 AM, and GPU node cold starts take 3.5 minutes. How do you protect p95 TTFT SLOs without paying for 4× GPUs 24/7?</summary><p>Use scheduled pre-scaling (Cron/KEDA at 8:50 AM), pre-cache model weights on local NVMe, scale reactively on KV% &gt; 75% / waiting queue &gt; 3 during the day, and configure the AI Gateway to overflow excess burst traffic to a hosted API during the brief gap if an unscheduled spike hits.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://keda.sh/docs/latest/scalers/prometheus/" target="_blank" rel="noopener" style="color:var(--accent)">KEDA — Kubernetes Event-Driven Autoscaling (Prometheus Scaler)</a> — Standard tool for scaling Kubernetes deployments on vLLM Prometheus metrics.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-011.html">← INFRA-011</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-013.html">INFRA-013 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

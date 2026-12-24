@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-014: AI Supply-Chain Security — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-014.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-014</span>
+    <h1>AI Supply-Chain Security: Model Provenance, Trusted Artifacts, Licensing, Signed Images &amp; Secure Lifecycle</h1>
+    <div class="meta">
+      <span>Study time: 75–90 min</span>
+      <span>Prerequisites: <a href="INFRA-003.html">INFRA-003 (Model Formats)</a>, <a href="INFRA-010.html">INFRA-010 (K8s GPU Infra)</a></span>
+    </div>
+    
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Explain why downloading a random model checkpoint from the internet is just as dangerous as running an unverified <code>curl | bash</code> binary</li><li>Implement a 6-control AI Supply-Chain defense: Safetensors-only policy, immutable SHA-256 digests, Sigstore Cosign signing + SLSA provenance, license compliance, SBOM/AIBOM scanning, and air-gapped internal model registries</li><li>Design a secure end-to-end Model Lifecycle (Ingest -&gt; Scan -&gt; Sign -&gt; Promote -&gt; Serve -&gt; Revoke)</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>Traditional DevSecOps scans container images and npm/PyPI packages — yet many teams let GPU pods download 140 GB model weights straight from public internet hubs at runtime with <code>:latest</code> tags and unsafe pickle formats! <strong>AI Supply-Chain Security</strong> brings SLSA provenance, artifact signing, format safety, and license governance to model weights and inference containers.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Imagine a restaurant that inspects every oven and washes every knife (container security), yet lets strangers drop unmarked plastic bags of mystery ingredients through the back door straight into the soup pot (unverified public model weights)! One tampered Python <code>.bin</code>/<code>.pkl</code> checkpoint can execute <strong>arbitrary malware</strong> the instant PyTorch loads it — stealing every cloud credential on your GPU node! <strong>AI Supply-Chain Security</strong> locks the back door: every ingredient (model weight, tokenizer, LoRA adapter, container image) comes from an approved supplier, arrives in a tamper-evident sealed format (<code>Safetensors</code>), passes lab inspection (malware + license + eval scan), gets stamped with a cryptographic signature (<strong>Cosign</strong>), and enters the kitchen ONLY from your locked internal pantry!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Engineers deployed <code>vllm/vllm-openai:latest</code> pointing directly at <code>huggingface.co/some-user/model-quantized</code> (using <code>main</code> branch + <code>.bin</code> pickle files + <code>trust_remote_code=True</code>). If the upstream repo was hijacked or silently altered, production GPU nodes executed malicious Python code on the very next pod restart!</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Standard container vulnerability scanners (Trivy/Grype) only inspect OS/Python packages inside the Docker image — they are completely blind to model weights downloaded dynamically at pod startup, malicious <code>trust_remote_code=True</code> Python hooks, and restrictive model licenses.</p>
+    <h3>So you use AI Supply-Chain Security</h3>
+    <p>Build a <strong>Zero-Direct-Internet Model Promotion Pipeline</strong>: mirror approved models into a private internal registry (GCS/S3/OCI), enforce <strong>Safetensors/GGUF only</strong> (block pickle <code>.pt</code>/<code>.bin</code> and <code>trust_remote_code=True</code>), verify <strong>SHA-256 hashes + Sigstore Cosign signatures</strong> via Kubernetes Admission Control (Kyverno/OPA), generate an <strong>AI-BOM</strong> (model card + license + dataset provenance), and deny public internet egress from GPU serving namespaces!</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>Format Safety (No Pickle!):</strong> Python <code>pickle</code> (<code>.pkl</code>, <code>.pt</code>, <code>.bin</code>) can run arbitrary OS commands via <code>__reduce__</code> during <code>torch.load()</code>. Enforce <strong>Safetensors</strong> (pure data tensor format, zero code execution) or verified <strong>GGUF</strong>; scan with <code>ModelScan</code> / <code>Picklescan</code>.</li><li><strong>Disable <code>trust_remote_code=True</code>:</strong> That flag literally downloads and runs arbitrary Python scripts from the model repo inside your GPU pod! Never allow it in production unless the exact commit SHA was security-reviewed and vendored.</li><li><strong>Immutable Pinning &amp; Signing:</strong> Pin container images by <code>@sha256:...</code> digest and model checkpoints by exact commit SHA + per-file SHA-256 manifest; sign both with <strong>Sigstore Cosign</strong> and attest with <strong>SLSA</strong> build provenance.</li><li><strong>Model Licensing Governance:</strong> Open-weight != open-source! Apache-2.0 / MIT allow unrestricted commercial use; Llama Community License has MAU/naming clauses; CC-BY-NC forbids commercial use; research-only weights cannot enter paid products. Enforce an explicit license allowlist before promotion.</li><li><strong>Kubernetes Admission Gate + Egress Deny:</strong> Kyverno/OPA Gatekeeper rejects any GPU pod using <code>:latest</code>, unsigned images, or unapproved model buckets; a Kubernetes <code>NetworkPolicy</code> blocks GPU serving pods from reaching the public internet entirely.</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> AI Supply-Chain Security is standard <strong>SLSA + Cosign + Harbor/Artifact Registry + SBOM</strong> extended from container images to model weights, tokenizers, LoRA adapters, and evaluation datasets.</li>
+      <li><strong>Where it breaks down:</strong> You can inspect source code of an open-source Go binary line-by-line to prove there is no backdoor. You <strong>cannot read 70 billion floating-point weights</strong> by eye to prove there is no hidden sleeper-agent backdoor trigger — so <strong>upstream provenance (who trained/quantized it) + behavioral red-team evaluation</strong> are mandatory alongside cryptographic integrity!</li>
+    </ul>
+    <div class="principle">Memorable principle: A model checkpoint is executable supply-chain risk: pin exact SHAs, enforce Safetensors, sign everything, and never let production GPU pods pull from the public internet.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Secure AI model lifecycle: production GPU pods only load signed, scanned, SHA-verified artifacts from your private registry." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Quarantine Ingest</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Block pickle &amp; remote code</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Scan &amp; License</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">ModelScan + license policy</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Sign &amp; Attest</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">SHA-256 + Cosign + AI-BOM</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Air-Gapped Serve</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Kyverno gate + deny egress</text></g></svg>
+    <div class="caption">Secure AI model lifecycle: production GPU pods only load signed, scanned, SHA-verified artifacts from your private registry.</div>
+    <pre><code>Public Hub (Untrusted) -&gt; [Isolated Quarantine Pipeline]
+                            1. Format check (Safetensors only, NO pickle)
+                            2. Malware scan (ModelScan) + License check
+                            3. Red-team / Golden Eval Gate
+                            4. SHA-256 + Cosign Sign + AI-BOM
+                                      |
+                                      v
+                          [Private Internal Model Registry]
+                                      | (Admission Verified + No Internet Egress!)
+                                      v
+                          [Production K8s GPU Serving Pods]</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: Blast Radius of One Unverified Model Download</h3><p>Suppose a developer runs <code>vllm serve community/cool-70b-int4 --trust-remote-code</code> in a Kubernetes namespace with a broad Cloud IAM Workload Identity role. The repo's <code>modeling_custom.py</code> runs <code>os.system(...)</code> on startup, reads the GCP metadata token (<code>169.254.169.254</code>), and exfiltrates your private vector DB bucket in 2 seconds! Blocking <code>trust_remote_code</code>, enforcing Safetensors, denying pod internet egress, and giving serving pods <strong>read-only IAM to only the model bucket</strong> reduces blast radius to near zero.</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Artifact Risk</th><th>Weak Practice</th><th>Production Security Control</th></tr></thead>
+      <tbody><tr><td>Model Weight Format</td><td>Raw PyTorch <code>.bin</code> / <code>.pt</code> (pickle)</td><td>Allowlist <strong>Safetensors</strong> (or verified GGUF); run <code>ModelScan</code></td></tr><tr><td>Custom Model Code</td><td><code>--trust-remote-code</code> from internet</td><td>Forbidden in prod; vendor &amp; security-review exact commit</td></tr><tr><td>Version Pinning</td><td><code>main</code> branch / <code>:latest</code> tag</td><td>Pin exact commit SHA + SHA-256 file manifest + <code>@sha256:</code> image</td></tr><tr><td>License Compliance</td><td>Assume 'on Hugging Face = free'</td><td>Automated license allowlist gate (Apache-2.0, MIT, approved custom)</td></tr><tr><td>Runtime Network</td><td>GPU pods pull directly from internet</td><td>Private GCS/S3/OCI mirror + default-deny egress NetworkPolicy</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Enforce <strong>Safetensors-only + no <code>trust_remote_code</code> + private registry mirror</strong> from Day 1 — it takes 1 day to set up and eliminates the #1 model-loading RCE vector.</li><li>Require <strong>Cosign signature verification</strong> in Kubernetes admission control (Kyverno/Gatekeeper) for all production inference containers and OCI modelcars.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Quarantining and scanning every new model adds 30–60 minutes before developers can test a newly released open-weight model in production — solve this by providing an isolated, zero-secrets sandbox cluster for rapid exploration while keeping production strictly gated.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: AI Model Supply-Chain Promotion Gate (stdlib Python)</h2>
+    <p>A zero-dependency CI gate that validates model format, blocks <code>trust_remote_code</code>, checks license allowlist, and verifies SHA-256 integrity before promoting a model to production.</p>
+    <pre><code>import hashlib
+
+ALLOWED_EXTS = (&quot;.safetensors&quot;, &quot;.json&quot;, &quot;.txt&quot;, &quot;.model&quot;)
+ALLOWED_LICENSES = {&quot;apache-2.0&quot;, &quot;mit&quot;, &quot;llama3.1-approved&quot;}
+
+def verify_model_artifact(manifest: dict, raw_bytes: bytes) -&gt; list[str]:
+    &quot;&quot;&quot;Enforce AI supply-chain policy before promoting weights to prod registry.&quot;&quot;&quot;
+    errors = []
+    if manifest.get(&quot;trust_remote_code&quot;, False):
+        errors.append(&quot;BLOCK: trust_remote_code=True is forbidden in production&quot;)
+    if manifest.get(&quot;license&quot;, &quot;&quot;).lower() not in ALLOWED_LICENSES:
+        errors.append(f&quot;BLOCK: unapproved license {manifest.get('license')!r}&quot;)
+    for fname in manifest.get(&quot;files&quot;, []):
+        if fname.endswith((&quot;.bin&quot;, &quot;.pt&quot;, &quot;.pkl&quot;, &quot;.ckpt&quot;)):
+            errors.append(f&quot;BLOCK: unsafe pickle format detected: {fname}&quot;)
+        elif not fname.endswith(ALLOWED_EXTS):
+            errors.append(f&quot;BLOCK: unexpected file extension: {fname}&quot;)
+    actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+    if actual_sha != manifest.get(&quot;expected_sha256&quot;):
+        errors.append(&quot;BLOCK: SHA-256 integrity mismatch (possible tampering!)&quot;)
+    return errors
+
+if __name__ == &quot;__main__&quot;:
+    sample_weights = b&quot;fake-safetensors-header-and-weights&quot;
+    good_sha = hashlib.sha256(sample_weights).hexdigest()
+    bad_manifest = {&quot;license&quot;: &quot;cc-by-nc-4.0&quot;, &quot;trust_remote_code&quot;: True,
+                    &quot;files&quot;: [&quot;model.bin&quot;, &quot;config.json&quot;], &quot;expected_sha256&quot;: &quot;0000&quot;}
+    print(&quot;Bad artifact:&quot;, verify_model_artifact(bad_manifest, sample_weights))
+    good_manifest = {&quot;license&quot;: &quot;apache-2.0&quot;, &quot;trust_remote_code&quot;: False,
+                     &quot;files&quot;: [&quot;model.safetensors&quot;, &quot;config.json&quot;], &quot;expected_sha256&quot;: good_sha}
+    print(&quot;Good artifact:&quot;, verify_model_artifact(good_manifest, sample_weights) or &quot;APPROVED FOR PROD&quot;)</code></pre>
+    <p><strong>Why this matters:</strong> Running this policy gate in CI ensures no pickle file, unapproved license, <code>trust_remote_code</code> flag, or tampered weight file can ever reach your production model bucket.</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Extend <code>verify_model_artifact</code> to also verify that the model passed your golden red-team/quality evaluation (<code>eval_passed: True</code>) and has a valid <code>signed_by</code> Cosign identity.</li><li>Write a 1-page Model Promotion SOP for Project Bastion covering how a new open-weight model moves from public release to production GKE.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>Legitimate new model architecture fails because it needs custom Python modeling code</td><td>Not yet merged into upstream <code>transformers</code>/<code>vLLM</code></td><td>Wait for official upstream <code>vLLM</code> release OR have Security review the exact commit SHA, vendor it into a signed internal image, and keep <code>trust_remote_code=False</code> in runtime config</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>Treat <strong>LoRA adapters, embedding models, rerankers, and tokenizer configs</strong> with the exact same supply-chain rigor as base 70B LLMs — a poisoned tokenizer chat template can silently inject system prompts!</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Maintain an <strong>AI-BOM</strong> (Model Name, Revision SHA, Quantization Method, License, Eval Score, Owner, Expiry Date) so you can revoke and roll back a compromised model across all clusters in &lt; 10 minutes via ArgoCD.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can explain why <code>.bin</code>/<code>.pt</code> pickle files and <code>trust_remote_code=True</code> are Remote Code Execution (RCE) risks.</li><li>Can design an air-gapped model promotion pipeline with SHA-256 verification, Cosign signing, license checks, and Kubernetes admission gates.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why are PyTorch `.bin` / `.pt` checkpoints dangerous compared to `.safetensors`?</summary><p><code>.bin</code>/<code>.pt</code> files use Python <code>pickle</code>, which can execute arbitrary malicious OS commands during deserialization (<code>torch.load</code>); <code>.safetensors</code> stores only raw tensor data and headers with zero code execution.</p></details><details><summary>Q2. Why is cryptographic signing (Cosign/SHA-256) necessary but NOT sufficient to prove a model is safe?</summary><p>Signing proves the file wasn't tampered with in transit, but cannot detect a behavioral backdoor baked into the weights during upstream training — so you must pair provenance/signing with behavioral red-team and golden evaluations.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. Your company wants to self-host a brand-new open-weight 70B model released yesterday. Design the security review and promotion pipeline before it serves customer traffic.</summary><p>1) Verify license compatibility with Legal; 2) pull exact commit SHA into an isolated quarantine runner; 3) enforce Safetensors-only + <code>ModelScan</code> + no <code>trust_remote_code</code>; 4) run automated quality + safety/red-team evals; 5) generate SHA-256 manifest + AI-BOM + Cosign signature; 6) mirror to private regional GCS/OCI registry; 7) deploy via GitOps/ArgoCD with Kyverno signature gate and default-deny internet egress.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://genai.owasp.org/llmrisk/llm03-supply-chain/" target="_blank" rel="noopener" style="color:var(--accent)">OWASP LLM03: Supply Chain Vulnerabilities</a> — Taxonomy of AI model, dataset, and plugin supply-chain risks.</li><li><a href="https://huggingface.co/docs/safetensors/index" target="_blank" rel="noopener" style="color:var(--accent)">Hugging Face Safetensors Documentation</a> — Zero-copy, code-execution-free tensor storage format.</li><li><a href="https://slsa.dev/" target="_blank" rel="noopener" style="color:var(--accent)">Sigstore Cosign &amp; SLSA Framework</a> — Cryptographic signing and supply-chain provenance levels.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-013.html">← INFRA-013</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-015.html">INFRA-015 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

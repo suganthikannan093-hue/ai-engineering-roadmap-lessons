@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-015: Production AI Platform Architecture — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-015.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-015</span>
+    <h1>Production AI Platform Architecture: Capstone: Gateways, Routing, Multi-Tenancy, Security Isolation, Observability, FinOps &amp; ADRs</h1>
+    <div class="meta">
+      <span>Study time: 90–120 min</span>
+      <span>Prerequisites: <a href="../../tracks/advanced-ai-infrastructure.md">INFRA-001..014 (All Prior Modules)</a>, <a href="../../tracks/personalized-ai-platform-architect.md">Personalized 8-Week Track</a></span>
+    </div>
+    <div class="meta" style="margin-top:8px"><span>Calculators: <a href="../../calculators/index.html" style="color:var(--accent)">All 11 Interactive Calculators</a></span></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Synthesize all 14 prior INFRA modules into one cohesive, multi-tenant <strong>Production AI Platform Reference Architecture</strong> (extending Project Bastion)</li><li>Design the 6 platform planes cleanly: Edge/AI Gateway, Application/RAG/Agent Plane, Inference &amp; Routing Plane, Security &amp; Governance Plane, Observability &amp; Eval Plane, and GitOps Infrastructure Plane</li><li>Make Principal-level trade-off decisions when Business Velocity, Reliability (SLOs), Security (Zero Trust), and FinOps (Budget) directly conflict — and document them in an executive ADR</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>Welcome to the <strong>Advanced AI Infrastructure Capstone</strong>! In the real world, nobody asks a Principal AI Platform Architect to solve 'just KV cache' or 'just Kubernetes taints' in isolation — they ask you to design an entire secure, multi-tenant, cost-governed, 99.5%-SLO production AI platform that dozens of product teams can build on safely. This module pulls every piece together into a complete blueprint.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Think of designing a <strong>modern international airport</strong> rather than a single airplane. Passengers (user requests) enter through <strong>Passport Control &amp; Customs (AI Gateway)</strong> where identity, quotas, and contraband (PII/prompt injections) are checked. They walk to the right <strong>Terminal (Application/RAG/Agent Plane)</strong> where lounges are strictly separated by ticket class (tenant isolation + ACL-filtered RAG). <strong>Air Traffic Control (Inference-Aware Router)</strong> matches flights to warm planes (<strong>vLLM / Hosted API Hybrid Fleet</strong>). <strong>Control Tower Radar (Observability + Evals + FinOps)</strong> watches every takeoff delay (TTFT), airspeed (TPOT), fuel burn ($/1M tokens), and safety anomaly in real time — and every runway change is rolled out safely with <strong>Canary Gates &amp; GitOps</strong>!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Without a shared AI Platform, every product team builds its own ad-hoc scripts calling random LLM API keys hardcoded in <code>.env</code> files — leading to shadow AI spend, zero PII/prompt-injection guardrails, leaked customer data across tenants, broken 5-second tail latencies, and impossible compliance audits.</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Point solutions ('just buy a guardrail SaaS' or 'just deploy one vLLM pod') leave massive gaps between routing, tenant isolation, RAG ACLs, supply-chain signing, autoscaling, and cost attribution.</p>
+    <h3>So you use Production AI Platform Architecture</h3>
+    <p>Build a <strong>layered, GitOps-managed Production AI Platform</strong> (Project Bastion's full architecture) with one mandatory <strong>AI Gateway</strong>, clean <strong>Bounded Contexts</strong> (Day 93), <strong>Defense-in-Depth Security</strong> (breaking the Lethal Trifecta + signed Safetensors + MIG/Whole-GPU isolation), <strong>Hybrid Inference</strong> (Reserved self-hosted base + Hosted API overflow), and <strong>Continuous Evaluation + Burn-Rate SLOs</strong>.</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>1. Edge &amp; AI Gateway Plane:</strong> OIDC/JWT auth, per-tenant token/dollar quotas, semantic &amp; tier-based model routing (8B vs 70B vs Frontier), automatic circuit-breaker fallback, PII redaction, and RFC 9457 / SSE API contract (Day 100).</li><li><strong>2. Application, RAG &amp; Agent Plane:</strong> ACL-pre-filtered Hybrid + Rerank + Parent-Doc RAG (Days 85–91), durable Postgres-checkpointed stateful workflows/agents with hard budgets, human-in-the-loop interrupts, and session taint-tracking (Days 92–99).</li><li><strong>3. Inference &amp; Routing Plane:</strong> Kubernetes Gateway API Inference Extension / <code>llm-d</code> routing by KV% + queue + prefix affinity across vLLM pools (INFRA-005..009), plus Hosted API fallback behind an Anti-Corruption Layer.</li><li><strong>4. Security &amp; Supply-Chain Plane:</strong> Private signed Safetensors model registry + Cosign/Kyverno admission gate + default-deny GPU pod internet egress (INFRA-014) + MIG/Whole-GPU tenant isolation (INFRA-010) + strict frontend CSP.</li><li><strong>5. Observability, Eval &amp; FinOps Plane:</strong> OpenTelemetry traces across Gateway -&gt; RAG -&gt; LLM, Prometheus Goodput SLOs (p95 TTFT, p95 TPOT, p99 ITL, clean stream finish — INFRA-011), CI golden eval gates (RAGAS + red-team), and per-tenant/per-task FinOps dashboards (INFRA-013).</li><li><strong>6. GitOps &amp; Deployment Plane:</strong> Terraform/KCC for tainted GKE GPU node pools + Helm + ArgoCD progressive canary rollouts (5% -&gt; 25% -&gt; 100% gated on Goodput SLO + Eval score, with instant rollback).</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> A Production AI Platform is an <strong>Internal Developer Platform (IDP)</strong> (like Backstage + Envoy Gateway + ArgoCD + Prometheus) extended with GPU-aware scheduling, probabilistic evaluation gates, and token-level FinOps &amp; security.</li>
+      <li><strong>Where it breaks down:</strong> In traditional IDPs, once a microservice passes unit tests and returns HTTP 200 &lt; 100 ms, you know it works. In an AI Platform, <strong>model behavior is probabilistic and non-stationary</strong> — a prompt tweak, new PDF batch, or model quantization can pass every HTTP 200 health check while silently degrading faithfulness or safety, so <strong>continuous evals and trust-tier security boundaries</strong> are first-class platform primitives!</li>
+    </ul>
+    <div class="principle">Memorable principle: A Principal AI Platform Architect doesn't optimize one layer in isolation — they balance Reliability, Security, Velocity, and FinOps through clean boundaries, paved roads, and measurable gates.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Project Bastion Production AI Platform Reference Architecture: 6 cohesive planes managed declaratively via GitOps." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">AI Gateway</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Auth, quota, tier route</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">RAG &amp; Agents</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">ACL, checkpoints, taint</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Smart Inference</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">vLLM + llm-d + API burst</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Ops &amp; Security</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">SLOs, FinOps, signed models</text></g></svg>
+    <div class="caption">Project Bastion Production AI Platform Reference Architecture: 6 cohesive planes managed declaratively via GitOps.</div>
+    <pre><code>Users / Apps (REST + SSE /v1/...)
+              |
+              v
++-------------------------------------------------------------------+
+| 1. AI GATEWAY: Auth | Tenant Quotas | Tier Router | PII/Guardrail |
++-------------------------------------------------------------------+
+       |                                      |
+       v                                      v
++-------------------------------+   +-------------------------------+
+| 2. RAG &amp; AGENT PLANE          |   | 5. OBSERVABILITY &amp; FINOPS     |
+| - Pre-filtered Hybrid+Rerank  |   | - OTel Traces + Goodput SLOs  |
+| - Checkpointed Workflows      |   | - CI Golden &amp; Red-Team Evals  |
+| - Taint Guard + Human Gate    |   | - $/1M Tokens &amp; $/Tenant      |
++-------------------------------+   +-------------------------------+
+       |
+       v
++-------------------------------------------------------------------+
+| 3. INFERENCE &amp; ROUTING PLANE (K8s Gateway API Inf. Ext. / llm-d)  |
+|  [Self-Hosted vLLM: Reserved Base]  &lt;--fallback--&gt;  [Hosted APIs] |
++-------------------------------------------------------------------+
+       |
+       v
++-------------------------------------------------------------------+
+| 4. GPU K8s + SUPPLY-CHAIN SECURITY (GitOps / ArgoCD / Terraform)  |
+| Tainted SKU Pools | MIG/Whole GPU | Signed Safetensors | No Egress|
++-------------------------------------------------------------------+</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Capstone Trade-Off Exercise: Resolving a 4-Way Executive Conflict (Theoretical)</h3><p>Scenario: Product wants a 70B RAG + Agent copilot launched in 3 weeks for 500 enterprise tenants; Security demands zero cross-tenant data leakage and no public internet model pulls; SRE demands 99.5% Goodput (p95 TTFT &lt; 1 s, TPOT &lt; 50 ms); CFO caps infra spend at <strong>$15,000/month</strong>. <strong>Principal Resolution:</strong> (1) Self-host <strong>Llama-3.1-70B FP8</strong> on <code>2× H100</code> (<code>$4,380/mo</code> on-demand, or <code>4× H100</code> Reserved at ~$6,200/mo for HA baseline) + <code>2× L4</code> (<code>~$1,100/mo</code>) for embeddings/reranker; (2) Route 70% of simple triage/classification to an <strong>8B FP8</strong> model on L4/MIG; (3) Overflow peak daytime spikes to a Zero-Data-Retention Hosted API (<code>~$2,500/mo</code> variable) -&gt; total <strong>~$9,800–$11,500/mo</strong> (under CFO's $15K cap!); (4) Enforce SQL pre-filtered tenant ACLs, signed internal Safetensors mirror, session taint-tracking, and human approval on all writes; (5) Ship behind a 5%-&gt;25%-&gt;100% ArgoCD canary gated on automated 30-question RAGAS + red-team evals.</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Deployment Strategy</th><th>Rollout Speed</th><th>Risk of Silent Regression</th><th>When to Use</th></tr></thead>
+      <tbody><tr><td>Shadow / Dark Launch</td><td>Zero user impact</td><td>Lowest (compare old vs new offline)</td><td>New base model, quantization change (BF16-&gt;FP8), new retriever</td></tr><tr><td>Canary (5% -&gt; 25% -&gt; 100%)</td><td>Hours–days</td><td>Low (auto-rollback on SLO/eval drop)</td><td>Prompt updates, vLLM upgrades, routing policy changes</td></tr><tr><td>Blue / Green</td><td>Instant cutover</td><td>Medium (needs 2× temporary GPU capacity)</td><td>Major CUDA/driver or vector-DB re-index migrations</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Always build the <strong>AI Gateway + Observability/FinOps metering FIRST</strong> — it gives immediate visibility, cost control, and auth across every team before you ever self-host a single GPU.</li><li>Use <strong>Shadow Deployment</strong> before rolling out any new model weight or quantization level, then <strong>Canary</strong> gated on Goodput SLOs and Faithfulness evals.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Centralized AI Gateway adds ~5–15 ms of proxy overhead, which is negligible next to a 500–2,000 ms LLM call and pays for itself 100× over in security, routing, fallback, and FinOps governance.</li><li>Multi-region Active-Active GPU fleets double fixed GPU floor cost — most enterprises run Active-Passive or Active-Self-Hosted + Multi-Region Hosted API failover instead.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Platform Canary Promotion Gate (Goodput + Eval + Security + FinOps) in Python</h2>
+    <p>A Principal-grade automated rollout gate that promotes a canary model release ONLY when Reliability, Quality, Security, and Unit Economics all pass simultaneously.</p>
+    <pre><code>def evaluate_canary_release(baseline: dict, canary: dict) -&gt; tuple[bool, list[str]]:
+    &quot;&quot;&quot;Automated multi-dimensional promotion gate for AI platform rollouts.&quot;&quot;&quot;
+    reasons = []
+    if canary[&quot;goodput_pct&quot;] &lt; 99.5:
+        reasons.append(f&quot;FAIL Reliability: goodput {canary['goodput_pct']}% &lt; 99.5%&quot;)
+    if canary[&quot;p95_ttft_ms&quot;] &gt; baseline[&quot;p95_ttft_ms&quot;] * 1.15:
+        reasons.append(f&quot;FAIL Latency: p95 TTFT regressed &gt;15% ({canary['p95_ttft_ms']}ms)&quot;)
+    if canary[&quot;faithfulness_pct&quot;] &lt; baseline[&quot;faithfulness_pct&quot;] - 1.0:
+        reasons.append(f&quot;FAIL Quality: faithfulness dropped ({canary['faithfulness_pct']}%)&quot;)
+    if canary[&quot;redteam_pass_pct&quot;] &lt; 100.0 or canary[&quot;acl_leaks&quot;] &gt; 0:
+        reasons.append(&quot;CRITICAL Security: red-team or ACL check failed!&quot;)
+    if canary[&quot;usd_per_1k_tasks&quot;] &gt; baseline[&quot;usd_per_1k_tasks&quot;] * 1.10:
+        reasons.append(f&quot;FAIL FinOps: cost per 1K tasks rose &gt;10% (${canary['usd_per_1k_tasks']})&quot;)
+    return (len(reasons) == 0), reasons
+
+if __name__ == &quot;__main__&quot;:
+    base = {&quot;goodput_pct&quot;: 99.7, &quot;p95_ttft_ms&quot;: 600, &quot;faithfulness_pct&quot;: 94.0, &quot;redteam_pass_pct&quot;: 100.0, &quot;acl_leaks&quot;: 0, &quot;usd_per_1k_tasks&quot;: 4.20}
+    cand = {&quot;goodput_pct&quot;: 99.6, &quot;p95_ttft_ms&quot;: 540, &quot;faithfulness_pct&quot;: 93.8, &quot;redteam_pass_pct&quot;: 100.0, &quot;acl_leaks&quot;: 0, &quot;usd_per_1k_tasks&quot;: 2.95}
+    ok, errs = evaluate_canary_release(base, cand)
+    print(&quot;Canary decision:&quot;, &quot;PROMOTE TO 100%&quot; if ok else f&quot;ROLLBACK -&gt; {errs}&quot;)</code></pre>
+    <p><strong>Why this matters:</strong> This single gate encodes Principal-level platform thinking: a cheaper quantized model (<code>$2.95</code> vs <code>$4.20</code> per 1K tasks) promotes automatically ONLY because it also preserved Goodput, TTFT, Faithfulness, and 100% Security compliance.</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Produce your capstone <strong>Project Bastion Executive Architecture RFC</strong> (2 pages) with a C4 Container diagram, 6-plane breakdown, monthly FinOps budget (using Calculators 3, 6, 10, 11), threat model, and 3 explicit ADRs.</li><li>Defend your capstone architecture aloud in 10 minutes as if presenting to a VP of Engineering, CISO, and CFO.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>Product teams bypass the AI Gateway and call external LLM APIs directly</td><td>Gateway adds friction (slow onboarding, missing streaming/tool-call features)</td><td>Make the paved road the easiest road: expose a standard OpenAI-compatible SDK endpoint, self-service API keys via GitOps, and block direct external LLM domains via egress proxy</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>Combine <strong>every</strong> layer: OIDC auth + tenant quotas at Gateway -&gt; SQL pre-filtered RAG ACLs + trust tiers -&gt; Session taint-tracking + human approval on writes -&gt; Signed Safetensors + Kyverno + MIG/Whole-GPU + no internet egress -&gt; Immutable audit logs.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Run quarterly <strong>Game Days</strong> simulating: (1) an entire GPU zone outage (verify Hosted API circuit-breaker fallback), (2) a poisoned external document (verify indirect prompt injection + CSP defense), and (3) a 5× traffic spike (verify KEDA + admission control).</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can design and defend a complete 6-plane multi-tenant Production AI Platform covering Reliability, Security, Scalability, and FinOps.</li><li>Has a written capstone RFC + ADR set with explicit revisit triggers ready for Staff/Principal architecture interviews.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why should an AI Platform build the AI Gateway and FinOps/Eval telemetry BEFORE self-hosting GPUs?</summary><p>The Gateway immediately gives auth, quotas, PII guardrails, cost attribution, and an Anti-Corruption Layer over hosted APIs — letting you measure real token volume and break-even economics before committing to fixed GPU spend.</p></details><details><summary>Q2. Why are Shadow + Canary rollouts with Eval gates mandatory for model upgrades?</summary><p>Because a new model or quantization can pass every HTTP 200 and latency check while silently degrading faithfulness, JSON formatting, or safety refusal rates.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. Design a multi-tenant Enterprise AI Platform on Kubernetes serving 20 internal product teams with strict security, 99.5% Goodput SLO, and a tight budget. Walk through your architecture and top 3 trade-offs.</summary><p>Present the 6-plane architecture (AI Gateway -&gt; ACL-filtered RAG &amp; Bounded Agents -&gt; Inference-Aware vLLM + Hosted API Hybrid -&gt; Signed Safetensors + MIG/Whole-GPU K8s -&gt; OTel/Goodput/Eval/FinOps -&gt; GitOps Canary). Highlight 3 explicit trade-offs: (1) Hybrid Reserved-Base + API-Burst over 100% self-hosted to protect FinOps utilization; (2) Colocated Chunked Prefill over Disaggregated until fleet &gt;= 16–32 GPUs; (3) Paved-road OpenAI-compatible Gateway with hard tenant quotas and taint-tracking over bespoke per-team stacks.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://cloud.google.com/architecture/ai-ml" target="_blank" rel="noopener" style="color:var(--accent)">Google Cloud Architecture Center — AI &amp; ML Reference Architectures</a> — GKE GPU serving, Ray/vLLM, and enterprise AI governance patterns.</li><li><a href="https://genai.owasp.org/" target="_blank" rel="noopener" style="color:var(--accent)">NIST AI RMF 1.0 &amp; OWASP GenAI Security Project</a> — Enterprise AI security and risk governance frameworks.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-014.html">← INFRA-014</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="../../index.html">All 3 Learning Paths →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

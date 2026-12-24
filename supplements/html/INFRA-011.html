@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-011: AI Reliability — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-011.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-011</span>
+    <h1>AI Reliability: TTFT, TPOT, Inter-Token Latency, Queue Latency, Tail Latency, Throughput &amp; SLOs</h1>
+    <div class="meta">
+      <span>Study time: 75–90 min</span>
+      <span>Prerequisites: <a href="../../html/day-052.html">Day 52 (Reliability &amp; FinOps)</a>, <a href="INFRA-007.html">INFRA-007 (Inference Orchestration)</a></span>
+    </div>
+    <div class="meta" style="margin-top:8px"><span>Calculators: <a href="../../calculators/inference-throughput.html" style="color:var(--accent)">Calc 8: Inference Throughput</a> · <a href="../../calculators/gpu-utilization.html" style="color:var(--accent)">Calc 9: GPU Utilization</a> · <a href="../../calculators/slo-error-budgets.html" style="color:var(--accent)">Calc 11: SLO &amp; Error Budgets</a></span></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Define every AI latency metric in plain English: TTFT, TPOT, Inter-Token Latency (ITL), Queue Latency, End-to-End Latency, and Goodput</li><li>Explain why 'average latency' and raw <code>nvidia-smi</code> GPU utilization % lie about user experience</li><li>Write measurable AI Service Level Objectives (SLOs) and Error Budgets with burn-rate alerts</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>Standard web metrics ('average HTTP 200 latency &lt; 200 ms') make zero sense for streaming LLMs that take 8 seconds to generate a 400-token answer. <strong>AI Reliability</strong> measures what users actually feel — how fast the first word appears (<strong>TTFT</strong>), how smoothly words stream (<strong>TPOT/ITL</strong>), how long requests wait in line (<strong>Queue Latency</strong>), and what fraction of requests meet <em>both</em> speed and quality targets (<strong>Goodput</strong>).</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Imagine ordering a meal at a restaurant. <strong>Queue Latency</strong> is waiting at the front desk for a table. <strong>TTFT (Time To First Token)</strong> is waiting from sitting down until your first bite of appetizer arrives — if this takes &gt; 2 seconds, you feel ignored! <strong>TPOT (Time Per Output Token) / ITL (Inter-Token Latency)</strong> is the steady rhythm between bites — humans read at ~5–8 words/sec (~10–15 tokens/sec, i.e., <strong>TPOT &lt; 65–100 ms</strong>). If bites arrive smoothly, you're happy even on a long meal; if the waiter freezes for 3 seconds mid-bite (<strong>p99 ITL spike</strong>), the meal feels broken!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Platform teams monitored only <code>HTTP 200</code> status codes and <code>nvidia-smi</code> GPU utilization (<code>98%</code>). Dashboards looked completely green while users abandoned the chat app because p95 TTFT hit 9 seconds and streaming froze mid-sentence!</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Because an SSE stream returns <code>HTTP 200</code> on byte 1 (even if it errors or times out at token 50!), and <code>nvidia-smi</code> reports GPU utilization as 'was <em>any</em> CUDA kernel active during the sample window?' — a GPU can show <strong>95% utilization</strong> while doing tiny batch-1 decode using only 3% of its Tensor Cores!</p>
+    <h3>So you use AI Reliability</h3>
+    <p>Instrument <strong>Goodput-oriented AI SLIs</strong>: <code>p95 TTFT</code>, <code>p95/p99 TPOT &amp; ITL</code>, <code>queue_wait_ms</code>, <code>stream_completion_rate</code> (did the stream finish cleanly with <code>finish_reason: stop</code>?), and <strong>Error Budgets</strong> (e.g., 99.5% of requests meet TTFT &lt;= 1.0 s AND TPOT &lt;= 50 ms over 30 days).</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>TTFT (Time To First Token):</strong> <code>Queue Wait + Prefill Compute (+ KV Transfer if disaggregated)</code>. Sensitive to prompt length, prefix cache hit rate, and queue depth.</li><li><strong>TPOT (Time Per Output Token):</strong> <code>(Total Generation Time - TTFT) / (Output Tokens - 1)</code>. Average pace per token for one response. Target <code>&lt;= 50 ms</code> (20+ tok/s) for snappy chat.</li><li><strong>ITL (Inter-Token Latency):</strong> Exact gap between consecutive tokens <code>t[i] - t[i-1]</code>. <strong>p99 ITL</strong> catches mid-stream freezes that average TPOT hides!</li><li><strong>Throughput vs Goodput:</strong> Raw <em>Throughput</em> is total tokens/sec across the GPU. <em>Goodput</em> counts ONLY requests that satisfied your TTFT and TPOT SLOs! Overloading a GPU raises raw throughput while collapsing Goodput to 0%.</li><li><strong>Error Budget &amp; Burn Rate:</strong> At a <strong>99.5% SLO</strong> over 30 days (43,200 minutes), your error budget is <code>0.5% = 216 minutes</code> (or 5,000 bad requests per 1,000,000). Page on-call only on fast <strong>burn rate</strong> (e.g., burning &gt; 2% of monthly budget in 1 hour), never on isolated blips.</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> AI SLOs and Error Budgets follow the exact Google SRE Book framework (SLI -&gt; SLO -&gt; Error Budget -&gt; multi-window burn-rate alerts).</li>
+      <li><strong>Where it breaks down:</strong> In web APIs, a single p95 latency histogram covers the whole request. In streaming LLMs, <strong>TTFT and TPOT are two separate SLO dimensions</strong> with opposite bottlenecks (compute vs bandwidth), AND a request can return <code>HTTP 200</code> with fast TTFT yet still fail mid-stream or output garbage (semantic failure)!</li>
+    </ul>
+    <div class="principle">Memorable principle: Measure what users feel (TTFT, TPOT, p99 ITL, and Goodput), never vanity HTTP 200 or raw <code>nvidia-smi</code> percentages.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Break every LLM request into Queue Wait, TTFT, and per-token ITL/TPOT so you immediately see which layer broke." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Queue Wait</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Admission &amp; capacity</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">TTFT (p95)</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">First-token responsiveness</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">ITL / TPOT</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Smooth streaming rhythm</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Goodput SLO</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Meets speed + clean finish</text></g></svg>
+    <div class="caption">Break every LLM request into Queue Wait, TTFT, and per-token ITL/TPOT so you immediately see which layer broke.</div>
+    <pre><code>Request Arrives -&gt; [Queue Wait] -&gt; [Prefill] -&gt; Token 1 (TTFT!) -&gt; T2 -&gt; T3 -&gt; ... -&gt; [DONE]
+                   |&lt;--------- TTFT ---------&gt;|                    |&lt;-- ITL --&gt;|
+                                               |&lt;--- TPOT = avg gap T2..TN ---&gt;|</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: Monthly Error Budget Calculation (Theoretical)</h3><p>Project Bastion serves <code>2,000,000</code> requests/month with a <strong>99.5% Goodput SLO</strong> (TTFT &lt;= 1,000 ms AND TPOT &lt;= 60 ms AND clean stream completion). Allowed bad requests per 30 days = <code>2,000,000 × (1 - 0.995) = 10,000 requests</code>. If a bad rollout causes a 5% error rate on 40,000 requests in 1 hour (<code>2,000</code> bad requests = <strong>20% of the entire monthly budget in 1 hour</strong>, burn rate = <code>144×</code>), the fast-burn alert pages on-call immediately to trigger rollback!</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Metric</th><th>What User Feels</th><th>Primary Bottleneck</th><th>Typical Interactive Target</th></tr></thead>
+      <tbody><tr><td>Queue Latency</td><td>App feels hung before starting</td><td>Insufficient replicas / burst</td><td>&lt; 100 ms (p95)</td></tr><tr><td>TTFT</td><td>Wait before first word appears</td><td>Prefill compute, prompt length, cache miss</td><td>&lt; 500–1,000 ms (p95)</td></tr><tr><td>TPOT</td><td>Overall reading speed</td><td>HBM bandwidth, high batch size</td><td>&lt; 40–60 ms (16–25+ tok/s)</td></tr><tr><td>p99 ITL</td><td>Mid-sentence stuttering / freezes</td><td>Prefill interference, KV preemption</td><td>&lt; 150 ms (p99)</td></tr><tr><td>Goodput</td><td>Overall reliability</td><td>Combined SLO compliance</td><td>&gt;= 99.5% of requests</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Always track <strong>separate SLOs</strong> for interactive chat (strict TTFT &lt; 1 s, TPOT &lt; 50 ms) vs background batch jobs (loose TTFT &lt; 30 s, maximize raw tokens/sec).</li><li>Measure <strong>Goodput</strong>, never raw tokens/sec alone, when sizing capacity or comparing serving engines.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Tightening TTFT/TPOT SLOs forces lower maximum batch sizes per GPU, directly increasing GPU count and $/million tokens (reliability vs FinOps trade-off).</li><li>Adding automatic multi-region / hosted-API fallback boosts availability from 99.5% to 99.95%, but requires verifying data-residency and prompt-compatibility policies.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: AI Goodput &amp; Multi-Window SLO Error-Budget Checker (stdlib Python)</h2>
+    <p>Evaluates a batch of LLM traces against TTFT, TPOT, and clean-completion SLOs and computes remaining monthly error budget.</p>
+    <pre><code>def evaluate_goodput(traces: list[dict], ttft_slo_ms: float = 1000, tpot_slo_ms: float = 60,
+                     target_slo: float = 0.995) -&gt; dict:
+    total = len(traces)
+    good = sum(
+        1 for t in traces
+        if t[&quot;completed&quot;] and t[&quot;ttft_ms&quot;] &lt;= ttft_slo_ms and t[&quot;tpot_ms&quot;] &lt;= tpot_slo_ms
+    )
+    goodput = good / total if total else 1.0
+    allowed_bad = total * (1.0 - target_slo)
+    actual_bad = total - good
+    budget_used_pct = (actual_bad / allowed_bad * 100.0) if allowed_bad &gt; 0 else 0.0
+    return {
+        &quot;total&quot;: total, &quot;good&quot;: good,
+        &quot;goodput_pct&quot;: round(goodput * 100, 2),
+        &quot;error_budget_used_pct&quot;: round(budget_used_pct, 1),
+    }
+
+if __name__ == &quot;__main__&quot;:
+    sample = [{&quot;completed&quot;: True, &quot;ttft_ms&quot;: 420, &quot;tpot_ms&quot;: 38}] * 198 + [
+        {&quot;completed&quot;: True, &quot;ttft_ms&quot;: 1850, &quot;tpot_ms&quot;: 42},  # TTFT breach
+        {&quot;completed&quot;: False, &quot;ttft_ms&quot;: 300, &quot;tpot_ms&quot;: 40},  # Mid-stream drop
+    ]
+    print(&quot;Goodput report:&quot;, evaluate_goodput(sample))</code></pre>
+    <p><strong>Why this matters:</strong> Even though 199 of 200 traces returned HTTP 200, Goodput catches both the TTFT breach and the mid-stream drop, showing 200% of a 99.5% error budget consumed!</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Open Calculator 11 (SLO &amp; Error Budgets) and compare allowed monthly downtime &amp; bad requests for 99.0%, 99.5%, 99.9%, and 99.95% SLOs.</li><li>Draft a 1-page Reliability SLO table for Project Bastion separating interactive analyst triage (strict TTFT/TPOT) from overnight eval batch runs.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>HTTP 200 rate is 99.99% but users report truncated answers</td><td>SSE streams disconnect or hit <code>max_tokens</code> mid-sentence after returning initial HTTP 200 headers</td><td>Measure <code>finish_reason == 'stop'</code> and client-complete events as part of your Goodput SLI</td></tr><tr><td>p95 TTFT spikes every morning at 9:00 AM</td><td>Cold prefix caches + burst of concurrent logins exceeding replica queue capacity</td><td>Pre-warm prefix caches on startup, add scheduled pre-scaling before 9:00 AM, and enforce priority queues</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>Reliability IS a security property (Availability in the CIA triad): an attacker sending deliberately crafted 32K-token prompts with <code>max_tokens=4096</code> can cause <strong>Sponge / Token-Exhaustion DoS</strong>. Enforce per-tenant token-rate limits, max input/output caps, and admission control at the AI Gateway.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Export OpenTelemetry spans covering Gateway -&gt; RAG Retrieval -&gt; Rerank -&gt; LLM TTFT -&gt; LLM Stream Complete so every slow request pinpoints the exact layer.</li><li>Pair primary self-hosted vLLM pools with a circuit-breaker fallback (smaller fast model or approved hosted API) when queue wait exceeds 2× TTFT SLO.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can define TTFT, TPOT, ITL, Queue Latency, and Goodput clearly without jargon.</li><li>Can calculate error budgets and explain why HTTP 200 + <code>nvidia-smi</code> % are insufficient for LLM reliability.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why can `nvidia-smi` show 95% GPU utilization while your GPU is barely doing useful work?</summary><p><code>nvidia-smi</code> only reports the fraction of time <em>any</em> CUDA kernel was active, not how many Tensor Cores or how much HBM bandwidth was actually used; batch-1 decode can show &gt;90% utilization while using &lt; 5% of compute.</p></details><details><summary>Q2. What is the difference between Throughput and Goodput?</summary><p>Throughput is raw tokens/sec generated regardless of delay; Goodput counts only requests that met both your TTFT and TPOT SLOs and finished cleanly.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. Define the SLIs, SLOs, and alerting strategy for an enterprise multi-tenant AI Gateway serving interactive chat and batch summarization.</summary><p>Split into two service classes: Interactive (99.5% Goodput: p95 TTFT &lt;= 800 ms, p95 TPOT &lt;= 50 ms, clean stream finish) and Batch (99.0% job completion within 15 min, no TPOT constraint). Alert on multi-window error-budget burn rate (e.g., 2% budget in 1 h = page, 5% in 6 h = ticket), never on single-minute CPU/GPU spikes.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener" style="color:var(--accent)">Google SRE Workbook — Implementing SLOs &amp; Alerting on Burn Rate</a> — Industry-standard multi-window burn-rate alerting.</li><li><a href="https://docs.vllm.ai/en/latest/serving/metrics.html" target="_blank" rel="noopener" style="color:var(--accent)">vLLM Metrics Documentation</a> — Exact Prometheus metric names for TTFT, TPOT, queue depth, and KV cache usage.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-010.html">← INFRA-010</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-012.html">INFRA-012 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>
