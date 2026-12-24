@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-007: Inference Orchestration — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-007.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-007</span>
+    <h1>Inference Orchestration: llama.cpp, vLLM, SGLang, TensorRT-LLM, KServe, Ray Serve, llm-d &amp; Gateway API Inference Extension</h1>
+    <div class="meta">
+      <span>Study time: 75–90 min</span>
+      <span>Prerequisites: <a href="INFRA-006.html">INFRA-006 (Inference Optimization)</a>, <a href="../../html/day-058.html">Day 58 (Serving Engines)</a></span>
+    </div>
+    
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Distinguish the two layers of LLM serving: the <strong>Engine</strong> (runs the GPU math: llama.cpp, vLLM, SGLang, TensorRT-LLM) vs the <strong>Orchestration &amp; Routing Layer</strong> (scales and routes across Kubernetes: KServe, Ray Serve, llm-d, Gateway API Inference Extension)</li><li>Explain why standard Kubernetes round-robin LoadBalancers fail badly for LLM inference and how <strong>Inference-Aware Routing</strong> (KV-cache affinity + queue depth) fixes it</li><li>Select the right engine + Kubernetes orchestration stack for local dev, standard production, structured agent loops, and ultra-low-latency high-scale fleets</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>Running one vLLM container on one GPU is easy; operating 50 replicas serving 10 models across a Kubernetes cluster with prefix-cache-aware routing, zero-downtime rollouts, and strict SLOs is <strong>Inference Orchestration</strong>. This module compares every major engine and Kubernetes serving layer so you pick the simplest stack that meets your scale.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Think of an airline. The <strong>Inference Engine</strong> (vLLM, SGLang, TensorRT-LLM, llama.cpp) is the <strong>jet engine</strong> bolted to each plane — it turns fuel (electricity + VRAM) into thrust (tokens/sec). The <strong>Orchestration &amp; Routing Layer</strong> (KServe, Ray Serve, llm-d, Gateway API Inference Extension) is <strong>Air Traffic Control</strong>: it decides how many planes to launch, which runway handles VIP urgent flights vs bulk cargo, and makes sure a plane already warmed up with your passenger manifest (KV prefix cache!) gets your follow-up flight instead of sending you to a cold plane across the airport!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Standard Kubernetes Services (<code>ClusterIP</code> / NGINX round-robin) assume every HTTP request takes ~10 ms and is stateless. LLM requests take <strong>2–30 seconds</strong>, vary 100× in token length, and have <strong>warm KV prefix caches</strong> living on specific pods! Blind round-robin sends Turn 2 of a conversation to a cold pod (0% cache hit) or piles a 32K-token prompt onto a pod whose KV cache is already 98% full — causing timeouts and OOM preemptions while neighbor pods sit 30% idle!</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Plain HTTP autoscalers and round-robin proxies cannot see inside GPU pods (KV cache utilization, waiting queue depth, or which pod holds a warm prefix cache or LoRA adapter).</p>
+    <h3>So you use Inference Orchestration</h3>
+    <p>Pair the right <strong>Inference Engine</strong> (<code>vLLM</code> default, <code>SGLang</code> for heavy prefix-tree/structured agent workloads, <code>TensorRT-LLM</code> for maximum NVIDIA hardware extraction at fixed shapes, <code>llama.cpp</code> for local CPU/Apple Silicon/edge) with <strong>Inference-Aware Kubernetes Routing</strong> (<code>Gateway API Inference Extension</code> / <code>llm-d</code> / <code>KServe</code> / <code>Ray Serve</code>) that routes by live KV-cache usage, queue depth, LoRA adapter locality, and prefix-cache affinity.</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>llama.cpp:</strong> C/C++ zero-dependency runtime for GGUF quantized models on laptops, CPUs, Apple Silicon, and edge devices. Great for local dev and air-gapped edge; not built for high-concurrency multi-tenant datacenter GPU batching.</li><li><strong>vLLM:</strong> The Kubernetes workhorse. PagedAttention, continuous batching, chunked prefill, FP8/AWQ/GPTQ, OpenAI-compatible API, huge model-day-0 support. Best default choice for 80% of platform teams.</li><li><strong>SGLang:</strong> Built around <strong>RadixAttention</strong> (a prefix tree that aggressively reuses KV caches across multi-turn agents, tree-of-thought, and structured JSON decoding via compressed FSMs). Shines for complex agentic/JSON workloads.</li><li><strong>TensorRT-LLM (NVIDIA):</strong> Compiles models into custom CUDA/TensorRT engine binaries tuned to an exact GPU SKU (e.g., H100 FP8). Highest peak performance on NVIDIA hardware, but slower build/compile workflow and tighter SKU coupling.</li><li><strong>KServe:</strong> Kubernetes-native ML serving CRD (<code>InferenceService</code>), integrates cleanly with Knative/Istio/Gateway API, model storage initializers, and canary rollouts.</li><li><strong>Ray Serve:</strong> Python-native distributed serving over Ray clusters; shines when you need custom Python multi-model pipelines (e.g., custom preprocessing + embedding + rerank + LLM DAG) or multi-node orchestration.</li><li><strong>Gateway API Inference Extension &amp; llm-d:</strong> Kubernetes-native <strong>inference-aware routing</strong> (Endpoint Picker / EPP). Instead of blind round-robin, the gateway queries pod metrics (KV cache %, waiting queue, loaded LoRA adapter, prefix hash) and routes each request to the <em>best</em> replica — plus <code>llm-d</code> orchestrates distributed KV-cache-aware and disaggregated prefill/decode serving natively on Kubernetes!</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> Choosing <code>vLLM</code> vs <code>TensorRT-LLM</code> is like choosing standard NGINX vs a hand-tuned DPDK/C++ proxy. Adding Gateway API Inference Extension / <code>llm-d</code> is like upgrading from dumb L4 round-robin to Envoy locality-aware + least-request routing with session affinity.</li>
+      <li><strong>Where it breaks down:</strong> In web apps, sticky sessions route by a simple cookie. In LLM serving, <strong>prefix-cache affinity must be balanced against KV-cache pressure</strong> — if 50 users share one popular system prompt, pinning ALL 50 to Pod 1 overloads Pod 1's KV cache! Inference-aware routers score <code>(prefix_hit_bonus - kv_utilization_penalty - queue_penalty)</code> dynamically on every request.</li>
+    </ul>
+    <div class="principle">Memorable principle: Dumb round-robin breaks stateful LLM fleets — route by live KV cache pressure, queue depth, and warm prefix locality.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Modern Kubernetes AI serving stack: separate the GPU execution engine from inference-aware routing and lifecycle orchestration." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">AI Gateway</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Auth, quota, model route</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Inference Router</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">KV%, queue, prefix score</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Serving Engine</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">vLLM / SGLang / TRT-LLM</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">K8s Lifecycle</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">KServe / llm-d / GitOps</text></g></svg>
+    <div class="caption">Modern Kubernetes AI serving stack: separate the GPU execution engine from inference-aware routing and lifecycle orchestration.</div>
+    <pre><code>Client -&gt; [Gateway API + Inference Extension (EPP)]
+                  |  (reads live KV%, queue depth, prefix hash, LoRA)
+        +---------+---------+---------+
+        v                   v         v
+  [vLLM Pod 1]        [vLLM Pod 2]  [vLLM Pod 3]
+  KV: 45% (Warm Pfx)  KV: 92% Busy  KV: 30% Cold
+  --&gt; Routed HERE!</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: Inference-Aware Routing Score vs Round-Robin (Theoretical)</h3><p>Suppose 3 vLLM pods serve a 70B model. Pod 1 has KV cache 45% full, queue=0, and holds the caller's 4,000-token prefix (<code>prefix_hit=1</code>). Pod 2 has KV cache 92% full, queue=6, <code>prefix_hit=0</code>. Pod 3 has KV cache 30% full, queue=0, <code>prefix_hit=0</code>. Using a simple router score <code>cost = kv_pct + 15<em>queue - 30</em>prefix_hit</code>: Pod 1 = <code>45 + 0 - 30 = 15</code> (<strong>winner!</strong>), Pod 3 = <code>30</code>, Pod 2 = <code>182</code> (avoided!). Blind round-robin has a 33% chance of hitting overloaded Pod 2 and a 67% chance of missing Pod 1's warm prefix cache.</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tool</th><th>Layer</th><th>Strength</th><th>Main Trade-Off</th></tr></thead>
+      <tbody><tr><td>llama.cpp</td><td>Engine</td><td>Runs anywhere (CPU/Mac/edge), GGUF</td><td>Not for high-concurrency datacenter GPUs</td></tr><tr><td>vLLM</td><td>Engine</td><td>Best default, day-0 models, rich K8s ecosystem</td><td>Slightly behind hand-tuned TRT-LLM on fixed NVIDIA SKUs</td></tr><tr><td>SGLang</td><td>Engine</td><td>RadixAttention prefix trees + fast JSON constrained decoding</td><td>Smaller enterprise ops ecosystem than vLLM</td></tr><tr><td>TensorRT-LLM</td><td>Engine</td><td>Peak NVIDIA GPU performance (FP8/FP4)</td><td>Heavy per-GPU engine compilation step; NVIDIA-only</td></tr><tr><td>KServe</td><td>K8s Orchestration</td><td>Clean Kubernetes CRDs, GitOps/ArgoCD friendly</td><td>Less flexible for complex custom Python DAGs</td></tr><tr><td>Ray Serve</td><td>Orchestration</td><td>Python-native multi-model graphs &amp; multi-node</td><td>Operates a Ray control plane inside K8s</td></tr><tr><td>Gateway API Inf. Ext. / llm-d</td><td>Routing + K8s</td><td>KV/queue/prefix-aware routing &amp; disaggregated serving</td><td>Newer ecosystem (verify version compatibility)</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li><strong>Local laptop / offline dev:</strong> <code>llama.cpp</code> (or Ollama built on it).</li><li><strong>Default Kubernetes GPU serving (Project Bastion):</strong> <code>vLLM</code> managed via Helm/ArgoCD (or <code>KServe</code>) + <strong>Gateway API Inference Extension</strong> (<code>llm-d</code>) once you run &gt;= 3 replicas or shared-prefix agents.</li><li><strong>Heavy multi-turn structured-JSON agents:</strong> Benchmark <code>SGLang</code> alongside <code>vLLM</code> on your actual prompt distribution.</li><li><strong>Massive fixed-model NVIDIA fleet where 15% extra throughput saves $500K/yr:</strong> Invest in <code>TensorRT-LLM</code>.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Engine lock-in vs performance: TensorRT-LLM gives peak NVIDIA efficiency but requires rebuilding engine artifacts whenever you change GPU SKU (L4 -&gt; H100) or model version.</li><li>Adding Ray Serve + KServe + custom gateways simultaneously creates unnecessary operational complexity — pick ONE orchestration layer that matches your team's GitOps/ArgoCD workflow.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Inference-Aware Endpoint Picker (KV% + Queue + Prefix Affinity) in Python</h2>
+    <p>Demonstrates the core routing logic used by Kubernetes Gateway API Inference Extension / llm-d to beat blind round-robin.</p>
+    <pre><code>def pick_best_pod(pods: list[dict], request_prefix_hash: str) -&gt; dict:
+    &quot;&quot;&quot;Lower score wins: penalize high KV% and waiting queue, reward warm prefix cache.&quot;&quot;&quot;
+    def score(p: dict) -&gt; float:
+        kv_penalty = p[&quot;kv_cache_pct&quot;] * 1.0
+        queue_penalty = p[&quot;waiting_queue&quot;] * 15.0
+        prefix_bonus = 30.0 if request_prefix_hash in p[&quot;warm_prefixes&quot;] else 0.0
+        overload_penalty = 200.0 if p[&quot;kv_cache_pct&quot;] &gt;= 90 else 0.0
+        return kv_penalty + queue_penalty + overload_penalty - prefix_bonus
+
+    return min(pods, key=score)
+
+if __name__ == &quot;__main__&quot;:
+    fleet = [
+        {&quot;name&quot;: &quot;vllm-0&quot;, &quot;kv_cache_pct&quot;: 45, &quot;waiting_queue&quot;: 0, &quot;warm_prefixes&quot;: {&quot;pfx-bastion-v1&quot;}},
+        {&quot;name&quot;: &quot;vllm-1&quot;, &quot;kv_cache_pct&quot;: 92, &quot;waiting_queue&quot;: 6, &quot;warm_prefixes&quot;: {&quot;pfx-bastion-v1&quot;}},
+        {&quot;name&quot;: &quot;vllm-2&quot;, &quot;kv_cache_pct&quot;: 30, &quot;waiting_queue&quot;: 0, &quot;warm_prefixes&quot;: set()},
+    ]
+    winner = pick_best_pod(fleet, &quot;pfx-bastion-v1&quot;)
+    print(&quot;Selected replica:&quot;, winner[&quot;name&quot;])</code></pre>
+    <p><strong>Why this matters:</strong> Even though <code>vllm-1</code> also has the warm prefix, its 92% KV utilization triggers the overload guard, routing traffic cleanly to <code>vllm-0</code> (warm + healthy) over cold <code>vllm-2</code>.</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Modify <code>pick_best_pod</code> so that if <code>vllm-0</code> rises to 85% KV cache and <code>waiting_queue = 3</code>, traffic automatically spills over to cold <code>vllm-2</code>.</li><li>Write a 10-line ADR comparing <code>vLLM + Gateway API Inference Extension</code> vs <code>Ray Serve</code> for a GitOps/ArgoCD Kubernetes platform team.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>One vLLM pod hits 99% KV cache and times out while 3 other pods sit at 20%</td><td>Standard L4 Service or sticky cookie routing ignoring live KV% and long-running streams</td><td>Switch to inference-aware routing (Gateway API Inference Extension / llm-d) or least-in-flight-requests</td></tr><tr><td>Pod takes 8 minutes to become Ready on rollout</td><td>Downloading 140 GB model weights from public internet on every pod start</td><td>Pre-stage weights on regional GCS/S3 with fast CSI/node-local NVMe cache or OCI artifact streaming</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>Never expose raw vLLM/SGLang <code>/v1/completions</code> ports directly to users — always place an authenticated AI Gateway in front enforcing JWT/OIDC auth, tenant quotas, and prompt/output guardrails.</li><li>Pin exact container image digests (<code>@sha256:...</code>) and model revision SHAs in your KServe/Helm manifests (see INFRA-014).</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Configure Kubernetes <code>readinessProbe</code> on <code>/health</code> with generous <code>startupProbe</code> timeouts (model loading into VRAM can take 60–180 seconds!).</li><li>Use <code>preStop</code> lifecycle hooks + <code>terminationGracePeriodSeconds: 60</code> so in-flight SSE token streams finish gracefully during rolling updates.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can draw the 4-layer Kubernetes AI serving stack (AI Gateway -&gt; Inference Router -&gt; Serving Engine -&gt; GPU Node Pool) and justify each component.</li><li>Can explain why round-robin LoadBalancers degrade LLM tail latency and prefix-cache hit rate.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. What is the difference between an Inference Engine (vLLM/SGLang) and an Orchestration/Routing layer (KServe/llm-d/Gateway API Inference Extension)?</summary><p>The engine executes GPU math and manages VRAM/batching on a single replica; the orchestration/routing layer handles Kubernetes lifecycle, autoscaling, and smart routing across many replicas based on KV cache %, queue depth, and prefix affinity.</p></details><details><summary>Q2. Why does standard Kubernetes round-robin routing perform poorly for LLM serving?</summary><p>Because LLM requests are long-lived, vary wildly in compute cost, and benefit hugely from warm KV prefix caches; round-robin ignores pod KV saturation and breaks prefix locality.</p></details><details><summary>Q3. When would you choose `vLLM` vs `TensorRT-LLM` vs `llama.cpp`?</summary><p><code>vLLM</code> is the best default for Kubernetes GPU fleets; <code>TensorRT-LLM</code> is for massive fixed-model NVIDIA fleets where peak efficiency justifies engine compilation overhead; <code>llama.cpp</code> is for local laptops, CPUs, and edge devices.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. You run a 10-replica vLLM fleet on GKE serving multi-turn coding agents. How do you cut p95 TTFT by 50% without adding GPUs?</summary><p>1) Audit system prompts to ensure static prefix comes first; 2) enable Automatic Prefix Caching + Chunked Prefill; 3) replace round-robin Service routing with prefix-aware + KV-utilization-aware routing (Gateway API Inference Extension / llm-d) so follow-up turns land on warm pods without overloading any single pod.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://gateway-api-inference-extension.sigs.k8s.io/" target="_blank" rel="noopener" style="color:var(--accent)">Kubernetes Gateway API Inference Extension</a> — Official Kubernetes SIG-Network project for KV/queue/LoRA-aware LLM routing.</li><li><a href="https://llm-d.ai/" target="_blank" rel="noopener" style="color:var(--accent)">llm-d Project (Kubernetes-native distributed LLM inference)</a> — Prefix-aware routing and disaggregated prefill/decode on Kubernetes + vLLM.</li><li><a href="https://kserve.github.io/website/" target="_blank" rel="noopener" style="color:var(--accent)">KServe Documentation</a> — Standardized Kubernetes ML inference CRDs.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-006.html">← INFRA-006</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-008.html">INFRA-008 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

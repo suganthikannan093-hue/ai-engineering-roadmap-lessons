@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-006: Inference Optimization — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-006.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-006</span>
+    <h1>Inference Optimization: PagedAttention, Prefix Caching, Continuous Batching, Chunked Prefill &amp; Speculative Decoding</h1>
+    <div class="meta">
+      <span>Study time: 75–90 min</span>
+      <span>Prerequisites: <a href="INFRA-004.html">INFRA-004 (GPU Memory)</a>, <a href="INFRA-005.html">INFRA-005 (Distributed Inference)</a></span>
+    </div>
+    <div class="meta" style="margin-top:8px"><span>Calculators: <a href="../../calculators/inference-throughput.html" style="color:var(--accent)">Calc 8: Inference Throughput</a> · <a href="../../calculators/kv-cache-memory.html" style="color:var(--accent)">Calc 2: KV Cache Memory</a></span></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Explain why naive batching wastes 60–80% of GPU capacity and how Continuous (iteration-level) Batching fixes it</li><li>Explain PagedAttention, Automatic Prefix Caching (APC), Chunked Prefill, and Speculative Decoding in plain English</li><li>Quantify the fundamental throughput-vs-latency trade-off and choose the right optimization knobs for chat, RAG, and agent workloads</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>Buying faster GPUs is expensive; using the GPUs you already own 5× smarter is free! Modern inference engines (vLLM, SGLang, TensorRT-LLM) unlock 5–20× higher throughput over naive PyTorch using five software breakthroughs: Continuous Batching, PagedAttention, Prefix Caching, Chunked Prefill, and Speculative Decoding.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Imagine a restaurant kitchen serving 4 tables. <strong>Static Batching</strong> refuses to serve Table 1's dessert until Table 4 finishes a 7-course banquet — everyone sits idle! <strong>Continuous Batching</strong> frees Table 1 the instant they finish and seats a new diner immediately. <strong>PagedAttention</strong> is like storing luggage in small uniform lockers instead of reserving an entire empty hotel room per guest. <strong>Prefix Caching</strong> is pre-making one giant pot of tomato base sauce when 50 customers all order pasta with the exact same system prompt! <strong>Chunked Prefill</strong> stops one customer's 100-item catering order from freezing the grill for everyone else by slicing it into small 5-item bursts. <strong>Speculative Decoding</strong> has a fast junior chef draft 5 slices in a row while the master chef checks all 5 in <em>one</em> quick glance!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Early LLM servers ran one request at a time (or static batches padded to the longest sequence). Because decode reads the entire model's weights from HBM for every single token, serving batch size 1 utilizes <strong>&lt; 2% of GPU Tensor Core compute</strong> — you pay for a Ferrari and drive it in a school zone!</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Simply increasing static batch size caused two disasters: (1) short answers sat waiting for the longest answer in the batch (terrible tail latency), and (2) contiguous KV cache reservations wasted 60–80% of VRAM on unused padding, crashing with OOM at small batch sizes.</p>
+    <h3>So you use Inference Optimization</h3>
+    <p>Combine <strong>Continuous Batching</strong> (swap finished requests every single token step), <strong>PagedAttention</strong> (fixed-size KV blocks, &lt; 4% waste), <strong>Automatic Prefix Caching</strong> (reuse KV blocks for shared system prompts &amp; agent histories), <strong>Chunked Prefill</strong> (mix small prefill slices with decode so TTFT doesn't stall TPOT), and <strong>Speculative Decoding</strong> (verify multiple draft tokens in parallel to break the decode memory-bandwidth wall).</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>Continuous (Iteration-Level) Batching:</strong> Scheduler re-evaluates the active batch on <em>every single forward pass</em> (~20–50 ms). The moment Request A emits <code>&lt;EOS&gt;</code>, its KV blocks are freed and waiting Request E joins on the very next step.</li><li><strong>PagedAttention:</strong> Splits each sequence's KV cache into small non-contiguous blocks (e.g., 16 tokens/block) tracked by a logical-to-physical block table — identical to OS virtual memory paging — eliminating external fragmentation and enabling copy-on-write sharing.</li><li><strong>Automatic Prefix Caching (APC / RadixAttention):</strong> Hashes each full KV block's token prefix. When 100 RAG or agent requests share the same 2,000-token system prompt + tool definitions (or ReAct steps 1..5), the engine skips prefill compute completely for cached blocks — cutting TTFT by 50–90%!</li><li><strong>Chunked Prefill:</strong> A single 16,000-token prompt can monopolize GPU compute for 500+ ms, stalling decode tokens for every other user on the GPU ('prefill-decode interference'). Chunked prefill slices long prompts into e.g. 512-token chunks interleaved with decode steps so streaming stays silky smooth.</li><li><strong>Speculative Decoding:</strong> Uses a tiny fast draft model (or n-gram/EAGLE head) to guess <code>K = 4–5</code> next tokens cheaply, then runs <em>one</em> batched verification pass on the target model. Because verifying 5 tokens reads weights from HBM <em>once</em> (same bandwidth cost as 1 token!), accepted tokens give a <strong>1.5–2.5× single-user speedup</strong> with <strong>mathematically identical output distribution</strong>!</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> Continuous batching is an event-loop worker pool (like NGINX/Envoy multiplexing HTTP/2 streams); Prefix Caching is a CDN/Redis cache for repeated prefixes; PagedAttention is Linux virtual memory 4 KB pages.</li>
+      <li><strong>Where it breaks down:</strong> In Redis, caching a key only saves CPU/DB time. In Prefix Caching, <strong>cached KV blocks occupy scarce GPU VRAM</strong> — if you cache unique one-off prompts, you evict useful blocks, and in multi-tenant systems, <strong>sharing prefix caches across different tenants can create a timing side-channel</strong> (Tenant B measures faster TTFT to infer whether Tenant A asked the same prompt)!</li>
+    </ul>
+    <div class="principle">Memorable principle: Optimize software before buying more GPUs: continuous batching, paged KV, prefix caching, and chunked prefill turn idle silicon into 5–10× more usable throughput.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="How the five inference optimizations stack inside a modern serving engine." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Prefix Cache</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Skip repeated prompt prefill</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Chunked Prefill</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Slice long prompts smoothly</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Continuous Batch</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Swap done requests per step</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Paged KV + Spec</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Zero waste + faster decode</text></g></svg>
+    <div class="caption">How the five inference optimizations stack inside a modern serving engine.</div>
+    <pre><code>STATIC BATCHING (Wasteful):
+Req 1: [====][idle idle idle idle]  &lt;- stuck waiting for Req 2!
+Req 2: [========================]
+
+CONTINUOUS BATCHING + CHUNKED PREFILL (Smooth):
+Slot 1: [Req 1====][Req 3======][Req 5====]
+Slot 2: [Req 2====][Prefill-chunk][Req 2====][Req 4===]</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example A: Prefix Caching Savings on an 8-Step ReAct Agent (Theoretical)</h3><p>Recall from Day 92: an 8-step ReAct agent starts with a 1,500-token system prompt + tool schema and adds 400 tokens/step, sending <strong>23,200 total input tokens</strong> across 8 turns. Without prefix caching, the GPU computes prefill on all 23,200 tokens. With <strong>Prefix Caching</strong>, Step 2 reuses Step 1's 1,500 tokens and computes only 400 new tokens; Step 3 computes only 400 new tokens... Total new prefill tokens = <code>1,500 + 7 × 400 = 4,300 tokens</code> — an <strong>81.5% reduction in prefill compute</strong>!</p><h3>Example B: Speculative Decoding Speedup (Theoretical)</h3><p>Suppose a target 70B model takes <code>30 ms</code> per decode step (33 tok/s), and a tiny 1B draft model proposes <code>K = 4</code> tokens in <code>4 ms total</code> (<code>1 ms/token</code>). Verification of all 4 tokens in one batch takes <code>~32 ms</code> (still bandwidth-bound!). If on average <code>3.2</code> tokens are accepted per cycle, effective speed = <code>3.2 / 0.036 ≈ 89 tok/s</code> — a <strong>2.7× single-stream speedup</strong> with zero quality loss! (Note: speculative decoding shines at low batch sizes; at huge batch sizes where GPU compute is already saturated, it stops helping.)</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Optimization</th><th>Primary Win</th><th>Main Cost / Trade-Off</th><th>Best Workload</th></tr></thead>
+      <tbody><tr><td>Continuous Batching</td><td>3–10× higher throughput</td><td>Slightly higher per-token latency at high concurrency</td><td>Always ON in production</td></tr><tr><td>PagedAttention</td><td>2–4× higher concurrency (less VRAM waste)</td><td>Tiny block-table lookup overhead</td><td>Always ON in production</td></tr><tr><td>Prefix Caching (APC)</td><td>50–90% faster TTFT on shared prefixes</td><td>VRAM usage + multi-tenant timing side-channel risk</td><td>Agents, RAG, shared system prompts</td></tr><tr><td>Chunked Prefill</td><td>Eliminates decode stalls (smooth TPOT)</td><td>Slightly longer TTFT for huge prompts</td><td>Mixed chat + long-doc RAG</td></tr><tr><td>Speculative Decoding</td><td>1.5–2.5× lower TPOT (faster single user)</td><td>Extra draft-model VRAM; hurts at very high batch sizes</td><td>Low-concurrency coding / interactive chat</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Always enable <strong>PagedAttention + Continuous Batching</strong> (default in vLLM/SGLang/TensorRT-LLM).</li><li>Enable <strong>Prefix Caching</strong> whenever requests share system prompts, few-shot examples, or multi-turn agent history — and partition cache namespaces by tenant if strict isolation is required.</li><li>Enable <strong>Chunked Prefill</strong> when long RAG prompts (4K–32K tokens) share GPUs with latency-sensitive interactive chat.</li><li>Enable <strong>Speculative Decoding</strong> only for low-to-medium concurrency workloads where single-user speed (TPOT) matters more than peak batch throughput.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Throughput vs Latency is a fundamental curve: increasing <code>max-num-seqs</code> raises tokens/sec/GPU (lower cost) until GPU compute or KV cache saturates, after which TTFT and TPOT spike sharply.</li><li>Quantizing KV cache to FP8 doubles concurrency capacity but can slightly degrade needle-in-a-haystack recall on ultra-long contexts — always run your golden eval set!</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Prefix Cache Hit-Rate &amp; Agent Prefill Savings Simulator (stdlib Python)</h2>
+    <p>Simulates an 8-step ReAct agent with and without Automatic Prefix Caching (16-token KV blocks) to quantify exact prefill token savings.</p>
+    <pre><code>def simulate_agent_prefill(system_tokens: int, step_tokens: int, steps: int, block_size: int = 16) -&gt; dict:
+    &quot;&quot;&quot;Compare total prefill tokens computed without vs with block-level prefix caching.&quot;&quot;&quot;
+    no_cache_total = 0
+    cached_blocks = 0
+    with_cache_total = 0
+    cur_len = system_tokens
+    for _ in range(steps):
+        no_cache_total += cur_len
+        reusable = cached_blocks * block_size
+        new_tokens = max(0, cur_len - reusable)
+        with_cache_total += new_tokens
+        cached_blocks = cur_len // block_size
+        cur_len += step_tokens
+    savings_pct = (1 - with_cache_total / no_cache_total) * 100
+    return {
+        &quot;no_cache_prefill_tokens&quot;: no_cache_total,
+        &quot;with_prefix_cache_tokens&quot;: with_cache_total,
+        &quot;prefill_compute_saved_pct&quot;: round(savings_pct, 1),
+    }
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;8-step ReAct agent:&quot;, simulate_agent_prefill(1500, 400, steps=8))</code></pre>
+    <p><strong>Why this matters:</strong> Block-level prefix caching reuses every full 16-token KV block from prior turns, cutting prefill compute by over 80% on multi-step agent loops.</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Run the simulator for a 12-step agent with a 3,000-token system prompt + tool definitions and compare prefix-cache savings.</li><li>Use Calculator 8 (Inference Throughput) to explore how increasing batch size moves a GPU from memory-bandwidth-bound toward compute-bound.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>Streaming chat pauses for 800 ms every few seconds ('stuttering tokens')</td><td>Long prefill requests are preempting decode on the same GPU</td><td>Enable <code>--enable-chunked-prefill</code> and tune <code>--max-num-batched-tokens</code> (e.g., 2048)</td></tr><tr><td>Prefix cache hit rate is 0% even though system prompt looks identical</td><td>Dynamic timestamp (<code>Current time: 09:14:22</code>) placed at the VERY TOP of the system prompt invalidates every downstream block hash!</td><td>Put static instructions/tools FIRST and dynamic timestamps/user IDs LAST in the prompt</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li><strong>Prefix-Cache Timing Side-Channel:</strong> Never share prefix caches across untrusted tenants if prompts contain confidential tenant data — an attacker can probe TTFT to guess whether another tenant recently queried a sensitive prefix. Scope prefix caches per tenant or share only public static system prompts.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Track <code>vllm:gpu_prefix_cache_hit_rate</code>, <code>vllm:num_requests_waiting</code>, and <code>vllm:num_preemptions_total</code> in Prometheus. Rising preemptions mean KV cache is oversubscribed.</li><li>Keep prompt templates prefix-stable (static system prompt + static tool schemas first, dynamic per-request variables last) to maximize cache hits.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can explain all 5 optimizations in plain English and identify which metric (TTFT, TPOT, VRAM, or throughput) each improves.</li><li>Knows why placing a dynamic timestamp at byte 0 of a system prompt destroys prefix caching.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why does placing `Current timestamp: ...` at the very start of your system prompt ruin Prefix Caching?</summary><p>Prefix caches hash KV blocks sequentially from token 0; changing token 1 changes the hash of every subsequent block, dropping cache hit rate to 0%.</p></details><details><summary>Q2. Why does Speculative Decoding speed up low-concurrency decode without hurting answer quality?</summary><p>Because single-request decode is memory-bandwidth-bound, verifying 4–5 drafted tokens in one batch costs almost the same HBM read time as 1 token, and rejection sampling guarantees the exact same mathematical output distribution as the target model.</p></details><details><summary>Q3. What problem does Chunked Prefill solve?</summary><p>It stops long input prompts from monopolizing the GPU for hundreds of milliseconds and causing stuttering inter-token latency (TPOT) for other streaming users.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. Your RAG + Agent platform has great throughput on benchmarks, but live chat users complain that streaming freezes for 1–2 seconds randomly. Diagnose and fix.</summary><p>Classic prefill-decode interference: long RAG/agent prefills are blocking active decode batches (or KV cache preemptions are swapping requests to CPU). Check <code>num_preemptions_total</code> and prefill lengths, enable Chunked Prefill + Prefix Caching (with static prompt prefixes first), and if traffic is large enough, move to Disaggregated Prefill/Decode (INFRA-009).</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener" style="color:var(--accent)">Kwon et al. — Efficient Memory Management for Large Language Model Serving with PagedAttention (SOSP 2023)</a> — The vLLM paper.</li><li><a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" style="color:var(--accent)">Zheng et al. — SGLang: Efficient Execution of Structured Language Model Programs (RadixAttention)</a> — Tree-structured KV prefix caching.</li><li><a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener" style="color:var(--accent)">Leviathan et al. — Fast Inference from Transformers via Speculative Decoding</a> — Mathematical proof of lossless speculative decoding.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-005.html">← INFRA-005</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-007.html">INFRA-007 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-009: Disaggregated Inference — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-009.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-009</span>
+    <h1>Disaggregated Inference: Separating Compute-Bound Prefill from Bandwidth-Bound Decode with KV Cache Transfer</h1>
+    <div class="meta">
+      <span>Study time: 60–75 min</span>
+      <span>Prerequisites: <a href="INFRA-006.html">INFRA-006 (Inference Optimization)</a>, <a href="INFRA-008.html">INFRA-008 (GPU Networking)</a></span>
+    </div>
+    
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Explain why Prefill (reading the prompt) and Decode (generating tokens) are opposite hardware workloads that fight when colocated on the same GPU</li><li>Trace the Disaggregated Inference request flow: Prefill Pool -&gt; KV Cache Transfer (RDMA) -&gt; Decode Pool</li><li>Decide when Chunked Prefill on colocated GPUs is enough vs when Disaggregated Prefill/Decode earns its extra networking complexity</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>LLM inference has two radically different phases: <strong>Prefill</strong> (heavy parallel math — compute-bound) and <strong>Decode</strong> (reading weights token by token — memory-bandwidth-bound). Putting both on the same GPU causes them to interfere with each other. <strong>Disaggregated Inference</strong> splits them into two specialized, independently scaled GPU pools connected by fast KV-cache transfer.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Imagine a busy bakery. <strong>Baking dough (Prefill)</strong> needs huge industrial ovens running at full heat in bursts. <strong>Frosting cupcakes one by one (Decode)</strong> needs steady, delicate handwork at a wide counter. If one baker tries to do both in a tiny kitchen, every time a huge tray of dough goes in, frosting stops for 2 minutes and customers complain! <strong>Disaggregated Inference</strong> puts all the ovens in Room A (<strong>Prefill Pool</strong>), puts all the frosting counters in Room B (<strong>Decode Pool</strong>), and installs a fast conveyor belt (<strong>RDMA KV transfer</strong>) to slide freshly baked trays from Room A straight into Room B — and lets you hire more bakers in Room A or Room B independently!</p>
+    <h3>What problem existed before this?</h3>
+    <p>When colocated on the same GPU pool, a burst of 16K-token RAG prompts spikes GPU compute to 100%, causing streaming Decode users on the same GPU to suffer 500–2,000 ms pauses (bad p99 TPOT). Worse, you cannot scale Prefill capacity independently from Decode capacity when prompt-to-output ratios shift (e.g., 10,000-token RAG inputs producing 150-token summaries!).</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Chunked Prefill reduces interference, but colocated replicas still force Prefill and Decode to share the <strong>exact same GPU SKU, TP degree, and replica count</strong> — even though Prefill wants high TFLOPS (low TP) while Decode wants massive HBM bandwidth and large batch sizes!</p>
+    <h3>So you use Disaggregated Inference</h3>
+    <p>Deploy two specialized Kubernetes pools (<strong>Prefill Workers</strong> and <strong>Decode Workers</strong>) orchestrated by <code>llm-d</code> / <code>vLLM</code> / <code>SGLang</code> / <code>NVIDIA Dynamo</code>: Prefill workers ingest the prompt, generate the initial KV cache + first token, stream the KV cache over <strong>RDMA (NIXL / Mooncake)</strong> to a Decode worker, and immediately move on to the next prompt.</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>Step 1 (Route to Prefill):</strong> Inference router sends the prompt to the Prefill pool (picking a worker with a warm prefix cache if available).</li><li><strong>Step 2 (Compute-Bound Prefill):</strong> Prefill GPU saturates Tensor Cores to compute all input KV blocks + Token #1 (setting <strong>TTFT</strong>).</li><li><strong>Step 3 (KV Cache Transfer):</strong> Prefill worker transfers the computed KV blocks directly from its HBM into the chosen Decode worker's HBM via <strong>GPUDirect RDMA</strong> (or NVLink inside a multi-GPU node), using libraries like NVIDIA NIXL / UCX.</li><li><strong>Step 4 (Bandwidth-Bound Decode):</strong> Decode worker batches dozens of active streams smoothly with <strong>zero prefill interruption</strong>, delivering rock-steady <strong>TPOT / ITL</strong>!</li><li><strong>Independent Scaling:</strong> If your workload is heavy RAG (8,000 input tokens -&gt; 150 output tokens), you might run a <code>3:1</code> Prefill-to-Decode GPU ratio; for reasoning/coding models (500 input -&gt; 4,000 output tokens), you flip to <code>1:3</code>!</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> Disaggregated Inference is the GPU equivalent of <strong>CQRS</strong> (Day 86): separating heavy write/ingest workers from steady read/query servers so neither workload starves the other and each scales on its own metrics.</li>
+      <li><strong>Where it breaks down:</strong> In web CQRS, you send tiny kilobyte JSON events over normal TCP. In Disaggregated Inference, a single 16K-token prompt's KV cache can be <strong>hundreds of megabytes to several gigabytes</strong> — if you don't have fast RDMA/NVLink between pools, KV transfer time will blow your TTFT budget!</li>
+    </ul>
+    <div class="principle">Memorable principle: Disaggregate Prefill and Decode only when fleet scale, RDMA networking, and strict tail-latency SLOs justify splitting one simple pool into two.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Disaggregated Prefill/Decode eliminates prefill-decode interference and enables independent pool scaling." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Router</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Pick warm Prefill + Decode</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Prefill Pool</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Compute-bound -&gt; Token 1</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">RDMA Transfer</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Push KV blocks (NIXL/IB)</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Decode Pool</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Zero-stall token streaming</text></g></svg>
+    <div class="caption">Disaggregated Prefill/Decode eliminates prefill-decode interference and enables independent pool scaling.</div>
+    <pre><code>User Prompt (16K tokens)
+       |
+       v
+[Inference Router] ---&gt; [Prefill Pool (Compute-Optimized)]
+                               |  Computes KV + Token 1 (TTFT)
+                               |  RDMA KV Transfer (~15-30 ms)
+                               v
+                        [Decode Pool (Bandwidth/Batch-Optimized)]
+                               |  Streams Tokens 2..N smoothly (steady TPOT)
+                               v
+                        User SSE Stream</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: When KV Transfer Time Is Fast Enough (Theoretical)</h3><p>For Llama-3.1-8B (128 KiB/token KV cache in FP16), an 8,192-token RAG prompt creates <code>8,192 × 128 KiB = 1.0 GiB</code> of KV cache. Over <strong>400 Gbps RDMA (~45 GB/s)</strong>, transfer takes <code>1.07 GB / 45 GB/s ≈ 24 ms</code> — tiny compared to a 400 ms TTFT SLO! On a 70B model (320 KiB/token), 8,192 tokens = <code>2.5 GiB</code>, taking <code>~58 ms</code> over 400G RDMA (or ~29 ms with FP8 KV cache). Over <strong>10G Ethernet (~1.1 GB/s)</strong>, 2.5 GiB would take <strong>~2,400 ms</strong> — completely disqualifying disaggregation without fast networking!</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Architecture</th><th>Operational Complexity</th><th>Networking Required</th><th>Tail Latency (p99 TPOT)</th><th>Best For</th></tr></thead>
+      <tbody><tr><td>Colocated + Chunked Prefill</td><td>Low (1 pool)</td><td>Standard VPC Ethernet</td><td>Good (mild jitter on huge prompts)</td><td>Most teams (&lt; 16 GPUs, mixed traffic)</td></tr><tr><td>Disaggregated Prefill/Decode</td><td>High (2 pools + KV transfer)</td><td>NVLink or 200G–400G RDMA</td><td>Excellent (rock-steady TPOT)</td><td>Large fleets (&gt;= 16–32 GPUs), strict TTFT+TPOT SLOs, skewed in/out ratios</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Start with <strong>Colocated vLLM + Chunked Prefill + Prefix Caching</strong> — it captures 80% of the benefit with 10% of the operational complexity.</li><li>Move to <strong>Disaggregated Prefill/Decode</strong> (via <code>llm-d</code> / <code>SGLang</code> / <code>Dynamo</code>) ONLY when: (1) you run &gt;= 16+ GPUs, (2) you have NVLink or high-speed RDMA, AND (3) strict simultaneous p99 TTFT + p99 TPOT SLOs or heavily skewed input/output ratios justify managing two pools.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Adds a new failure mode: if KV transfer stalls or drops, the request fails mid-flight or must recompute prefill.</li><li>Requires careful pool-ratio autoscaling — under-provisioning Prefill spikes TTFT; under-provisioning Decode spikes TPOT.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Disaggregated Prefill vs Decode Pool Ratio &amp; KV Transfer Check (stdlib Python)</h2>
+    <p>Checks whether your network bandwidth can transfer KV cache fast enough for disaggregation, and estimates the ideal Prefill:Decode GPU split for your prompt/output ratio.</p>
+    <pre><code>def check_disaggregation_viability(
+    prompt_tokens: int, output_tokens: int,
+    kv_kib_per_token: float, rdma_gb_s: float,
+    prefill_tok_s_per_gpu: float, decode_tok_s_per_gpu: float
+) -&gt; dict:
+    &quot;&quot;&quot;Theoretical check for KV transfer latency and Prefill:Decode GPU ratio.&quot;&quot;&quot;
+    kv_gb = (prompt_tokens * kv_kib_per_token * 1024) / 1e9
+    transfer_ms = (kv_gb / rdma_gb_s) * 1000.0
+    prefill_gpu_sec = prompt_tokens / prefill_tok_s_per_gpu
+    decode_gpu_sec = output_tokens / decode_tok_s_per_gpu
+    ratio = prefill_gpu_sec / max(decode_gpu_sec, 1e-6)
+    return {
+        &quot;kv_size_gb&quot;: round(kv_gb, 3),
+        &quot;kv_transfer_ms&quot;: round(transfer_ms, 1),
+        &quot;viable_under_100ms&quot;: transfer_ms &lt; 100.0,
+        &quot;suggested_prefill_to_decode_gpu_ratio&quot;: f&quot;{round(ratio, 2)} : 1&quot;,
+    }
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;RAG on 400G RDMA:&quot;, check_disaggregation_viability(8192, 200, 320, 45.0, 12000, 1500))
+    print(&quot;RAG on 10G Eth:  &quot;, check_disaggregation_viability(8192, 200, 320, 1.1,  12000, 1500))</code></pre>
+    <p><strong>Why this matters:</strong> On 400G RDMA the 2.68 GB KV cache transfers in ~60 ms (viable!) with a ~5.1:1 Prefill:Decode GPU ratio for heavy RAG; on 10G Ethernet transfer takes &gt;2,400 ms (not viable).</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Run the script for a reasoning workload (<code>prompt_tokens=600, output_tokens=3000</code>) and observe how the ideal Prefill:Decode GPU ratio flips completely!</li><li>Compare <code>Colocated + Chunked Prefill</code> vs <code>Disaggregated</code> in a 5-bullet executive recommendation for a 4-GPU vs 64-GPU cluster.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>Disaggregated TTFT is WORSE than colocated</td><td>KV transfer running over slow TCP instead of RDMA, or prompts are very short (&lt; 500 tokens)</td><td>Verify RDMA transport (<code>NIXL</code>/<code>UCX</code>), quantize KV cache to FP8, or keep short prompts colocated</td></tr><tr><td>Decode pool starved while Prefill pool is 100% busy</td><td>Static 1:1 pool ratio on a heavy RAG workload</td><td>Autoscale Prefill pool on waiting-prefill queue and Decode pool independently on KV% / TPOT</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>KV cache tensors transferred between Prefill and Decode nodes contain full mathematical representations of user prompts — isolate the RDMA/NVLink transfer fabric per security tier and never allow cross-tenant KV reuse.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Alert separately on <code>prefill_queue_ms</code>, <code>kv_transfer_ms</code>, and <code>decode_tpot_ms</code> — never lump them into one opaque latency metric.</li><li>Keep a graceful fallback (or colocated canary pool) so an RDMA fabric issue doesn't take down 100% of inference.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can explain why Prefill is compute-bound and Decode is bandwidth-bound in plain English.</li><li>Can calculate KV transfer time over RDMA vs Ethernet and know when NOT to disaggregate.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why do Prefill and Decode fight when colocated on the same GPU?</summary><p>Prefill saturates GPU Tensor Core compute in heavy bursts (blocking decode steps), while Decode is memory-bandwidth-bound and needs steady, uninterrupted millisecond ticks to stream tokens smoothly.</p></details><details><summary>Q2. What hardware prerequisite makes cross-node Disaggregated Inference viable?</summary><p>High-bandwidth, low-latency GPUDirect RDMA (InfiniBand / 200G–400G RoCEv2) so multi-gigabyte KV caches transfer in tens of milliseconds instead of seconds.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. A 4-GPU startup asks if they should implement Disaggregated Prefill/Decode right away. What is your Principal-level answer?</summary><p>No — at 4 GPUs, disaggregation wastes capacity on fixed pool splits and adds RDMA/operational complexity. Use colocated vLLM with Chunked Prefill + Prefix Caching first; revisit disaggregation once fleet size exceeds ~16–32 GPUs and measured p99 TPOT/TTFT interference proves the ROI.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" style="color:var(--accent)">Zhong et al. — DistServe: Disaggregating Prefill and Decoding for Goodput-Optimized LLM Serving (OSDI 2024)</a> — Foundational paper proving independent prefill/decode scaling.</li><li><a href="https://llm-d.ai/" target="_blank" rel="noopener" style="color:var(--accent)">llm-d Disaggregated Serving Architecture</a> — Kubernetes-native disaggregated serving with vLLM and NIXL.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-008.html">← INFRA-008</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-010.html">INFRA-010 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

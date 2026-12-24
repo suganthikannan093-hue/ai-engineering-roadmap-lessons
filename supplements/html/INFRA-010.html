@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-010: Kubernetes GPU Infrastructure — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-010.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-010</span>
+    <h1>Kubernetes GPU Infrastructure: GPU Node Pools, Scheduling, MIG, Time-Slicing, Isolation &amp; Model Lifecycle</h1>
+    <div class="meta">
+      <span>Study time: 75–90 min</span>
+      <span>Prerequisites: <a href="INFRA-002.html">INFRA-002 (GPU Software Stack)</a>, <a href="../../html/day-057.html">Day 57 (GPU K8s Basics)</a></span>
+    </div>
+    
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Design clean Kubernetes GPU node pools with taints, tolerations, and topology-aware scheduling so CPU pods never steal GPU nodes</li><li>Contrast Whole-GPU allocation, <strong>MIG (Multi-Instance GPU)</strong>, <strong>Time-Slicing</strong>, and <strong>MPS</strong> in plain English — especially their security/fault isolation differences!</li><li>Design fast, reliable model loading &amp; lifecycle management (regional object storage, local NVMe caches, OCI modelcars) to cut cold-start times from 10 minutes to &lt; 45 seconds</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>Kubernetes was originally designed for cheap, fungible CPU cores — not $30,000 GPUs with 80 GB of un-swappable VRAM and 140 GB model weights! This module covers how Platform Engineers actually run GPU node pools on GKE/EKS/OpenShift: taints, MIG vs time-slicing isolation, and fast model lifecycle management.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Imagine renting out an expensive commercial kitchen (a GPU). <strong>Whole-GPU</strong> gives one chef the entire kitchen. <strong>MIG (Multi-Instance GPU)</strong> builds <strong>real brick walls</strong> dividing the kitchen into 2–7 smaller independent mini-kitchens — each with its own dedicated stove (SMs), dedicated fridge (VRAM), and circuit breaker (hardware fault isolation!). <strong>Time-Slicing</strong> has 4 chefs share <em>one</em> unlocked kitchen taking turns on the same stove — cheap for dev/testing, but if Chef A leaves a giant pot on the counter (OOM!), <strong>every chef's meal burns</strong> and there is zero memory isolation!</p>
+    <h3>What problem existed before this?</h3>
+    <p>Teams add GPU nodes to a default Kubernetes cluster without taints — suddenly Prometheus and NGINX Ingress pods land on $40/hr H100 nodes! Or they turn on GPU Time-Slicing in production for multi-tenant workloads and get hit by noisy-neighbor OOM crashes and cross-tenant security risks.</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Standard Kubernetes <code>limits: nvidia.com/gpu: 1</code> only allocates whole GPUs (no fractional requests like <code>0.25</code>), and standard container image pulls (<code>docker pull</code>) choke when a 100 GB model is baked inside a container image.</p>
+    <h3>So you use Kubernetes GPU Infrastructure</h3>
+    <p>Isolate dedicated <strong>GPU Node Pools</strong> with taints/labels per SKU (<code>gpu-sku=h100-sxm</code>, <code>gpu-sku=l4</code>), use <strong>MIG</strong> (A100/H100/B200) for hardware-isolated multi-tenant fractional GPUs, reserve <strong>Time-Slicing</strong> strictly for trusted dev/notebook/embedding bursts, and decouple <strong>model weights</strong> from container images using fast node-local NVMe caches or OCI modelcar streaming.</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>Node Pools + Taints &amp; Tolerations:</strong> Taint every GPU node (<code>nvidia.com/gpu=present:NoSchedule</code>) and label by SKU (<code>cloud.google.com/gke-accelerator=nvidia-h100-80gb</code>). Only GPU inference pods carry matching <code>tolerations</code> and <code>nodeSelector</code>.</li><li><strong>MIG (Multi-Instance GPU — A100/H100/B200 only):</strong> Hardware partitions one 80 GB H100 into up to 7 isolated instances (e.g., <code>1g.10gb</code>, <code>2g.20gb</code>, <code>3g.40gb</code>). Exposed to Kubernetes as distinct resources (<code>nvidia.com/mig-3g.40gb: 1</code>). <strong>True hardware memory &amp; fault isolation!</strong></li><li><strong>Time-Slicing:</strong> NVIDIA Device Plugin advertises 1 physical GPU as <code>N</code> virtual replicas (<code>nvidia.com/gpu: 4</code>). Pods share VRAM and compute with <strong>NO memory protection and NO fault isolation</strong> — one OOM or Xid kills neighbors. Great for dev/staging or tiny trusted embedding pods; <strong>never for untrusted multi-tenancy!</strong></li><li><strong>DRA (Dynamic Resource Allocation — K8s 1.31+):</strong> Modern successor to static device plugins enabling flexible GPU claims, topology alignment, and MIG/NVLink-aware scheduling.</li><li><strong>Model Loading &amp; Lifecycle:</strong> Never bake 140 GB weights into a Docker image! Options fastest-to-slowest: (1) Pre-warmed node-local NVMe SSD (reads at 5–10 GB/s -&gt; 70B FP8 loads in ~10–15 s), (2) Parallel download from regional GCS/S3 via <code>s5cmd</code>/FUSE into local NVMe (~30–60 s), (3) ReadOnlyMany (ROX) high-throughput parallel filesystem (Lustre / Filestore High Scale), (4) OCI Modelcar init-container.</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> MIG is like hardware SR-IOV / bare-metal VM slices with dedicated RAM and PCIe lanes; Time-Slicing is like overcommitting CPU shares on a single host with zero memory cgroup limits.</li>
+      <li><strong>Where it breaks down:</strong> In Kubernetes CPU/RAM workloads, the Linux OOM-killer cleanly kills <em>one</em> container when it exceeds <code>memory.limit</code>. With GPU Time-Slicing, there is no hard per-pod VRAM cgroup — one greedy pod can allocate 95% of VRAM and crash every sibling pod on the GPU!</li>
+    </ul>
+    <div class="principle">Memorable principle: Treat GPUs like scarce, tainted, hardware-isolated resources — never let default CPU pods land on them, and never put untrusted tenants on time-slicing.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Production Kubernetes GPU blueprint: tainted SKU pools, hardware isolation, fast local NVMe model loading, and graceful drain." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Tainted Pool</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Dedicated per GPU SKU</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">MIG vs Whole</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Hardware isolation for prod</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Local NVMe</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Load 70B in ~15s, not 8m</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Graceful Drain</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Finish SSE before eviction</text></g></svg>
+    <div class="caption">Production Kubernetes GPU blueprint: tainted SKU pools, hardware isolation, fast local NVMe model loading, and graceful drain.</div>
+    <pre><code>GPU NODE POOL (taint: nvidia.com/gpu=present:NoSchedule)
++---------------------------------------------------------+
+| H100 80GB with MIG (Hardware Walls - Production Safe!)  |
+|  [3g.40gb: Tenant A Pod]  |  [3g.40gb: Tenant B Pod]    |
+|  (Dedicated SMs + HBM)    |  (Dedicated SMs + HBM)      |
++---------------------------------------------------------+
+| Node-Local NVMe Cache (/mnt/models - 7 GB/s read!)      |
+|  Pre-staged verified Safetensors (SHA-256 checked)      |
++---------------------------------------------------------+</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: Model Cold-Start Time (Internet vs Regional GCS vs Local NVMe — Theoretical)</h3><p>Loading a 70B FP8 model (~75 GB weights): (1) Pulling from public Hugging Face at ~150 MB/s = <strong>500 seconds (~8.3 min)</strong> — terrible for autoscaling! (2) Parallel <code>s5cmd</code>/GCS download inside the same cloud region at ~2.5 GB/s = <strong>30 seconds</strong>. (3) Pre-cached on node-local NVMe SSD at ~6 GB/s = <strong>~12.5 seconds</strong> + ~15 s CUDA graph capture = <strong>&lt; 30 seconds total ready time!</strong></p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Sharing Mode</th><th>Memory Isolation</th><th>Fault Isolation</th><th>Hardware Needed</th><th>Recommended Use</th></tr></thead>
+      <tbody><tr><td>Whole GPU</td><td>Full (dedicated)</td><td>Full</td><td>Any GPU</td><td>Large LLMs (7B–405B), production default</td></tr><tr><td>MIG (Hardware)</td><td>Full (dedicated HBM)</td><td>Full (hardware)</td><td>A100 / H100 / B200</td><td>Multi-tenant production small LLMs, rerankers, embeddings</td></tr><tr><td>Time-Slicing</td><td>NONE (shared VRAM!)</td><td>NONE</td><td>Any GPU</td><td>Trusted dev/notebooks, low-risk internal burst only</td></tr><tr><td>MPS (Multi-Process)</td><td>Partial (compute share)</td><td>Limited (shared fault domain)</td><td>NVIDIA Volta+</td><td>Trusted same-tenant co-located microservices</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Always create <strong>separate node pools per GPU SKU</strong> (e.g., <code>pool-l4-embed</code> for embeddings/rerankers, <code>pool-h100-llm</code> for 70B LLMs) with strict taints.</li><li>Need to split an 80 GB H100 between two production tenants or two 8B models? Use <strong>MIG (<code>3g.40gb</code>)</strong>, never Time-Slicing.</li><li>Keep model weights <strong>outside</strong> container images — store signed, versioned weights in regional object storage and cache them on node-local NVMe.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>MIG profiles are static hardware partitions — changing from <code>3g.40gb</code> to <code>7g.80gb</code> requires draining pods on that GPU first.</li><li>Keeping pre-warmed standby GPU nodes cuts cold starts to seconds, but you pay hourly rent for idle GPUs (see INFRA-012 &amp; INFRA-013).</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Kubernetes GPU Pod Manifest Validator (stdlib Python)</h2>
+    <p>A CI policy checker that catches the 4 most common Kubernetes GPU misconfigurations before ArgoCD deploys them.</p>
+    <pre><code>def lint_gpu_pod_spec(pod: dict) -&gt; list[str]:
+    &quot;&quot;&quot;Catch common K8s GPU production mistakes in CI.&quot;&quot;&quot;
+    issues = []
+    gpu_req = pod.get(&quot;gpu_resource&quot;, &quot;&quot;)
+    if not gpu_req:
+        return [&quot;Not a GPU pod&quot;]
+    if not pod.get(&quot;has_gpu_toleration&quot;):
+        issues.append(&quot;FAIL: missing nvidia.com/gpu toleration for tainted GPU node pool&quot;)
+    if pod.get(&quot;multi_tenant&quot;) and pod.get(&quot;sharing_mode&quot;) == &quot;time-slicing&quot;:
+        issues.append(&quot;CRITICAL: time-slicing forbidden for multi-tenant prod — use MIG or Whole GPU&quot;)
+    if pod.get(&quot;tp_size&quot;, 1) &gt; 1 and pod.get(&quot;shm_gib&quot;, 0) &lt; 8:
+        issues.append(&quot;FAIL: TP &gt; 1 requires /dev/shm emptyDir(Memory) &gt;= 8 GiB for NCCL&quot;)
+    if pod.get(&quot;startup_probe_sec&quot;, 30) &lt; 120:
+        issues.append(&quot;WARN: startupProbe &lt; 120s may kill pods while loading large weights into VRAM&quot;)
+    return issues
+
+if __name__ == &quot;__main__&quot;:
+    bad_pod = {&quot;gpu_resource&quot;: &quot;nvidia.com/gpu: 4&quot;, &quot;has_gpu_toleration&quot;: False,
+               &quot;multi_tenant&quot;: True, &quot;sharing_mode&quot;: &quot;time-slicing&quot;, &quot;tp_size&quot;: 4, &quot;shm_gib&quot;: 0, &quot;startup_probe_sec&quot;: 30}
+    for msg in lint_gpu_pod_spec(bad_pod):
+        print(msg)</code></pre>
+    <p><strong>Why this matters:</strong> Encoding these checks into CI/OPA Gatekeeper guarantees no team accidentally deploys multi-tenant time-slicing, forgets <code>/dev/shm</code> for NCCL, or gets stuck in a <code>CrashLoopBackOff</code> from a 30-second startup probe.</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Add a 5th check to <code>lint_gpu_pod_spec</code> verifying that the container image uses an immutable <code>@sha256:</code> digest rather than <code>:latest</code>.</li><li>Design a GKE node-pool layout for Project Bastion with 2 pools (L4 for embeddings/reranker + H100 for 70B LLM), including taints, labels, and NVMe model caching.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>GPU pod stuck in <code>Pending</code> forever</td><td>Missing toleration for GPU node taint, or requesting <code>nvidia.com/mig-3g.40gb</code> on a node configured for whole GPUs</td><td>Run <code>kubectl describe pod</code> and verify node taints, labels, and <code>kubectl describe node</code> allocatable GPU/MIG resources</td></tr><tr><td>Pod killed with <code>CrashLoopBackOff</code> right after 60s</td><td><code>livenessProbe</code> fired before 70B model finished loading into VRAM</td><td>Add a <code>startupProbe</code> with <code>failureThreshold: 30, periodSeconds: 10</code> (300 s window) so liveness waits until load completes</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>Never use GPU Time-Slicing across untrusted tenants — shared VRAM lacks hardware memory protection and can leak residual buffers or allow trivial Denial-of-Service (OOM).</li><li>Enforce dedicated Kubernetes namespaces, NetworkPolicies, and MIG/Whole-GPU isolation per tenant trust boundary.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Enable Node Problem Detector + NVIDIA GPU Operator DCGM health checks so nodes with unrecoverable GPU Xid errors (e.g., Xid 48/79/95) are automatically cordoned and replaced.</li><li>Use PodDisruptionBudgets (PDBs) and <code>terminationGracePeriodSeconds &gt;= 60</code> so cluster upgrades never drop active streaming responses.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can explain MIG vs Time-Slicing isolation differences clearly enough for a security review.</li><li>Can configure tainted GPU node pools, <code>/dev/shm</code>, startup probes, and fast NVMe model loading.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why is MIG safe for multi-tenant production while Time-Slicing is not?</summary><p>MIG partitions a GPU in hardware with dedicated SMs, dedicated HBM memory, and hardware fault isolation; Time-Slicing shares the same VRAM and fault domain with zero memory protection.</p></details><details><summary>Q2. Why should you NOT bake a 70 GB model checkpoint inside your Docker container image?</summary><p>Giant container images take 5–15 minutes to pull and unpack on every node, bloat registry costs, and couple code deploys to weight transfers; instead store verified weights in regional object storage and cache them on node-local NVMe.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. Your Kubernetes cluster runs 8B embedding models, a cross-encoder reranker, and a 70B LLM. Design the GPU node pools and sharing strategy.</summary><p>Pool 1: L4 (24 GB) or MIG <code>1g.10gb</code> slices for lightweight embeddings + reranker (cheaper $/hr, scales independently). Pool 2: H100 SXM NVLink nodes (whole GPUs, TP=2 or TP=4) for the 70B LLM. Both pools tainted by SKU, model weights pre-staged on regional GCS + local NVMe, and DCGM health checks auto-cordoning Xid-faulted nodes.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/" target="_blank" rel="noopener" style="color:var(--accent)">NVIDIA MIG (Multi-Instance GPU) User Guide</a> — Supported MIG profiles and hardware isolation guarantees.</li><li><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/" target="_blank" rel="noopener" style="color:var(--accent)">Kubernetes Documentation — Schedule GPUs &amp; Dynamic Resource Allocation</a> — Official K8s GPU scheduling and DRA overview.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-009.html">← INFRA-009</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-011.html">INFRA-011 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

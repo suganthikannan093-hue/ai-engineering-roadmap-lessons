@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-005: Distributed Inference — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-005.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-005</span>
+    <h1>Distributed Inference: Tensor, Pipeline, Data, Expert &amp; Context Parallelism Across Multi-GPU &amp; Multi-Node</h1>
+    <div class="meta">
+      <span>Study time: 75–90 min</span>
+      <span>Prerequisites: <a href="INFRA-004.html">INFRA-004 (GPU Memory)</a>, <a href="INFRA-001.html">INFRA-001 (GPU Hardware)</a></span>
+    </div>
+    <div class="meta" style="margin-top:8px"><span>Calculators: <a href="../../calculators/total-gpu-vram-sizing.html" style="color:var(--accent)">Calc 3: Total GPU VRAM Sizing</a></span></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Explain why a 70B or 405B parameter model cannot fit on one GPU and why splitting it requires choosing the right parallelism strategy</li><li>Contrast Tensor Parallelism (TP), Pipeline Parallelism (PP), Data Parallelism (DP), Expert Parallelism (EP), and Context Parallelism (CP) in plain English</li><li>Calculate memory per GPU and communication frequency for TP vs PP vs DP on real multi-GPU topologies</li><li>Choose the right TP × PP × DP combination for single-node NVLink vs multi-node clusters</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>When an AI model's weights and KV cache exceed a single GPU's VRAM — or when one GPU is too slow for your latency SLO — you spread the work across multiple GPUs. This module explains the five parallelism strategies (Data, Tensor, Pipeline, Expert, and Context) in plain English so you never over-split across slow network links.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Imagine baking 1,000 cakes for a wedding. <strong>Data Parallelism (DP)</strong> is having 4 identical kitchens, each baking 250 whole cakes independently (more throughput, same time per cake!). <strong>Tensor Parallelism (TP)</strong> is putting 4 chefs around <em>one</em> giant mixing bowl so they chop, stir, and frost every single layer together (faster single cake, but they must stand elbow-to-elbow talking constantly!). <strong>Pipeline Parallelism (PP)</strong> is an assembly line: Kitchen 1 bakes the sponge, passes it down the hall to Kitchen 2 for frosting, then Kitchen 3 for decoration (fits a huge recipe across buildings, less chatter, but adds handoff wait time). <strong>Expert Parallelism (EP)</strong> puts the chocolate chef in Room A and the fruit chef in Room B so only the needed specialist works on each order. <strong>Context Parallelism (CP)</strong> splits a 100-page recipe book across 4 readers who each read 25 pages at once!</p>
+    <h3>What problem existed before this?</h3>
+    <p>A 70B-parameter model in BF16 (2 bytes/param) needs <strong>~140 GB</strong> just for model weights — before adding a single byte of KV cache! Even an 80 GB H100 GPU throws an instant Out-Of-Memory (OOM) error. Meanwhile, a 405B model in BF16 needs <strong>~810 GB</strong> — larger than an entire 8×80 GB GPU server!</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Offloading model weights to CPU RAM over PCIe (~32–64 GB/s) is <strong>50–100× slower</strong> than GPU HBM (~3,350 GB/s on H100), turning a 40-token/sec model into an unusable 1-token/sec crawl. You need multiple GPUs pooling their VRAM and memory bandwidth together.</p>
+    <h3>So you use Distributed Inference</h3>
+    <p>Combine <strong>Data Parallelism (DP)</strong> for throughput, <strong>Tensor Parallelism (TP)</strong> inside a fast NVLink node for low latency and fitting large weights, <strong>Pipeline Parallelism (PP)</strong> across nodes when a model exceeds one server, <strong>Expert Parallelism (EP)</strong> for Mixture-of-Experts (MoE) models, and <strong>Context Parallelism (CP)</strong> for ultra-long prompts (100K–1M tokens).</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>Data Parallelism (DP):</strong> Full copy of model weights on every replica. Zero cross-replica GPU communication! Linearly multiplies throughput (requests/sec), does NOT reduce memory per GPU or single-request latency.</li><li><strong>Tensor Parallelism (TP):</strong> Splits every weight matrix (Attention heads and MLP layers) horizontally/vertically across <code>TP</code> GPUs. Every single transformer layer runs <strong>2 All-Reduce</strong> synchronizations across GPUs — so TP <em>demands</em> ultra-fast intra-node NVLink (600–900 GB/s), never slow Ethernet!</li><li><strong>Pipeline Parallelism (PP):</strong> Assigns Layers 1–40 to Node 1 and Layers 41–80 to Node 2. Only tiny activation tensors cross the inter-node network once per stage boundary (point-to-point Send/Recv), making PP viable across nodes, at the cost of pipeline bubbles and slightly higher latency.</li><li><strong>Expert Parallelism (EP):</strong> Used for Mixture-of-Experts (MoE) models like DeepSeek-V3 or Mixtral where only 2–8 of 64+ experts activate per token. Different experts live on different GPUs, routed via All-to-All communication.</li><li><strong>Context Parallelism (CP / Ring Attention):</strong> Splits a massive input sequence (e.g., 256K tokens) along the <em>sequence length</em> dimension across GPUs so KV cache and attention compute don't OOM a single GPU.</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> Data Parallelism is a standard Kubernetes <code>Deployment</code> with <code>replicas: 4</code> behind a LoadBalancer. Tensor Parallelism is a tightly coupled HPC cluster sharing memory over an ultra-low-latency fabric. Pipeline Parallelism is a multi-stage processing pipeline passing messages from Stage 1 to Stage 2.</li>
+      <li><strong>Where it breaks down:</strong> In Kubernetes, scaling <code>replicas</code> from 1 to 4 gives ~4× throughput with almost zero code changes. Scaling <code>TP</code> from 1 to 4 does <em>not</em> give 4× speed — All-Reduce synchronization overhead eats 15–35% of the gain, and if you accidentally span TP across two servers over 100 Gbps Ethernet, latency collapses instead of improving!</li>
+    </ul>
+    <div class="principle">Memorable principle: Scale out with Data Parallelism first, scale across NVLink with Tensor Parallelism second, and cross node boundaries with Pipeline Parallelism only when a model outgrows one server.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="Golden rule of distributed inference: always prefer DP &gt; intra-node TP &gt; inter-node PP." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Fits 1 GPU?</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Use DP replicas only</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Fits 1 Node?</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">TP=2/4/8 over NVLink</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Exceeds 1 Node?</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">TP inside + PP across</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">MoE / 256K Ctx?</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Add EP / CP selectively</text></g></svg>
+    <div class="caption">Golden rule of distributed inference: always prefer DP &gt; intra-node TP &gt; inter-node PP.</div>
+    <pre><code>SINGLE 8xH100 NODE (NVLink 900 GB/s)            TWO NODES (InfiniBand / Ethernet)
++------------------------------------+         +---------------+       +---------------+
+| Replica 1 (DP=1): TP=4 (GPUs 0..3) |         | Node 1 (PP=1) | ----&gt; | Node 2 (PP=2) |
+|   All-Reduce over NVLink every lyr |         | Layers 1..40  | Send  | Layers 41..80 |
+| Replica 2 (DP=2): TP=4 (GPUs 4..7) |         |  (TP=8 inside)| Activ |  (TP=8 inside)|
++------------------------------------+         +---------------+       +---------------+</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example A: Sizing Llama-3.1-70B (BF16) on an 8× H100 (80 GB) Node</h3><p>Total BF16 weights ≈ <code>70.6B × 2 bytes ≈ 131.5 GiB</code>. Cannot fit on 1× 80 GB GPU. With <strong>TP=2</strong>, weights per GPU = <code>131.5 / 2 = 65.8 GiB</code>, leaving only ~14 GiB for KV cache + runtime overhead (tight!). With <strong>TP=4</strong>, weights per GPU = <code>32.9 GiB</code>, leaving <strong>~47 GiB/GPU</strong> for KV cache and giving ~3× higher effective memory bandwidth per token! On an 8-GPU node, you run <strong>2 independent DP replicas of TP=4</strong> (total <code>DP=2 × TP=4 = 8 GPUs</code>) instead of 1 giant TP=8 replica — maximizing both KV capacity and fault isolation.</p><h3>Example B: Why TP=4 Across PCIe Hurts (All-Reduce Count)</h3><p>An 80-layer 70B model runs <strong>2 All-Reduces per layer = 160 All-Reduces per single generated token!</strong> If each All-Reduce takes 25 microseconds over NVLink, total sync overhead = <code>160 × 0.025 ms = 4.0 ms/token</code> (acceptable). Over slow PCIe/Ethernet at 300 microseconds per All-Reduce, sync alone burns <code>160 × 0.30 ms = 48 ms/token</code> — capping generation below 20 tok/s before even counting math!</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Strategy</th><th>What is split?</th><th>Comm pattern</th><th>Needs NVLink?</th><th>Best for</th></tr></thead>
+      <tbody><tr><td>Data Parallel (DP)</td><td>Requests (full model copy)</td><td>None between GPUs</td><td>No</td><td>Scaling throughput (QPS) &amp; fault isolation</td></tr><tr><td>Tensor Parallel (TP)</td><td>Matrices inside each layer</td><td>2× All-Reduce / layer</td><td>YES (critical)</td><td>Fitting &gt;1-GPU models &amp; cutting single-user latency</td></tr><tr><td>Pipeline Parallel (PP)</td><td>Whole layers across stages</td><td>Point-to-point Send/Recv</td><td>Helpful, not required</td><td>Models exceeding 1 full 8-GPU node (e.g. 405B BF16)</td></tr><tr><td>Expert Parallel (EP)</td><td>MoE experts across GPUs</td><td>All-to-All token dispatch</td><td>High-BW fabric</td><td>Large Mixture-of-Experts models (Mixtral, DeepSeek)</td></tr><tr><td>Context Parallel (CP)</td><td>Sequence tokens (KV)</td><td>Ring attention / All-Gather</td><td>High-BW fabric</td><td>Ultra-long prompts (128K–1M tokens)</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>If the quantized model + KV budget fits comfortably on <strong>1 GPU</strong>, always use <strong>DP=N, TP=1</strong> (highest efficiency, zero comm overhead).</li><li>If it needs 2–8 GPUs, use <strong>TP=2, 4, or 8 inside a single NVLink node</strong> — never split TP across two separate servers unless you have InfiniBand/RDMA and have benchmarked it.</li><li>If it exceeds 1 full node (e.g., 405B BF16), use <strong>TP=8 intra-node × PP=2 inter-node</strong>.</li><li>Never pick TP=3, 5, 6, or 7 unless attention head count divides evenly — powers of 2 (<code>2, 4, 8</code>) align cleanly with GQA KV-head counts.</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>Higher TP reduces per-token latency (more aggregate HBM bandwidth) but lowers GPU efficiency per dollar due to All-Reduce sync overhead.</li><li>Higher PP avoids All-Reduce chatter across nodes but adds pipeline bubble idle time unless batch size is large enough to keep all stages busy.</li><li>Multi-GPU replicas have a larger blast radius: if 1 GPU in a TP=8 replica fails (Xid error), all 8 GPUs drop out together.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Distributed Parallelism Placement Advisor (stdlib Python)</h2>
+    <p>Calculates per-GPU weight memory, remaining KV headroom, and recommends a clean (DP, TP, PP) topology for a given model and node spec.</p>
+    <pre><code>def recommend_parallelism(
+    params_b: float, bytes_per_param: float,
+    gpu_vram_gb: float, gpus_per_node: int, total_gpus: int,
+    kv_headroom_gb: float = 18.0
+) -&gt; dict:
+    &quot;&quot;&quot;Theoretical topology advisor preferring DP &gt; intra-node TP &gt; inter-node PP.&quot;&quot;&quot;
+    weights_gb = params_b * bytes_per_param * 1.05
+    usable_per_gpu = gpu_vram_gb * 0.90
+    min_gpus_needed = 1
+    for g in [1, 2, 4, 8, 16, 32]:
+        if (weights_gb / g) + (kv_headroom_gb / max(1, min(g, gpus_per_node))) &lt;= usable_per_gpu:
+            min_gpus_needed = g
+            break
+    tp = min(min_gpus_needed, gpus_per_node)
+    pp = max(1, (min_gpus_needed + tp - 1) // tp)
+    dp = max(1, total_gpus // (tp * pp))
+    return {
+        &quot;weights_gb&quot;: round(weights_gb, 1),
+        &quot;TP&quot;: tp, &quot;PP&quot;: pp, &quot;DP&quot;: dp,
+        &quot;weights_per_gpu_gb&quot;: round(weights_gb / (tp * pp), 1),
+        &quot;free_for_kv_per_gpu_gb&quot;: round(usable_per_gpu - weights_gb / (tp * pp), 1),
+    }
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;70B BF16 on 8x H100 80GB:&quot;, recommend_parallelism(70.6, 2.0, 80, 8, 8))
+    print(&quot;70B FP8  on 8x H100 80GB:&quot;, recommend_parallelism(70.6, 1.0, 80, 8, 8))
+    print(&quot;405B BF16 on 16x H100 80GB:&quot;, recommend_parallelism(405.0, 2.0, 80, 8, 16))</code></pre>
+    <p><strong>Why this matters:</strong> Notice how quantizing 70B from BF16 to FP8 drops minimum TP from 4 down to 2, instantly doubling your independent DP replicas from 2 to 4 on the exact same 8-GPU server!</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Run the script above for an 8B FP16 model, a 70B INT4 model, and a 405B FP8 model on 8× H100 (80 GB) and 8× L4 (24 GB). Record which ones fit on 1 GPU vs need TP=4 vs need PP=2.</li><li>Explain in 3 plain-English sentences to a non-technical manager why running <code>2 replicas × TP=4</code> is safer and often higher-throughput than <code>1 replica × TP=8</code>.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>TP=4 hangs at startup with NCCL timeout</td><td>GPUs cannot reach each other over shared memory (<code>/dev/shm</code> too small in K8s pod) or P2P blocked</td><td>Mount <code>emptyDir</code> with <code>medium: Memory</code> at <code>/dev/shm</code> (&gt;= 16 GiB) and verify <code>nvidia-smi topo -m</code></td></tr><tr><td>Adding more GPUs (TP=2 -&gt; TP=4) made decode SLOWER</td><td>Server lacks NVLink (PCIe-only) or model is too small so All-Reduce latency exceeds compute savings</td><td>Switch to DP replicas (TP=1 or TP=2) or move to an NVLink node</td></tr><tr><td>OOM on rank 0 only in Pipeline Parallelism</td><td>Embedding + LM head layers sit on stage 0/last stage, using more VRAM than middle stages</td><td>Rebalance layers per stage or lower <code>--gpu-memory-utilization</code> slightly</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>Inter-node PP/TP traffic carries raw hidden-state activations (which can leak prompt content just like embeddings). Encrypt or isolate GPU cluster networks on dedicated VPC/RDMA fabrics.</li><li>Avoid sharing a single TP=8 multi-node replica across untrusted security zones; use separate DP replicas per sensitivity tier.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Always inspect <code>nvidia-smi topo -m</code> before setting <code>TP &gt; 1</code> so you know whether GPUs are connected by NVLink (<code>NV#</code>) or PCIe (<code>SYS</code>/<code>PHB</code>).</li><li>Monitor <code>nccl</code> collective stall time and GPU Xid errors; one unhealthy GPU in a TP group requires draining and replacing the whole replica pod.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can pick DP, TP, PP, EP, or CP for any given model size and hardware topology and justify the choice with memory and All-Reduce math.</li><li>Can explain why TP belongs inside an NVLink node while PP/DP scale across nodes.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why does Tensor Parallelism (TP) require NVLink while Data Parallelism (DP) does not?</summary><p>TP runs 2 All-Reduce synchronizations across GPUs on every single transformer layer for every generated token (160 syncs/token on an 80-layer model), so slow links kill latency. DP replicas are completely independent with zero GPU-to-GPU communication.</p></details><details><summary>Q2. Does increasing Data Parallelism (DP) from 1 to 4 make a single user's response faster?</summary><p>No — DP increases total system throughput (4× more concurrent requests) and reduces queueing under load, but each individual request still runs on one replica at the same per-token speed.</p></details><details><summary>Q3. When do you choose Pipeline Parallelism (PP) over Tensor Parallelism (TP)?</summary><p>When a model is too large to fit inside a single NVLink node (e.g., 405B BF16 needing 16× 80 GB GPUs across 2 nodes): use TP=8 inside each node and PP=2 across the inter-node link.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. You have an 8× H100 (80 GB) NVLink node to serve Llama-3.1-70B in FP8 (~75 GB weights). Would you deploy 1× TP=8, 2× TP=4, or 4× TP=2?</summary><p>Compare latency SLO vs throughput goal: 4× TP=2 gives highest aggregate throughput and best fault isolation (1 GPU failure loses 25% capacity, not 100%) with ~42 GB/GPU free for KV cache. Choose 2× TP=4 only if strict low-TPOT single-user latency requires 4× HBM bandwidth per token. Rarely choose 1× TP=8 unless serving extreme context lengths.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener" style="color:var(--accent)">Shoeybi et al. — Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</a> — Original Tensor Parallelism design used in vLLM and TensorRT-LLM.</li><li><a href="https://docs.vllm.ai/en/latest/serving/distributed_serving.html" target="_blank" rel="noopener" style="color:var(--accent)">vLLM Documentation — Distributed Inference and Serving</a> — Practical flags for <code>--tensor-parallel-size</code> and <code>--pipeline-parallel-size</code>.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-004.html">← INFRA-004</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-006.html">INFRA-006 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

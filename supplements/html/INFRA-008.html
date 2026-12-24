@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-008: GPU Networking — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.meta a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;color:inherit;word-break:normal;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+ul,ol{padding-left:20px}
+li{margin:6px 0;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+.navfoot a:hover{text-decoration:underline}
+.caption{color:var(--muted);font-size:.86rem;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../../index.html">← Home</a> ·
+      <a href="../../tracks/advanced-ai-infrastructure.md">Infra Index</a> ·
+      <a href="../../calculators/index.html">Calculators</a> ·
+      <a href="../INFRA-008.md">Markdown</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-008</span>
+    <h1>GPU Networking: PCIe, NVLink, NCCL, InfiniBand, RDMA &amp; Distributed Communication Overhead</h1>
+    <div class="meta">
+      <span>Study time: 60–75 min</span>
+      <span>Prerequisites: <a href="INFRA-005.html">INFRA-005 (Distributed Inference)</a>, <a href="INFRA-001.html">INFRA-001 (GPU Hardware)</a></span>
+    </div>
+    
+  </div>
+
+  <div class="card">
+    <h2>1. Learning Objectives</h2>
+    <ul><li>Explain the GPU networking hierarchy (HBM -&gt; NVLink -&gt; PCIe -&gt; InfiniBand / RoCE RDMA -&gt; Standard Ethernet) in plain English with real bandwidth numbers</li><li>Explain what NCCL (NVIDIA Collective Communications Library) and GPUDirect RDMA do under the hood</li><li>Calculate communication overhead for All-Reduce and KV-cache transfers so you never buy an under-networked GPU cluster</li></ul>
+    <h2>2. Concise Summary</h2>
+    <p>A multi-GPU AI server is only as fast as the roads connecting its GPUs. If you bolt eight $30,000 H100 GPUs onto slow interconnects, they spend half their time sitting in traffic waiting for tensors! This module demystifies PCIe, NVLink, NCCL, InfiniBand, and RDMA in plain English.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Plain-English Intuition &amp; Problem-Driven Explanation</h2>
+    <h3>Start here: plain-English intuition</h3>
+    <p>Think of moving water between buckets. <strong>HBM (inside one GPU)</strong> is a firehose inside the room (<strong>3,350 GB/s</strong> on H100). <strong>NVLink (between GPUs inside one server)</strong> is a wide garden pipe through the wall (<strong>900 GB/s</strong> bidirectional on H100 SXM). <strong>PCIe Gen5</strong> is a drinking straw (<strong>64 GB/s</strong> unidirectional — 14× slower than NVLink!). <strong>InfiniBand / RoCE RDMA (between two servers)</strong> is an express pneumatic tube that shoots data straight from GPU 1's VRAM on Server A into GPU 2's VRAM on Server B <em>without bothering either server's CPU</em> (<strong>50 GB/s per 400 Gbps NIC</strong>, up to <strong>400 GB/s</strong> with 8 NICs!). <strong>Regular 10 Gbps Ethernet</strong> is mailing a USB stick by bicycle (<strong>1.25 GB/s</strong>).</p>
+    <h3>What problem existed before this?</h3>
+    <p>Platform teams assume 'a GPU is a GPU' and provision PCIe-connected GPUs or standard 25 Gbps VPC Ethernet for distributed 70B/405B inference, then wonder why 8 GPUs run slower than 2 GPUs.</p>
+    <h3>Why were previous approaches insufficient?</h3>
+    <p>Standard TCP/IP over Ethernet copies every packet from GPU VRAM -&gt; CPU RAM -&gt; Linux Kernel TCP stack -&gt; NIC -&gt; Network -&gt; Receiver NIC -&gt; Kernel -&gt; CPU RAM -&gt; GPU VRAM. That CPU detour adds massive latency (hundreds of microseconds) and saturates PCIe.</p>
+    <h3>So you use GPU Networking</h3>
+    <p>Use <strong>NVLink + NVSwitch</strong> inside every multi-GPU server (SXM form factor), <strong>GPUDirect RDMA</strong> over <strong>InfiniBand</strong> or <strong>RoCEv2</strong> (RDMA over Converged Ethernet) between servers, and <strong>NCCL</strong> to automatically pick the fastest ring/tree collective path.</p>
+    <h3>How it works internally</h3>
+    <ul><li><strong>PCIe (Peripheral Component Interconnect Express):</strong> General motherboard bus connecting CPU, NICs, NVMe, and PCIe GPUs. PCIe Gen4 x16 ≈ 32 GB/s/dir; Gen5 x16 ≈ 64 GB/s/dir. Fine for DP=N (independent single-GPU replicas), terrible for high-TP.</li><li><strong>NVLink &amp; NVSwitch:</strong> NVIDIA's dedicated GPU-to-GPU interconnect. H100 SXM provides <strong>900 GB/s bidirectional</strong> (450 GB/s each way) full-mesh via NVSwitch — ~14× faster than PCIe Gen5.</li><li><strong>NCCL (NVIDIA Collective Communications Library):</strong> The communication library behind PyTorch/vLLM distributed ops (<code>All-Reduce</code>, <code>All-Gather</code>, <code>All-to-All</code>, <code>Send/Recv</code>). Automatically detects NVLink, PCIe, and RDMA NICs.</li><li><strong>RDMA (Remote Direct Memory Access) &amp; GPUDirect RDMA:</strong> Lets a NIC read/write directly into GPU VRAM across the network with zero CPU copies and single-digit microsecond latency. Runs over <strong>InfiniBand</strong> (purpose-built lossless HPC fabric) or <strong>RoCEv2</strong> (Ethernet with Priority Flow Control / ECN).</li><li><strong>Communication Overhead Formula (Ring All-Reduce):</strong> Transferring a tensor of size <code>S</code> bytes across <code>N</code> GPUs moves <code>2 × (N - 1) / N × S</code> bytes per GPU plus <code>2 × (N - 1) × latency</code>. For small decode tensors, <em>latency</em> dominates; for large KV transfers or training gradients, <em>bandwidth</em> dominates.</li></ul>
+    <h3>DevOps / Kubernetes analogy (and where it breaks down)</h3>
+    <ul>
+      <li><strong>Analogy:</strong> NVLink is localhost Unix-domain shared memory between containers on the same host; InfiniBand/RDMA is a dedicated kernel-bypass DPDK express lane between racks; standard Ethernet is normal VPC cluster networking.</li>
+      <li><strong>Where it breaks down:</strong> In Kubernetes microservices, 1 ms of network latency between pods is completely invisible. In Tensor Parallelism, 160 All-Reduces per token turn 1 ms of network latency into <strong>160 ms per single token</strong> (dropping generation to 6 tok/s — completely unusable!).</li>
+    </ul>
+    <div class="principle">Memorable principle: Never split a chatty collective across a slow wire: keep Tensor Parallelism on NVLink, and verify NCCL never silently falls back to TCP.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Visual Architecture &amp; Request Flow</h2>
+    <svg viewBox="0 0 844 120" style="width:100%;height:auto;display:block" role="img" aria-label="GPU bandwidth drops by ~5–15× at every physical boundary — always keep chatty collectives inside the fastest boundary." xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="12.5"><rect x="10" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="102.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Inside GPU</text><text x="102.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">HBM3: 3,350 GB/s</text><line x1="197" y1="47" x2="219" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="223" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Inside Server</text><text x="315.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">NVLink: 900 GB/s</text><line x1="410" y1="47" x2="432" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="436" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="528.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">PCIe Bus</text><text x="528.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">Gen5 x16: 64 GB/s</text><line x1="623" y1="47" x2="645" y2="47" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><rect x="649" y="10" width="185" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="741.5" y="40" text-anchor="middle" font-weight="700" fill="var(--text)">Across Servers</text><text x="741.5" y="60" text-anchor="middle" font-size="11" fill="var(--muted)">IB/RDMA: 50-400 GB/s</text></g></svg>
+    <div class="caption">GPU bandwidth drops by ~5–15× at every physical boundary — always keep chatty collectives inside the fastest boundary.</div>
+    <pre><code>WITHIN ONE SERVER (Intra-Node)                  ACROSS SERVERS (Inter-Node)
+GPU 0 &lt;=== NVLink 900 GB/s ===&gt; GPU 1           Server A GPU &lt;== GPUDirect RDMA ==&gt; Server B GPU
+  |                               |             (InfiniBand 400G / RoCEv2: bypasses CPU &amp; Kernel!)
+  +-- PCIe Gen5 (64 GB/s) -&gt; CPU / NVMe / NIC</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Worked Numerical Examples (Theoretical Estimates)</h2>
+    <div class="callout"><strong>Transparency note:</strong> All numbers below are <strong>theoretical estimates</strong> from model/hardware formulas, not measured hardware benchmarks.</div>
+    <h3>Example: Moving a 1 GB KV Cache Across Servers (Disaggregated Inference)</h3><p>Suppose a 32K-token prompt on a 70B model produces ~10 GiB of KV cache (or ~1 GiB on an 8B/quantized model) that must transfer from a Prefill node to a Decode node. Over <strong>10 Gbps Ethernet</strong> (~1.1 GB/s usable), 1 GB takes <strong>~910 ms</strong> (ruining TTFT!). Over <strong>400 Gbps InfiniBand/RoCE RDMA</strong> (~45 GB/s usable), 1 GB transfers in <strong>~22 ms</strong> — barely noticeable!</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Technology &amp; Pattern Comparison</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Interconnect</th><th>Typical Bandwidth (1-way)</th><th>Latency</th><th>Best Use Case</th></tr></thead>
+      <tbody><tr><td>HBM3 (H100)</td><td>~3,350 GB/s</td><td>~0.1 µs</td><td>Single-GPU weight &amp; KV reads</td></tr><tr><td>NVLink 4 (H100 SXM)</td><td>450 GB/s (900 bidir)</td><td>~1–3 µs</td><td>Intra-node Tensor Parallelism (TP=2..8)</td></tr><tr><td>PCIe Gen5 x16</td><td>~64 GB/s</td><td>~5–15 µs</td><td>CPU-GPU model loading, DP=N single-GPU pods</td></tr><tr><td>400G InfiniBand / RoCEv2 RDMA</td><td>~50 GB/s per NIC</td><td>~2–5 µs</td><td>Multi-node PP, EP, Disaggregated KV transfer</td></tr><tr><td>25G / 100G Standard TCP Ethernet</td><td>~3–12 GB/s</td><td>~50–200 µs</td><td>Control plane, API Gateway, storage fetches</td></tr></tbody>
+    </table></div>
+    <h2>7. Decision Guide &amp; Trade-Offs</h2>
+    <h3>When to choose what</h3>
+    <ul><li>Running single-GPU models (<code>TP=1</code>, <code>DP=N</code>)? Cheap <strong>PCIe GPUs + standard VPC Ethernet</strong> work great — don't overpay for InfiniBand!</li><li>Running 70B+ models with <code>TP=2/4/8</code>? Require <strong>NVLink/SXM nodes</strong> (e.g., GKE <code>a3-highgpu-8g</code> / AWS <code>p5</code>).</li><li>Running multi-node 405B inference, MoE Expert Parallelism, or Disaggregated Prefill/Decode? Require <strong>GPUDirect RDMA</strong> (InfiniBand or RoCEv2).</li></ul>
+    <h3>Key trade-offs &amp; limitations</h3>
+    <ul><li>InfiniBand / RDMA cloud instances cost significantly more per hour and have stricter regional capacity quotas than standard PCIe GPU nodes.</li><li>RoCEv2 over Ethernet is cheaper than InfiniBand hardware but requires careful switch tuning (ECN/PFC) to prevent congestion collapse.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>8. Practical Code Example: Interconnect Transfer &amp; All-Reduce Overhead Estimator (stdlib Python)</h2>
+    <p>Compares how many milliseconds a 160-layer All-Reduce (or a KV cache transfer) takes across NVLink, PCIe, 400G RDMA, and 25G Ethernet.</p>
+    <pre><code>def estimate_allreduce_ms(tensor_mb: float, n_gpus: int, layers: int,
+                          bw_gb_s: float, latency_us: float) -&gt; float:
+    &quot;&quot;&quot;Theoretical Ring All-Reduce time per generated token across all layers.&quot;&quot;&quot;
+    # 2 All-Reduces per transformer layer
+    ring_factor = 2.0 * (n_gpus - 1) / n_gpus
+    bytes_per_ar = (tensor_mb / 1024.0) * ring_factor  # GB
+    time_per_ar_ms = (bytes_per_ar / bw_gb_s) * 1000.0 + (2 * (n_gpus - 1) * latency_us) / 1000.0
+    return round(time_per_ar_ms * 2 * layers, 2)
+
+if __name__ == &quot;__main__&quot;:
+    for name, bw, lat in [(&quot;NVLink (H100)&quot;, 450, 2.0), (&quot;PCIe Gen5&quot;, 50, 12.0), (&quot;400G RDMA&quot;, 45, 5.0), (&quot;25G TCP Eth&quot;, 3, 120.0)]:
+        ms = estimate_allreduce_ms(tensor_mb=0.5, n_gpus=4, layers=80, bw_gb_s=bw, latency_us=lat)
+        print(f&quot;{name:15s}: ~{ms:6.2f} ms/token sync overhead (theoretical)&quot;)</code></pre>
+    <p><strong>Why this matters:</strong> Notice that for small decode activations (0.5 MB), <strong>latency</strong> dominates: 25G TCP Ethernet burns &gt;115 ms/token just waiting on sync packets, while NVLink takes &lt; 2 ms/token!</p>
+    <h2>9. Hands-On Exercises</h2>
+    <ol><li>Run <code>estimate_allreduce_ms</code> with <code>tensor_mb=16</code> (large batch / prefill) vs <code>tensor_mb=0.5</code> (batch=1 decode) to see when bandwidth vs latency dominates.</li><li>List the exact <code>nvidia-smi topo -m</code> link codes (<code>NV#</code>, <code>PIX</code>, <code>PHB</code>, <code>SYS</code>) and rank them fastest to slowest.</li></ol>
+  </div>
+
+  <div class="card">
+    <h2>10. Troubleshooting Scenarios</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely Root Cause</th><th>Concrete Fix</th></tr></thead>
+      <tbody><tr><td>NCCL falls back to slow TCP sockets instead of RDMA/NVLink</td><td>Missing <code>NCCL_IB_DISABLE=0</code>, missing RDMA device plugin / <code>IPC_LOCK</code> capability in K8s pod, or wrong <code>NCCL_SOCKET_IFNAME</code></td><td>Set <code>NCCL_DEBUG=INFO</code> once during staging to verify NCCL prints <code>Using network IB</code> / <code>NVLink</code>, not <code>Socket</code></td></tr><tr><td>Inter-node KV transfer stalls randomly under load</td><td>Network congestion / packet drops on un-tuned Ethernet</td><td>Isolate GPU RDMA traffic on its own NIC/VLAN with ECN/PFC or dedicated InfiniBand fabric</td></tr></tbody>
+    </table></div>
+    <h2>11. Security &amp; Multi-Tenancy Considerations</h2>
+    <ul><li>GPUDirect RDMA bypasses the Linux kernel firewall (<code>iptables</code>/Cilium eBPF)! Isolate RDMA fabrics physically or via dedicated VPC/SR-IOV partitions per security domain so untrusted tenant pods cannot sniff or inject RDMA memory traffic.</li></ul>
+    <h2>12. Production Operational Considerations</h2>
+    <ul><li>Run <code>nccl-tests</code> (<code>all_reduce_perf</code>) once whenever provisioning a new GPU node pool to verify actual bus bandwidth matches vendor specs before deploying production models.</li><li>Monitor RDMA NIC pause frames, packet drops, and NVLink CRC errors via DCGM + node-exporter.</li></ul>
+    <h2>13. Measurable Acceptance Criteria</h2>
+    <ul><li>Can rank HBM, NVLink, PCIe, RDMA, and Ethernet by bandwidth and latency from memory.</li><li>Knows how to verify NCCL is using NVLink/RDMA rather than silently falling back to TCP.</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>14. Interactive Recall Quiz</h2>
+    <details><summary>Q1. Why does GPUDirect RDMA beat standard TCP/IP Ethernet for multi-node GPU communication?</summary><p>It lets the network card read/write directly between GPU VRAM across servers without copying data through CPU RAM or the Linux kernel TCP stack, slashing latency and CPU overhead.</p></details><details><summary>Q2. When is it completely fine to buy cheaper PCIe GPUs without NVLink or InfiniBand?</summary><p>When your model fits comfortably on 1 GPU (<code>TP=1</code>) and you scale purely with independent Data-Parallel (<code>DP=N</code>) replicas.</p></details>
+    <h2>15. Principal Engineer Interview Questions</h2>
+    <details><summary>Interview 1. You deploy a TP=4 vLLM pod on a 4-GPU node and latency is 5× worse than expected. What single command do you run first?</summary><p>Run <code>nvidia-smi topo -m</code> (and check <code>NCCL_DEBUG=INFO</code> logs) to see whether those 4 GPUs are actually connected by NVLink (<code>NV#</code>) or crossing CPU sockets over PCIe (<code>SYS</code>), and verify <code>/dev/shm</code> size.</p></details>
+    <h2>16. References</h2>
+    <ul><li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html" target="_blank" rel="noopener" style="color:var(--accent)">NVIDIA NCCL Documentation</a> — Collective algorithms, environment variables, and topology tuning.</li><li><a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html" target="_blank" rel="noopener" style="color:var(--accent)">NVIDIA GPUDirect RDMA Overview</a> — How NICs bypass CPU memory to access GPU HBM directly.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="INFRA-007.html">← INFRA-007</a></div>
+    <div><a href="../../calculators/index.html">Calculator Hub</a> · <a href="../../tracks/personalized-learning-dashboard.html">Dashboard</a></div>
+    <div><a href="INFRA-009.html">INFRA-009 →</a></div>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>
