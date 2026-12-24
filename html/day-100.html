@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 100: Architecture Track: API Design — REST, gRPC, Async APIs, SSE Streaming &amp; Versioning</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="100">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 100 / 203</span><span class="pill">Tuesday 2027-01-26</span><span class="pill">Week 15 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture Track: API Design — REST, gRPC, Async APIs, SSE Streaming &amp; Versioning</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent memory architectures · Guides G21, G21</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:49.26%"></span></div>
+<div class="barlabel"><span>Roadmap progress 49.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Congratulations on reaching <strong>Day 100</strong>! Imagine ordering food at three different places: at a cafe counter you ask and get your coffee right away (<strong>REST</strong>); inside a high-speed kitchen the chefs use crisp shorthand hand-signals over a dedicated intercom (<strong>gRPC</strong>); for a slow-smoked brisket you take a buzzer that vibrates 10 minutes later (<strong>Async API</strong>); and for live sports scores a ticker streams every play one by one as it happens (<strong>SSE — Server-Sent Events</strong>, which is how ChatGPT/vLLM stream tokens!). Today you learn how to design a rock-solid, Principal-grade external and internal API for Project Bastion — including error models, idempotency, streaming, and painless versioning.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Compare REST (JSON/HTTP), gRPC (Protobuf/HTTP2), Async APIs (webhooks/queues/AsyncAPI), and SSE (Server-Sent Events) in plain English, and know exactly where each belongs in an AI platform</li><li>Design a clean resource-oriented external API for Project Bastion following Google AIP / Zalando RESTful guidelines (consistent nouns, standard problem+json error model, pagination, idempotency keys)</li><li>Explain why LLMs use SSE (<code>text/event-stream</code>) for token streaming instead of plain JSON or WebSockets, and how streaming affects timeouts, retries, and cost metering</li><li>Design a backwards-compatible API versioning &amp; deprecation policy (Guide G21) so clients never break on upgrades</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>REST vs gRPC vs Async APIs vs SSE: Picking the Right Protocol for Each AI Path</h3><p><strong>Plain-English intuition:</strong> Nobody uses a dump truck to deliver a pizza, and nobody uses a bicycle to haul gravel. An AI platform has <strong>four completely different traffic shapes</strong>, and each has a best-fit protocol:</p>
+<p>1. <strong>External Developer/UI API -&gt; REST + JSON (HTTP/1.1 or HTTP/2):</strong> Human-readable, works through every corporate firewall, trivial to test with <code>curl</code>, huge OpenAPI tooling ecosystem. Use for <code>POST /v1/triage-runs</code>, <code>GET /v1/documents/{id}</code>, <code>POST /v1/approvals/{thread_id}</code>.</p>
+<p>2. <strong>Live Token Generation -&gt; SSE (Server-Sent Events, <code>Content-Type: text/event-stream</code>):</strong> LLMs take 5–30 seconds to finish a long answer, which feels broken if the user stares at a blank spinner! SSE keeps a normal HTTP response open and pushes one tiny event per token (<code>data: {&quot;delta&quot;: &quot;Patch&quot;}\n\n</code>) from server to client — giving <strong>sub-second Time-To-First-Token (TTFT)</strong> while staying simpler and more firewall/load-balancer-friendly than bidirectional WebSockets.</p>
+<p>3. <strong>Internal High-Throughput Service-to-Service -&gt; gRPC (Protobuf + HTTP/2):</strong> Between Bastion&#x27;s AI Gateway, Embedding Service, and Reranker inside the Kubernetes cluster, binary Protobuf serialization is <strong>3–10× smaller and faster</strong> than JSON, with strict schema generation and native deadlines/cancellation.</p>
+<p>4. <strong>Long-Running Jobs (&gt; 30 s) -&gt; Async API (202 Accepted + Polling / Webhook / Event):</strong> Ingesting a 500-page PDF or running a 200-question RAG evaluation takes minutes. Return <code>HTTP 202 Accepted</code> immediately with a <code>job_id</code> and <code>Location: /v1/jobs/{job_id}</code>, process asynchronously via a queue, and document the event contract with <strong>AsyncAPI</strong>.</p>
+<p><strong>DevOps analogy (and where it breaks down):</strong> Choosing REST vs gRPC vs Async is like choosing Ingress HTTP vs Envoy gRPC vs Kubernetes Jobs/CronJobs. <strong>Where the analogy breaks down:</strong> Standard HTTP reverse proxies and API gateways (NGINX, Envoy, Cloud Load Balancer) often buffer responses by default or enforce a 30-second idle timeout — both of which <strong>silently break SSE token streaming</strong> unless you disable response buffering (<code>X-Accel-Buffering: no</code>) and send periodic SSE keepalive comments (<code>: ping\n\n</code>)!</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Bastion&#x27;s 4-protocol API map: match each AI traffic pattern to the simplest reliable transport." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">External CRUD</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">REST + JSON (/v1/...)</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Live Tokens</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">SSE text/event-stream</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Internal RPC</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">gRPC + Protobuf (K8s)</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Heavy Jobs</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">202 Accepted + AsyncAPI</text></g></svg><div class="counter">Bastion&#x27;s 4-protocol API map: match each AI traffic pattern to the simplest reliable transport.</div></div></article><article class="concept wide"><h3>Production API Hygiene: RFC 9457 Errors, Idempotency Keys &amp; Safe Versioning</h3><p><strong>1. Consistent Error Model (RFC 9457 <code>application/problem+json</code>):</strong></p>
+<p>Never return random strings like <code>{&#x27;err&#x27;: &#x27;bad&#x27;}</code> on one endpoint and <code>{&#x27;message&#x27;: &#x27;oops&#x27;}</code> on another. Every error across Bastion returns a single predictable shape: <code>{ &quot;type&quot;, &quot;title&quot;, &quot;status&quot;, &quot;detail&quot;, &quot;request_id&quot;, &quot;retryable&quot; }</code> with proper HTTP status codes (<code>400</code> bad input, <code>401/403</code> auth/ACL, <code>409</code> conflict, <code>429</code> rate/token quota exceeded + <code>Retry-After</code> header, <code>503</code> upstream GPU overloaded).</p>
+<p><strong>2. Idempotency Keys on Mutations (<code>Idempotency-Key</code> header):</strong></p>
+<p>If a client sends <code>POST /v1/triage-runs</code> and the Wi-Fi drops before the response arrives, retrying with the <em>same</em> <code>Idempotency-Key</code> UUID returns the original run instead of starting a second paid LLM workflow!</p>
+<p><strong>3. Versioning &amp; Evolution (Google AIP / Zalando Rule):</strong></p>
+<ul><li><strong>Additive changes are non-breaking</strong> (adding an optional JSON field or a new endpoint) — NEVER bump to <code>/v2</code> for additive changes!</li><li><strong>Breaking changes</strong> (removing/renaming fields, changing field types or error semantics) require a major version (<code>/v2/...</code>) with a documented deprecation sunset header (<code>Sunset: Sat, 01 Jan 2028 00:00:00 GMT</code>) and migration guide.</li><li><strong>Model version != API version:</strong> Keep the REST path at <code>/v1/completions</code> and pass the model identifier inside the payload (<code>&quot;model&quot;: &quot;llama-3.1-70b-instruct-2026-12&quot;</code>) so upgrading models never breaks client URLs.</li></ul>
+<p><strong>Worked Production Gotcha (SSE Cost Metering):</strong> What if a user closes their browser tab halfway through a 2,000-token SSE stream? If your gateway doesn&#x27;t detect client disconnect (<code>request.is_disconnected()</code>) and cancel the upstream vLLM request, your GPU keeps generating 1,500 invisible tokens that nobody reads! Always propagate client cancellation to the inference backend and record actual generated tokens in <code>finally:</code>.</p>
+<p><strong>Interview Question:</strong> <em>Why do OpenAI, Anthropic, and vLLM all use Server-Sent Events (SSE) rather than WebSockets for standard chat completions?</em> (Answer: Chat completion is request-then-unidirectional-stream; SSE rides over standard HTTP/HTTPS with normal auth headers, proxies, CDN/load-balancer compatibility, and trivial client parsing — reserve WebSockets for true bidirectional real-time audio/voice streams.)</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G21. API styles and versioning</h3><p>API protocol &amp; versioning guide: finalize Bastion&#x27;s external REST/SSE contract and internal gRPC boundaries.</p><div class="tablewrap"><table><thead><tr><th>Style</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>REST/JSON over HTTP</td><td>Universal, cacheable, easy to debug</td><td>Chatty for some workflows; weak streaming story unless you add SSE/WebSockets</td><td>Public HTTP APIs, CRUD, Bastion external API</td></tr><tr><td>gRPC (HTTP/2 + Protobuf)</td><td>Fast, strongly typed, streaming, codegen</td><td>Harder for browsers; ops needs gRPC fluency</td><td>Internal service-to-service, high QPS</td></tr><tr><td>GraphQL</td><td>Clients fetch exactly what they need</td><td>Complex authZ and caching; easy to create costly queries</td><td>Many client shapes over one graph of data</td></tr><tr><td>AsyncAPI / events</td><td>Contracts for Kafka/NATS/etc.</td><td>Different mental model</td><td>Event-driven integrations</td></tr><tr><td>SSE / WebSockets</td><td>Server push for tokens and progress</td><td>Connection state, proxies, backpressure</td><td>LLM streaming, live agent progress</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g21-api-styles-and-versioning">G21 API styles and versioning</a>.</p></section>
+<section><h2><span class="ico">🐍</span>RFC 9457 Error Builder &amp; SSE Token Stream Formatter (stdlib Python)</h2><p>A clean, zero-dependency reference showing Bastion&#x27;s standard <code>problem+json</code> error payload and valid SSE (<code>text/event-stream</code>) token + final usage event formatting.</p><pre class="code"><code><span class="k">import</span> json
+
+<span class="k">def</span> <span class="f">problem_json</span>(status: <span class="b">int</span>, code: <span class="b">str</span>, title: <span class="b">str</span>, detail: <span class="b">str</span>, request_id: <span class="b">str</span>, retryable: <span class="b">bool</span> = <span class="k">False</span>) -&gt; <span class="b">dict</span>:
+    <span class="s">&quot;&quot;&quot;RFC 9457 consistent error payload for all Bastion APIs.&quot;&quot;&quot;</span>
+    <span class="k">return</span> {
+        <span class="s">&quot;type&quot;</span>: <span class="s">f&quot;</span><span class="s">https://bastion.example/errors/</span>{code}<span class="s">&quot;</span>,
+        <span class="s">&quot;title&quot;</span>: title,
+        <span class="s">&quot;status&quot;</span>: status,
+        <span class="s">&quot;detail&quot;</span>: detail,
+        <span class="s">&quot;request_id&quot;</span>: request_id,
+        <span class="s">&quot;retryable&quot;</span>: retryable,
+    }
+
+<span class="k">def</span> <span class="f">format_sse_stream</span>(tokens: <span class="b">list</span>[<span class="b">str</span>], request_id: <span class="b">str</span>) -&gt; <span class="b">str</span>:
+    <span class="s">&quot;&quot;&quot;Emit standard Server-Sent Events lines + final usage summary.&quot;&quot;&quot;</span>
+    lines = []
+    <span class="k">for</span> idx, tok <span class="k">in</span> <span class="b">enumerate</span>(tokens):
+        payload = json.dumps({<span class="s">&quot;index&quot;</span>: idx, <span class="s">&quot;delta&quot;</span>: tok})
+        lines.append(<span class="s">f&quot;</span><span class="s">event: token\ndata: </span>{payload}<span class="s">\n\n</span><span class="s">&quot;</span>)
+    done = json.dumps({<span class="s">&quot;request_id&quot;</span>: request_id, <span class="s">&quot;output_tokens&quot;</span>: <span class="b">len</span>(tokens), <span class="s">&quot;finish_reason&quot;</span>: <span class="s">&quot;stop&quot;</span>})
+    lines.append(<span class="s">f&quot;</span><span class="s">event: done\ndata: </span>{done}<span class="s">\n\n</span><span class="s">&quot;</span>)
+    <span class="k">return</span> <span class="s">&quot;&quot;</span>.join(lines)
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    err = problem_json(<span class="n">429</span>, <span class="s">&quot;quota-exceeded&quot;</span>, <span class="s">&quot;Token Quota Exceeded&quot;</span>,
+                       <span class="s">&quot;Tenant acme exceeded 100k tokens/min.&quot;</span>, <span class="s">&quot;req-901&quot;</span>, retryable=<span class="k">True</span>)
+    <span class="b">print</span>(<span class="s">&quot;RFC 9457 Error:&quot;</span>, json.dumps(err, indent=<span class="n">2</span>))
+    <span class="b">print</span>(<span class="s">&quot;\nSSE Stream:\n&quot;</span> + format_sse_stream([<span class="s">&quot;Rotate&quot;</span>, <span class="s">&quot; keys&quot;</span>, <span class="s">&quot; now.&quot;</span>], <span class="s">&quot;req-902&quot;</span>))</code></pre><p>Every error carries <code>request_id</code> and <code>retryable</code> so SDK clients know whether to back off (<code>429</code>/<code>503</code>) or fail fast (<code>400</code>/<code>403</code>), and the SSE stream finishes with an explicit <code>event: done</code> carrying exact token usage for FinOps.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Specify Project Bastion&#x27;s external API in ≤1 page under <code>bastion/docs/architecture/week-15-api-spec.md</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">List Bastion&#x27;s core REST resources (<code>/v1/documents</code>, <code>/v1/query</code>, <code>/v1/triage-runs</code>, <code>/v1/approvals</code>, <code>/v1/jobs/{id}</code>) with HTTP methods and status codes</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Document where SSE streaming fits (<code>/v1/query</code> &amp; <code>/v1/triage-runs/{id}/events</code>) and where Async <code>202 Accepted</code> fits (PDF ingestion &amp; batch evals)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Define Bastion&#x27;s RFC 9457 error model, <code>Idempotency-Key</code> rule, and <code>/v1</code> versioning/deprecation policy</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Explicitly state ONE tradeoff (e.g., REST+SSE externally for developer ergonomics vs gRPC internally for embedding/rerank throughput) and commit</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Never echo raw stack traces, internal SQL queries, or upstream LLM API keys inside <code>problem+json</code> <code>detail</code> fields! Log full diagnostics server-side keyed by <code>request_id</code>, and return only safe, actionable messages to callers.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-26): <strong>API design: REST, gRPC, async APIs, versioning</strong>. Exercise: Specify Bastion&#x27;s external API (resources, error model, versioning) in one page; note where streaming (SSE) fits.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://google.aip.dev/" target="_blank" rel="noopener">Google API Improvement Proposals (AIP)</a> — Gold-standard design rules for resource-oriented REST &amp; gRPC APIs.</li><li><a href="https://cloud.google.com/apis/design" target="_blank" rel="noopener">Google Cloud API Design Guide</a> — Standard methods, error codes, naming, and versioning.</li><li><a href="https://www.asyncapi.com/docs" target="_blank" rel="noopener">AsyncAPI Documentation</a> — OpenAPI-style contract specification for event-driven/async APIs.</li><li><a href="https://opensource.zalando.com/restful-api-guidelines/" target="_blank" rel="noopener">Zalando RESTful API and Event Guidelines</a> — Practical enterprise rules including RFC 9457 problem+json and compatibility.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>In your own words, how should an AI platform choose between REST, SSE, gRPC, and Async APIs?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Use REST+JSON for external CRUD and control planes, SSE (<code>text/event-stream</code>) for live token streaming over HTTP, gRPC+Protobuf for low-latency internal service-to-service calls (like gateway -&gt; reranker), and Async <code>202 Accepted</code> + queues for multi-minute ingestion or eval jobs.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name one API design tradeoff in Project Bastion and how you would decide it.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Choosing SSE over WebSockets for chat streaming: SSE is unidirectional (so you can&#x27;t interrupt mid-stream on the same socket without a separate cancel call), but it avoids stateful WebSocket proxy headaches and works cleanly with standard HTTP auth, load balancers, and retries — making SSE the right default until real-time voice is needed.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should model versions live in the request payload rather than the API URL path?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Because models upgrade every few months; putting the model name in the JSON payload keeps <code>/v1/completions</code> stable so client URLs and gateways never break on model rollouts.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 101) continues Week 15: Agent Memory Architectures Concepts II (memory retrieval, forgetting/decay policies, privacy, and evaluation).</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 100 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

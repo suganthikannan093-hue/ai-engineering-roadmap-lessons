@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 94: Agent Patterns, LangGraph &amp; State: Concepts II (Multi-Agent, Checkpoints, Budgets &amp; No-Framework)</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="94">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 94 / 203</span><span class="pill">Wednesday 2027-01-20</span><span class="pill">Week 14 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Agent Patterns, LangGraph &amp; State: Concepts II (Multi-Agent, Checkpoints, Budgets &amp; No-Framework)</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent patterns, LangGraph, state · Guides G2, G9</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:46.31%"></span></div>
+<div class="barlabel"><span>Roadmap progress 46.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Imagine building a long-running travel-booking assistant. Halfway through booking flights and hotels, the server restarts — or the assistant is about to charge a $2,000 credit card and needs a human to click <strong>Approve</strong>. Without <strong>checkpoints</strong> (saving state to a database after every step) and <strong>interrupts</strong> (pausing cleanly for human approval), the whole task crashes or spends money unsupervised! Today you learn <strong>multi-agent patterns</strong> (supervisor vs handoff), <strong>LangGraph state, checkpoints, and human-in-the-loop interrupts</strong>, <strong>hard step/token budgets</strong>, and Decision Guide G9&#x27;s vital question: <strong>when to skip frameworks completely and write 80 lines of plain Python.</strong></p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain multi-agent patterns (Supervisor/Orchestrator, Handoff/Swarm, Hierarchical) and why single-agent + well-scoped tools usually beats multi-agent until contexts genuinely collide</li><li>Explain LangGraph&#x27;s core primitives in plain English: typed State, Nodes, Edges, Checkpointers (durable resume), and Interrupts (human-in-the-loop approval)</li><li>Design hard runtime budgets (max_steps, max_tokens, max_usd, wall_clock_timeout) so no agent can silently burn $500 overnight</li><li>Apply Decision Guides G2 and G9 to choose between plain Python, LangGraph, or other agent frameworks</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Multi-Agent Patterns: When Two Specialists Beat One Generalist (and When They Don&#x27;t)</h3><p><strong>Plain-English intuition:</strong> Think of a clinic. For a routine checkup, one family doctor handles everything quickly. If you have a complex case requiring both a cardiologist and a radiologist, a <strong>Supervisor</strong> (lead physician) assigns specific sub-tasks to each specialist and synthesizes their reports. You would NEVER hire 6 specialists just to prescribe cough syrup — the hallway chatter between them takes longer and introduces miscommunication!</p>
+<p><strong>Three common multi-agent topologies:</strong></p>
+<ul><li><strong>Supervisor / Orchestrator-Worker:</strong> One manager LLM breaks a goal into sub-tasks, delegates to specialized workers (e.g., <code>RAGResearcher</code>, <code>PolicyChecker</code>, <code>TicketDrafter</code>), and combines outputs. Best for auditability and clear control.</li><li><strong>Handoff / Router:</strong> Agent A handles triage and hands the conversation state to Agent B (e.g., billing vs security specialist). Simple and low-overhead.</li><li><strong>Debate / Critic Pair:</strong> Two personas argue or review each other&#x27;s output (e.g., Red-Team Reviewer vs Remediation Author). High token cost; best paired with a deterministic verifier.</li></ul>
+<p><strong>When NOT to use multi-agent:</strong> Multi-agent multiplies latency, token spend, and debugging difficulty (&#x27;telephone game&#x27; where nuance is lost at every handoff). Start with <strong>one well-prompted agent with 3–6 crisp tools</strong>; split into sub-agents ONLY when tool sets exceed ~10–15 tools or two sub-tasks need completely separate security permissions (e.g., an untrusted-web reader isolated from an internal ticket writer).</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Supervisor multi-agent pattern: isolate read-only research from privileged actions with a human approval gate." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Supervisor</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Plans &amp; enforces budget</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Worker A (Read)</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ACL-filtered RAG search</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Worker B (Audit)</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Policy / schema check</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Human Interrupt</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Approve before any write</text></g></svg><div class="counter">Supervisor multi-agent pattern: isolate read-only research from privileged actions with a human approval gate.</div></div></article><article class="concept wide"><h3>LangGraph State, Checkpoints, Interrupts &amp; Budgets (and When to Use No Framework)</h3><p><strong>Plain-English intuition:</strong> Think of a video game with <strong>save points</strong>. If your character dies at Boss Level 3, you reload from the last checkpoint instead of restarting the whole game from Level 1. In a production AI agent, <strong>State</strong> is a typed dictionary holding everything learned so far (<code>messages</code>, <code>retrieved_docs</code>, <code>steps_used</code>, <code>tokens_used</code>, <code>pending_action</code>). A <strong>Checkpointer</strong> saves a snapshot of that State to PostgreSQL after <em>every single node</em>. An <strong>Interrupt</strong> deliberately pauses the graph right before a risky tool call (like opening a firewall port or sending an email), returns a <code>thread_id</code> to the UI, and resumes from the exact PostgreSQL checkpoint hours later once a human clicks <strong>Approve</strong>!</p>
+<p><strong>DevOps analogy (and where it breaks down):</strong> LangGraph checkpoints + interrupts are like <strong>Temporal / Argo Workflows durable execution</strong> with a manual approval step in a CI/CD deployment pipeline. <strong>Where the analogy breaks down:</strong> In a CI/CD deploy, re-running a step produces the exact same build artifact; re-running an LLM node can produce a different response unless you record and replay the checkpointed outputs.</p>
+<p><strong>The 4 Mandatory Budgets (Never Ship an Agent Without Them):</strong></p>
+<p>1. <code>max_steps</code> (e.g., 8 node transitions)</p>
+<p>2. <code>max_total_tokens</code> (e.g., 30,000 tokens per run)</p>
+<p>3. <code>max_cost_usd</code> (e.g., $0.25 per triage run)</p>
+<p>4. <code>wall_clock_seconds</code> (e.g., 60 s timeout)</p>
+<p><strong>When to use NO framework at all (Guide G9):</strong> If your task is a simple 2–4 step workflow or a tiny ReAct loop with 3 tools and no multi-hour human-in-the-loop pause, <strong>plain Python (~60 lines) beats any framework!</strong> Frameworks add abstraction layers, breaking upgrades, and opaque stack traces. Adopt LangGraph (or Temporal) specifically when you genuinely need <strong>durable Postgres checkpoints, pause/resume interrupts, branching cycles, and time-travel state debugging</strong>.</p>
+<p><strong>Interview Question:</strong> <em>An engineer proposes building a 5-agent crew using a trendy framework for a 3-step document-classification pipeline. What is your Principal-level feedback?</em> (Answer: Reject the multi-agent framework; build a 3-step deterministic Python workflow with typed Pydantic outputs and OpenTelemetry tracing. It is simpler to debug, 4× cheaper, faster, and far more reliable. Save LangGraph for genuinely cyclic, resumable, human-in-the-loop workflows.)</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G2. Prompting and context engineering</h3><p>Confirm single workflow vs single agent vs multi-agent supervisor.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Zero-shot instructions</td><td>Clear task description, constraints and output format, no examples</td><td>Short, cheap, easy to maintain</td><td>Ambiguous tasks drift</td><td>Strong models on well-defined tasks</td></tr><tr><td>Few-shot examples</td><td>Include 2-10 input/output examples</td><td>Big gains on format and edge cases</td><td>More tokens; examples can bias outputs</td><td>Format-sensitive or domain-specific tasks</td></tr><tr><td>Chain-of-thought (CoT)</td><td>Ask the model to reason step by step before answering (or use a reasoning model)</td><td>Better multi-step accuracy</td><td>More tokens and latency; reasoning text can leak or be wrong</td><td>Multi-step reasoning with standard models</td></tr><tr><td>Self-consistency</td><td>Sample several reasoning paths, take the majority answer</td><td>More robust answers</td><td>N times the cost</td><td>High-stakes answers with a checkable final result</td></tr><tr><td>Structured outputs</td><td>Constrain output to a JSON schema (provider feature or constrained decoding)</td><td>Parseable, validated, safer downstream</td><td>Schema design effort; can reduce quality if over-constrained</td><td>Any output consumed by code</td></tr><tr><td>Prompt chaining</td><td>Split a task into steps, each its own call, with checks between</td><td>Easier to debug and evaluate; each step smaller</td><td>More calls and latency</td><td>Tasks with clear stages (extract, then classify, then write)</td></tr><tr><td>Context compaction / summarisation</td><td>Summarise or prune old turns, tool results and documents to fit the window</td><td>Long sessions stay within limits and cheaper</td><td>Lossy; summaries can drop key facts or carry injected text</td><td>Long-running agents and chats</td></tr><tr><td>Context engineering (selection)</td><td>Deliberately choose what enters the window: retrieved chunks, memory, tool specs, examples, ordering</td><td>Better quality per token; mitigates &quot;lost in the middle&quot;</td><td>Requires retrieval and evals</td><td>Any agent or RAG system beyond a demo</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> clear zero-shot instructions plus structured outputs; add few-shot examples for format; use chaining before reaching for agents; treat context as a budget.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g2-prompting-and-context-engineering">G2 Prompting and context engineering</a>.</p><h3>G9. Agent architectures, frameworks and protocols</h3><p>Agent framework vs plain Python decision table — only pay framework complexity when you need durable state/interrupts.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Single LLM call (+ retrieval/tools)</td><td>One augmented call</td><td>Cheapest, most predictable</td><td>Limited to simple tasks</td><td>Most features; always try first</td></tr><tr><td>Workflow: prompt chaining</td><td>Fixed sequence of calls with checks</td><td>Debuggable, testable</td><td>Rigid</td><td>Known stages</td></tr><tr><td>Workflow: routing</td><td>Classify input, send to a specialised prompt/model</td><td>Specialisation; cost control</td><td>Router errors</td><td>Distinct request types</td></tr><tr><td>Workflow: parallelisation</td><td>Run subtasks in parallel (sectioning) or the same task several times (voting)</td><td>Speed; robustness</td><td>Cost; merge logic</td><td>Independent subtasks; parallel guard checks</td></tr><tr><td>Workflow: orchestrator-workers</td><td>A lead LLM splits a task dynamically and delegates to workers</td><td>Handles variable subtasks</td><td>Harder to bound</td><td>Subtasks not known upfront</td></tr><tr><td>Workflow: evaluator-optimiser</td><td>One call generates, another critiques, loop until pass</td><td>Quality gains with clear criteria</td><td>Loops and cost</td><td>Clear evaluation criteria</td></tr><tr><td>ReAct agent</td><td>Loop of reason, act (tool call), observe</td><td>Flexible, general</td><td>Can loop or wander; cost variance</td><td>Open-ended tool use with step budgets</td></tr><tr><td>Plan-and-execute</td><td>Plan all steps first, execute (often with a cheaper model), re-plan on failure</td><td>Fewer expensive calls; plan is reviewable; safer against injection mid-run</td><td>Plans go stale</td><td>Longer tasks; security-sensitive flows</td></tr><tr><td>Reflection (e.g. Reflexion)</td><td>Agent critiques its own output or past failures and retries</td><td>Better success on retries</td><td>More calls; can reinforce errors</td><td>Tasks with feedback signals (tests, validators)</td></tr><tr><td>Multi-agent: supervisor</td><td>A supervisor agent routes to specialist agents</td><td>Separation of tools and prompts</td><td>Coordination overhead</td><td>Distinct domains with different tools/permissions</td></tr><tr><td>Multi-agent: hierarchical</td><td>Supervisors of supervisors</td><td>Scales to large task trees</td><td>Complex, hard to debug</td><td>Rarely; very large workflows</td></tr><tr><td>Multi-agent: swarm / handoffs</td><td>Agents hand control to each other directly</td><td>Natural for conversation routing</td><td>Control flow is implicit</td><td>Customer-support-style triage</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> simplest workflow that passes evals; LangGraph or no framework for production agents; MCP for shared tools; A2A only for genuine cross-organisation collaboration.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g9-agent-architectures-frameworks-and-protocols">G9 Agent architectures, frameworks and protocols</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Checkpointable State Machine with Human-in-the-Loop Interrupt &amp; Budget (stdlib Python)</h2><p>Implements the exact mental model behind LangGraph (typed state, checkpoint save/resume, human approval interrupt, and token/step budget) in 45 lines of plain Python.</p><pre class="code"><code><span class="k">import</span> copy
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+
+@dataclass
+<span class="k">class</span> <span class="f">AgentState</span>:
+    thread_id: <span class="b">str</span>
+    goal: <span class="b">str</span>
+    steps: <span class="b">int</span> = <span class="n">0</span>
+    tokens_used: <span class="b">int</span> = <span class="n">0</span>
+    pending_tool: <span class="b">str</span> | <span class="k">None</span> = <span class="k">None</span>
+    approved: <span class="b">bool</span> = <span class="k">False</span>
+    result: <span class="b">str</span> | <span class="k">None</span> = <span class="k">None</span>
+    log: <span class="b">list</span>[<span class="b">str</span>] = field(default_factory=<span class="b">list</span>)
+
+<span class="k">class</span> <span class="f">MiniGraphRuntime</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="k">self</span>, max_steps: <span class="b">int</span> = <span class="n">5</span>, max_tokens: <span class="b">int</span> = <span class="n">5000</span>):
+        <span class="k">self</span>.checkpoints: <span class="b">dict</span>[<span class="b">str</span>, AgentState] = {}
+        <span class="k">self</span>.max_steps, <span class="k">self</span>.max_tokens = max_steps, max_tokens
+
+    <span class="k">def</span> <span class="f">run_until_interrupt</span>(<span class="k">self</span>, state: AgentState) -&gt; <span class="b">str</span>:
+        <span class="k">while</span> state.result <span class="k">is</span> <span class="k">None</span>:
+            <span class="k">if</span> state.steps &gt;= <span class="k">self</span>.max_steps <span class="k">or</span> state.tokens_used &gt;= <span class="k">self</span>.max_tokens:
+                state.result = <span class="s">&quot;HALTED: budget exceeded&quot;</span>
+                <span class="k">break</span>
+            state.steps += <span class="n">1</span>
+            state.tokens_used += <span class="n">600</span>
+            <span class="k">if</span> state.pending_tool <span class="k">is</span> <span class="k">None</span>:
+                state.pending_tool = <span class="s">&quot;quarantine_pod(&#x27;suspicious-pod-7&#x27;)&quot;</span>
+                state.log.append(<span class="s">f&quot;</span><span class="s">Step </span>{state.steps}<span class="s">: proposed </span>{state.pending_tool}<span class="s">&quot;</span>)
+                <span class="k">self</span>.checkpoints[state.thread_id] = copy.deepcopy(state)
+                <span class="k">return</span> <span class="s">&quot;INTERRUPTED_FOR_APPROVAL&quot;</span>
+            <span class="k">if</span> <span class="k">not</span> state.approved:
+                state.result = <span class="s">&quot;CANCELLED_BY_HUMAN&quot;</span>
+                <span class="k">break</span>
+            state.log.append(<span class="s">f&quot;</span><span class="s">Step </span>{state.steps}<span class="s">: executed </span>{state.pending_tool}<span class="s">&quot;</span>)
+            state.result = <span class="s">&quot;COMPLETED_SAFELY&quot;</span>
+        <span class="k">self</span>.checkpoints[state.thread_id] = copy.deepcopy(state)
+        <span class="k">return</span> state.result
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    rt = MiniGraphRuntime()
+    st = AgentState(thread_id=<span class="s">&quot;t-42&quot;</span>, goal=<span class="s">&quot;Investigate alert #99&quot;</span>)
+    <span class="b">print</span>(<span class="s">&quot;Phase 1:&quot;</span>, rt.run_until_interrupt(st))
+    <span class="c"># Later, human approves and resumes from saved checkpoint:</span>
+    resumed = rt.checkpoints[<span class="s">&quot;t-42&quot;</span>]
+    resumed.approved = <span class="k">True</span>
+    <span class="b">print</span>(<span class="s">&quot;Phase 2 (resumed):&quot;</span>, rt.run_until_interrupt(resumed))
+    <span class="b">print</span>(<span class="s">&quot;Trace:&quot;</span>, resumed.log)</code></pre><p>Phase 1 stops right before <code>quarantine_pod</code>, persists a deep copy of state under <code>thread_id=&#x27;t-42&#x27;</code>, and returns <code>INTERRUPTED_FOR_APPROVAL</code>. Phase 2 reloads the exact checkpoint after human sign-off and completes safely.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Update <code>bastion/notes/week-14.md</code> with your framework decision (plain Python vs LangGraph), checkpoint schema, and hard budget caps.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Define Bastion&#x27;s typed <code>AgentState</code> fields (including <code>tenant_id</code>, <code>steps</code>, <code>tokens_used</code>, <code>cost_usd</code>, <code>trust_tier</code>, <code>pending_approval</code>)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">List which Bastion actions run automatically (read-only lookups) vs trigger a mandatory human interrupt (any write/ticket/remediation)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Apply Guide G9 to document why Bastion uses plain Python or LangGraph for Week 14&#x27;s lab</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Complete all recall quiz cards from memory</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Human-in-the-loop interrupts must display the <strong>exact tool name and exact arguments</strong> (e.g., <code>quarantine_pod(&#x27;pod-7&#x27;)</code>), not a vague LLM summary (&#x27;I will fix the issue&#x27;). Otherwise an attacker who injected the prompt can make the summary sound harmless while the actual tool arguments are destructive!</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-19): <strong>Service boundaries and context mapping</strong>. Exercise: Fill a Bounded Context Canvas for the Knowledge context (RAG + memory).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://langchain-ai.github.io/langgraph/concepts/persistence/" target="_blank" rel="noopener">LangGraph Concepts — Persistence, Checkpoints &amp; Human-in-the-Loop</a> — Official reference for thread-level checkpoints and <code>interrupt()</code>.</li><li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">Anthropic — Multi-Agent Research System Engineering Post</a> — Real-world lessons on token multipliers (~15× vs single chat) and orchestrator-worker design.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What problem do checkpoints and interrupts solve in production agents?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Checkpoints persist typed state after every step so crashed or long-running agents can resume cleanly without restarting; interrupts pause execution before risky actions so a human can inspect exact arguments and approve or reject.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>When should you skip agent frameworks completely and write plain Python (Guide G9)?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Whenever your task is a straightforward workflow or small bounded tool loop that doesn&#x27;t need durable pause/resume checkpoints, complex cyclic graphs, or time-travel debugging — plain Python is easier to read, test, and upgrade.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should you start with a single agent before building a multi-agent system?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Multi-agent systems multiply token spend, latency, and handoff errors; split into sub-agents only when tool catalogs grow too large or when sub-tasks need separate security trust boundaries.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name the 4 hard runtime budgets every production agent must enforce.</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Max steps, max total tokens, max dollar cost, and wall-clock timeout.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 95) is Lab Prep for Week 14: setting up Bastion&#x27;s stateful triage agent scaffold, mock read/write tools, and budget/interrupt test cases.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 94 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

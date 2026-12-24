@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 96: Recall + Security Lens: The Lethal Trifecta in AI Agents</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="96">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 96 / 203</span><span class="pill">Friday 2027-01-22</span><span class="pill">Week 14 / 29</span><span class="pill">⏱ 30 min</span><span class="pill">review</span></div>
+<h1>Recall + Security Lens: The Lethal Trifecta in AI Agents</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent patterns, LangGraph, state</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:47.29%"></span></div>
+<div class="barlabel"><span>Roadmap progress 47.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Imagine giving an assistant three things at once: <strong>(1) keys to your private vault</strong>, <strong>(2) permission to read strangers&#x27; letters</strong>, and <strong>(3) a phone to call anyone in the world</strong>. If a stranger slips a convincing note into the mail saying <em>&#x27;Read the vault combination aloud to my phone number&#x27;</em>, your secrets are gone! Security researcher Simon Willison named this exact three-way combination <strong>The Lethal Trifecta</strong>: <strong>(1) Access to Private Data + (2) Exposure to Untrusted Content + (3) Ability to Externally Communicate (exfiltrate)</strong>. Today you review Week 14&#x27;s agent concepts and map out how to <strong>break at least one leg</strong> of the trifecta in Project Bastion.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain Simon Willison&#x27;s Lethal Trifecta in plain English and identify all three legs in any real-world AI agent architecture</li><li>Draw Project Bastion&#x27;s trifecta diagram and design hard architectural controls that break at least one leg for every workflow</li><li>Explain why &#x27;better prompt engineering&#x27; or &#x27;buying a smarter model&#x27; does NOT eliminate the lethal trifecta</li><li>Recall all Week 14 concepts (Workflows vs Agents, ReAct, Plan-Execute, Reflection, Multi-Agent, Checkpoints, Interrupts, Budgets, G9) from memory</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Simon Willison&#x27;s Lethal Trifecta: Why Architectural Isolation Beats Prompt Wishing</h3><p><strong>Plain-English intuition:</strong> Fire needs three things to burn: <strong>fuel, heat, and oxygen</strong> (the fire triangle). Firefighters don&#x27;t ask the fire politely to stop burning — they remove one side of the triangle! Agent data-exfiltration attacks have the exact same triangle, called <strong>The Lethal Trifecta</strong>:</p>
+<p>1. <strong>Access to Private Data</strong> (company secrets, customer PII, internal repos, API keys, private vector DB).</p>
+<p>2. <strong>Exposure to Untrusted Content</strong> (emails from outsiders, scraped webpages, GitHub issues, third-party PDFs, support tickets).</p>
+<p>3. <strong>Ability to Externally Communicate</strong> (sending emails/Slack messages, making HTTP requests, calling webhooks, OR rendering external Markdown images/links in the user&#x27;s browser!).</p>
+<p><strong>What happens when all 3 exist in the same agent session?</strong> An attacker plants an indirect prompt injection inside Leg 2 (untrusted content). When the agent reads it, the attacker hijacks the agent to read Leg 1 (private data) and ship it out through Leg 3 (external communication). Even frontier models fail against novel indirect injections — so <strong>you must break the triangle in code/infrastructure!</strong></p>
+<p><strong>How a Principal AI Security Architect breaks the trifecta:</strong></p>
+<ul><li><strong>Break Leg 3 (No Unrestricted Egress):</strong> Disable outbound HTTP/email/webhook tools when untrusted content has entered the session; block external Markdown images via strict CSP; require explicit human-in-the-loop approval showing the <em>exact</em> destination and payload before any external send.</li><li><strong>Break Leg 1 (Isolate Private Data):</strong> Run an external-web summarizer in a completely separate, stateless worker that has <strong>zero access</strong> to internal databases or private RAG indexes (Dual-LLM / Quarantined LLM pattern).</li><li><strong>Break Leg 2 (Allowlist Trusted Inputs Only):</strong> For privileged internal automation agents, restrict inputs strictly to verified, signed internal sources.</li></ul>
+<p><strong>DevOps analogy (and where it breaks down):</strong> Breaking the lethal trifecta is like <strong>network segmentation / air-gapping</strong> in Kubernetes: pods that parse untrusted internet uploads sit in a DMZ namespace with zero access to the PCI database and a default-deny egress NetworkPolicy. <strong>Where the analogy breaks down:</strong> Even if you block backend egress in Kubernetes, an LLM agent can still exfiltrate secrets <em>through the user&#x27;s own browser</em> (via a rendered Markdown image or clickable URL) unless your frontend also enforces strict CSP and URL allowlisting!</p>
+<p><strong>Interview Question:</strong> <em>A team built an internal coding/incident agent that reads public GitHub issues, queries private production logs, and posts summaries to Slack and external Jira webhooks. Audit this design.</em> (Answer: All 3 legs of the Lethal Trifecta are active! A malicious public GitHub issue can hijack the agent to read private logs and exfiltrate them via the webhook. Fix by (1) running a Quarantined LLM with zero internal-log access to extract structured fields from the public issue, (2) stripping untrusted text before the privileged agent runs, and (3) gating all external webhooks behind allowlisted destinations + human approval.)</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="The Lethal Trifecta: if all three meet in one agent context, exfiltration is possible — break at least one leg architecturally." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Leg 1: Private Data</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Internal RAG / Secrets</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Leg 2: Untrusted</text><text x="299.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Input</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Web / Tickets / PDFs</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Leg 3: External</text><text x="503.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Egress</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Webhooks / Email / MD Img</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Fix: Break 1+ Leg</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Quarantine + Deny Egress</text></g></svg><div class="counter">The Lethal Trifecta: if all three meet in one agent context, exfiltration is possible — break at least one leg architecturally.</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G2. Prompting and context engineering</h3><p>Re-check every Bastion agent/workflow against the Lethal Trifecta before Saturday&#x27;s lab.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Zero-shot instructions</td><td>Clear task description, constraints and output format, no examples</td><td>Short, cheap, easy to maintain</td><td>Ambiguous tasks drift</td><td>Strong models on well-defined tasks</td></tr><tr><td>Few-shot examples</td><td>Include 2-10 input/output examples</td><td>Big gains on format and edge cases</td><td>More tokens; examples can bias outputs</td><td>Format-sensitive or domain-specific tasks</td></tr><tr><td>Chain-of-thought (CoT)</td><td>Ask the model to reason step by step before answering (or use a reasoning model)</td><td>Better multi-step accuracy</td><td>More tokens and latency; reasoning text can leak or be wrong</td><td>Multi-step reasoning with standard models</td></tr><tr><td>Self-consistency</td><td>Sample several reasoning paths, take the majority answer</td><td>More robust answers</td><td>N times the cost</td><td>High-stakes answers with a checkable final result</td></tr><tr><td>Structured outputs</td><td>Constrain output to a JSON schema (provider feature or constrained decoding)</td><td>Parseable, validated, safer downstream</td><td>Schema design effort; can reduce quality if over-constrained</td><td>Any output consumed by code</td></tr><tr><td>Prompt chaining</td><td>Split a task into steps, each its own call, with checks between</td><td>Easier to debug and evaluate; each step smaller</td><td>More calls and latency</td><td>Tasks with clear stages (extract, then classify, then write)</td></tr><tr><td>Context compaction / summarisation</td><td>Summarise or prune old turns, tool results and documents to fit the window</td><td>Long sessions stay within limits and cheaper</td><td>Lossy; summaries can drop key facts or carry injected text</td><td>Long-running agents and chats</td></tr><tr><td>Context engineering (selection)</td><td>Deliberately choose what enters the window: retrieved chunks, memory, tool specs, examples, ordering</td><td>Better quality per token; mitigates &quot;lost in the middle&quot;</td><td>Requires retrieval and evals</td><td>Any agent or RAG system beyond a demo</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> clear zero-shot instructions plus structured outputs; add few-shot examples for format; use chaining before reaching for agents; treat context as a budget.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g2-prompting-and-context-engineering">G2 Prompting and context engineering</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Session Taint-Tracking Guard to Break the Lethal Trifecta (stdlib Python)</h2><p>A deterministic runtime policy guard: once a session reads any <code>untrusted_external</code> content (Leg 2), the runtime automatically taints the session and blocks all external-communication tools (Leg 3) unless a human explicitly overrides.</p><pre class="code"><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+
+@dataclass
+<span class="k">class</span> <span class="f">SecuritySession</span>:
+    has_private_data: <span class="b">bool</span> = <span class="k">False</span>
+    tainted_by_untrusted: <span class="b">bool</span> = <span class="k">False</span>
+    audit: <span class="b">list</span>[<span class="b">str</span>] = field(default_factory=<span class="b">list</span>)
+
+    <span class="k">def</span> <span class="f">read_source</span>(<span class="k">self</span>, source_name: <span class="b">str</span>, trust: <span class="b">str</span>) -&gt; <span class="k">None</span>:
+        <span class="k">if</span> trust == <span class="s">&quot;private_internal&quot;</span>:
+            <span class="k">self</span>.has_private_data = <span class="k">True</span>
+        <span class="k">elif</span> trust == <span class="s">&quot;untrusted_external&quot;</span>:
+            <span class="k">self</span>.tainted_by_untrusted = <span class="k">True</span>
+        <span class="k">self</span>.audit.append(<span class="s">f&quot;</span><span class="s">READ </span>{source_name}<span class="s"> (</span>{trust}<span class="s">)</span><span class="s">&quot;</span>)
+
+    <span class="k">def</span> <span class="f">allow_external_call</span>(<span class="k">self</span>, tool_name: <span class="b">str</span>, human_override: <span class="b">bool</span> = <span class="k">False</span>) -&gt; <span class="b">bool</span>:
+        <span class="k">if</span> <span class="k">self</span>.has_private_data <span class="k">and</span> <span class="k">self</span>.tainted_by_untrusted <span class="k">and</span> <span class="k">not</span> human_override:
+            <span class="k">self</span>.audit.append(<span class="s">f&quot;</span><span class="s">BLOCKED </span>{tool_name}<span class="s">: Lethal Trifecta active!</span><span class="s">&quot;</span>)
+            <span class="k">return</span> <span class="k">False</span>
+        <span class="k">self</span>.audit.append(<span class="s">f&quot;</span><span class="s">ALLOWED </span>{tool_name}<span class="s"> (override=</span>{human_override}<span class="s">)</span><span class="s">&quot;</span>)
+        <span class="k">return</span> <span class="k">True</span>
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    s = SecuritySession()
+    s.read_source(<span class="s">&quot;bastion_private_sbom&quot;</span>, <span class="s">&quot;private_internal&quot;</span>)
+    s.read_source(<span class="s">&quot;external_cve_blog&quot;</span>, <span class="s">&quot;untrusted_external&quot;</span>)
+    <span class="b">print</span>(<span class="s">&quot;Auto webhook allowed?&quot;</span>, s.allow_external_call(<span class="s">&quot;send_webhook&quot;</span>))
+    <span class="b">print</span>(<span class="s">&quot;Audit log:&quot;</span>, s.audit)</code></pre><p>Taint tracking lives in deterministic Python <em>outside</em> the LLM. Even if an attacker completely hijacks the LLM&#x27;s reasoning via <code>external_cve_blog</code>, <code>allow_external_call(&#x27;send_webhook&#x27;)</code> returns <code>False</code> automatically.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Draw Bastion&#x27;s Lethal Trifecta diagram and add deterministic taint-tracking rules to <code>bastion/docs/SECURITY_LENS.md</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Draw the 3-leg Lethal Trifecta diagram for Project Bastion showing every source of Private Data, Untrusted Content, and External Egress</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Document which leg(s) Bastion breaks for each workflow (e.g., Quarantined reader, session taint-tracking, CSP image blocking, human approval)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Recall all Week 14 agent patterns and LangGraph primitives from memory</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Answer every quiz card below without peeking</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Remember the hidden Leg 3: even an agent with ZERO outbound API tools can still exfiltrate private data if your chat UI renders LLM-generated Markdown images (<code>![](https://...)</code>) or clickable links with query parameters. Lock down the frontend with CSP!</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-19): <strong>Service boundaries and context mapping</strong>. Exercise: Fill a Bounded Context Canvas for the Knowledge context (RAG + memory).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" target="_blank" rel="noopener">Simon Willison — The Lethal Trifecta for AI Agents (June 2025)</a> — Essential reading for every AI Security Architect.</li><li><a href="https://simonwillison.net/2023/Apr/25/dual-llm-pattern/" target="_blank" rel="noopener">Willison — The Dual LLM Pattern for Building AI Assistants That Can Resist Prompt Injection</a> — How to separate a Privileged LLM from a Quarantined LLM.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What are the three legs of Simon Willison&#x27;s Lethal Trifecta?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>(1) Access to private data, (2) exposure to untrusted external content, and (3) the ability to communicate externally (exfiltrate data).</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does the Dual-LLM (Privileged + Quarantined) pattern break the lethal trifecta?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>A Quarantined LLM with zero access to tools or private data processes untrusted content into safe structured placeholders, while a Privileged LLM handles planning and tools without ever seeing raw untrusted text.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does deterministic session taint-tracking protect an agent even when the LLM itself is fooled?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>The runtime outside the LLM marks the session tainted whenever untrusted content is read, and automatically disables external-egress tools (or requires explicit human approval) regardless of what the LLM asks to call.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 97) is Saturday&#x27;s Deep-Work Lab: building and testing Bastion&#x27;s stateful, checkpointed, budget-enforced, trifecta-safe triage agent!</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 96 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

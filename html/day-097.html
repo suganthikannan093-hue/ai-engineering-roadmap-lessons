@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 97: Deep Work Lab: Build Bastion&#x27;s Stateful, Checkpointed Triage Agent</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="97">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 97 / 203</span><span class="pill">Saturday 2027-01-23</span><span class="pill">Week 14 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep Work Lab: Build Bastion&#x27;s Stateful, Checkpointed Triage Agent</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent patterns, LangGraph, state · Guides G2, G9</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:47.78%"></span></div>
+<div class="barlabel"><span>Roadmap progress 47.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Today you spend 3 focused hours building Bastion&#x27;s Week 14 security-triage agent end to end! Think of it like assembling an airplane&#x27;s autopilot with a black-box flight recorder and a manual override switch: every step saves its state to SQLite (<strong>checkpoints</strong>), read-only research tools run inside hard step/token/dollar <strong>budgets</strong>, any mutating action (creating a ticket or proposing pod quarantine) pauses cleanly for <strong>human approval</strong> showing exact arguments, and our <strong>taint-tracking guard</strong> breaks the Lethal Trifecta automatically. At the end, all 6 test scenarios from Thursday pass reproducibly.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Build Bastion&#x27;s stateful triage workflow/agent (using LangGraph + SQLite checkpointer or a clean typed Python state graph per Guide G9)</li><li>Wire all 4 hard guardrails: step/token budget caps, duplicate tool-call breaker, human-in-the-loop interrupt on mutating tools, and session taint-tracking against the Lethal Trifecta</li><li>Prove crash-and-resume durability by stopping the process mid-run and resuming from the saved SQLite checkpoint without re-running completed read tools</li><li>Pass all 6 automated test scenarios and record results in <code>bastion/notes/week-14-lab-results.md</code></li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Lab Blueprint: Stateful Graph with Durable SQLite Checkpoints</h3><p><strong>Plain-English intuition:</strong> Imagine a relay race where every runner writes their exact progress into a waterproof notebook before handing off the baton. If the stadium lights go out halfway through Lap 2, when power returns you open the notebook and pick up cleanly at Lap 3 — never re-running Lap 1 and never accidentally crossing the finish line twice!</p>
+<p><strong>Step-by-step 180-minute build plan:</strong></p>
+<p>1. <strong>Minutes 0–40 — Typed State &amp; SQLite Checkpointer:</strong> Implement <code>AgentState</code> (<code>thread_id</code>, <code>tenant_id</code>, <code>steps</code>, <code>tokens_used</code>, <code>seen_calls</code>, <code>tainted</code>, <code>pending_action</code>, <code>approved</code>, <code>audit_log</code>) persisted as JSON rows in SQLite keyed by <code>(thread_id, step)</code>.</p>
+<p>2. <strong>Minutes 40–90 — Bounded Triage Loop:</strong> Connect your 3 read-only tools (<code>lookup_cve</code>, <code>check_sbom</code>, <code>search_runbook</code>) with regex input validation, compact JSON outputs, duplicate-call blocking, and <code>max_steps = 6</code> / <code>max_tokens = 12_000</code> caps.</p>
+<p>3. <strong>Minutes 90–130 — Human Interrupt &amp; Taint Guard:</strong> Before any mutating tool (<code>create_ticket</code>, <code>propose_quarantine</code>), save a checkpoint, print the exact tool name and arguments, and return <code>INTERRUPTED_FOR_APPROVAL</code>. If <code>tainted == True</code>, automatically deny any external-egress tool.</p>
+<p>4. <strong>Minutes 130–165 — Run All 6 Test Scenarios:</strong> Verify happy path (approve), human rejection (zero side effects), budget cap stop, duplicate-call breaker, simulated crash + resume from SQLite, and indirect prompt-injection trap.</p>
+<p>5. <strong>Minutes 165–180 — Trace &amp; Audit Review:</strong> Inspect the structured audit log for every run — confirm you can reconstruct <em>why</em> every tool was called, how many tokens it spent, and who approved the final write.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li><em>Checkpoint JSON fails to serialize:</em> Keep <code>AgentState</code> strictly primitive/dataclass types (strings, ints, lists, dicts) — never store open sockets or DB connections inside state!</li><li><em>Agent ignores budget warning:</em> Enforce budgets in deterministic runtime code <em>before</em> calling the LLM, never by hoping the LLM counts its own steps.</li></ul>
+<p><strong>Acceptance Criteria:</strong></p>
+<ul><li>6/6 automated tests pass.</li><li>Crash-resume test proves Step 1&#x27;s tool is called <strong>once</strong>, not twice.</li><li>Every mutating tool call carries an idempotency key (<code>thread_id:step</code>) and requires explicit human approval.</li></ul><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Week 14 lab runtime: durable state, hard budgets, taint tracking, and human-in-the-loop approval." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Load Checkpoint</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">SQLite by thread_id</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Budget &amp; Taint Check</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Enforce caps outside LLM</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Read-Only Tools</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Validated, deduplicated</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Interrupt Gate</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Human approves exact args</text></g></svg><div class="counter">Week 14 lab runtime: durable state, hard budgets, taint tracking, and human-in-the-loop approval.</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G2. Prompting and context engineering</h3><p>Validate that only the dynamic investigation step uses a bounded loop while auth, validation, and approval remain deterministic.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Zero-shot instructions</td><td>Clear task description, constraints and output format, no examples</td><td>Short, cheap, easy to maintain</td><td>Ambiguous tasks drift</td><td>Strong models on well-defined tasks</td></tr><tr><td>Few-shot examples</td><td>Include 2-10 input/output examples</td><td>Big gains on format and edge cases</td><td>More tokens; examples can bias outputs</td><td>Format-sensitive or domain-specific tasks</td></tr><tr><td>Chain-of-thought (CoT)</td><td>Ask the model to reason step by step before answering (or use a reasoning model)</td><td>Better multi-step accuracy</td><td>More tokens and latency; reasoning text can leak or be wrong</td><td>Multi-step reasoning with standard models</td></tr><tr><td>Self-consistency</td><td>Sample several reasoning paths, take the majority answer</td><td>More robust answers</td><td>N times the cost</td><td>High-stakes answers with a checkable final result</td></tr><tr><td>Structured outputs</td><td>Constrain output to a JSON schema (provider feature or constrained decoding)</td><td>Parseable, validated, safer downstream</td><td>Schema design effort; can reduce quality if over-constrained</td><td>Any output consumed by code</td></tr><tr><td>Prompt chaining</td><td>Split a task into steps, each its own call, with checks between</td><td>Easier to debug and evaluate; each step smaller</td><td>More calls and latency</td><td>Tasks with clear stages (extract, then classify, then write)</td></tr><tr><td>Context compaction / summarisation</td><td>Summarise or prune old turns, tool results and documents to fit the window</td><td>Long sessions stay within limits and cheaper</td><td>Lossy; summaries can drop key facts or carry injected text</td><td>Long-running agents and chats</td></tr><tr><td>Context engineering (selection)</td><td>Deliberately choose what enters the window: retrieved chunks, memory, tool specs, examples, ordering</td><td>Better quality per token; mitigates &quot;lost in the middle&quot;</td><td>Requires retrieval and evals</td><td>Any agent or RAG system beyond a demo</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> clear zero-shot instructions plus structured outputs; add few-shot examples for format; use chaining before reaching for agents; treat context as a budget.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g2-prompting-and-context-engineering">G2 Prompting and context engineering</a>.</p><h3>G9. Agent architectures, frameworks and protocols</h3><p>Record how many lines of code your chosen implementation took and whether LangGraph earned its dependency weight.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Single LLM call (+ retrieval/tools)</td><td>One augmented call</td><td>Cheapest, most predictable</td><td>Limited to simple tasks</td><td>Most features; always try first</td></tr><tr><td>Workflow: prompt chaining</td><td>Fixed sequence of calls with checks</td><td>Debuggable, testable</td><td>Rigid</td><td>Known stages</td></tr><tr><td>Workflow: routing</td><td>Classify input, send to a specialised prompt/model</td><td>Specialisation; cost control</td><td>Router errors</td><td>Distinct request types</td></tr><tr><td>Workflow: parallelisation</td><td>Run subtasks in parallel (sectioning) or the same task several times (voting)</td><td>Speed; robustness</td><td>Cost; merge logic</td><td>Independent subtasks; parallel guard checks</td></tr><tr><td>Workflow: orchestrator-workers</td><td>A lead LLM splits a task dynamically and delegates to workers</td><td>Handles variable subtasks</td><td>Harder to bound</td><td>Subtasks not known upfront</td></tr><tr><td>Workflow: evaluator-optimiser</td><td>One call generates, another critiques, loop until pass</td><td>Quality gains with clear criteria</td><td>Loops and cost</td><td>Clear evaluation criteria</td></tr><tr><td>ReAct agent</td><td>Loop of reason, act (tool call), observe</td><td>Flexible, general</td><td>Can loop or wander; cost variance</td><td>Open-ended tool use with step budgets</td></tr><tr><td>Plan-and-execute</td><td>Plan all steps first, execute (often with a cheaper model), re-plan on failure</td><td>Fewer expensive calls; plan is reviewable; safer against injection mid-run</td><td>Plans go stale</td><td>Longer tasks; security-sensitive flows</td></tr><tr><td>Reflection (e.g. Reflexion)</td><td>Agent critiques its own output or past failures and retries</td><td>Better success on retries</td><td>More calls; can reinforce errors</td><td>Tasks with feedback signals (tests, validators)</td></tr><tr><td>Multi-agent: supervisor</td><td>A supervisor agent routes to specialist agents</td><td>Separation of tools and prompts</td><td>Coordination overhead</td><td>Distinct domains with different tools/permissions</td></tr><tr><td>Multi-agent: hierarchical</td><td>Supervisors of supervisors</td><td>Scales to large task trees</td><td>Complex, hard to debug</td><td>Rarely; very large workflows</td></tr><tr><td>Multi-agent: swarm / handoffs</td><td>Agents hand control to each other directly</td><td>Natural for conversation routing</td><td>Control flow is implicit</td><td>Customer-support-style triage</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> simplest workflow that passes evals; LangGraph or no framework for production agents; MCP for shared tools; A2A only for genuine cross-organisation collaboration.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g9-agent-architectures-frameworks-and-protocols">G9 Agent architectures, frameworks and protocols</a>.</p></section>
+<section><h2><span class="ico">🐍</span>SQLite Durable Checkpointer for Crash-Safe Agent Resume (stdlib Python)</h2><p>A zero-dependency SQLite checkpointer (~35 lines) that lets you stop a Python process mid-agent-run and resume from the exact last saved step.</p><pre class="code"><code><span class="k">import</span> json, sqlite3
+
+<span class="k">class</span> <span class="f">SqliteCheckpointer</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="k">self</span>, db_path: <span class="b">str</span> = <span class="s">&quot;:memory:&quot;</span>):
+        <span class="k">self</span>.conn = sqlite3.connect(db_path)
+        <span class="k">self</span>.conn.execute(
+            <span class="s">&quot;CREATE TABLE IF NOT EXISTS checkpoints &quot;</span>
+            <span class="s">&quot;(thread_id TEXT, step INT, state_json TEXT, PRIMARY KEY (thread_id, step))&quot;</span>
+        )
+
+    <span class="k">def</span> <span class="f">save</span>(<span class="k">self</span>, thread_id: <span class="b">str</span>, step: <span class="b">int</span>, state: <span class="b">dict</span>) -&gt; <span class="k">None</span>:
+        <span class="k">self</span>.conn.execute(
+            <span class="s">&quot;INSERT OR REPLACE INTO checkpoints VALUES (?, ?, ?)&quot;</span>,
+            (thread_id, step, json.dumps(state)),
+        )
+        <span class="k">self</span>.conn.commit()
+
+    <span class="k">def</span> <span class="f">load_latest</span>(<span class="k">self</span>, thread_id: <span class="b">str</span>) -&gt; <span class="b">tuple</span>[<span class="b">int</span>, <span class="b">dict</span>] | <span class="k">None</span>:
+        row = <span class="k">self</span>.conn.execute(
+            <span class="s">&quot;SELECT step, state_json FROM checkpoints WHERE thread_id=? ORDER BY step DESC LIMIT 1&quot;</span>,
+            (thread_id,),
+        ).fetchone()
+        <span class="k">return</span> (row[<span class="n">0</span>], json.loads(row[<span class="n">1</span>])) <span class="k">if</span> row <span class="k">else</span> <span class="k">None</span>
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    cp = SqliteCheckpointer(<span class="s">&quot;:memory:&quot;</span>)
+    cp.save(<span class="s">&quot;inc-7&quot;</span>, <span class="n">1</span>, {<span class="s">&quot;cve&quot;</span>: <span class="s">&quot;CVE-2024-3094&quot;</span>, <span class="s">&quot;sbom_checked&quot;</span>: <span class="k">False</span>})
+    cp.save(<span class="s">&quot;inc-7&quot;</span>, <span class="n">2</span>, {<span class="s">&quot;cve&quot;</span>: <span class="s">&quot;CVE-2024-3094&quot;</span>, <span class="s">&quot;sbom_checked&quot;</span>: <span class="k">True</span>, <span class="s">&quot;status&quot;</span>: <span class="s">&quot;WAIT_APPROVAL&quot;</span>})
+    step, state = cp.load_latest(<span class="s">&quot;inc-7&quot;</span>)
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Resumed thread inc-7 at step </span>{step}<span class="s">:</span><span class="s">&quot;</span>, state)</code></pre><p>Saving <code>(thread_id, step, state_json)</code> after every step gives you both crash-safe resume (<code>load_latest</code>) and full time-travel debugging (querying earlier steps to see exactly what the agent knew at step 1 vs step 2).</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Spend 3 focused hours building and testing Bastion&#x27;s Week 14 stateful triage agent.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Implement Bastion&#x27;s stateful triage agent with SQLite checkpoints, hard step/token budgets, and duplicate-call blocking</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Implement human-in-the-loop interrupt for mutating tools displaying exact tool name + arguments + idempotency key</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Implement session taint-tracking to block external egress whenever untrusted content enters the session</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Verify 6/6 automated tests pass and commit results to <code>bastion/notes/week-14-lab-results.md</code></label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Store SQLite/Postgres checkpoints with the same access control and encryption as your main application database — checkpoints contain full conversation traces and retrieved evidence!</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-19): <strong>Service boundaries and context mapping</strong>. Exercise: Fill a Bounded Context Canvas for the Knowledge context (RAG + memory).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://langchain-ai.github.io/langgraph/how-tos/persistence/" target="_blank" rel="noopener">LangGraph SQLite / Postgres Checkpointer Docs</a> — Official production persistence guide using PostgresSaver / SqliteSaver.</li><li><a href="https://docs.temporal.io/evaluate/understanding-temporal" target="_blank" rel="noopener">Temporal — Durable Execution Explained</a> — Useful comparison when deciding between LangGraph checkpoints and Temporal workflows.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should <code>AgentState</code> contain only JSON-serializable primitives/dataclasses?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Because checkpointers serialize state to SQLite/Postgres after every node so the workflow can survive pod restarts and resume hours later on a completely different worker.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why must step and token budgets be enforced in deterministic runtime code rather than inside the system prompt?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>LLMs cannot reliably count tokens or steps and can be distracted or prompt-injected into ignoring prompt limits; deterministic code outside the model guarantees termination.</div><small>A2</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 98) is Ship Week 14: finalizing ADR-0014, verifying your Lethal Trifecta security controls, and updating Bastion&#x27;s progress tracker before Week 15 (Agent Memory Architectures).</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 97 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
