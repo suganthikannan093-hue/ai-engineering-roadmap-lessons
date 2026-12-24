@@ -3,9 +3,9 @@
 > **Note:** Publication progress is tracked here independently of personal study progress (`progress.json` and the original 29-week study dates remain untouched).
 
 - **Publishing window:** Dec 22, 2026 – Jan 6, 2027 (15 calendar days)
-- **Last updated:** 2026-12-23 (IST)
-- **Remaining time until deadline:** 14 calendar days (Dec 24, 2026 – Jan 6, 2027; 13 scheduled batches remaining)
-- **Schedule status:** **On track** (Publishing Day 2 / Batch 2 completed and verified)
+- **Last updated:** 2026-12-24 (IST)
+- **Remaining time until deadline:** 13 calendar days (Dec 25, 2026 – Jan 6, 2027; 12 scheduled batches remaining)
+- **Schedule status:** **On track** (Publishing Day 3 / Batch 3 completed and verified)
 
 ---
 
@@ -13,22 +13,22 @@
 
 | Deliverable | Completed | Target | Status |
 |---|---:|---:|---|
-| Original Markdown lessons (`lessons/day-NNN.md`) | 73 | 203 | In progress (130 remaining) |
-| Original HTML lessons (`html/day-NNN.html`) | 73 | 203 | In progress (130 remaining) |
-| Supplemental Markdown lessons (`supplements/INFRA-001..015.md`) | 2 | 15 | In progress (`INFRA-001`–`INFRA-002` published; 13 remaining) |
-| Supplemental HTML lessons (`supplements/html/INFRA-001..015.html`) | 2 | 15 | In progress (`INFRA-001`–`INFRA-002` published; 13 remaining) |
-| Personalized 8-week accelerated track (`tracks/personalized-ai-platform-architect.md`) | 1 | 1 | **Published (Weeks 1–8)** — upcoming lesson links upgrade automatically as Batches 3–13 land |
-| Advanced AI Infrastructure track index (`tracks/advanced-ai-infrastructure.md`) | 0 | 1 | Scheduled (Batch 3) |
+| Original Markdown lessons (`lessons/day-NNN.md`) | 83 | 203 | In progress (120 remaining) |
+| Original HTML lessons (`html/day-NNN.html`) | 83 | 203 | In progress (120 remaining) |
+| Supplemental Markdown lessons (`supplements/INFRA-001..015.md`) | 4 | 15 | In progress (`INFRA-001`–`INFRA-004` published; 11 remaining) |
+| Supplemental HTML lessons (`supplements/html/INFRA-001..015.html`) | 4 | 15 | In progress (`INFRA-001`–`INFRA-004` published; 11 remaining) |
+| Personalized 8-week accelerated track (`tracks/personalized-ai-platform-architect.md`) | 1 | 1 | **Published & upgraded with Batch 3 links** (Days 78–83, INFRA-003–INFRA-004, Calculator Hub & Calculators 1–3); upcoming links upgrade as Batches 4–13 land |
+| Advanced AI Infrastructure track index (`tracks/advanced-ai-infrastructure.md`) | 1 | 1 | **Published** (`tracks/advanced-ai-infrastructure.md`) |
 | Interactive learning dashboard (`tracks/personalized-learning-dashboard.html`) | 0 | 1 | Scheduled (Batch 4–5) |
-| Interactive educational calculators (`calculators/`) | 0 | 11 | Scheduled (Batches 3–11) |
-| 3-path landing page & navigation (`README.md`, `index.html`) | Baseline active | 3-path nav | Baseline updated through Day 73; full 3-path nav upgrade scheduled once specialization index & dashboard land |
+| Interactive educational calculators (`calculators/`) | 3 | 11 | In progress (Calculators 1–3 + hub `calculators/index.html` published; 8 remaining) |
+| 3-path landing page & navigation (`README.md`, `index.html`) | Partial (tracks + calculators linked) | 3-path nav | Updated through Day 83; `README.md` and `index.html` now link the personalized track, Advanced AI Infrastructure track and Calculator Hub; dashboard link and full 3-path nav finalized in later batches (Batch 12) |
 
 ---
 
 ## Latest Completed Batch & Next Batch
 
-- **Latest completed publishing batch:** **Batch 2 (Publishing Day 2 — Dec 23, 2026)** — Original Lessons **Days 64–73** (Week 10 buffer, architect soft skills, Microsoft 100-product red-teaming synthesis, hosted-vs-self-hosted break-even lab, Week 11 holiday rest days, and C4 model overview) + **Personalized 8-Week Accelerated Track** (`tracks/personalized-ai-platform-architect.md`) + **`INFRA-001` (GPU Hardware Architecture)** and **`INFRA-002` (GPU Software Stack)** in both Markdown and visual HTML.
-- **Next publishing batch:** **Batch 3 (Publishing Day 3 — Dec 24, 2026)** — Original Lessons **Days 74–83** + `tracks/advanced-ai-infrastructure.md` + `INFRA-003`–`INFRA-004` (MD + HTML) + Calculators 1–3 (Model Weight Memory, KV Cache Memory, Total GPU VRAM Sizing).
+- **Latest completed publishing batch:** **Batch 3 (Publishing Day 3 — Dec 24, 2026)** — Original Lessons **Days 74–83** (Week 11 holiday rest days and optional MITRE ATLAS reading; Week 12 embeddings, chunking and vector databases: concepts I/II + decision guides, architecture track on modular monolith vs microservices and DDD primer, lab prep, recall + security lens, and deep-work lab) + **Advanced AI Infrastructure track index** (`tracks/advanced-ai-infrastructure.md`) + **`INFRA-003` (Model Formats and Quantization)** and **`INFRA-004` (GPU Memory Management)** in Markdown and visual HTML + **Calculator Hub** (`calculators/index.html`) and **Calculators 1–3** (Model Weight Memory, KV Cache Memory, Total GPU VRAM Sizing) + cross-link upgrades in the personalized track, INFRA-002 and top-level navigation (`README.md`, `index.html`).
+- **Next publishing batch:** **Batch 4 (Publishing Day 4 — Dec 25, 2026)** — Original Lessons **Days 84–93** + `INFRA-005`–`INFRA-006` (MD + HTML) + Interactive Dashboard v1 (`tracks/personalized-learning-dashboard.html`).
 
 ---
 
@@ -38,7 +38,7 @@
 |---:|---|---|---|---|
 | 1 | 2026-12-22 | Days 53–63 (11 lessons) | Repo audit, automated validator (`validate_repo.py`), initialize `PUBLISHING_PROGRESS.md` | **Completed & verified** |
 | 2 | 2026-12-23 | Days 64–73 (10 lessons) | `tracks/personalized-ai-platform-architect.md` (Weeks 1–8) + `INFRA-001`–`INFRA-002` (MD + HTML) | **Completed & verified** |
-| 3 | 2026-12-24 | Days 74–83 (10 lessons) | `tracks/advanced-ai-infrastructure.md` + `INFRA-003`–`INFRA-004` + Calculators 1–3 (Weight, KV Cache, Total GPU VRAM) | Pending |
+| 3 | 2026-12-24 | Days 74–83 (10 lessons) | `tracks/advanced-ai-infrastructure.md` + `INFRA-003`–`INFRA-004` + Calculators 1–3 (Weight, KV Cache, Total GPU VRAM) | **Completed & verified** |
 | 4 | 2026-12-25 | Days 84–93 (10 lessons) | `INFRA-005`–`INFRA-006` + Interactive Dashboard v1 (`tracks/personalized-learning-dashboard.html`) | Pending |
 | 5 | 2026-12-26 | Days 94–103 (10 lessons) | `INFRA-007` + Calculators 4–5 (Quantization comparison, GPU rental cost) + Dashboard localStorage export/import validation | Pending |
 | 6 | 2026-12-27 | Days 104–113 (10 lessons) | `INFRA-008`–`INFRA-009` + Calculator 6 (Hosted API vs Self-Hosted cost) | Pending |
@@ -54,23 +54,28 @@
 
 ---
 
-## Validation Status (Post-Batch 2)
+## Validation Status (Post-Batch 3)
 
-- **Completeness & numbering:** PASS — Days 1–73 contiguous in both `lessons/` and `html/` (73 MD, 73 HTML, 0 missing, 0 duplicates); `tracks/personalized-ai-platform-architect.md` complete (Weeks 1–8); `INFRA-001` and `INFRA-002` published in both `supplements/` and `supplements/html/`.
-- **Protected baseline (Days 1–52):** PASS — Zero unintended modifications to Days 1–52 verified via `git diff 790f5a2`.
-- **Privacy scan:** PASS — Zero findings across all Markdown and HTML files (including new track and supplemental modules).
-- **Broken links:** **0 broken relative links** across all Markdown and HTML files.
-- **HTML & Playwright render verification:** PASS — All 10 new original lessons (Days 64–73) and both supplemental HTML modules (`INFRA-001.html`, `INFRA-002.html`) verified in headless Chrome on desktop light (1280×900) and mobile dark (390×844) with zero console/page errors and zero mobile horizontal overflow.
-- **Python syntax checks:** PASS — All 8 Python stdlib code examples across Days 64–73 and `INFRA-001`–`INFRA-002` passed AST parsing.
+- **Completeness & numbering:** PASS — Days 1–83 contiguous in both `lessons/` and `html/` (83 MD, 83 HTML, 0 missing, 0 duplicates); `tracks/personalized-ai-platform-architect.md` (Weeks 1–8) and `tracks/advanced-ai-infrastructure.md` published; `INFRA-001`–`INFRA-004` published in both `supplements/` and `supplements/html/`; Calculator Hub + Calculators 1–3 published in `calculators/`.
+- **Protected baseline (Days 1–52):** PASS — Zero unintended modifications to Days 1–52 verified via `git diff 790f5a2`; `progress.json` untouched.
+- **Privacy scan:** PASS — Zero findings across all Markdown and HTML files (including tracks, supplements and calculators).
+- **Broken links:** **0 broken relative links** across all Markdown and HTML files, including the new track, supplement, calculator and `README.md` / `index.html` navigation links.
+- **HTML consistency:** PASS — Days 74–83 contain the required title, hero header, "Today in 30 seconds" and "Recall quiz" markers with no unrendered template placeholders.
+- **HTML & Playwright render verification:** PASS — All 10 new original lessons (Days 74–83), `INFRA-003.html`, `INFRA-004.html`, the Calculator Hub and Calculators 1–3 verified in headless Chrome on desktop light (1280×900) and mobile dark (390×844) with zero console errors, zero page errors and zero mobile horizontal overflow (`scrollWidth <= clientWidth + 2`).
+- **Calculator interactivity:** PASS — Calculators 1–3 recalculate live on input, select and preset changes (verified values cross-checked by hand, e.g. 8.03B params × FP16 = 14.96 GiB; Llama-3.1-8B KV cache = 128 KiB/token, 8.00 GiB for 8 × 8,192 tokens); input units, assumptions, calculation methodology and limitations are visible on each calculator.
+- **Python syntax checks:** PASS — All 18 Python code examples (Days 74–83 Markdown + HTML, `INFRA-003`–`INFRA-004` Markdown + HTML) passed AST parsing; inline JavaScript in the calculators, INFRA-003/004 and lesson pages passed `node --check`.
 
 ---
 
 ## Known Issues, Limitations, Blockers & Recovery Actions
 
 - **Known limitations:**
-  - Roofline throughput and hosted-vs-self-hosted break-even figures in Day 69 and `INFRA-001` are explicitly labeled as **theoretical estimates** derived from published vendor specs/assumptions, not measured hardware benchmarks.
-  - References in `tracks/personalized-ai-platform-architect.md` to not-yet-published lessons (Days 74–203) and upcoming supplements (`INFRA-003`–`INFRA-015`) are formatted as inline code rather than hyperlinks to preserve 0 broken links; they will be upgraded to clickable relative links as Batches 3–13 are published.
-  - Top-level 3-path navigation in `README.md` / `index.html` will be upgraded once `tracks/advanced-ai-infrastructure.md` and the interactive dashboard land in Batches 3–4 (and finalized in Batch 12).
+  - Calculator 1–3 results, and memory/roofline figures in `INFRA-003`–`INFRA-004`, are explicitly labeled as **theoretical estimates** derived from model configuration and published vendor specs/assumptions, not measured hardware benchmarks.
+  - Calculators treat an empty (cleared) numeric input as that field's default value and clamp out-of-range values to the documented min/max, rather than showing a validation error.
+  - Wide tables inside the calculators (e.g. the GPU SKU comparison in Calculator 3) and long code lines in INFRA-003/004 scroll horizontally within their own containers on mobile; the page itself does not overflow.
+  - References in `tracks/personalized-ai-platform-architect.md` and `tracks/advanced-ai-infrastructure.md` to not-yet-published lessons (Days 84–203), supplements (`INFRA-005`–`INFRA-015`), Calculators 4–11 and the dashboard are formatted as inline code rather than hyperlinks to preserve 0 broken links; they will be upgraded to clickable relative links as Batches 4–13 are published.
+  - `README.md` and `index.html` now link both tracks and the Calculator Hub; the interactive dashboard link and the full 3-path navigation will be added once the dashboard lands (Batch 4) and finalized in Batch 12.
 - **Blockers:** None.
-- **Recovery actions taken in Batch 2:**
-  - Initial `validate_repo.py` run flagged rest days (Days 68, 71, 73) for missing the `Recall quiz` HTML section and short Markdown size on Day 73. Added optional light reflection recall cards (preserving 0m mandatory study time and original rest-day study dates) and re-verified with 0 errors.
+- **Recovery actions taken in Batch 3:**
+  - The initial `validate_repo.py` run flagged `html/day-080.html` for mobile horizontal overflow in dark mode at 390px: the Q3 recall-card text contained the long unbreakable token `pgvector vs Qdrant/Weaviate/Milvus/Pinecone/OpenSearch`. Added a scoped CSS rule (`.face,.face div{overflow-wrap:anywhere}`) to `html/day-080.html` only and re-verified with 0 errors.
+  - `README.md` and `index.html` listed Days 74–83 but did not link the tracks or calculators; added a "Learning tracks and tools" navigation block to both without altering the Days 1–83 list/table structure.
