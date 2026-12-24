@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator 4: Quantization Comparison — AI Infrastructure Calculators</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.btn:hover{border-color:var(--accent)}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.preset{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.84rem;font-weight:600}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 8px;font-size:1.55rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.95rem}
+.help{font-size:.8rem;color:var(--muted);margin-top:4px}
+.notice{font-size:.78rem;color:#b45309;margin-top:4px;min-height:1em}
+[data-theme="dark"] .notice{color:#fbbf24}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.45rem;font-weight:700;margin:4px 0;color:var(--accent);overflow-wrap:anywhere}
+.kpi .sub{font-size:.78rem;color:var(--muted)}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.9rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.86em;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:.9rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../index.html">← Home</a> ·
+      <a href="index.html">All 11 Calculators</a> ·
+      <a href="../tracks/advanced-ai-infrastructure.md">Infra Track</a> ·
+      <a href="../tracks/personalized-learning-dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Interactive Calculator 4 of 11 · Theoretical Estimate</span>
+    <h1>Quantization Comparison</h1>
+    <p style="margin:6px 0;color:var(--muted)">Compare FP32, FP16/BF16, FP8/INT8, and INT4/Q4_K_M memory, GPUs needed, and theoretical decode speedup</p>
+    <p style="margin:10px 0 0"><strong>In plain English:</strong> Quantization is like compressing a huge RAW photo into a crisp JPEG so it fits on fewer GPUs and loads faster. Enter your model size and GPU VRAM to see side-by-side how each precision shrinks VRAM and cuts hardware needed.</p>
+    <div style="margin-top:10px;font-size:.88rem;color:var(--muted)">Related modules: <a href="../supplements/html/INFRA-003.html" style="color:var(--accent)">INFRA-003: Formats &amp; Quantization</a></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Inputs &amp; Quick Presets</h2>
+    <div class="preset-row">
+      <button class="preset" type="button" data-preset="0">Llama-3.1-8B on L4 (24 GB)</button><button class="preset" type="button" data-preset="1">Llama-3.1-70B on H100 (80 GB)</button><button class="preset" type="button" data-preset="2">Llama-3.1-405B on H100 (80 GB)</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      
+      <div class="field">
+        <label for="params_b">Model Parameters <span style="color:var(--muted);font-weight:400">(Billions)</span></label>
+        <input id="params_b" type="number" min="0.5" max="2000" step="0.1" value="70.6">
+        <div class="help">Total weights in the model (e.g., 8.03, 70.6, 405).</div>
+        <div class="notice" id="msg_params_b" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="gpu_vram">Single GPU VRAM <span style="color:var(--muted);font-weight:400">(GiB)</span></label>
+        <input id="gpu_vram" type="number" min="8" max="288" step="1" value="80">
+        <div class="help">Usable memory on one GPU (e.g., 24 for L4, 80 for H100).</div>
+        <div class="notice" id="msg_gpu_vram" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="overhead_pct">Scale / Metadata Overhead <span style="color:var(--muted);font-weight:400">(%)</span></label>
+        <input id="overhead_pct" type="number" min="0" max="40" step="1" value="8">
+        <div class="help">Extra bytes for quantization scales/zero-points and runtime buffers (~5–12%).</div>
+        <div class="notice" id="msg_overhead_pct" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="kv_reserve">Target KV Cache Headroom <span style="color:var(--muted);font-weight:400">(GiB total)</span></label>
+        <input id="kv_reserve" type="number" min="1" max="500" step="1" value="20">
+        <div class="help">Total VRAM reserved across the replica for active user conversations.</div>
+        <div class="notice" id="msg_kv_reserve" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Theoretical Results</h2>
+    <div class="callout"><strong>Estimate only:</strong> Outputs are <strong>theoretical calculations</strong> based on the formulas and assumptions below — not measured hardware benchmarks or vendor quotes.</div>
+    
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">BF16 / FP16 Weights</div><div class="val" id="out_fp16">-</div><div class="sub">Baseline 2 bytes/param</div></div>
+      <div class="kpi"><div class="lbl">FP8 / INT8 Weights</div><div class="val" id="out_fp8">-</div><div class="sub">~50% smaller than BF16</div></div>
+      <div class="kpi"><div class="lbl">INT4 (AWQ/GPTQ) Weights</div><div class="val" id="out_int4">-</div><div class="sub">~75% smaller than BF16</div></div>
+      <div class="kpi"><div class="lbl">GPUs Saved (BF16 → INT4)</div><div class="val" id="out_saved">-</div><div class="sub">Min power-of-2 GPUs</div></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Precision</th><th>Bytes / Param</th><th>Weights (GiB)</th><th>Min GPUs (+KV)</th><th>Theoretical Decode BW Gain</th><th>Typical Quality Trade-Off</th></tr></thead>
+      <tbody id="out_rows"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Assumptions, Formulas &amp; Limitations</h2>
+    <h3 style="margin:10px 0 6px;font-size:1rem">Assumptions</h3>
+    <ul><li>1 Billion parameters = 10^9 parameters; 1 GiB = 1024^3 bytes.</li><li>90% of single-GPU VRAM is usable for weights + KV cache (10% reserved for CUDA context and activations).</li><li>GPU counts snap to standard powers of 2 (1, 2, 4, 8, 16, 32, 64) for clean Tensor/Pipeline Parallelism.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Calculation Methodology</h3>
+    <ul><li><code>Weights (GiB) = Params_B × Bytes_Per_Param × (10^9 / 1024^3) × (1 + Overhead% / 100)</code>.</li><li><code>Theoretical Decode BW Gain = 2.0 / Bytes_Per_Param</code> (upper bound for strictly memory-bandwidth-bound batch-1 decode).</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Limitations</h3>
+    <ul><li>Actual decode speedup is lower than <code>2.0 / bpp</code> due to dequantization compute overhead, KV cache reads, and kernel efficiency.</li><li>Quality and safety refusal degradation vary by model family — always test quantized checkpoints on your golden + red-team eval sets.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="total-gpu-vram-sizing.html">← Calc 3: Total GPU VRAM</a></div>
+    <div><a href="index.html">All 11 Calculators</a></div>
+    <div><a href="gpu-rental-cost.html">Calc 5: GPU Rental Cost →</a></div>
+  </div>
+</div>
+<script>
+const FIELDS = [{"id":"params_b","min":0.5,"max":2000,"def":70.6},{"id":"gpu_vram","min":8,"max":288,"def":80},{"id":"overhead_pct","min":0,"max":40,"def":8},{"id":"kv_reserve","min":1,"max":500,"def":20}];
+const PRESETS = [{"params_b":8.03,"gpu_vram":24,"overhead_pct":8,"kv_reserve":6},{"params_b":70.6,"gpu_vram":80,"overhead_pct":8,"kv_reserve":20},{"params_b":405,"gpu_vram":80,"overhead_pct":8,"kv_reserve":40}];
+
+function readInputs() {
+  const v = {};
+  for (const f of FIELDS) {
+    const el = document.getElementById(f.id);
+    const msg = document.getElementById('msg_' + f.id);
+    const raw = el.value.trim();
+    if (raw === '' || Number.isNaN(Number(raw))) {
+      v[f.id] = f.def;
+      msg.textContent = 'Empty input — using default (' + f.def + ').';
+    } else {
+      let num = Number(raw);
+      if (num < f.min) {
+        num = f.min;
+        msg.textContent = 'Below min — clamped to ' + f.min + '.';
+      } else if (num > f.max) {
+        num = f.max;
+        msg.textContent = 'Above max — clamped to ' + f.max + '.';
+      } else {
+        msg.textContent = '';
+      }
+      v[f.id] = num;
+    }
+  }
+  return v;
+}
+
+function recalc() {
+  const v = readInputs();
+  
+      const formats = [
+        { name: 'FP32 (Full)', bpp: 4.0, note: 'Reference training precision; rarely needed for inference' },
+        { name: 'BF16 / FP16', bpp: 2.0, note: 'Production quality baseline (near-zero loss)' },
+        { name: 'FP8 / INT8', bpp: 1.0, note: 'Minimal quality drop on modern models; native H100/B200 Tensor Cores' },
+        { name: 'GGUF Q4_K_M', bpp: 0.58, note: 'Strong local/edge sweet spot (~4.6 bits/param effective)' },
+        { name: 'INT4 (AWQ / GPTQ)', bpp: 0.5, note: 'Huge VRAM savings; verify safety & coding evals carefully' },
+      ];
+      const ov = 1 + v.overhead_pct / 100;
+      const gibPerB = 1e9 / (1024 ** 3);
+      function minGpus(weightsGib) {
+        const usable = v.gpu_vram * 0.90;
+        const needed = weightsGib + v.kv_reserve;
+        for (const g of [1, 2, 4, 8, 16, 32, 64]) {
+          if (g * usable >= needed) return g;
+        }
+        return Math.ceil(needed / usable);
+      }
+      let fp16Gpus = 1, int4Gpus = 1;
+      const rows = formats.map(fmt => {
+        const w = v.params_b * fmt.bpp * gibPerB * ov;
+        const g = minGpus(w);
+        if (fmt.bpp === 2.0) { fp16Gpus = g; document.getElementById('out_fp16').textContent = w.toFixed(1) + ' GiB'; }
+        if (fmt.bpp === 1.0) { document.getElementById('out_fp8').textContent = w.toFixed(1) + ' GiB'; }
+        if (fmt.bpp === 0.5) { int4Gpus = g; document.getElementById('out_int4').textContent = w.toFixed(1) + ' GiB'; }
+        const gain = (2.0 / fmt.bpp).toFixed(2) + 'x vs BF16';
+        return '<tr><td><strong>' + fmt.name + '</strong></td><td>' + fmt.bpp.toFixed(2) + '</td><td>' + w.toFixed(1) + '</td><td>' + g + '</td><td>' + gain + '</td><td>' + fmt.note + '</td></tr>';
+      }).join('');
+      document.getElementById('out_rows').innerHTML = rows;
+      document.getElementById('out_saved').textContent = Math.max(0, fp16Gpus - int4Gpus) + ' GPU(s) (' + fp16Gpus + ' → ' + int4Gpus + ')';
+    
+}
+
+for (const f of FIELDS) {
+  document.getElementById(f.id).addEventListener('input', recalc);
+}
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[Number(btn.dataset.preset)];
+    for (const [k, val] of Object.entries(p)) {
+      const el = document.getElementById(k);
+      if (el) el.value = String(val);
+    }
+    recalc();
+  });
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+recalc();
+</script>
+</body>
+</html>

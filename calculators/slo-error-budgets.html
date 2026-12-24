@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator 11: SLO &amp; Error Budgets (Burn-Rate Planner) — AI Infrastructure Calculators</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.btn:hover{border-color:var(--accent)}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.preset{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.84rem;font-weight:600}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 8px;font-size:1.55rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.95rem}
+.help{font-size:.8rem;color:var(--muted);margin-top:4px}
+.notice{font-size:.78rem;color:#b45309;margin-top:4px;min-height:1em}
+[data-theme="dark"] .notice{color:#fbbf24}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.45rem;font-weight:700;margin:4px 0;color:var(--accent);overflow-wrap:anywhere}
+.kpi .sub{font-size:.78rem;color:var(--muted)}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.9rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.86em;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:.9rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../index.html">← Home</a> ·
+      <a href="index.html">All 11 Calculators</a> ·
+      <a href="../tracks/advanced-ai-infrastructure.md">Infra Track</a> ·
+      <a href="../tracks/personalized-learning-dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Interactive Calculator 11 of 11 · Theoretical Estimate</span>
+    <h1>SLO &amp; Error Budgets (Burn-Rate Planner)</h1>
+    <p style="margin:6px 0;color:var(--muted)">Calculate allowed monthly downtime, allowed bad requests, and how fast an incident burns your AI Goodput SLO</p>
+    <p style="margin:10px 0 0"><strong>In plain English:</strong> What does a '99.5% vs 99.9% SLO' actually mean in minutes and failed chats? Enter your SLO target and monthly request volume to see your exact Error Budget and when on-call should get paged!</p>
+    <div style="margin-top:10px;font-size:.88rem;color:var(--muted)">Related modules: <a href="../supplements/html/INFRA-011.html" style="color:var(--accent)">INFRA-011: AI Reliability</a></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Inputs &amp; Quick Presets</h2>
+    <div class="preset-row">
+      <button class="preset" type="button" data-preset="0">99.5% Interactive AI Goodput</button><button class="preset" type="button" data-preset="1">99.9% Mission-Critical Gateway</button><button class="preset" type="button" data-preset="2">99.0% Internal Batch Pipeline</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      
+      <div class="field">
+        <label for="slo_pct">Target Goodput / Availability SLO <span style="color:var(--muted);font-weight:400">(%)</span></label>
+        <input id="slo_pct" type="number" min="90" max="99.999" step="0.05" value="99.5">
+        <div class="help">e.g., 99.0, 99.5, 99.9, 99.95.</div>
+        <div class="notice" id="msg_slo_pct" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="window_days">Rolling Compliance Window <span style="color:var(--muted);font-weight:400">(days)</span></label>
+        <input id="window_days" type="number" min="1" max="365" step="1" value="30">
+        <div class="help">Standard SRE window is 28 or 30 days.</div>
+        <div class="notice" id="msg_window_days" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="monthly_reqs">Total Requests in Window <span style="color:var(--muted);font-weight:400">(requests)</span></label>
+        <input id="monthly_reqs" type="number" min="100" max="1000000000" step="10000" value="2000000">
+        <div class="help">Total LLM requests served during the window.</div>
+        <div class="notice" id="msg_monthly_reqs" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="incident_err_pct">Simulated Incident Bad-Request Rate <span style="color:var(--muted);font-weight:400">(% bad)</span></label>
+        <input id="incident_err_pct" type="number" min="0.1" max="100" step="0.5" value="5">
+        <div class="help">Percentage of requests failing TTFT/TPOT/completion during an outage.</div>
+        <div class="notice" id="msg_incident_err_pct" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Theoretical Results</h2>
+    <div class="callout"><strong>Estimate only:</strong> Outputs are <strong>theoretical calculations</strong> based on the formulas and assumptions below — not measured hardware benchmarks or vendor quotes.</div>
+    
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Allowed Downtime (Window)</div><div class="val" id="out_down">-</div><div class="sub">Time-based error budget</div></div>
+      <div class="kpi"><div class="lbl">Allowed Bad Requests</div><div class="val" id="out_bad">-</div><div class="sub">Request-based error budget</div></div>
+      <div class="kpi"><div class="lbl">Incident Burn Rate</div><div class="val" id="out_burn">-</div><div class="sub">1× = exhausts at window end</div></div>
+      <div class="kpi"><div class="lbl">Time to Exhaust Full Budget</div><div class="val" id="out_tte">-</div><div class="sub" id="out_page">-</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Assumptions, Formulas &amp; Limitations</h2>
+    <h3 style="margin:10px 0 6px;font-size:1rem">Assumptions</h3>
+    <ul><li>A 'bad request' includes HTTP 5xx, mid-stream SSE drops, OR exceeding your TTFT/TPOT Goodput threshold.</li><li>Follows Google SRE multi-window burn-rate thresholds (<code>&gt;= 14.4×</code> burns 2% of a 30-day budget in 1 hour -&gt; immediate page).</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Calculation Methodology</h3>
+    <ul><li><code>Error Budget Fraction = 1 - (SLO% / 100)</code>.</li><li><code>Allowed Bad Requests = floor(Window_Requests × Error_Budget_Fraction)</code>.</li><li><code>Burn Rate = (Incident_Error% / 100) / Error_Budget_Fraction</code>; <code>Time to Exhaust = Window_Hours / Burn_Rate</code>.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Limitations</h3>
+    <ul><li>Assumes steady request rate across the window; during low-traffic night hours, use minimum-request-count guards to avoid noisy pages.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="capacity-planning.html">← Calc 10: Capacity Planning</a></div>
+    <div><a href="index.html">All 11 Calculators</a></div>
+    <div><a href="../tracks/personalized-learning-dashboard.html">Interactive Dashboard →</a></div>
+  </div>
+</div>
+<script>
+const FIELDS = [{"id":"slo_pct","min":90,"max":99.999,"def":99.5},{"id":"window_days","min":1,"max":365,"def":30},{"id":"monthly_reqs","min":100,"max":1000000000,"def":2000000},{"id":"incident_err_pct","min":0.1,"max":100,"def":5}];
+const PRESETS = [{"slo_pct":99.5,"window_days":30,"monthly_reqs":2000000,"incident_err_pct":5},{"slo_pct":99.9,"window_days":30,"monthly_reqs":10000000,"incident_err_pct":2},{"slo_pct":99,"window_days":30,"monthly_reqs":500000,"incident_err_pct":10}];
+
+function readInputs() {
+  const v = {};
+  for (const f of FIELDS) {
+    const el = document.getElementById(f.id);
+    const msg = document.getElementById('msg_' + f.id);
+    const raw = el.value.trim();
+    if (raw === '' || Number.isNaN(Number(raw))) {
+      v[f.id] = f.def;
+      msg.textContent = 'Empty input — using default (' + f.def + ').';
+    } else {
+      let num = Number(raw);
+      if (num < f.min) {
+        num = f.min;
+        msg.textContent = 'Below min — clamped to ' + f.min + '.';
+      } else if (num > f.max) {
+        num = f.max;
+        msg.textContent = 'Above max — clamped to ' + f.max + '.';
+      } else {
+        msg.textContent = '';
+      }
+      v[f.id] = num;
+    }
+  }
+  return v;
+}
+
+function recalc() {
+  const v = readInputs();
+  
+      const errBudgetFrac = Math.max(1e-7, 1 - v.slo_pct / 100);
+      const totalMins = v.window_days * 24 * 60;
+      const allowedMins = totalMins * errBudgetFrac;
+      const allowedReqs = Math.floor(v.monthly_reqs * errBudgetFrac);
+      const burnRate = (v.incident_err_pct / 100) / errBudgetFrac;
+      const hoursToExhaust = (v.window_days * 24) / burnRate;
+      const fmtTime = mins => mins >= 60 ? (mins / 60).toFixed(2) + ' hrs (' + Math.round(mins) + 'm)' : mins.toFixed(1) + ' min';
+      document.getElementById('out_down').textContent = fmtTime(allowedMins);
+      document.getElementById('out_bad').textContent = allowedReqs.toLocaleString('en-US');
+      document.getElementById('out_burn').textContent = burnRate.toFixed(1) + 'x';
+      document.getElementById('out_tte').textContent = hoursToExhaust < 1 ? (hoursToExhaust * 60).toFixed(0) + ' min' : hoursToExhaust.toFixed(1) + ' hrs';
+      document.getElementById('out_page').textContent = burnRate >= 14.4 ? 'FAST BURN -> Page on-call immediately!' : (burnRate >= 6 ? 'SLOW BURN -> Ticket / investigate' : 'Low burn -> Monitor');
+    
+}
+
+for (const f of FIELDS) {
+  document.getElementById(f.id).addEventListener('input', recalc);
+}
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[Number(btn.dataset.preset)];
+    for (const [k, val] of Object.entries(p)) {
+      const el = document.getElementById(k);
+      if (el) el.value = String(val);
+    }
+    recalc();
+  });
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+recalc();
+</script>
+</body>
+</html>

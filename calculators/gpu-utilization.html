@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator 9: GPU Utilization &amp; Idle Waste — AI Infrastructure Calculators</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.btn:hover{border-color:var(--accent)}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.preset{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.84rem;font-weight:600}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 8px;font-size:1.55rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.95rem}
+.help{font-size:.8rem;color:var(--muted);margin-top:4px}
+.notice{font-size:.78rem;color:#b45309;margin-top:4px;min-height:1em}
+[data-theme="dark"] .notice{color:#fbbf24}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.45rem;font-weight:700;margin:4px 0;color:var(--accent);overflow-wrap:anywhere}
+.kpi .sub{font-size:.78rem;color:var(--muted)}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.9rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.86em;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:.9rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../index.html">← Home</a> ·
+      <a href="index.html">All 11 Calculators</a> ·
+      <a href="../tracks/advanced-ai-infrastructure.md">Infra Track</a> ·
+      <a href="../tracks/personalized-learning-dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Interactive Calculator 9 of 11 · Theoretical Estimate</span>
+    <h1>GPU Utilization &amp; Idle Waste</h1>
+    <p style="margin:6px 0;color:var(--muted)">Estimate true compute vs diurnal utilization and how many dollars/month sit idle on your GPU fleet</p>
+    <p style="margin:10px 0 0"><strong>In plain English:</strong> Seeing '90% GPU Util' in <code>nvidia-smi</code> does NOT mean your GPU is well-used! This calculator separates <strong>diurnal traffic utilization</strong> (day vs night) and <strong>batch compute utilization</strong> to reveal how much money is quietly burning on idle silicon.</p>
+    <div style="margin-top:10px;font-size:.88rem;color:var(--muted)">Related modules: <a href="../supplements/html/INFRA-011.html" style="color:var(--accent)">INFRA-011: AI Reliability</a> · <a href="../supplements/html/INFRA-013.html" style="color:var(--accent)">INFRA-013: AI FinOps</a></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Inputs &amp; Quick Presets</h2>
+    <div class="preset-row">
+      <button class="preset" type="button" data-preset="0">Typical Enterprise Daytime Pattern</button><button class="preset" type="button" data-preset="1">Over-Provisioned Flat Fleet</button><button class="preset" type="button" data-preset="2">Well-Tuned Hybrid Base Pool</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      
+      <div class="field">
+        <label for="num_gpus">Total Always-On GPUs <span style="color:var(--muted);font-weight:400">(GPUs)</span></label>
+        <input id="num_gpus" type="number" min="1" max="1024" step="1" value="4">
+        <div class="help">Number of GPUs running 24/7.</div>
+        <div class="notice" id="msg_num_gpus" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="gpu_hourly">Hourly Rate per GPU <span style="color:var(--muted);font-weight:400">(USD / hr)</span></label>
+        <input id="gpu_hourly" type="number" min="0.1" max="50" step="0.1" value="3">
+        <div class="help">Effective hourly GPU cost.</div>
+        <div class="notice" id="msg_gpu_hourly" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="peak_hrs">Peak Business Hours / Day <span style="color:var(--muted);font-weight:400">(hrs / day)</span></label>
+        <input id="peak_hrs" type="number" min="0" max="24" step="1" value="10">
+        <div class="help">Hours per day at peak load (e.g., 10 hrs).</div>
+        <div class="notice" id="msg_peak_hrs" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="peak_load_pct">Average Load During Peak Hours <span style="color:var(--muted);font-weight:400">(% of SLO capacity)</span></label>
+        <input id="peak_load_pct" type="number" min="1" max="100" step="1" value="65">
+        <div class="help">How full your SLO-safe capacity is during peak hours (target 60–75%).</div>
+        <div class="notice" id="msg_peak_load_pct" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="offpeak_load_pct">Average Load Off-Peak (Nights) <span style="color:var(--muted);font-weight:400">(% of SLO capacity)</span></label>
+        <input id="offpeak_load_pct" type="number" min="0" max="100" step="1" value="12">
+        <div class="help">How full your GPUs are overnight/weekends (often 5–20%).</div>
+        <div class="notice" id="msg_offpeak_load_pct" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="batch_eff_pct">Active-Time Compute Efficiency <span style="color:var(--muted);font-weight:400">(%)</span></label>
+        <input id="batch_eff_pct" type="number" min="5" max="95" step="1" value="50">
+        <div class="help">Fraction of hardware compute utilized when serving active traffic (low at batch=1, high with continuous batching).</div>
+        <div class="notice" id="msg_batch_eff_pct" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Theoretical Results</h2>
+    <div class="callout"><strong>Estimate only:</strong> Outputs are <strong>theoretical calculations</strong> based on the formulas and assumptions below — not measured hardware benchmarks or vendor quotes.</div>
+    
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">24-Hr Average Capacity Util</div><div class="val" id="out_avg">-</div><div class="sub">Weighted peak + off-peak</div></div>
+      <div class="kpi"><div class="lbl">Effective Hardware Util</div><div class="val" id="out_eff">-</div><div class="sub">Capacity util × compute eff</div></div>
+      <div class="kpi"><div class="lbl">Productive Spend / Mo</div><div class="val" id="out_prod">-</div><div class="sub">Serving real tokens</div></div>
+      <div class="kpi"><div class="lbl">Idle Headroom Cost / Mo</div><div class="val" id="out_idle">-</div><div class="sub">Opportunity for hybrid / scale-in</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Assumptions, Formulas &amp; Limitations</h2>
+    <h3 style="margin:10px 0 6px;font-size:1rem">Assumptions</h3>
+    <ul><li>Note: Some idle headroom (20–30%) during peak hours is healthy and necessary to protect p95 TTFT/TPOT SLOs.</li><li>Monthly cost assumes 730 hours/month.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Calculation Methodology</h3>
+    <ul><li><code>24-Hr Avg Capacity Util = (Peak_Hrs × Peak_Load% + (24 - Peak_Hrs) × OffPeak_Load%) / 24</code>.</li><li><code>Idle Headroom Cost = Monthly_Fleet_Cost × (1 - Avg_Capacity_Util / 100)</code>.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Limitations</h3>
+    <ul><li>Weekend vs weekday differences are collapsed into one daily average; for exact schedules, weight 5 weekdays + 2 weekend days.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="inference-throughput.html">← Calc 8: Inference Throughput</a></div>
+    <div><a href="index.html">All 11 Calculators</a></div>
+    <div><a href="capacity-planning.html">Calc 10: Capacity Planning →</a></div>
+  </div>
+</div>
+<script>
+const FIELDS = [{"id":"num_gpus","min":1,"max":1024,"def":4},{"id":"gpu_hourly","min":0.1,"max":50,"def":3},{"id":"peak_hrs","min":0,"max":24,"def":10},{"id":"peak_load_pct","min":1,"max":100,"def":65},{"id":"offpeak_load_pct","min":0,"max":100,"def":12},{"id":"batch_eff_pct","min":5,"max":95,"def":50}];
+const PRESETS = [{"num_gpus":4,"gpu_hourly":3,"peak_hrs":10,"peak_load_pct":65,"offpeak_load_pct":12,"batch_eff_pct":50},{"num_gpus":8,"gpu_hourly":3,"peak_hrs":8,"peak_load_pct":30,"offpeak_load_pct":5,"batch_eff_pct":25},{"num_gpus":4,"gpu_hourly":2,"peak_hrs":14,"peak_load_pct":75,"offpeak_load_pct":45,"batch_eff_pct":70}];
+
+function readInputs() {
+  const v = {};
+  for (const f of FIELDS) {
+    const el = document.getElementById(f.id);
+    const msg = document.getElementById('msg_' + f.id);
+    const raw = el.value.trim();
+    if (raw === '' || Number.isNaN(Number(raw))) {
+      v[f.id] = f.def;
+      msg.textContent = 'Empty input — using default (' + f.def + ').';
+    } else {
+      let num = Number(raw);
+      if (num < f.min) {
+        num = f.min;
+        msg.textContent = 'Below min — clamped to ' + f.min + '.';
+      } else if (num > f.max) {
+        num = f.max;
+        msg.textContent = 'Above max — clamped to ' + f.max + '.';
+      } else {
+        msg.textContent = '';
+      }
+      v[f.id] = num;
+    }
+  }
+  return v;
+}
+
+function recalc() {
+  const v = readInputs();
+  
+      const offHrs = 24 - v.peak_hrs;
+      const avgCapUtil = (v.peak_hrs * v.peak_load_pct + offHrs * v.offpeak_load_pct) / 24;
+      const effHwUtil = (avgCapUtil / 100) * (v.batch_eff_pct / 100) * 100;
+      const totalMo = v.num_gpus * v.gpu_hourly * 730;
+      const prodMo = totalMo * (avgCapUtil / 100);
+      const idleMo = totalMo - prodMo;
+      const fmt = n => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+      document.getElementById('out_avg').textContent = avgCapUtil.toFixed(1) + '%';
+      document.getElementById('out_eff').textContent = effHwUtil.toFixed(1) + '%';
+      document.getElementById('out_prod').textContent = fmt(prodMo) + '/mo';
+      document.getElementById('out_idle').textContent = fmt(idleMo) + '/mo';
+    
+}
+
+for (const f of FIELDS) {
+  document.getElementById(f.id).addEventListener('input', recalc);
+}
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[Number(btn.dataset.preset)];
+    for (const [k, val] of Object.entries(p)) {
+      const el = document.getElementById(k);
+      if (el) el.value = String(val);
+    }
+    recalc();
+  });
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+recalc();
+</script>
+</body>
+</html>

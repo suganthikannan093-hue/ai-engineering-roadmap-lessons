@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator 5: GPU Rental Cost — AI Infrastructure Calculators</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.btn:hover{border-color:var(--accent)}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.preset{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.84rem;font-weight:600}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 8px;font-size:1.55rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.95rem}
+.help{font-size:.8rem;color:var(--muted);margin-top:4px}
+.notice{font-size:.78rem;color:#b45309;margin-top:4px;min-height:1em}
+[data-theme="dark"] .notice{color:#fbbf24}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.45rem;font-weight:700;margin:4px 0;color:var(--accent);overflow-wrap:anywhere}
+.kpi .sub{font-size:.78rem;color:var(--muted)}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.9rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.86em;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:.9rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../index.html">← Home</a> ·
+      <a href="index.html">All 11 Calculators</a> ·
+      <a href="../tracks/advanced-ai-infrastructure.md">Infra Track</a> ·
+      <a href="../tracks/personalized-learning-dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Interactive Calculator 5 of 11 · Theoretical Estimate</span>
+    <h1>GPU Rental Cost</h1>
+    <p style="margin:6px 0;color:var(--muted)">Estimate hourly, daily, monthly, and annual cloud GPU spend across On-Demand, Reserved, Spot, and Scale-to-Zero</p>
+    <p style="margin:10px 0 0"><strong>In plain English:</strong> Cloud GPUs are billed by the hour — and running 8 GPUs 24/7 adds up shockingly fast! Use this calculator to compare always-on vs business-hours scale-to-zero and reserved-instance discounts.</p>
+    <div style="margin-top:10px;font-size:.88rem;color:var(--muted)">Related modules: <a href="../supplements/html/INFRA-013.html" style="color:var(--accent)">INFRA-013: AI FinOps</a> · <a href="../supplements/html/INFRA-012.html" style="color:var(--accent)">INFRA-012: Autoscaling</a></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Inputs &amp; Quick Presets</h2>
+    <div class="preset-row">
+      <button class="preset" type="button" data-preset="0">1× L4 (24 GB) Dev Pool</button><button class="preset" type="button" data-preset="1">4× H100 Prod 24/7 On-Demand</button><button class="preset" type="button" data-preset="2">8× H100 Prod 1-Yr Reserved (-35%)</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      
+      <div class="field">
+        <label for="num_gpus">Number of GPUs <span style="color:var(--muted);font-weight:400">(GPUs)</span></label>
+        <input id="num_gpus" type="number" min="1" max="1024" step="1" value="4">
+        <div class="help">Total GPUs across all replicas (including HA).</div>
+        <div class="notice" id="msg_num_gpus" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="hourly_usd">On-Demand Price per GPU <span style="color:var(--muted);font-weight:400">(USD / hr)</span></label>
+        <input id="hourly_usd" type="number" min="0.1" max="50" step="0.05" value="3">
+        <div class="help">Illustrative hourly rate per GPU (e.g., ~$0.75 L4, ~$2.50–$4.00 H100; verify your cloud quote).</div>
+        <div class="notice" id="msg_hourly_usd" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="hours_per_day">Active Hours per Day <span style="color:var(--muted);font-weight:400">(hrs / day)</span></label>
+        <input id="hours_per_day" type="number" min="1" max="24" step="0.5" value="24">
+        <div class="help">24 for always-on prod; 9–12 for scheduled scale-to-zero dev/staging.</div>
+        <div class="notice" id="msg_hours_per_day" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="days_per_month">Active Days per Month <span style="color:var(--muted);font-weight:400">(days / mo)</span></label>
+        <input id="days_per_month" type="number" min="1" max="31" step="0.1" value="30.4">
+        <div class="help">30.4 for 24/7 (730 hrs/mo); 22 for weekdays only.</div>
+        <div class="notice" id="msg_days_per_month" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="discount_pct">Commitment / Spot Discount <span style="color:var(--muted);font-weight:400">(%)</span></label>
+        <input id="discount_pct" type="number" min="0" max="85" step="1" value="0">
+        <div class="help">0% On-Demand, ~30–40% 1-Yr Reserved, ~55–65% 3-Yr or Spot.</div>
+        <div class="notice" id="msg_discount_pct" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Theoretical Results</h2>
+    <div class="callout"><strong>Estimate only:</strong> Outputs are <strong>theoretical calculations</strong> based on the formulas and assumptions below — not measured hardware benchmarks or vendor quotes.</div>
+    
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Effective Fleet Rate</div><div class="val" id="out_hr">-</div><div class="sub">USD per active hour</div></div>
+      <div class="kpi"><div class="lbl">Monthly Spend</div><div class="val" id="out_mo">-</div><div class="sub" id="out_hrs_sub">-</div></div>
+      <div class="kpi"><div class="lbl">Annual Spend</div><div class="val" id="out_yr">-</div><div class="sub">12-month projection</div></div>
+      <div class="kpi"><div class="lbl">Monthly Savings vs 24/7 On-Demand</div><div class="val" id="out_save">-</div><div class="sub">From schedule + discount</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Assumptions, Formulas &amp; Limitations</h2>
+    <h3 style="margin:10px 0 6px;font-size:1rem">Assumptions</h3>
+    <ul><li>Standard 24/7 month = 730 hours (<code>365 × 24 / 12</code>).</li><li>Prices entered are illustrative user inputs — cloud GPU pricing varies by region, provider, and enterprise agreement.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Calculation Methodology</h3>
+    <ul><li><code>Effective Hourly Fleet Cost = Num_GPUs × Hourly_USD × (1 - Discount% / 100)</code>.</li><li><code>Monthly Cost = Effective Hourly Fleet Cost × Active_Hours_Per_Day × Active_Days_Per_Month</code>.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Limitations</h3>
+    <ul><li>Excludes surrounding cloud costs: host vCPU/RAM surcharges, persistent NVMe/object storage, network egress, load balancers, and SRE engineering time.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="quantization-comparison.html">← Calc 4: Quantization Comparison</a></div>
+    <div><a href="index.html">All 11 Calculators</a></div>
+    <div><a href="hosted-vs-self-hosted-cost.html">Calc 6: Hosted vs Self-Hosted →</a></div>
+  </div>
+</div>
+<script>
+const FIELDS = [{"id":"num_gpus","min":1,"max":1024,"def":4},{"id":"hourly_usd","min":0.1,"max":50,"def":3},{"id":"hours_per_day","min":1,"max":24,"def":24},{"id":"days_per_month","min":1,"max":31,"def":30.4},{"id":"discount_pct","min":0,"max":85,"def":0}];
+const PRESETS = [{"num_gpus":1,"hourly_usd":0.75,"hours_per_day":10,"days_per_month":22,"discount_pct":0},{"num_gpus":4,"hourly_usd":3,"hours_per_day":24,"days_per_month":30.4,"discount_pct":0},{"num_gpus":8,"hourly_usd":3,"hours_per_day":24,"days_per_month":30.4,"discount_pct":35}];
+
+function readInputs() {
+  const v = {};
+  for (const f of FIELDS) {
+    const el = document.getElementById(f.id);
+    const msg = document.getElementById('msg_' + f.id);
+    const raw = el.value.trim();
+    if (raw === '' || Number.isNaN(Number(raw))) {
+      v[f.id] = f.def;
+      msg.textContent = 'Empty input — using default (' + f.def + ').';
+    } else {
+      let num = Number(raw);
+      if (num < f.min) {
+        num = f.min;
+        msg.textContent = 'Below min — clamped to ' + f.min + '.';
+      } else if (num > f.max) {
+        num = f.max;
+        msg.textContent = 'Above max — clamped to ' + f.max + '.';
+      } else {
+        msg.textContent = '';
+      }
+      v[f.id] = num;
+    }
+  }
+  return v;
+}
+
+function recalc() {
+  const v = readInputs();
+  
+      const effGpuHr = v.hourly_usd * (1 - v.discount_pct / 100);
+      const fleetHr = effGpuHr * v.num_gpus;
+      const activeHrsMo = v.hours_per_day * v.days_per_month;
+      const mo = fleetHr * activeHrsMo;
+      const yr = mo * 12;
+      const baseline247 = v.num_gpus * v.hourly_usd * 730;
+      const saved = Math.max(0, baseline247 - mo);
+      const fmt = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('out_hr').textContent = fmt(fleetHr) + '/hr';
+      document.getElementById('out_mo').textContent = fmt(mo);
+      document.getElementById('out_hrs_sub').textContent = activeHrsMo.toFixed(0) + ' active hrs/mo';
+      document.getElementById('out_yr').textContent = fmt(yr);
+      document.getElementById('out_save').textContent = fmt(saved) + '/mo';
+    
+}
+
+for (const f of FIELDS) {
+  document.getElementById(f.id).addEventListener('input', recalc);
+}
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[Number(btn.dataset.preset)];
+    for (const [k, val] of Object.entries(p)) {
+      const el = document.getElementById(k);
+      if (el) el.value = String(val);
+    }
+    recalc();
+  });
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+recalc();
+</script>
+</body>
+</html>

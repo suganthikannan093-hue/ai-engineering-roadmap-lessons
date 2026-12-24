@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator 10: Capacity Planning (GPU Fleet Sizing) — AI Infrastructure Calculators</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.btn:hover{border-color:var(--accent)}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.preset{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.84rem;font-weight:600}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 8px;font-size:1.55rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.95rem}
+.help{font-size:.8rem;color:var(--muted);margin-top:4px}
+.notice{font-size:.78rem;color:#b45309;margin-top:4px;min-height:1em}
+[data-theme="dark"] .notice{color:#fbbf24}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.45rem;font-weight:700;margin:4px 0;color:var(--accent);overflow-wrap:anywhere}
+.kpi .sub{font-size:.78rem;color:var(--muted)}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.9rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.86em;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:.9rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../index.html">← Home</a> ·
+      <a href="index.html">All 11 Calculators</a> ·
+      <a href="../tracks/advanced-ai-infrastructure.md">Infra Track</a> ·
+      <a href="../tracks/personalized-learning-dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Interactive Calculator 10 of 11 · Theoretical Estimate</span>
+    <h1>Capacity Planning (GPU Fleet Sizing)</h1>
+    <p style="margin:6px 0;color:var(--muted)">Size exact replicas and total GPUs needed for peak RPM, token lengths, headroom buffer, and N+1 HA</p>
+    <p style="margin:10px 0 0"><strong>In plain English:</strong> How many GPUs do you actually need to launch without crashing at 9 AM on Monday? Enter your peak requests per minute, average prompt/answer length, and replica speed to get a clean, HA-safe GPU count.</p>
+    <div style="margin-top:10px;font-size:.88rem;color:var(--muted)">Related modules: <a href="../supplements/html/INFRA-012.html" style="color:var(--accent)">INFRA-012: Autoscaling</a> · <a href="../supplements/html/INFRA-013.html" style="color:var(--accent)">INFRA-013: AI FinOps</a></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Inputs &amp; Quick Presets</h2>
+    <div class="preset-row">
+      <button class="preset" type="button" data-preset="0">Internal Security Copilot (120 RPM)</button><button class="preset" type="button" data-preset="1">Enterprise SaaS (600 RPM)</button><button class="preset" type="button" data-preset="2">Heavy RAG (200 RPM, 8K Prompts)</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      
+      <div class="field">
+        <label for="peak_rpm">Peak Requests per Minute <span style="color:var(--muted);font-weight:400">(RPM)</span></label>
+        <input id="peak_rpm" type="number" min="1" max="100000" step="10" value="120">
+        <div class="help">Expected peak traffic rate (e.g., 120 RPM = 2 req/sec).</div>
+        <div class="notice" id="msg_peak_rpm" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="avg_in_tok">Avg Input Tokens / Request <span style="color:var(--muted);font-weight:400">(tokens)</span></label>
+        <input id="avg_in_tok" type="number" min="10" max="200000" step="100" value="2500">
+        <div class="help">Uncached prompt tokens per request.</div>
+        <div class="notice" id="msg_avg_in_tok" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="avg_out_tok">Avg Output Tokens / Request <span style="color:var(--muted);font-weight:400">(tokens)</span></label>
+        <input id="avg_out_tok" type="number" min="10" max="32000" step="50" value="350">
+        <div class="help">Generated answer tokens per request.</div>
+        <div class="notice" id="msg_avg_out_tok" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="replica_tok_s">SLO-Safe Throughput per Replica <span style="color:var(--muted);font-weight:400">(tokens / sec)</span></label>
+        <input id="replica_tok_s" type="number" min="20" max="100000" step="50" value="1200">
+        <div class="help">Combined input+output tokens/sec one replica sustains inside your TTFT/TPOT SLO.</div>
+        <div class="notice" id="msg_replica_tok_s" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="gpus_per_replica">GPUs per Replica (TP × PP) <span style="color:var(--muted);font-weight:400">(GPUs)</span></label>
+        <input id="gpus_per_replica" type="number" min="1" max="32" step="1" value="2">
+        <div class="help">e.g., 1 for 8B, 2 for 70B FP8, 4 for 70B BF16.</div>
+        <div class="notice" id="msg_gpus_per_replica" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="target_util_pct">Target Peak Headroom Cap <span style="color:var(--muted);font-weight:400">(%)</span></label>
+        <input id="target_util_pct" type="number" min="25" max="95" step="5" value="70">
+        <div class="help">Never size to 100% — keep 65–75% ceiling for bursts &amp; smooth tail latency.</div>
+        <div class="notice" id="msg_target_util_pct" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="ha_extra">HA Redundancy Replicas (N+k) <span style="color:var(--muted);font-weight:400">(extra replicas)</span></label>
+        <input id="ha_extra" type="number" min="0" max="10" step="1" value="1">
+        <div class="help">Add +1 (N+1) or +2 (multi-zone) so 1 GPU failure never causes an outage.</div>
+        <div class="notice" id="msg_ha_extra" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Theoretical Results</h2>
+    <div class="callout"><strong>Estimate only:</strong> Outputs are <strong>theoretical calculations</strong> based on the formulas and assumptions below — not measured hardware benchmarks or vendor quotes.</div>
+    
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Peak Token Demand</div><div class="val" id="out_dem">-</div><div class="sub" id="out_rps">-</div></div>
+      <div class="kpi"><div class="lbl">Base Replicas Needed</div><div class="val" id="out_base">-</div><div class="sub">At target headroom cap</div></div>
+      <div class="kpi"><div class="lbl">Total Replicas (with HA)</div><div class="val" id="out_totrep">-</div><div class="sub">Includes N+k redundancy</div></div>
+      <div class="kpi"><div class="lbl">Total GPUs Required</div><div class="val" id="out_gpus">-</div><div class="sub">Across all active + HA pods</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Assumptions, Formulas &amp; Limitations</h2>
+    <h3 style="margin:10px 0 6px;font-size:1rem">Assumptions</h3>
+    <ul><li>Assumes requests arrive steadily during the peak minute; if traffic arrives in sharp sub-second bursts, lower <code>target_util_pct</code> to 50–60%.</li><li>Assumes KV cache VRAM per replica fits the concurrent active requests (verify with Calculators 2 &amp; 3).</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Calculation Methodology</h3>
+    <ul><li><code>Peak Demand (tok/s) = (Peak_RPM / 60) × (Avg_In_Tokens + Avg_Out_Tokens)</code>.</li><li><code>Base Replicas = ceil(Peak_Demand / (Replica_Tok_s × Target_Util% / 100))</code>.</li><li><code>Total GPUs = (Base_Replicas + HA_Extra) × GPUs_Per_Replica</code>.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Limitations</h3>
+    <ul><li>Treats input and output tokens with a single blended replica throughput; always benchmark your real prompt/output ratio on target GPUs before signing a 1-year reservation.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="gpu-utilization.html">← Calc 9: GPU Utilization</a></div>
+    <div><a href="index.html">All 11 Calculators</a></div>
+    <div><a href="slo-error-budgets.html">Calc 11: SLO &amp; Error Budgets →</a></div>
+  </div>
+</div>
+<script>
+const FIELDS = [{"id":"peak_rpm","min":1,"max":100000,"def":120},{"id":"avg_in_tok","min":10,"max":200000,"def":2500},{"id":"avg_out_tok","min":10,"max":32000,"def":350},{"id":"replica_tok_s","min":20,"max":100000,"def":1200},{"id":"gpus_per_replica","min":1,"max":32,"def":2},{"id":"target_util_pct","min":25,"max":95,"def":70},{"id":"ha_extra","min":0,"max":10,"def":1}];
+const PRESETS = [{"peak_rpm":120,"avg_in_tok":2500,"avg_out_tok":350,"replica_tok_s":1200,"gpus_per_replica":2,"target_util_pct":70,"ha_extra":1},{"peak_rpm":600,"avg_in_tok":1800,"avg_out_tok":400,"replica_tok_s":1500,"gpus_per_replica":2,"target_util_pct":70,"ha_extra":2},{"peak_rpm":200,"avg_in_tok":8000,"avg_out_tok":300,"replica_tok_s":2000,"gpus_per_replica":4,"target_util_pct":65,"ha_extra":1}];
+
+function readInputs() {
+  const v = {};
+  for (const f of FIELDS) {
+    const el = document.getElementById(f.id);
+    const msg = document.getElementById('msg_' + f.id);
+    const raw = el.value.trim();
+    if (raw === '' || Number.isNaN(Number(raw))) {
+      v[f.id] = f.def;
+      msg.textContent = 'Empty input — using default (' + f.def + ').';
+    } else {
+      let num = Number(raw);
+      if (num < f.min) {
+        num = f.min;
+        msg.textContent = 'Below min — clamped to ' + f.min + '.';
+      } else if (num > f.max) {
+        num = f.max;
+        msg.textContent = 'Above max — clamped to ' + f.max + '.';
+      } else {
+        msg.textContent = '';
+      }
+      v[f.id] = num;
+    }
+  }
+  return v;
+}
+
+function recalc() {
+  const v = readInputs();
+  
+      const rps = v.peak_rpm / 60;
+      const peakTokS = rps * (v.avg_in_tok + v.avg_out_tok);
+      const effReplicaCap = v.replica_tok_s * (v.target_util_pct / 100);
+      const baseRep = Math.ceil(peakTokS / effReplicaCap);
+      const totRep = baseRep + v.ha_extra;
+      const totGpus = totRep * v.gpus_per_replica;
+      document.getElementById('out_dem').textContent = Math.round(peakTokS).toLocaleString('en-US') + ' tok/s';
+      document.getElementById('out_rps').textContent = rps.toFixed(2) + ' req/sec peak';
+      document.getElementById('out_base').textContent = baseRep + ' replica(s)';
+      document.getElementById('out_totrep').textContent = totRep + ' replica(s)';
+      document.getElementById('out_gpus').textContent = totGpus + ' GPU(s)';
+    
+}
+
+for (const f of FIELDS) {
+  document.getElementById(f.id).addEventListener('input', recalc);
+}
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[Number(btn.dataset.preset)];
+    for (const [k, val] of Object.entries(p)) {
+      const el = document.getElementById(k);
+      if (el) el.value = String(val);
+    }
+    recalc();
+  });
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+recalc();
+</script>
+</body>
+</html>

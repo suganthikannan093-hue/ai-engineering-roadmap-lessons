@@ -3,184 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Infrastructure Calculator Hub</title>
+<title>Interactive AI Infrastructure Calculators (11 Tools) — AI Engineering Roadmap</title>
 <style>
-:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--bad:#dc2626;--c1:#2563eb;--c2:#0f766e;--c3:#d97706;--c4:#7c3aed;--c5:#64748b}
-@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--bad:#f87171}}
-[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--bad:#f87171}
-[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--bad:#dc2626}
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--ok:#059669;--ok-bg:#ecfdf5}
 *{box-sizing:border-box}
-html,body{max-width:100%;overflow-x:hidden}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-.wrap{max-width:1040px;margin:0 auto;padding:20px 14px 56px}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:1020px;margin:0 auto;padding:20px 16px 56px}
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
-a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
-a:hover{text-decoration:underline}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.topbar a{color:var(--accent);text-decoration:none}
 .btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
-.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
-.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
-h1{margin:6px 0 10px;font-size:1.6rem;line-height:1.25}
-h2{margin:0 0 10px;font-size:1.18rem;border-bottom:1px solid var(--border);padding-bottom:6px}
-h3{margin:14px 0 6px;font-size:1rem}
-.meta{color:var(--muted);font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px 0}
-.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:10px 14px;border-radius:8px;margin:12px 0;font-size:.93rem}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
-@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-.field{margin:0 0 12px}
-label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
-.unit{color:var(--muted);font-weight:400;font-size:.82rem}
-input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.presets button{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 12px}
-.kpi{background:var(--accent-soft);border-radius:10px;padding:10px 12px}
-.kpi .v{font-size:1.35rem;font-weight:700;overflow-wrap:anywhere}
-.kpi .l{font-size:.8rem;color:var(--muted)}
-.bar-row{display:grid;grid-template-columns:minmax(70px,120px) minmax(0,1fr) minmax(64px,90px);gap:8px;align-items:center;margin:6px 0;font-size:.86rem}
-.bar-track{background:var(--accent-soft);border-radius:6px;height:16px;overflow:hidden;display:flex}
-.bar-seg{height:100%}
-.bar-val{text-align:right;font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.82rem;color:var(--muted);margin:6px 0}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--sw)}
-.tbl-wrap{overflow-x:auto;max-width:100%;margin:10px 0}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
-th{background:var(--accent-soft);font-weight:600}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
-pre{background:var(--code-bg);color:var(--code-fg);padding:12px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
-pre code{background:transparent;padding:0}
-details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
-summary{cursor:pointer;font-weight:600}
-.status{padding:10px 12px;border-radius:8px;margin:10px 0;font-weight:600;border-left:4px solid var(--ok);background:var(--accent-soft)}
-.status.bad{border-left-color:var(--bad)}
-.status.warn{border-left-color:var(--warn-border)}
-.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px}
-.pill.live{background:#dcfce7;color:#166534}
-.pill.sched{background:#fef3c7;color:#92400e}
-[data-theme="dark"] .pill.live{background:#064e3b;color:#a7f3d0}
-[data-theme="dark"] .pill.sched{background:#451a03;color:#fde68a}
-.calc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.calc-item{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg)}
-.calc-item h3{margin:4px 0}
-.nav-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px}
+.badge{display:inline-block;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 8px;font-size:1.65rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:var(--text);transition:border-color .15s}
+.tile:hover{border-color:var(--accent)}
+.num{font-size:.78rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.tile h3{margin:4px 0 6px;font-size:1.05rem}
+.tile p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
+.cta{font-size:.85rem;font-weight:600;color:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
-    <div><a href="../index.html">← Lesson Index</a> · <a href="../README.md">README</a> · <a href="../tracks/advanced-ai-infrastructure.md">Advanced AI Infrastructure</a> · <a href="../tracks/personalized-ai-platform-architect.md">8-Week Track</a></div>
-    <button class="btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Toggle Theme</button>
-  </div>
-  <div class="hero">
-    <span class="badge">Interactive Educational Calculators</span>
-    <h1>AI Infrastructure Calculator Hub</h1>
-    <p class="meta">11 planned calculators for GPU memory sizing, quantization, cost, throughput, capacity and reliability. Calculators 1–3 are live; 4–11 arrive in later publishing batches.</p>
-  </div>
-  <div class="callout"><strong>Theoretical estimates only:</strong> every calculator states its input units, assumptions, formulas and limitations. Results are planning estimates, not measured hardware benchmarks or vendor quotes.</div>
-  <div class="card">
-    <h2>Calculators</h2>
-    <div class="calc-list">
-      <div class="calc-item">
-        <span class="pill live">Live</span>
-        <h3><a href="model-weight-memory.html">1. Model Weight Memory</a></h3>
-        <p class="meta">Parameter count × bits per weight, metadata overhead, precision comparison.</p>
-        <p class="unit">Related: <code>INFRA-003</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill live">Live</span>
-        <h3><a href="kv-cache-memory.html">2. KV Cache Memory</a></h3>
-        <p class="meta">Layers, KV heads (MHA/GQA/MQA), head dim, context, concurrency, KV precision.</p>
-        <p class="unit">Related: <code>INFRA-004</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill live">Live</span>
-        <h3><a href="total-gpu-vram-sizing.html">3. Total GPU Memory / VRAM Sizing</a></h3>
-        <p class="meta">Weights + KV + activations + overhead vs L4/L40S/A100/H100/H200/B200, TP recommendation.</p>
-        <p class="unit">Related: <code>INFRA-004</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 5)</span>
-        <h3>4. Quantization Comparison</h3>
-        <p class="meta">Size, quality and speed trade-offs across quantization methods.</p>
-        <p class="unit">Related: <code>INFRA-003</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 5)</span>
-        <h3>5. GPU Rental Cost</h3>
-        <p class="meta">Hourly/monthly GPU cost across rental options.</p>
-        <p class="unit">Related: <code>INFRA-013</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 6)</span>
-        <h3>6. Hosted API vs Self-Hosted Cost</h3>
-        <p class="meta">Break-even between hosted APIs and self-hosted GPUs by utilization.</p>
-        <p class="unit">Related: <code>INFRA-013</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 7)</span>
-        <h3>7. Cost per Million Tokens</h3>
-        <p class="meta">Cost per 1M tokens from throughput, GPU cost and utilization.</p>
-        <p class="unit">Related: <code>INFRA-013</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 8)</span>
-        <h3>8. Inference Throughput</h3>
-        <p class="meta">Theoretical prefill/decode throughput from bandwidth and compute.</p>
-        <p class="unit">Related: <code>INFRA-006</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 9)</span>
-        <h3>9. GPU Utilization</h3>
-        <p class="meta">Utilization effects on cost and capacity.</p>
-        <p class="unit">Related: <code>INFRA-011</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 10)</span>
-        <h3>10. Capacity Planning</h3>
-        <p class="meta">Replicas and GPUs needed for target traffic and SLOs.</p>
-        <p class="unit">Related: <code>INFRA-012</code></p>
-      </div>
-      <div class="calc-item">
-        <span class="pill sched">Scheduled (Batch 11)</span>
-        <h3>11. SLO and Error Budgets</h3>
-        <p class="meta">Error budget from SLO targets and availability windows.</p>
-        <p class="unit">Related: <code>INFRA-011</code></p>
-      </div>
+    <div>
+      <a href="../index.html">← All 3 Learning Paths</a> ·
+      <a href="../tracks/advanced-ai-infrastructure.md">Advanced AI Infra (15 Modules)</a> ·
+      <a href="../tracks/personalized-learning-dashboard.html">Interactive Dashboard</a>
     </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
   </div>
-  <div class="card">
-    <h2>Related Learning Material</h2>
-    <ul>
-      <li><a href="../supplements/INFRA-003.md">INFRA-003: Model Formats and Quantization</a> (<a href="../supplements/html/INFRA-003.html">HTML</a>)</li>
-      <li><a href="../supplements/INFRA-004.md">INFRA-004: GPU Memory Management</a> (<a href="../supplements/html/INFRA-004.html">HTML</a>)</li>
-      <li><a href="../supplements/INFRA-001.md">INFRA-001: GPU Hardware Architecture</a> · <a href="../supplements/INFRA-002.md">INFRA-002: GPU Software Stack</a></li>
-      <li><a href="../tracks/advanced-ai-infrastructure.md">Advanced AI Infrastructure specialization index</a></li>
-      <li><a href="../tracks/personalized-ai-platform-architect.md">Personalized 8-Week Accelerated Track</a></li>
-      <li><a href="../roadmap.md">29-Week Roadmap</a> · <a href="../PUBLISHING_PROGRESS.md">Publishing Progress</a></li>
-    </ul>
+
+  <div class="hero">
+    <span class="badge">All 11 Calculators Live · Plain-English Explanations</span>
+    <h1>Interactive AI Infrastructure &amp; FinOps Calculators</h1>
+    <p style="margin:6px 0 0;color:var(--muted)">Every calculator states its input units, assumptions, exact formulas, and limitations. All outputs are <strong>theoretical sizing estimates</strong>, never measured hardware benchmarks.</p>
   </div>
-  <div class="nav-foot">
-    <a href="../README.md">← README</a>
-    <a href="../index.html">Lesson Index</a>
-    <a href="model-weight-memory.html">Start: 1. Model Weight Memory →</a>
+
+  <div class="grid">
+    <a class="tile" href="model-weight-memory.html"><div><div class="num">Calculator 1 · Memory</div><h3>Model Weight Memory</h3><p>How much VRAM raw model weights occupy from FP32 down to INT4/GGUF.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="kv-cache-memory.html"><div><div class="num">Calculator 2 · Memory</div><h3>KV Cache Memory</h3><p>Calculate per-token and multi-user conversation memory for MHA, GQA, and MQA.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="total-gpu-vram-sizing.html"><div><div class="num">Calculator 3 · Memory</div><h3>Total GPU VRAM Sizing</h3><p>Budget weights + KV cache + activations + overhead and compare GPU SKUs.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="quantization-comparison.html"><div><div class="num">Calculator 4 · Precision</div><h3>Quantization Comparison</h3><p>Side-by-side FP32/BF16/FP8/Q4_K_M/INT4 VRAM, GPUs saved, and quality notes.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="gpu-rental-cost.html"><div><div class="num">Calculator 5 · FinOps</div><h3>GPU Rental Cost</h3><p>Hourly, monthly, and annual GPU cloud spend with Reserved &amp; Scale-to-Zero savings.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="hosted-vs-self-hosted-cost.html"><div><div class="num">Calculator 6 · FinOps</div><h3>Hosted API vs Self-Hosted</h3><p>Honest monthly comparison and break-even token volume including HA &amp; ops.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="cost-per-million-tokens.html"><div><div class="num">Calculator 7 · FinOps</div><h3>Cost per Million Tokens</h3><p>Realized $/1M tokens at realistic utilization plus $/task with prefix caching.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="inference-throughput.html"><div><div class="num">Calculator 8 · Performance</div><h3>Inference Throughput</h3><p>Roofline prefill &amp; decode tok/s, TPOT, and compute vs memory-BW crossover.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="gpu-utilization.html"><div><div class="num">Calculator 9 · Performance</div><h3>GPU Utilization &amp; Idle Waste</h3><p>Separate peak vs nighttime load and quantify idle GPU spend per month.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="capacity-planning.html"><div><div class="num">Calculator 10 · Scaling</div><h3>Capacity Planning</h3><p>Size exact replicas and total GPUs for peak RPM, headroom, and N+k HA.</p></div><div class="cta">Open calculator →</div></a>
+    <a class="tile" href="slo-error-budgets.html"><div><div class="num">Calculator 11 · Reliability</div><h3>SLO &amp; Error Budgets</h3><p>Allowed downtime, bad requests, and SRE multi-window burn-rate alerts.</p></div><div class="cta">Open calculator →</div></a>
   </div>
 </div>
 <script>
-(function(){
-  var btn = document.getElementById('themeBtn');
-  try { var saved = localStorage.getItem('infra-theme'); if (saved) document.documentElement.setAttribute('data-theme', saved); } catch (e) {}
-  btn.addEventListener('click', function(){
-    var cur = document.documentElement.getAttribute('data-theme');
-    if (!cur) cur = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    var next = cur === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('infra-theme', next); } catch (e) {}
-  });
-})();
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
 </script>
-
 </body>
 </html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator 8: Inference Throughput (Roofline Estimator) — AI Infrastructure Calculators</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.btn:hover{border-color:var(--accent)}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.preset{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.84rem;font-weight:600}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 8px;font-size:1.55rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.95rem}
+.help{font-size:.8rem;color:var(--muted);margin-top:4px}
+.notice{font-size:.78rem;color:#b45309;margin-top:4px;min-height:1em}
+[data-theme="dark"] .notice{color:#fbbf24}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.45rem;font-weight:700;margin:4px 0;color:var(--accent);overflow-wrap:anywhere}
+.kpi .sub{font-size:.78rem;color:var(--muted)}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.9rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+ul{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.86em;overflow-wrap:anywhere}
+.navfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:.9rem}
+.navfoot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../index.html">← Home</a> ·
+      <a href="index.html">All 11 Calculators</a> ·
+      <a href="../tracks/advanced-ai-infrastructure.md">Infra Track</a> ·
+      <a href="../tracks/personalized-learning-dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Interactive Calculator 8 of 11 · Theoretical Estimate</span>
+    <h1>Inference Throughput (Roofline Estimator)</h1>
+    <p style="margin:6px 0;color:var(--muted)">Estimate theoretical prefill &amp; decode tokens/sec and single-user TPOT from GPU bandwidth, TFLOPS, model size, and batch size</p>
+    <p style="margin:10px 0 0"><strong>In plain English:</strong> Why does generating 1 word take ~20 ms for 1 user, yet a GPU can serve 20 users at almost the same speed? Because decode is limited by <strong>memory bandwidth</strong> (reading weights from VRAM), while prefill is limited by <strong>compute (TFLOPS)</strong>. Slide the batch size below to see the exact crossover!</p>
+    <div style="margin-top:10px;font-size:.88rem;color:var(--muted)">Related modules: <a href="../supplements/html/INFRA-001.html" style="color:var(--accent)">INFRA-001: GPU Hardware</a> · <a href="../supplements/html/INFRA-006.html" style="color:var(--accent)">INFRA-006: Optimization</a></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Inputs &amp; Quick Presets</h2>
+    <div class="preset-row">
+      <button class="preset" type="button" data-preset="0">8B BF16 on 1× H100 (Batch 1)</button><button class="preset" type="button" data-preset="1">8B BF16 on 1× H100 (Batch 32)</button><button class="preset" type="button" data-preset="2">70B FP8 on 2× H100 TP=2 (Batch 16)</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      
+      <div class="field">
+        <label for="params_b">Active Model Parameters <span style="color:var(--muted);font-weight:400">(Billions)</span></label>
+        <input id="params_b" type="number" min="0.5" max="1000" step="0.1" value="70.6">
+        <div class="help">Dense params (e.g., 8.03, 70.6) or active params per token for MoE.</div>
+        <div class="notice" id="msg_params_b" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="bpp">Bytes per Parameter <span style="color:var(--muted);font-weight:400">(bytes)</span></label>
+        <input id="bpp" type="number" min="0.4" max="4" step="0.1" value="1">
+        <div class="help">2.0 = BF16/FP16, 1.0 = FP8/INT8, 0.5 = INT4.</div>
+        <div class="notice" id="msg_bpp" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="bw_gb_s">Aggregate HBM Bandwidth <span style="color:var(--muted);font-weight:400">(GB / s)</span></label>
+        <input id="bw_gb_s" type="number" min="50" max="64000" step="50" value="6700">
+        <div class="help">H100 SXM ≈ 3,350 GB/s; L4 ≈ 300 GB/s; multiply by TP for multi-GPU.</div>
+        <div class="notice" id="msg_bw_gb_s" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="tflops">Aggregate Tensor Compute <span style="color:var(--muted);font-weight:400">(TFLOPS)</span></label>
+        <input id="tflops" type="number" min="10" max="100000" step="10" value="3958">
+        <div class="help">H100 BF16 ≈ 989 TFLOPS, FP8 ≈ 1,979 TFLOPS; L4 FP16 ≈ 121 TFLOPS.</div>
+        <div class="notice" id="msg_tflops" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="batch_size">Concurrent Decode Batch Size <span style="color:var(--muted);font-weight:400">(requests)</span></label>
+        <input id="batch_size" type="number" min="1" max="512" step="1" value="16">
+        <div class="help">Number of active streams decoding simultaneously.</div>
+        <div class="notice" id="msg_batch_size" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="efficiency_pct">Real-World Kernel Efficiency <span style="color:var(--muted);font-weight:400">(%)</span></label>
+        <input id="efficiency_pct" type="number" min="10" max="95" step="1" value="60">
+        <div class="help">Typical achieved fraction of hardware peak (~50–75%).</div>
+        <div class="notice" id="msg_efficiency_pct" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Theoretical Results</h2>
+    <div class="callout"><strong>Estimate only:</strong> Outputs are <strong>theoretical calculations</strong> based on the formulas and assumptions below — not measured hardware benchmarks or vendor quotes.</div>
+    
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Est. Aggregate Decode Throughput</div><div class="val" id="out_agg">-</div><div class="sub">Total tokens / sec (all users)</div></div>
+      <div class="kpi"><div class="lbl">Est. Per-User Speed (TPOT)</div><div class="val" id="out_user">-</div><div class="sub" id="out_tpot">-</div></div>
+      <div class="kpi"><div class="lbl">Decode Bottleneck</div><div class="val" id="out_bound">-</div><div class="sub" id="out_ridge">-</div></div>
+      <div class="kpi"><div class="lbl">Est. Prefill Throughput</div><div class="val" id="out_prefill">-</div><div class="sub">Prompt tokens / sec (compute)</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Assumptions, Formulas &amp; Limitations</h2>
+    <h3 style="margin:10px 0 6px;font-size:1rem">Assumptions</h3>
+    <ul><li>Standard dense transformer approximation: <code>~2 × Params</code> FLOPs per forward token.</li><li>Model weights are read once per decode step and amortized across <code>batch_size</code> concurrent sequences.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Calculation Methodology</h3>
+    <ul><li><code>t_bw = (Params_B × Bytes_Per_Param) / (HBM_BW_GBs × Efficiency)</code>.</li><li><code>t_compute = (2 × Params × Batch_Size) / (TFLOPS × 10^12 × Efficiency)</code>.</li><li><code>Step Time = max(t_bw, t_compute)</code>; <code>Aggregate Decode tok/s = Batch_Size / Step Time</code>.</li></ul>
+    <h3 style="margin:12px 0 6px;font-size:1rem">Limitations</h3>
+    <ul><li>Does not model KV-cache HBM reads (which grow with context length and reduce throughput on 16K–128K prompts) or TP All-Reduce communication latency.</li></ul>
+  </div>
+
+  <div class="navfoot">
+    <div><a href="cost-per-million-tokens.html">← Calc 7: Cost per 1M Tokens</a></div>
+    <div><a href="index.html">All 11 Calculators</a></div>
+    <div><a href="gpu-utilization.html">Calc 9: GPU Utilization →</a></div>
+  </div>
+</div>
+<script>
+const FIELDS = [{"id":"params_b","min":0.5,"max":1000,"def":70.6},{"id":"bpp","min":0.4,"max":4,"def":1},{"id":"bw_gb_s","min":50,"max":64000,"def":6700},{"id":"tflops","min":10,"max":100000,"def":3958},{"id":"batch_size","min":1,"max":512,"def":16},{"id":"efficiency_pct","min":10,"max":95,"def":60}];
+const PRESETS = [{"params_b":8.03,"bpp":2,"bw_gb_s":3350,"tflops":989,"batch_size":1,"efficiency_pct":65},{"params_b":8.03,"bpp":2,"bw_gb_s":3350,"tflops":989,"batch_size":32,"efficiency_pct":65},{"params_b":70.6,"bpp":1,"bw_gb_s":6700,"tflops":3958,"batch_size":16,"efficiency_pct":55}];
+
+function readInputs() {
+  const v = {};
+  for (const f of FIELDS) {
+    const el = document.getElementById(f.id);
+    const msg = document.getElementById('msg_' + f.id);
+    const raw = el.value.trim();
+    if (raw === '' || Number.isNaN(Number(raw))) {
+      v[f.id] = f.def;
+      msg.textContent = 'Empty input — using default (' + f.def + ').';
+    } else {
+      let num = Number(raw);
+      if (num < f.min) {
+        num = f.min;
+        msg.textContent = 'Below min — clamped to ' + f.min + '.';
+      } else if (num > f.max) {
+        num = f.max;
+        msg.textContent = 'Above max — clamped to ' + f.max + '.';
+      } else {
+        msg.textContent = '';
+      }
+      v[f.id] = num;
+    }
+  }
+  return v;
+}
+
+function recalc() {
+  const v = readInputs();
+  
+      const eff = v.efficiency_pct / 100;
+      const weightGb = v.params_b * v.bpp; // GB (1e9)
+      const bwStepSec = weightGb / (v.bw_gb_s * eff);
+      const flopsPerToken = 2 * v.params_b * 1e9; // 2*N FLOPs per token
+      const compStepSec = (flopsPerToken * v.batch_size) / (v.tflops * 1e12 * eff);
+      const stepSec = Math.max(bwStepSec, compStepSec);
+      const perUserTokS = 1 / stepSec;
+      const aggTokS = v.batch_size * perUserTokS;
+      const tpotMs = stepSec * 1000;
+      const bound = bwStepSec >= compStepSec ? 'Memory-BW Bound' : 'Compute Bound';
+      const ridgeBatch = Math.round((v.tflops * 1e12 / (v.bw_gb_s * 1e9)) * (v.bpp / 2));
+      const prefillTokS = (v.tflops * 1e12 * eff) / flopsPerToken;
+      document.getElementById('out_agg').textContent = Math.round(aggTokS).toLocaleString('en-US') + ' tok/s';
+      document.getElementById('out_user').textContent = perUserTokS.toFixed(1) + ' tok/s';
+      document.getElementById('out_tpot').textContent = 'TPOT ≈ ' + tpotMs.toFixed(1) + ' ms / token';
+      document.getElementById('out_bound').textContent = bound;
+      document.getElementById('out_ridge').textContent = 'Compute ridge ≈ batch ' + ridgeBatch;
+      document.getElementById('out_prefill').textContent = Math.round(prefillTokS).toLocaleString('en-US') + ' tok/s';
+    
+}
+
+for (const f of FIELDS) {
+  document.getElementById(f.id).addEventListener('input', recalc);
+}
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[Number(btn.dataset.preset)];
+    for (const [k, val] of Object.entries(p)) {
+      const el = document.getElementById(k);
+      if (el) el.value = String(val);
+    }
+    recalc();
+  });
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+recalc();
+</script>
+</body>
+</html>
