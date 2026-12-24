@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 92: Agent Patterns, LangGraph &amp; State: Concepts I (Workflows vs Agents, ReAct, Plan-Execute, Reflection)</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="92">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 92 / 203</span><span class="pill">Monday 2027-01-18</span><span class="pill">Week 14 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Agent Patterns, LangGraph &amp; State: Concepts I (Workflows vs Agents, ReAct, Plan-Execute, Reflection)</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent patterns, LangGraph, state · Guides G2</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:45.32%"></span></div>
+<div class="barlabel"><span>Roadmap progress 45.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Imagine two ways to get a package across town. A <strong>Workflow</strong> is a train on fixed tracks: Station A -&gt; Station B -&gt; Station C, every time, predictable, fast, cheap, and safe. An <strong>Agent</strong> is a human courier with a map and a phone: you give them a goal (<em>&#x27;deliver this before 5 PM even if the bridge is closed&#x27;</em>), and they decide in a loop which route or tool to try next. Most teams make the expensive mistake of hiring an unpredictable courier when a train track would do! Today you learn Anthropic&#x27;s golden distinction between <strong>workflows vs agents</strong>, plus the three core agentic patterns: <strong>ReAct</strong> (Reason + Act), <strong>Plan-and-Execute</strong>, and <strong>Reflection</strong>.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Distinguish deterministic LLM workflows (chaining, routing, parallelization) from autonomous agents in plain English, and know why you should default to workflows first</li><li>Explain the ReAct (Reason + Act) loop, Plan-and-Execute, and Reflection (Generator + Critic) patterns, including exact token-cost and latency trade-offs</li><li>Trace how state, tool outputs, and stop conditions flow through each pattern so agents never get stuck in infinite loops</li><li>Apply Decision Guide G2 to choose the simplest reliable pattern for each Project Bastion task</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Workflows vs Agents: The Most Important Choice in AI Architecture</h3><p><strong>Plain-English intuition:</strong> Think of an <strong>LLM Workflow</strong> like a recipe with fixed steps (Step 1: classify ticket -&gt; Step 2: if billing, call billing prompt; if security, call security prompt -&gt; Step 3: format JSON). Your Python code controls the exact path; the LLM only fills in the smart reasoning inside each box. An <strong>Autonomous Agent</strong>, by contrast, hands the steering wheel to the LLM: inside a <code>while</code> loop, the LLM decides <em>which</em> tool to call next, inspects the tool&#x27;s output, decides whether it needs another tool, and chooses when to stop.</p>
+<p><strong>What problem existed before agents?</strong> Hard-coded workflows break when you cannot predict the number or order of steps in advance — for example, triaging an unfamiliar security incident where the investigator might need to check logs, then look up a CVE, then inspect a Kubernetes pod manifest, depending on what each clue reveals.</p>
+<p><strong>Why you should STILL default to Workflows first (Guide G2):</strong></p>
+<ul><li><strong>Reliability compounds exponentially:</strong> If each autonomous step succeeds 90% of the time, a 2-step workflow succeeds <code>0.90^2 = 81%</code>, while a 10-step agent succeeds only <code>0.90^10 = 35%</code>!</li><li><strong>Cost &amp; latency:</strong> Every agent loop re-sends the entire growing conversation history (quadratic input-token growth!).</li><li><strong>Security:</strong> Fixed workflows only call pre-approved tools in a known order; open-ended agents have a much larger blast radius if hijacked by prompt injection.</li></ul>
+<p><strong>DevOps analogy (and where it breaks down):</strong> A workflow is a <strong>GitHub Actions / Argo Workflows DAG</strong> (fixed steps, deterministic retries). An agent is an <strong>on-call SRE debugging live in a terminal</strong> (dynamic hypotheses based on what <code>kubectl logs</code> just printed). <strong>Where the analogy breaks down:</strong> A human SRE has common sense, knows when to stop and ask for help, and won&#x27;t delete production because a log line told them to; an LLM agent has zero innate common sense unless you enforce hard step caps, token budgets, and tool allowlists.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Default to deterministic workflows when steps are known; promote to an agent loop only when the path depends on runtime discoveries." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Workflow (DAG)</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Code controls every step</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Predictable</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Low cost, easy to test</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agent (Loop)</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">LLM picks tools until done</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Flexible</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Needs budgets &amp; guardrails</text></g></svg><div class="counter">Default to deterministic workflows when steps are known; promote to an agent loop only when the path depends on runtime discoveries.</div></div></article><article class="concept wide"><h3>The Three Core Agentic Patterns: ReAct, Plan-and-Execute &amp; Reflection</h3><p><strong>1. ReAct (Reason + Act):</strong></p>
+<ul><li><em>Plain-English intuition:</em> Think out loud, take one small action, read the result, repeat. (<code>Thought: I need CVE-2024-3094 details -&gt; Action: search_advisory(&#x27;CVE-2024-3094&#x27;) -&gt; Observation: affects xz-utils 5.6.0 -&gt; Thought: Now check our SBOM -&gt; Action: query_sbom(&#x27;xz-utils&#x27;) -&gt; Final Answer</code>).</li><li><em>Strength:</em> Adapts immediately to surprises. <em>Weakness:</em> Can wander in circles or forget the big goal over long tasks; re-sends full history every turn.</li></ul>
+<p><strong>2. Plan-and-Execute:</strong></p>
+<ul><li><em>Plain-English intuition:</em> Like a construction architect vs a carpenter. First, a strong <strong>Planner</strong> LLM writes a numbered 4-step checklist. Next, cheaper/faster <strong>Executor</strong> calls run each step in order. Finally, a <strong>Replanner</strong> checks if anything failed and adjusts the checklist.</li><li><em>Strength:</em> Better global coherence on multi-step tasks and lower cost (use a big model once to plan, small models to execute). <em>Weakness:</em> Higher initial latency (waiting for the full plan before step 1 starts).</li></ul>
+<p><strong>3. Reflection (Generator + Critic):</strong></p>
+<ul><li><em>Plain-English intuition:</em> Writing an important email, then having a strict editor mark it up before you hit Send. One LLM pass (<strong>Generator</strong>) drafts a security policy or SQL query; a second pass (<strong>Critic</strong> — or even better, a deterministic linter/compiler/test runner!) critiques flaws; the Generator revises once or twice.</li><li><em>Strength:</em> Measurable quality jump on code, SQL, and compliance reports, especially when the Critic is a <strong>real tool</strong> (unit tests, OPA policy check, SQL <code>EXPLAIN</code>). <em>Weakness:</em> 2–3× latency and token cost; pure LLM-on-LLM reflection without an external verifier can hallucinate fake praise or oscillate.</li></ul>
+<p><strong>Worked numerical example (quadratic token growth in ReAct, theoretical estimate):</strong> Suppose a ReAct agent starts with a 1,500-token system prompt + tool schemas, and each step adds 400 tokens (thought + tool result). Step 1 sends 1,500 input tokens; Step 2 sends 1,900; Step 3 sends 2,300; ... Step 8 sends 4,300. Total input tokens across 8 steps = <code>8 × (1,500 + 4,300) / 2 = 23,200 input tokens</code> for a single user question! That is why <strong>prefix caching</strong> (INFRA-006) and strict <strong>max_steps</strong> caps are mandatory in production.</p>
+<p><strong>Troubleshooting:</strong> <em>Symptom:</em> ReAct agent calls the exact same failing search tool 6 times in a row. <em>Fix:</em> Track <code>(tool_name, args_hash)</code> in state; if repeated, inject a deterministic error message (<em>&#x27;Already called with identical arguments; synthesize answer or escalate&#x27;</em>) and enforce <code>max_steps = 6</code>.</p>
+<p><strong>Interview Question:</strong> <em>A product manager asks for an &#x27;autonomous multi-step AI agent&#x27; to classify incoming security alerts and route them to Slack or Jira. How do you respond?</em> (Answer: Recommend a deterministic <strong>workflow</strong> — classify -&gt; lookup enrichment -&gt; route — instead of an autonomous agent. It will be 5× cheaper, 3× faster, 99% predictable, and immune to tool-loop runaway. Save autonomous agents for open-ended investigation tasks.)</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Pick the lightest pattern that solves the problem, and always bound it with step and token caps." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">ReAct Loop</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Think -&gt; Tool -&gt; Observe</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Plan &amp; Execute</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Plan once -&gt; Execute steps</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Reflection</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Draft -&gt; Verify/Critique</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">-&gt; Fix</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Hard Guardrails</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">max_steps + token budget</text></g></svg><div class="counter">Pick the lightest pattern that solves the problem, and always bound it with step and token caps.</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G2. Prompting and context engineering</h3><p>Workflow vs Agent decision matrix: classify every Bastion capability before writing a single agent loop.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Zero-shot instructions</td><td>Clear task description, constraints and output format, no examples</td><td>Short, cheap, easy to maintain</td><td>Ambiguous tasks drift</td><td>Strong models on well-defined tasks</td></tr><tr><td>Few-shot examples</td><td>Include 2-10 input/output examples</td><td>Big gains on format and edge cases</td><td>More tokens; examples can bias outputs</td><td>Format-sensitive or domain-specific tasks</td></tr><tr><td>Chain-of-thought (CoT)</td><td>Ask the model to reason step by step before answering (or use a reasoning model)</td><td>Better multi-step accuracy</td><td>More tokens and latency; reasoning text can leak or be wrong</td><td>Multi-step reasoning with standard models</td></tr><tr><td>Self-consistency</td><td>Sample several reasoning paths, take the majority answer</td><td>More robust answers</td><td>N times the cost</td><td>High-stakes answers with a checkable final result</td></tr><tr><td>Structured outputs</td><td>Constrain output to a JSON schema (provider feature or constrained decoding)</td><td>Parseable, validated, safer downstream</td><td>Schema design effort; can reduce quality if over-constrained</td><td>Any output consumed by code</td></tr><tr><td>Prompt chaining</td><td>Split a task into steps, each its own call, with checks between</td><td>Easier to debug and evaluate; each step smaller</td><td>More calls and latency</td><td>Tasks with clear stages (extract, then classify, then write)</td></tr><tr><td>Context compaction / summarisation</td><td>Summarise or prune old turns, tool results and documents to fit the window</td><td>Long sessions stay within limits and cheaper</td><td>Lossy; summaries can drop key facts or carry injected text</td><td>Long-running agents and chats</td></tr><tr><td>Context engineering (selection)</td><td>Deliberately choose what enters the window: retrieved chunks, memory, tool specs, examples, ordering</td><td>Better quality per token; mitigates &quot;lost in the middle&quot;</td><td>Requires retrieval and evals</td><td>Any agent or RAG system beyond a demo</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> clear zero-shot instructions plus structured outputs; add few-shot examples for format; use chaining before reaching for agents; treat context as a budget.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g2-prompting-and-context-engineering">G2 Prompting and context engineering</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Bounded ReAct Loop with Duplicate-Call Guard &amp; Step Budget (stdlib Python)</h2><p>A clean, deterministic simulation of a ReAct loop showing how production agents enforce <code>max_steps</code>, prevent duplicate tool loops, and guarantee termination.</p><pre class="code"><code><span class="k">def</span> <span class="f">mock_tool</span>(name: <span class="b">str</span>, arg: <span class="b">str</span>) -&gt; <span class="b">str</span>:
+    db = {
+        (<span class="s">&quot;lookup_cve&quot;</span>, <span class="s">&quot;CVE-2024-3094&quot;</span>): <span class="s">&quot;Affects xz-utils 5.6.0-5.6.1; high severity backdoor.&quot;</span>,
+        (<span class="s">&quot;check_sbom&quot;</span>, <span class="s">&quot;xz-utils&quot;</span>): <span class="s">&quot;Service auth-gateway uses xz-utils 5.4.1 (SAFE).&quot;</span>,
+    }
+    <span class="k">return</span> db.get((name, arg), <span class="s">&quot;No record found.&quot;</span>)
+
+<span class="k">def</span> <span class="f">run_bounded_react</span>(planned_actions: <span class="b">list</span>[<span class="b">tuple</span>[<span class="b">str</span>, <span class="b">str</span>]], max_steps: <span class="b">int</span> = <span class="n">4</span>) -&gt; <span class="b">dict</span>:
+    <span class="s">&quot;&quot;&quot;Execute a ReAct-style loop with hard step cap and duplicate-call breaker.&quot;&quot;&quot;</span>
+    seen_calls: <span class="b">set</span>[<span class="b">tuple</span>[<span class="b">str</span>, <span class="b">str</span>]] = <span class="b">set</span>()
+    trace: <span class="b">list</span>[<span class="b">str</span>] = []
+    <span class="k">for</span> step, (tool, arg) <span class="k">in</span> <span class="b">enumerate</span>(planned_actions, start=<span class="n">1</span>):
+        <span class="k">if</span> step &gt; max_steps:
+            trace.append(<span class="s">f&quot;</span><span class="s">STOP: max_steps (</span>{max_steps}<span class="s">) reached</span><span class="s">&quot;</span>)
+            <span class="k">break</span>
+        <span class="k">if</span> (tool, arg) <span class="k">in</span> seen_calls:
+            trace.append(<span class="s">f&quot;</span><span class="s">Step </span>{step}<span class="s"> BLOCKED duplicate call: </span>{tool}<span class="s">(</span>{arg}<span class="s">)</span><span class="s">&quot;</span>)
+            <span class="k">continue</span>
+        seen_calls.add((tool, arg))
+        obs = mock_tool(tool, arg)
+        trace.append(<span class="s">f&quot;</span><span class="s">Step </span>{step}<span class="s">: </span>{tool}<span class="s">(</span>{arg}<span class="s">) -&gt; </span>{obs}<span class="s">&quot;</span>)
+    <span class="k">return</span> {<span class="s">&quot;steps_used&quot;</span>: <span class="b">len</span>(seen_calls), <span class="s">&quot;trace&quot;</span>: trace}
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    <span class="c"># Includes a duplicate retry and an extra step beyond max_steps=3</span>
+    actions = [
+        (<span class="s">&quot;lookup_cve&quot;</span>, <span class="s">&quot;CVE-2024-3094&quot;</span>),
+        (<span class="s">&quot;lookup_cve&quot;</span>, <span class="s">&quot;CVE-2024-3094&quot;</span>),  <span class="c"># duplicate loop attempt</span>
+        (<span class="s">&quot;check_sbom&quot;</span>, <span class="s">&quot;xz-utils&quot;</span>),
+        (<span class="s">&quot;check_sbom&quot;</span>, <span class="s">&quot;openssl&quot;</span>),        <span class="c"># exceeds max_steps=3</span>
+    ]
+    res = run_bounded_react(actions, max_steps=<span class="n">3</span>)
+    <span class="k">for</span> line <span class="k">in</span> res[<span class="s">&quot;trace&quot;</span>]:
+        <span class="b">print</span>(line)</code></pre><p>Even when the model tries to repeat <code>lookup_cve(&#x27;CVE-2024-3094&#x27;)</code> or keep running past <code>max_steps=3</code>, deterministic state guards outside the LLM catch the duplicate and halt cleanly.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Read Anthropic&#x27;s &#x27;Building Effective Agents&#x27; guide and write a 1-page note in <code>bastion/notes/week-14.md</code> classifying Bastion&#x27;s features into Workflows vs Agents.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">List 2 Project Bastion tasks that should stay deterministic workflows (and why)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">List 1 Project Bastion task that genuinely needs a bounded ReAct or Plan-and-Execute loop (e.g., multi-source threat triage)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Explain why Reflection works far better with a deterministic verifier (code test / schema validator) than pure LLM self-critique</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Answer all recall quiz cards from memory</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Every autonomous step an agent takes multiplies both error risk and prompt-injection blast radius. Never give an open-ended ReAct loop write/delete tools without an explicit human-in-the-loop approval gate.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-19): <strong>Service boundaries and context mapping</strong>. Exercise: Fill a Bounded Context Canvas for the Knowledge context (RAG + memory).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic — Building Effective Agents</a> — The industry-standard guide on workflows vs agents and composable patterns.</li><li><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Yao et al. — ReAct: Synergizing Reasoning and Acting in Language Models</a> — Original ReAct paper combining chain-of-thought reasoning with tool actions.</li><li><a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">Shinn et al. — Reflexion: Language Agents with Verbal Reinforcement Learning</a> — How external feedback + verbal reflection improves multi-step accuracy.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>In plain English, what is the core difference between an LLM Workflow and an Agent?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>In a workflow, your application code controls the fixed sequence of LLM and tool steps; in an agent, the LLM itself dynamically decides in a loop which tools to call and when to stop.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does a 10-step autonomous agent fail far more often than a 2-step workflow?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Per-step errors compound exponentially (e.g., 0.90^10 = 35% end-to-end success vs 0.90^2 = 81%), and growing conversation history inflates token cost quadratically.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain ReAct, Plan-and-Execute, and Reflection in one sentence each.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>ReAct alternates thinking and calling one tool at a time; Plan-and-Execute drafts a full step-by-step plan up front before executing each step; Reflection critiques and revises a draft (ideally using an external deterministic verifier).</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name two mandatory runtime guardrails for any production ReAct loop.</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A hard <code>max_steps</code> (and token/dollar) budget plus duplicate tool-call detection so the agent cannot spin in an infinite loop.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 93) is our Architecture Track session: Service Boundaries and Context Mapping — how to split an AI platform cleanly without creating a distributed monolith.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 92 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

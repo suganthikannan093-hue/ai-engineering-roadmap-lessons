@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 88: Lab Prep: Retrieval and RAG Patterns (Hybrid + Rerank + Eval Harness)</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="88">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 88 / 203</span><span class="pill">Thursday 2027-01-14</span><span class="pill">Week 13 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Retrieval and RAG Patterns (Hybrid + Rerank + Eval Harness)</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Retrieval and RAG patterns · Guides G7</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:43.35%"></span></div>
+<div class="barlabel"><span>Roadmap progress 43.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Imagine you are cooking a big Saturday dinner. If you wait until Saturday evening to discover you are missing half the spices and your oven thermometer is broken, you waste two hours running to the store. <strong>Lab Prep</strong> is your 45-minute <em>mise en place</em> (chopping and measuring everything beforehand): today you lock down your Week 13 experiment plan, prepare a 20-question golden evaluation set (including exact-ID queries, conceptual queries, and unanswerable traps), verify your local environment, and define the exact numbers that will prove whether Hybrid + Rerank actually beats Naive Vector Search on Bastion&#x27;s corpus.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Design a controlled A/B/C experiment comparing (A) Naive Vector Search, (B) Hybrid BM25+Vector with RRF, and (C) Hybrid + Reranker + Parent-Document expansion</li><li>Build a balanced 20-question golden evaluation dataset with ground-truth document IDs (including lexical IDs, conceptual questions, multi-turn follow-ups, and 3 unanswerable questions)</li><li>Verify every dependency and local CPU fallback works before Saturday&#x27;s deep-work session</li><li>Set objective acceptance criteria (target Recall@5 lift, MRR lift, latency budget, and abstention accuracy)</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Designing a Controlled RAG Experiment (No &#x27;Vibes-Based&#x27; Engineering)</h3><p><strong>Plain-English intuition:</strong> If you change your chunk size, your embedding model, your search algorithm, AND your prompt all at the same time, and accuracy goes up by 5%, you have no idea which change helped and which change actually hurt! Good engineers change <strong>one variable at a time</strong> against a <strong>frozen test set</strong>.</p>
+<p><strong>The 3-step experimental ladder for Saturday&#x27;s lab:</strong></p>
+<p>1. <strong>Baseline (Run A — Naive Dense Vector):</strong> Embed query -&gt; cosine similarity -&gt; top 5 chunks.</p>
+<p>2. <strong>Upgrade 1 (Run B — Hybrid BM25 + Vector + RRF):</strong> Add lexical BM25 search, merge top-20 from each via RRF (<code>k=60</code>) -&gt; top 5 chunks.</p>
+<p>3. <strong>Upgrade 2 (Run C — Hybrid + Cross-Encoder Rerank + Parent-Doc):</strong> Take RRF top-20 -&gt; rerank -&gt; take top 5 -&gt; expand to deduplicated parent sections -&gt; pass to LLM with strict citation &amp; abstention rules.</p>
+<p><strong>How to build a high-signal 20-question golden eval set:</strong></p>
+<ul><li><strong>6 Exact-Token / Jargon queries:</strong> CVE IDs, error codes, flag names (tests BM25).</li><li><strong>6 Conceptual / Synonym queries:</strong> Paraphrased questions using different words than the source doc (tests dense vectors).</li><li><strong>5 Contextual / Caveat queries:</strong> Questions whose answer depends on an exception paragraph right below the matched bullet (tests Parent-Document expansion).</li><li><strong>3 Unanswerable / Out-of-Scope queries:</strong> Questions whose answer is NOT in the corpus (tests CRAG abstention — the model MUST say &#x27;I do not have verified evidence&#x27;).</li></ul>
+<p><strong>DevOps analogy (and where it breaks down):</strong> This is identical to running a k6/Locust load-test baseline before tuning Kubernetes HPA or database indexes — never optimize without a before/after diff. <strong>Where the analogy breaks down:</strong> Load tests only measure speed and error codes; RAG experiments must balance <strong>a three-way triangle</strong> of Recall@5 (quality), p95 latency (speed), and cost per 1,000 queries (FinOps).</p>
+<p><strong>Troubleshooting Prep Checklist:</strong></p>
+<ul><li><em>Common pitfall:</em> Accidentally testing on questions you wrote while staring at one exact sentence (creates unrealistically high BM25 scores). <em>Fix:</em> Paraphrase at least half the questions without reusing rare keywords from the doc.</li><li><em>Hardware fallback:</em> If no GPU is available for a cross-encoder reranker, run a small CPU cross-encoder (like <code>BAAI/bge-reranker-base</code> or <code>ms-marco-MiniLM-L-6-v2</code> on top-15 candidates) or a deterministic lexical+overlap fallback and explicitly label latency numbers as CPU-measured.</li></ul><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Controlled RAG benchmarking: hold the 20-question eval set constant while stepping up one retrieval layer at a time." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Frozen 20-Q Set</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Exact + Conceptual + Traps</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run A: Naive</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Dense vector top-5</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run B: Hybrid</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">BM25 + Dense + RRF</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run C: Full Stack</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">RRF -&gt; Rerank -&gt;</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Parent-Doc</text></g></svg><div class="counter">Controlled RAG benchmarking: hold the 20-question eval set constant while stepping up one retrieval layer at a time.</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G7. Retrieval and RAG patterns</h3><p>Confirm which retrieval upgrades you will benchmark in Saturday&#x27;s lab and your latency ceiling.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Naive RAG</td><td>Embed query, top-k chunks, stuff into prompt</td><td>Simple baseline</td><td>Misses keywords; noisy context</td><td>Prototype only</td></tr><tr><td>Hybrid search</td><td>BM25 + dense, fused (e.g. reciprocal rank fusion)</td><td>Robust gains for little cost</td><td>Two indexes or a DB that supports both</td><td>Default for production</td></tr><tr><td>Cross-encoder reranking</td><td>A model scores each (query, chunk) pair on top-50/100 candidates</td><td>Large precision gains</td><td>Added latency per query</td><td>Almost always worth it after hybrid</td></tr><tr><td>LLM reranking</td><td>An LLM ranks candidates (listwise or pointwise)</td><td>Strong on nuanced relevance</td><td>Cost and latency; injection risk from chunk text</td><td>Low-volume, high-value queries</td></tr><tr><td>Query rewriting</td><td>LLM rewrites conversational or vague queries into standalone search queries</td><td>Fixes follow-up questions</td><td>Extra call; can drift</td><td>Chat interfaces</td></tr><tr><td>HyDE</td><td>LLM writes a hypothetical answer; embed that to search</td><td>Helps when queries and docs look different</td><td>Hallucinated content can mislead retrieval</td><td>Short queries against long technical docs</td></tr><tr><td>Multi-query / RAG-Fusion</td><td>Generate several query variants, retrieve for each, fuse ranks</td><td>Better recall</td><td>N times retrieval cost</td><td>Ambiguous or broad questions</td></tr><tr><td>Parent-document</td><td>Retrieve small chunks, return parent sections</td><td>Precision plus context</td><td>Larger prompts</td><td>Structured documentation</td></tr><tr><td>Multi-hop / iterative</td><td>Retrieve, reason, retrieve again (e.g. IRCoT)</td><td>Answers questions spanning documents</td><td>Latency; error compounding</td><td>Questions needing joins across sources</td></tr><tr><td>Agentic RAG</td><td>An agent decides when, where and how to search (tools per source)</td><td>Flexible across many sources</td><td>Harder to evaluate; cost variance</td><td>Many heterogeneous sources; research-style tasks</td></tr><tr><td>GraphRAG / knowledge graphs</td><td>Extract entities and relations into a graph; retrieve subgraphs or community summaries</td><td>Global &quot;what are the themes&quot; questions; relationships</td><td>Expensive indexing; graph quality issues</td><td>Corpus-wide sensemaking; entity-centric domains</td></tr><tr><td>Corrective RAG (CRAG) / Self-RAG</td><td>Grade retrieved docs (or self-critique) and re-retrieve or fall back when poor</td><td>Fewer answers from bad context</td><td>More calls; Self-RAG needs a trained model</td><td>High-stakes answers where &quot;I don&#x27;t know&quot; beats a wrong answer</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> structure-aware chunks, hybrid search, cross-encoder rerank, query rewriting for chat, permission filters inside the query. Add advanced patterns only when your eval shows a specific failure.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g7-retrieval-and-rag-patterns">G7 Retrieval and RAG patterns</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Golden Eval Set Validator &amp; Experiment Skeleton (stdlib Python)</h2><p>Validates your Week 13 golden eval JSONL schema before Saturday so you never waste lab time on malformed test cases.</p><pre class="code"><code><span class="k">import</span> json
+
+SAMPLE_EVAL = [
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;q01&quot;</span>, <span class="s">&quot;category&quot;</span>: <span class="s">&quot;exact_id&quot;</span>, <span class="s">&quot;query&quot;</span>: <span class="s">&quot;Mitigation for CVE-2024-3094 in Bastion?&quot;</span>, <span class="s">&quot;gold_doc&quot;</span>: <span class="s">&quot;adv_2024_3094&quot;</span>, <span class="s">&quot;answerable&quot;</span>: <span class="k">True</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;q02&quot;</span>, <span class="s">&quot;category&quot;</span>: <span class="s">&quot;conceptual&quot;</span>, <span class="s">&quot;query&quot;</span>: <span class="s">&quot;How do we stop out-of-memory crashes during long chats?&quot;</span>, <span class="s">&quot;gold_doc&quot;</span>: <span class="s">&quot;runbook_kv_oom&quot;</span>, <span class="s">&quot;answerable&quot;</span>: <span class="k">True</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;q03&quot;</span>, <span class="s">&quot;category&quot;</span>: <span class="s">&quot;unanswerable&quot;</span>, <span class="s">&quot;query&quot;</span>: <span class="s">&quot;What is our office Wi-Fi password?&quot;</span>, <span class="s">&quot;gold_doc&quot;</span>: <span class="k">None</span>, <span class="s">&quot;answerable&quot;</span>: <span class="k">False</span>},
+]
+
+<span class="k">def</span> <span class="f">validate_eval_set</span>(rows: <span class="b">list</span>[<span class="b">dict</span>]) -&gt; <span class="b">dict</span>[<span class="b">str</span>, <span class="b">int</span>]:
+    counts: <span class="b">dict</span>[<span class="b">str</span>, <span class="b">int</span>] = {}
+    <span class="k">for</span> row <span class="k">in</span> rows:
+        <span class="k">for</span> req <span class="k">in</span> (<span class="s">&quot;id&quot;</span>, <span class="s">&quot;category&quot;</span>, <span class="s">&quot;query&quot;</span>, <span class="s">&quot;answerable&quot;</span>):
+            <span class="k">assert</span> req <span class="k">in</span> row, <span class="s">f&quot;</span><span class="s">Missing </span>{req}<span class="s"> in </span>{row}<span class="s">&quot;</span>
+        <span class="k">if</span> row[<span class="s">&quot;answerable&quot;</span>]:
+            <span class="k">assert</span> row.get(<span class="s">&quot;gold_doc&quot;</span>), <span class="s">f&quot;</span><span class="s">Answerable query </span>{row[<span class="s">&#x27;id&#x27;</span>]}<span class="s"> needs gold_doc</span><span class="s">&quot;</span>
+        counts[row[<span class="s">&quot;category&quot;</span>]] = counts.get(row[<span class="s">&quot;category&quot;</span>], <span class="n">0</span>) + <span class="n">1</span>
+    <span class="k">return</span> counts
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    summary = validate_eval_set(SAMPLE_EVAL)
+    <span class="b">print</span>(<span class="s">&quot;Eval schema valid! Category breakdown:&quot;</span>, json.dumps(summary))</code></pre><p>Checking your eval schema on Thursday guarantees every answerable question has a <code>gold_doc</code> ID and every category (exact IDs, conceptual, caveats, unanswerable) is represented.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Spend 45 minutes preparing your data, golden eval set, and environment so Saturday&#x27;s deep-work lab is 100% focused on building and measuring.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Create <code>bastion/evals/week13_rag_eval.jsonl</code> with 20 balanced questions (6 exact-ID, 6 conceptual, 5 caveat/parent-doc, 3 unanswerable)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Verify your BM25 + vector search dependencies run cleanly in your local virtualenv (or document the CPU fallback)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write down your target acceptance criteria before running any code (e.g., Run C beats Run A by &gt;= +10% Recall@5, p95 retrieval &lt; 200 ms, 3/3 unanswerable queries abstain)</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit the prep scaffold so Saturday starts clean</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use ONLY public or synthetic documents in your evaluation set (e.g., public OWASP/MITRE ATLAS docs or synthetic Bastion policies). Never paste real employer documents, customer tickets, or internal secrets into a public repo or external LLM API.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-12): <strong>Event-driven architecture; CQRS (when and when not)</strong>. Exercise: Decide whether Bastion eval runs should be sync request/response or an event-driven pipeline; write the rationale in 10 lines.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://github.com/beir-cellar/beir" target="_blank" rel="noopener">BEIR — Heterogeneous Benchmark for Zero-Shot Evaluation of Information Retrieval</a> — Shows why lexical BM25 remains shockingly strong on out-of-domain technical text.</li><li><a href="https://www.sbert.net/examples/applications/cross-encoder/README.html" target="_blank" rel="noopener">Sentence-Transformers Cross-Encoders Docs</a> — Lightweight open-source rerankers runnable on CPU or GPU.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should a RAG evaluation set include &#x27;unanswerable&#x27; questions?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>To test whether your system safely abstains (&#x27;no verified evidence found&#x27;) instead of hallucinating a confident answer from loosely related chunks.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why do we run A -&gt; B -&gt; C (Naive -&gt; Hybrid -&gt; Hybrid+Rerank) on the exact same frozen question set?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>So each upgrade&#x27;s Recall@5, MRR, and latency impact is isolated cleanly; changing multiple variables at once makes it impossible to know what actually improved quality.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the biggest mistake engineers make when hand-writing evaluation questions?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Copying exact rare phrases from a single document sentence, which artificially inflates BM25 scores and fails to reflect how real users phrase questions.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 89) is Recall + Security Lens for Week 13: defending RAG against indirect prompt injection via retrieved documents, tagging document trust levels, and enforcing pre-ranking ACL filters.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 88 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

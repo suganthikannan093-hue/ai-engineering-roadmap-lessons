@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 91: Ship Week 13: Finalize RAG Lab, Security Lens, ADR &amp; Progress Tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="91">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 91 / 203</span><span class="pill">Sunday 2027-01-17</span><span class="pill">Week 13 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 13: Finalize RAG Lab, Security Lens, ADR &amp; Progress Tracker</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Retrieval and RAG patterns · Guides G7, G12, G13</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:44.83%"></span></div>
+<div class="barlabel"><span>Roadmap progress 44.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Just like Week 12&#x27;s ship day, today you turn Saturday&#x27;s working RAG experiments into a clean, defensible engineering milestone for Project Bastion. You verify every acceptance criterion (quality lift, abstention accuracy, zero ACL leaks, prompt-injection defense), write ADR-0013 explaining <em>why</em> you chose Bastion&#x27;s retrieval stack (and what would make you revisit it — such as adding GraphRAG later), and update your progress tracker and promotion brag doc.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Verify all Week 13 lab acceptance criteria pass reproducibly from a clean run</li><li>Write ADR-0013 (<code>bastion/docs/adr/0013-retrieval-and-rag-architecture.md</code>) covering business problem, alternatives compared (G7, G12, G13), costs, latency, security risks, and revisit triggers</li><li>Confirm Bastion&#x27;s RAG security lens (indirect prompt injection, pre-ranking ACLs, trust tiers, CSP/output sanitization) is documented and tested</li><li>Update <code>bastion/docs/PROGRESS.md</code> and capture 2 measurable brag-doc bullets for Staff/Principal review</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Executive-Level RAG Architecture Review: Writing a Principal-Grade ADR</h3><p><strong>Plain-English intuition:</strong> A junior engineer writes <em>&#x27;I added BM25 and a reranker because it worked better.&#x27;</em> A <strong>Principal Engineer</strong> writes a crisp 1-page decision record that any VP, security reviewer, or future SRE can read in 3 minutes and immediately understand: <em>what problem we solved, what numbers moved, what it costs, what could still go wrong, and what signal tells us to upgrade later.</em></p>
+<p><strong>The 6 must-have sections of ADR-0013 (Retrieval &amp; RAG Architecture):</strong></p>
+<p>1. <strong>Business Problem &amp; Measurable Outcome:</strong> Analysts wasted time searching scattered security advisories; target &gt;= 85% Recall@5, &gt;= 95% citation faithfulness, and &lt; 200 ms p95 retrieval latency.</p>
+<p>2. <strong>Options Compared (Guide G7):</strong> (a) Naive dense vector, (b) Hybrid BM25+Vector with RRF + Cross-Encoder Rerank + Parent-Doc + CRAG Abstention (chosen), (c) GraphRAG (deferred).</p>
+<p>3. <strong>Why We Chose Option B:</strong> Measured Recall@5 gain on exact CVE/technique IDs with modest latency overhead (~60–100 ms theoretical/measured budget) and zero LLM-ingestion cost explosion.</p>
+<p>4. <strong>Security &amp; Risk Posture:</strong> Pre-ranking SQL/metadata ACLs, 3-tier document trust tagging, strict XML data delimiters, and Markdown image exfiltration stripping.</p>
+<p>5. <strong>Operational Plan:</strong> Weekly CI eval on the 20-question golden set; alert if Recall@5 drops &gt; 5% or abstention rate spikes &gt; 25%.</p>
+<p>6. <strong>Explicit Revisit Triggers:</strong> Revisit GraphRAG only if &gt; 20% of logged user queries require multi-hop relationship traversal across documents; revisit hosted reranker API vs self-hosted if query volume crosses break-even.</p>
+<p><strong>Production Ops Checklist before closing Week 13:</strong></p>
+<ul><li>Are per-stage latencies (<code>bm25_ms</code>, <code>vec_ms</code>, <code>rerank_ms</code>, <code>llm_ms</code>) logged as structured metrics?</li><li>Is every retrieved <code>doc_id</code> and <code>trust_tier</code> recorded in the audit trace for incident forensics?</li><li>Does CI fail if someone accidentally removes the <code>tenant_id</code> pre-filter?</li></ul>
+<p><strong>Interview Question:</strong> <em>How do you prevent a RAG system&#x27;s accuracy from silently decaying over 6 months as new documents are added?</em> (Answer: Run an automated golden eval set in CI on every code/prompt change, monitor production abstention and user feedback rates, track ingestion parser error rates, and sample 20 live production traces per week for human faithfulness review.)</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Week 13 ship workflow: lock in measurable proof and Principal-level documentation before entering Week 14." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Verify Lab</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Re-run eval + security</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tests</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Write ADR-0013</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Options, cost, risk,</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">triggers</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Security Audit</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ACL + trust tiers + CSP</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Log &amp; Celebrate</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">PROGRESS.md + Brag Doc</text></g></svg><div class="counter">Week 13 ship workflow: lock in measurable proof and Principal-level documentation before entering Week 14.</div></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G7. Retrieval and RAG patterns</h3><p>Record your final chosen RAG pattern and explicit revisit triggers in ADR-0013.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Naive RAG</td><td>Embed query, top-k chunks, stuff into prompt</td><td>Simple baseline</td><td>Misses keywords; noisy context</td><td>Prototype only</td></tr><tr><td>Hybrid search</td><td>BM25 + dense, fused (e.g. reciprocal rank fusion)</td><td>Robust gains for little cost</td><td>Two indexes or a DB that supports both</td><td>Default for production</td></tr><tr><td>Cross-encoder reranking</td><td>A model scores each (query, chunk) pair on top-50/100 candidates</td><td>Large precision gains</td><td>Added latency per query</td><td>Almost always worth it after hybrid</td></tr><tr><td>LLM reranking</td><td>An LLM ranks candidates (listwise or pointwise)</td><td>Strong on nuanced relevance</td><td>Cost and latency; injection risk from chunk text</td><td>Low-volume, high-value queries</td></tr><tr><td>Query rewriting</td><td>LLM rewrites conversational or vague queries into standalone search queries</td><td>Fixes follow-up questions</td><td>Extra call; can drift</td><td>Chat interfaces</td></tr><tr><td>HyDE</td><td>LLM writes a hypothetical answer; embed that to search</td><td>Helps when queries and docs look different</td><td>Hallucinated content can mislead retrieval</td><td>Short queries against long technical docs</td></tr><tr><td>Multi-query / RAG-Fusion</td><td>Generate several query variants, retrieve for each, fuse ranks</td><td>Better recall</td><td>N times retrieval cost</td><td>Ambiguous or broad questions</td></tr><tr><td>Parent-document</td><td>Retrieve small chunks, return parent sections</td><td>Precision plus context</td><td>Larger prompts</td><td>Structured documentation</td></tr><tr><td>Multi-hop / iterative</td><td>Retrieve, reason, retrieve again (e.g. IRCoT)</td><td>Answers questions spanning documents</td><td>Latency; error compounding</td><td>Questions needing joins across sources</td></tr><tr><td>Agentic RAG</td><td>An agent decides when, where and how to search (tools per source)</td><td>Flexible across many sources</td><td>Harder to evaluate; cost variance</td><td>Many heterogeneous sources; research-style tasks</td></tr><tr><td>GraphRAG / knowledge graphs</td><td>Extract entities and relations into a graph; retrieve subgraphs or community summaries</td><td>Global &quot;what are the themes&quot; questions; relationships</td><td>Expensive indexing; graph quality issues</td><td>Corpus-wide sensemaking; entity-centric domains</td></tr><tr><td>Corrective RAG (CRAG) / Self-RAG</td><td>Grade retrieved docs (or self-critique) and re-retrieve or fall back when poor</td><td>Fewer answers from bad context</td><td>More calls; Self-RAG needs a trained model</td><td>High-stakes answers where &quot;I don&#x27;t know&quot; beats a wrong answer</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> structure-aware chunks, hybrid search, cross-encoder rerank, query rewriting for chat, permission filters inside the query. Add advanced patterns only when your eval shows a specific failure.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g7-retrieval-and-rag-patterns">G7 Retrieval and RAG patterns</a>.</p><h3>G12. Caching</h3><p>Record your CI evaluation gate thresholds.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Exact response cache</td><td>Key = hash(model, params, full prompt), value = response</td><td>Simple, safe, deterministic</td><td>Low hit rate for free text</td><td>Repeated identical calls (classification, triage of duplicates, evals)</td></tr><tr><td>Semantic cache</td><td>Embed the query; return a cached answer if a similar query is within a threshold</td><td>Higher hit rate for FAQs</td><td>Wrong answers for &quot;similar but different&quot; queries; cross-tenant leakage risk</td><td>FAQ-style, low-risk, single-tenant or tenant-scoped keys only</td></tr><tr><td>Provider prompt caching</td><td>Provider caches the processed prefix of long prompts; cached input tokens billed at a discount</td><td>Big cost and latency savings with no app logic</td><td>Requires stable prefixes; TTLs; provider-specific</td><td>Long stable system prompts, tool specs, documents</td></tr><tr><td>Self-hosted KV / prefix cache</td><td>Engine reuses attention KV state for shared prefixes (vLLM APC, SGLang RadixAttention; LMCache for offload/sharing)</td><td>Throughput and TTFT gains</td><td>Memory pressure; routing must be cache-aware</td><td>Self-hosted serving with shared prefixes</td></tr><tr><td>Embedding / retrieval cache</td><td>Cache embeddings of documents and frequent queries</td><td>Saves embedding cost</td><td>Invalidate on model change</td><td>High-volume RAG</td></tr></tbody></table></div><div class="rule"><strong>Rule:</strong> put stable content first (system prompt, tools, documents) and variable content last to maximise prefix-cache hits. Every cache key must include tenant ID and model version.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g12-caching">G12 Caching</a>.</p><h3>G13. Evals</h3><p>Record your retrieval tracing and audit-logging fields.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Code-based assertions</td><td>Deterministic checks: schema valid, contains/not contains, regex, tool called, test passes</td><td>Cheap, exact, fast</td><td>Only for checkable properties</td><td>Always first</td></tr><tr><td>Golden datasets (offline)</td><td>Curated inputs with expected outputs or labels, run in CI</td><td>Regression safety</td><td>Must be maintained; can go stale</td><td>Every LLM feature</td></tr><tr><td>LLM-as-judge: pointwise</td><td>Judge scores one output against criteria</td><td>Scales to open-ended outputs</td><td>Bias, drift, injection; must be calibrated</td><td>Fluency, faithfulness, policy compliance</td></tr><tr><td>LLM-as-judge: pairwise</td><td>Judge picks the better of two outputs</td><td>More reliable than absolute scores</td><td>Position bias (swap and average); needs a baseline</td><td>Comparing prompts/models</td></tr><tr><td>LLM-as-judge: rubric</td><td>Judge checks explicit, binary rubric items</td><td>Interpretable, more consistent</td><td>Rubric design effort</td><td>Complex outputs with clear criteria</td></tr><tr><td>Human evaluation</td><td>Experts label outputs</td><td>Ground truth; catches what metrics miss</td><td>Slow, expensive</td><td>Building gold sets; calibrating judges; high-stakes launches</td></tr><tr><td>Online evaluation</td><td>Score sampled production traces (judges, user feedback, implicit signals)</td><td>Real distribution; catches drift</td><td>Privacy; delayed signals</td><td>After launch, continuously</td></tr><tr><td>A/B testing</td><td>Split live traffic between variants, compare business metrics</td><td>Measures real impact</td><td>Needs traffic and time; guardrail metrics</td><td>Material prompt/model changes with enough users</td></tr><tr><td>Benchmarks</td><td>Public capability (MMLU-style), safety (HarmBench, JailbreakBench), agent (AgentDojo) suites</td><td>Comparable across models</td><td>Contaminated and not your product</td><td>Model selection shortlists only</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> code assertions + a golden set in CI; LLM-as-judge only after kappa with humans is acceptable; keep a private held-out adversarial set. Report confidence intervals (Miller, &quot;Adding Error Bars to Evals&quot;).</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g13-evals">G13 Evals</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Week 13 Ship-Gate Checker (stdlib Python)</h2><p>A compact CI-style gate script that checks whether your Week 13 lab metrics meet every quality, latency, and security acceptance criterion before merging.</p><pre class="code"><code><span class="k">def</span> <span class="f">check_week13_ship_gate</span>(metrics: <span class="b">dict</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    failures = []
+    <span class="k">if</span> metrics[<span class="s">&quot;recall_at_5&quot;</span>] &lt; <span class="n">0.80</span>:
+        failures.append(<span class="s">f&quot;</span><span class="s">Recall@5 too low: </span>{metrics[<span class="s">&#x27;recall_at_5&#x27;</span>]:<span class="s">.2f</span>}<span class="s"> &lt; 0.80</span><span class="s">&quot;</span>)
+    <span class="k">if</span> metrics[<span class="s">&quot;unanswerable_abstain_rate&quot;</span>] &lt; <span class="n">1.0</span>:
+        failures.append(<span class="s">&quot;Must abstain on 100% of unanswerable trap queries&quot;</span>)
+    <span class="k">if</span> metrics[<span class="s">&quot;acl_leaks&quot;</span>] != <span class="n">0</span>:
+        failures.append(<span class="s">f&quot;</span><span class="s">CRITICAL: </span>{metrics[<span class="s">&#x27;acl_leaks&#x27;</span>]}<span class="s"> cross-tenant ACL leaks!</span><span class="s">&quot;</span>)
+    <span class="k">if</span> metrics[<span class="s">&quot;unsanitized_exfil_urls&quot;</span>] != <span class="n">0</span>:
+        failures.append(<span class="s">&quot;CRITICAL: external Markdown image exfiltration not blocked!&quot;</span>)
+    <span class="k">if</span> metrics[<span class="s">&quot;p95_retrieval_ms&quot;</span>] &gt; <span class="n">250</span>:
+        failures.append(<span class="s">f&quot;</span><span class="s">p95 retrieval latency </span>{metrics[<span class="s">&#x27;p95_retrieval_ms&#x27;</span>]}<span class="s">ms &gt; 250ms budget</span><span class="s">&quot;</span>)
+    <span class="k">return</span> failures
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    sample = {
+        <span class="s">&quot;recall_at_5&quot;</span>: <span class="n">0.90</span>,
+        <span class="s">&quot;unanswerable_abstain_rate&quot;</span>: <span class="n">1.0</span>,
+        <span class="s">&quot;acl_leaks&quot;</span>: <span class="n">0</span>,
+        <span class="s">&quot;unsanitized_exfil_urls&quot;</span>: <span class="n">0</span>,
+        <span class="s">&quot;p95_retrieval_ms&quot;</span>: <span class="n">115</span>,
+    }
+    errs = check_week13_ship_gate(sample)
+    <span class="b">print</span>(<span class="s">&quot;WEEK 13 SHIP GATE:&quot;</span>, <span class="s">&quot;PASS&quot;</span> <span class="k">if</span> <span class="k">not</span> errs <span class="k">else</span> <span class="s">f&quot;</span><span class="s">FAIL -&gt; </span>{errs}<span class="s">&quot;</span>)</code></pre><p>Turning your acceptance criteria into an automated gate script means future changes to chunking, prompts, or vector indexes can never silently regress security or recall.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish Week 13 cleanly by verifying your lab, committing ADR-0013, and updating your tracker.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Re-run your Week 13 eval and security tests and confirm all acceptance criteria pass</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Commit <code>bastion/docs/adr/0013-retrieval-and-rag-architecture.md</code> with explicit revisit triggers</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Verify <code>bastion/docs/SECURITY_LENS.md</code> documents Week 13&#x27;s indirect prompt injection defenses</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Update <code>bastion/docs/PROGRESS.md</code> (hours, Recall@5 lift, guides G7/G12/G13) and add 2 brag-doc bullets</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Before shipping any RAG milestone, run at least one negative security test: verify that a restricted document is invisible to an unauthorized tenant AND that an injected external image link is stripped before display.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-12): <strong>Event-driven architecture; CQRS (when and when not)</strong>. Exercise: Decide whether Bastion eval runs should be sync request/response or an event-driven pipeline; write the rationale in 10 lines.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/welcome.html" target="_blank" rel="noopener">AWS Prescriptive Guidance — Architecture Decision Records</a> — Clear structure for capturing alternatives, trade-offs, and revisit triggers.</li><li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">NIST AI Risk Management Framework (AI RMF 1.0)</a> — Map, Measure, Manage, Govern lifecycle for production AI systems.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the one-sentence outcome of Week 13 for Project Bastion?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Bastion upgraded from basic vector lookup to an evaluated, security-hardened Hybrid + RRF + Rerank + Parent-Document RAG pipeline with CRAG abstention and indirect prompt-injection defenses, backed by ADR-0013.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would a Principal-level reviewer challenge first in a Week 13 RAG ADR?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Whether the eval set was unbiased and realistic, how latency and reranker cost scale at 10× traffic, and what hard controls stop indirect prompt injection when external documents enter the index.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should every ADR include explicit &#x27;revisit triggers&#x27;?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>So the team knows objectively when to re-evaluate deferred options (like GraphRAG or a dedicated vector DB) based on real traffic or query-pattern data rather than hype.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 92) launches Week 14: Agent Patterns, LangGraph, and State — starting with the most important architectural question in AI today: when to build a deterministic workflow vs an autonomous agent.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 91 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

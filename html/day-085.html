@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 85: Retrieval and RAG Patterns: Concepts I (Hybrid, Rerank, Query Rewriting, Parent-Doc)</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="85">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 85 / 203</span><span class="pill">Monday 2027-01-11</span><span class="pill">Week 13 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Retrieval and RAG Patterns: Concepts I (Hybrid, Rerank, Query Rewriting, Parent-Doc)</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Retrieval and RAG patterns · Guides G7</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:41.87%"></span></div>
+<div class="barlabel"><span>Roadmap progress 41.9%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Imagine asking a librarian for &#x27;error code CVE-2026-1234&#x27;. A librarian who only understands general vibes (&#x27;something about computer security&#x27;) will hand you five vague blog posts and miss the exact bulletin! Basic (&#x27;naive&#x27;) vector search has the exact same blind spot: it understands meaning well, but struggles with exact IDs, rare jargon, and messy user questions. Today you learn the four workhorse upgrades that turn toy RAG (Retrieval-Augmented Generation) into production search: hybrid search (combining keyword + meaning), cross-encoder reranking, query rewriting / HyDE / RAG-Fusion, and parent-document + multi-hop retrieval.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain naive RAG vs hybrid search (BM25 + dense vectors) vs cross-encoder reranking in plain English and show how Reciprocal Rank Fusion (RRF) merges two ranked lists</li><li>Explain query rewriting, HyDE (Hypothetical Document Embeddings), and multi-query / RAG-Fusion, including when each helps and when it adds dangerous latency or hallucination</li><li>Explain parent-document retrieval (index small chunks, return big context) and multi-hop retrieval (chaining searches for multi-part questions)</li><li>Apply Decision Guide G7 to pick the right retrieval stack for Project Bastion&#x27;s security knowledge base</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Naive RAG vs Hybrid Search vs Reranking (The 3-Stage Funnel)</h3><p><strong>Plain-English intuition:</strong> Think of hiring for a specialized role. <strong>Naive RAG</strong> is reading only the &#x27;vibe&#x27; of resumes with one quick glance. <strong>Hybrid search</strong> uses two recruiters side by side — one checks exact required certifications (<strong>BM25</strong>, a classic keyword search formula) while the other reads for overall conceptual fit (<strong>dense vector search</strong>) — and merges their shortlists. <strong>Reranking</strong> is the hiring manager carefully interviewing the top 20 shortlisted candidates side by side with the job description to pick the final 5.</p>
+<p><strong>What problem existed before hybrid + rerank?</strong> Dense vector embeddings compress a 300-word chunk into a single fixed-length vector. Exact strings like <code>CVE-2024-3094</code>, Kubernetes flags like <code>--gpu-memory-utilization</code>, or internal product codes get blurred out. Meanwhile, pure keyword search misses synonyms (searching &#x27;OOM crash&#x27; misses a doc titled &#x27;Out of Memory termination&#x27;).</p>
+<p><strong>How it works internally (Reciprocal Rank Fusion + Cross-Encoder):</strong></p>
+<p>1. Run <strong>BM25 keyword search</strong> (returns top 50) and <strong>dense vector search</strong> (returns top 50) in parallel.</p>
+<p>2. Merge both lists with <strong>Reciprocal Rank Fusion (RRF)</strong>: each document gets score <code>1 / (k + rank_bm25) + 1 / (k + rank_vec)</code> (usually <code>k = 60</code>). Notice RRF needs <em>no</em> tricky score normalization because it only uses ranks (1st, 2nd, 3rd)!</p>
+<p>3. Pass the top 20 merged candidates into a <strong>cross-encoder reranker</strong> (a smaller transformer that reads the query and candidate <em>together</em> token-by-token) to score true relevance, and send only the top 5 to the LLM.</p>
+<p><strong>Worked numerical example (RRF calculation):</strong> Suppose Doc A ranks #1 in BM25 (exact CVE match) and #15 in vector search. With <code>k = 60</code>, <code>RRF(A) = 1/(60+1) + 1/(60+15) = 0.01639 + 0.01333 = 0.02972</code>. Doc B ranks #8 in BM25 and #8 in vector search: <code>RRF(B) = 1/68 + 1/68 = 0.02941</code>. Doc A wins slightly because a #1 exact match carries high signal. Latency budget (theoretical estimate): BM25 (~10 ms) + vector (~15 ms) in parallel = ~15 ms, plus reranking 20 chunks (~40–80 ms) = <strong>~60–95 ms total</strong>, a tiny fraction of a 1,500 ms LLM call.</p>
+<p><strong>DevOps analogy (and where it breaks down):</strong> Hybrid + rerank is like a two-tier WAF/load-balancer pipeline: fast L4/L7 filters narrow traffic cheaply, then deep packet inspection examines only the shortlist. <strong>Where the analogy breaks down:</strong> Deep packet inspection checks deterministic rules; a cross-encoder is still a neural model with a token limit (often 512 tokens) that can misrank if crucial evidence sits at the very end of a long chunk.</p>
+<p><strong>When to choose each (Guide G7):</strong> Start with <strong>Hybrid (BM25 + dense) + RRF</strong> as your production baseline — almost every real corpus has IDs, codes, or names. Add a <strong>reranker</strong> when Recall@20 is high (&gt;= 90%) but Recall@5 is low (&lt; 75%).</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Production retrieval funnel: fast recall first (BM25 + vectors), high-precision cross-encoder reranking second." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">User Query</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">e.g. CVE-2024-3094 fix</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Parallel Search</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">BM25 top-50 + Vector</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">top-50</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">RRF Merge</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Combine ranks -&gt; top 20</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Cross-Encoder</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Deep score -&gt; final top 5</text></g></svg><div class="counter">Production retrieval funnel: fast recall first (BM25 + vectors), high-precision cross-encoder reranking second.</div></div></article><article class="concept wide"><h3>Query Rewriting, HyDE &amp; Multi-Query / RAG-Fusion</h3><p><strong>Plain-English intuition:</strong> Real users type messy, lazy questions like <em>&#x27;why did it crash again?&#x27;</em> or <em>&#x27;k8s gpu thing broken&#x27;</em>. If you search your documentation with that exact string, you get garbage. <strong>Query transformation</strong> is like a helpful reference librarian who first clarifies what you actually mean before walking to the shelves.</p>
+<p><strong>Three core patterns:</strong></p>
+<ul><li><strong>Query Rewriting (Conversational / Expansion):</strong> A fast, cheap LLM rewrites a vague follow-up (<em>&#x27;what about on GKE?&#x27;</em>) using chat history into a standalone search query (<em>&#x27;How do you configure NVIDIA GPU node pools on Google Kubernetes Engine?&#x27;</em>).</li><li><strong>HyDE (Hypothetical Document Embeddings):</strong> Instead of embedding the <em>question</em> (which sounds different from an <em>answer</em>), ask an LLM to write a short fake/hypothetical textbook paragraph answering the question, then embed <em>that fake paragraph</em> to search for real documents with similar wording. Great for conceptual questions; <strong>dangerous for exact facts or recent CVEs</strong> where the fake paragraph invents wrong identifiers!</li><li><strong>Multi-Query / RAG-Fusion:</strong> Generate 3–4 phrasings of the user&#x27;s question (e.g., beginner phrasing, acronym phrasing, error-message phrasing), run search for each in parallel, and fuse all results with RRF.</li></ul>
+<p><strong>Trade-offs &amp; Limitations:</strong> Every LLM call before retrieval adds <strong>150–500 ms to Time-To-First-Token (TTFT)</strong> and extra token cost. Never turn on HyDE or Multi-Query blindly — measure whether Recall@5 actually improves on your eval set.</p>
+<p><strong>Troubleshooting:</strong> <em>Symptom:</em> HyDE hurts accuracy on security advisories. <em>Fix:</em> Route exact-ID or code queries directly to BM25/hybrid, and use query rewriting only for multi-turn follow-ups.</p></article><article class="concept wide"><h3>Parent-Document &amp; Multi-Hop Retrieval</h3><p><strong>Plain-English intuition:</strong> Imagine searching a cookbook. You want to search by a single specific ingredient line (<em>&#x27;2 tsp smoked paprika&#x27;</em> — a <strong>small child chunk</strong> so the match is razor-sharp), but when you cook, you need the <strong>whole recipe page</strong> (the <strong>parent document</strong>), not just that one line! That is <strong>Parent-Document Retrieval</strong>: index small chunks (e.g., 150–250 tokens) for accurate matching, store a <code>parent_id</code> pointer on each child, and hand the full parent section (e.g., 800–1,200 tokens) to the LLM so it never loses surrounding warnings, caveats, or steps.</p>
+<p><strong>What about Multi-Hop Retrieval?</strong> Some questions cannot be answered from one single document: <em>&#x27;Which microservice owns the library affected by CVE-2024-3094, and who is its on-call team?&#x27;</em> Hop 1 searches advisories -&gt; finds library <code>xz-utils</code> -&gt; Hop 2 searches the service catalog for <code>xz-utils</code> -&gt; finds <code>auth-gateway</code> -&gt; Hop 3 looks up on-call rotation. Multi-hop decomposes a complex question into sequential sub-queries, feeding Hop 1&#x27;s facts into Hop 2&#x27;s search.</p>
+<p><strong>Trade-offs &amp; Production Ops:</strong></p>
+<ul><li><em>Parent-document:</em> Almost zero extra latency (just a primary-key lookup by <code>parent_id</code>), slightly larger LLM prompt tokens; deduplicate parent IDs when multiple child chunks point to the same section!</li><li><em>Multi-hop:</em> Higher latency (2–3× retrieval + LLM hops) and compounding failure risk (if Hop 1 is wrong, Hop 2 searches for the wrong thing). Always cap hops (e.g., <code>max_hops = 3</code>).</li></ul>
+<p><strong>Security Consideration:</strong> When expanding child chunks to parent documents, re-verify that the parent document&#x27;s ACL matches the caller — never let a public child pointer pull in a restricted parent section!</p>
+<p><strong>Interview Question:</strong> <em>Why does hybrid search + reranking usually beat upgrading to a more expensive embedding model?</em> (Answer: Because embedding models still struggle with exact lexical tokens like IDs/codes and compress entire passages into one vector; combining BM25 + dense vectors fixes lexical blind spots, and a cross-encoder attends jointly across query and passage tokens.)</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G7. Retrieval and RAG patterns</h3><p>Retrieval &amp; RAG patterns: use this matrix to choose Bastion&#x27;s baseline (Hybrid + RRF + Rerank + Parent-Doc) before adding complex patterns.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Naive RAG</td><td>Embed query, top-k chunks, stuff into prompt</td><td>Simple baseline</td><td>Misses keywords; noisy context</td><td>Prototype only</td></tr><tr><td>Hybrid search</td><td>BM25 + dense, fused (e.g. reciprocal rank fusion)</td><td>Robust gains for little cost</td><td>Two indexes or a DB that supports both</td><td>Default for production</td></tr><tr><td>Cross-encoder reranking</td><td>A model scores each (query, chunk) pair on top-50/100 candidates</td><td>Large precision gains</td><td>Added latency per query</td><td>Almost always worth it after hybrid</td></tr><tr><td>LLM reranking</td><td>An LLM ranks candidates (listwise or pointwise)</td><td>Strong on nuanced relevance</td><td>Cost and latency; injection risk from chunk text</td><td>Low-volume, high-value queries</td></tr><tr><td>Query rewriting</td><td>LLM rewrites conversational or vague queries into standalone search queries</td><td>Fixes follow-up questions</td><td>Extra call; can drift</td><td>Chat interfaces</td></tr><tr><td>HyDE</td><td>LLM writes a hypothetical answer; embed that to search</td><td>Helps when queries and docs look different</td><td>Hallucinated content can mislead retrieval</td><td>Short queries against long technical docs</td></tr><tr><td>Multi-query / RAG-Fusion</td><td>Generate several query variants, retrieve for each, fuse ranks</td><td>Better recall</td><td>N times retrieval cost</td><td>Ambiguous or broad questions</td></tr><tr><td>Parent-document</td><td>Retrieve small chunks, return parent sections</td><td>Precision plus context</td><td>Larger prompts</td><td>Structured documentation</td></tr><tr><td>Multi-hop / iterative</td><td>Retrieve, reason, retrieve again (e.g. IRCoT)</td><td>Answers questions spanning documents</td><td>Latency; error compounding</td><td>Questions needing joins across sources</td></tr><tr><td>Agentic RAG</td><td>An agent decides when, where and how to search (tools per source)</td><td>Flexible across many sources</td><td>Harder to evaluate; cost variance</td><td>Many heterogeneous sources; research-style tasks</td></tr><tr><td>GraphRAG / knowledge graphs</td><td>Extract entities and relations into a graph; retrieve subgraphs or community summaries</td><td>Global &quot;what are the themes&quot; questions; relationships</td><td>Expensive indexing; graph quality issues</td><td>Corpus-wide sensemaking; entity-centric domains</td></tr><tr><td>Corrective RAG (CRAG) / Self-RAG</td><td>Grade retrieved docs (or self-critique) and re-retrieve or fall back when poor</td><td>Fewer answers from bad context</td><td>More calls; Self-RAG needs a trained model</td><td>High-stakes answers where &quot;I don&#x27;t know&quot; beats a wrong answer</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> structure-aware chunks, hybrid search, cross-encoder rerank, query rewriting for chat, permission filters inside the query. Add advanced patterns only when your eval shows a specific failure.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g7-retrieval-and-rag-patterns">G7 Retrieval and RAG patterns</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Reciprocal Rank Fusion (RRF) + Parent-Document Expansion in Pure Python</h2><p>Run this self-contained example to see how RRF merges BM25 keyword ranks and vector ranks without fragile score normalization, then expands winning child chunks to their deduplicated parent sections.</p><pre class="code"><code><span class="k">def</span> <span class="f">reciprocal_rank_fusion</span>(ranked_lists: <span class="b">list</span>[<span class="b">list</span>[<span class="b">str</span>]], k: <span class="b">int</span> = <span class="n">60</span>) -&gt; <span class="b">list</span>[<span class="b">tuple</span>[<span class="b">str</span>, <span class="b">float</span>]]:
+    <span class="s">&quot;&quot;&quot;Merge multiple ranked doc-ID lists using RRF: score = sum(1 / (k + rank)).&quot;&quot;&quot;</span>
+    scores: <span class="b">dict</span>[<span class="b">str</span>, <span class="b">float</span>] = {}
+    <span class="k">for</span> rlist <span class="k">in</span> ranked_lists:
+        <span class="k">for</span> rank, doc_id <span class="k">in</span> <span class="b">enumerate</span>(rlist, start=<span class="n">1</span>):
+            scores[doc_id] = scores.get(doc_id, <span class="n">0.0</span>) + <span class="n">1.0</span> / (k + rank)
+    <span class="k">return</span> <span class="b">sorted</span>(scores.items(), key=<span class="k">lambda</span> item: item[<span class="n">1</span>], reverse=<span class="k">True</span>)
+
+<span class="k">def</span> <span class="f">expand_to_parents</span>(child_ids: <span class="b">list</span>[<span class="b">str</span>], child_to_parent: <span class="b">dict</span>[<span class="b">str</span>, <span class="b">str</span>], max_parents: <span class="b">int</span> = <span class="n">2</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    <span class="s">&quot;&quot;&quot;Map matched child chunks to unique parent sections, preserving rank order.&quot;&quot;&quot;</span>
+    seen: <span class="b">set</span>[<span class="b">str</span>] = <span class="b">set</span>()
+    parents: <span class="b">list</span>[<span class="b">str</span>] = []
+    <span class="k">for</span> cid <span class="k">in</span> child_ids:
+        pid = child_to_parent[cid]
+        <span class="k">if</span> pid <span class="k">not</span> <span class="k">in</span> seen:
+            seen.add(pid)
+            parents.append(pid)
+        <span class="k">if</span> <span class="b">len</span>(parents) &gt;= max_parents:
+            <span class="k">break</span>
+    <span class="k">return</span> parents
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    bm25_ranks = [<span class="s">&quot;c_cve_exact&quot;</span>, <span class="s">&quot;c_general_1&quot;</span>, <span class="s">&quot;c_patch_note&quot;</span>]
+    vec_ranks  = [<span class="s">&quot;c_general_2&quot;</span>, <span class="s">&quot;c_patch_note&quot;</span>, <span class="s">&quot;c_cve_exact&quot;</span>]
+    fused = reciprocal_rank_fusion([bm25_ranks, vec_ranks], k=<span class="n">60</span>)
+    <span class="b">print</span>(<span class="s">&quot;RRF fused child ranking:&quot;</span>, [(d, <span class="b">round</span>(s, <span class="n">5</span>)) <span class="k">for</span> d, s <span class="k">in</span> fused])
+
+    child_to_parent = {
+        <span class="s">&quot;c_cve_exact&quot;</span>: <span class="s">&quot;sec_advisory_2024&quot;</span>,
+        <span class="s">&quot;c_patch_note&quot;</span>: <span class="s">&quot;sec_advisory_2024&quot;</span>,
+        <span class="s">&quot;c_general_1&quot;</span>: <span class="s">&quot;sec_handbook_ch3&quot;</span>,
+        <span class="s">&quot;c_general_2&quot;</span>: <span class="s">&quot;sec_handbook_ch4&quot;</span>,
+    }
+    top_parents = expand_to_parents([d <span class="k">for</span> d, _ <span class="k">in</span> fused], child_to_parent, max_parents=<span class="n">2</span>)
+    <span class="b">print</span>(<span class="s">&quot;Deduplicated parent sections for LLM:&quot;</span>, top_parents)</code></pre><p>Both <code>c_cve_exact</code> and <code>c_patch_note</code> land at the top of RRF because they appear in both lists. Because both belong to <code>sec_advisory_2024</code>, <code>expand_to_parents</code> deduplicates them so the LLM gets the full advisory once plus the next best section — maximizing context efficiency.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Read the original RAG paper and RAG survey, then write a one-page note in <code>bastion/notes/week-13.md</code> mapping each pattern to a concrete Project Bastion scenario.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Summarize naive vs hybrid vs rerank with one Bastion query where naive vector search fails (e.g., exact CVE ID or MITRE ATLAS technique ID)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Explain when Bastion should use query rewriting vs HyDE vs multi-query, and state one case where HyDE would hurt</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Sketch Bastion&#x27;s parent-document mapping (child chunk size, parent section size, deduplication, and ACL check)</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Answer all recall quiz cards from memory before checking the back</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Parent-document expansion can accidentally bypass chunk-level permissions if a public child chunk points to a parent section containing restricted internal notes. Always attach and verify ACL metadata on the parent document too.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-12): <strong>Event-driven architecture; CQRS (when and when not)</strong>. Exercise: Decide whether Bastion eval runs should be sync request/response or an event-driven pipeline; write the rationale in 10 lines.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">Lewis et al. — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020)</a> — The foundational paper that coined RAG.</li><li><a href="https://arxiv.org/abs/2312.10997" target="_blank" rel="noopener">Gao et al. — Retrieval-Augmented Generation for Large Language Models: A Survey</a> — Comprehensive taxonomy of Naive, Advanced, and Modular RAG patterns.</li><li><a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf" target="_blank" rel="noopener">Cormack et al. — Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods</a> — Why RRF with k=60 is the standard parameter-free rank merger.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;naive vs hybrid vs rerank&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Naive RAG uses only vector similarity, hybrid RAG combines BM25 keyword search with vector search (merged via RRF), and reranking uses a cross-encoder to deeply re-score the top candidates. In Bastion, hybrid + rerank ensures exact CVE or MITRE ATLAS IDs match reliably while still capturing conceptual security questions.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;query rewriting, HyDE, and multi-query/RAG-Fusion&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Query rewriting clarifies ambiguous follow-ups, HyDE embeds a generated hypothetical answer, and RAG-Fusion searches multiple query phrasings and merges results with RRF. In Bastion, conversational query rewriting resolves multi-turn analyst questions (&#x27;what about its mitigation?&#x27;), while HyDE is avoided on exact CVE lookups.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;parent-document retrieval&#x27; in two sentences, and give one way it shows up in Bastion.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Parent-document retrieval indexes small child chunks for sharp search precision, then returns the larger parent section to the LLM so surrounding context is not lost. In Bastion, matching a single bullet in a security policy returns the entire policy section including exceptions and approvals.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does RRF avoid score-normalization headaches when combining BM25 and cosine similarity?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Because BM25 scores are unbounded positive numbers while cosine similarity lies in [-1, 1]; RRF ignores raw scores completely and combines only integer rank positions via 1 / (k + rank).</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 86) is our Architecture Track deep dive: Event-Driven Architecture and CQRS (Command Query Responsibility Segregation) — when they shine and when they add needless complexity.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 85 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
