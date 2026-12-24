@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-003: Model Formats and Quantization — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.65rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;overflow-wrap:normal;word-break:normal}
+.tbl-wrap{overflow-x:auto;max-width:100%;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+svg{max-width:100%;height:auto;display:block;margin:10px auto}
+details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.nav-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.nav-foot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><a href="../../index.html">← Lesson Index</a> · <a href="../INFRA-003.md">Markdown</a> · <a href="../../tracks/personalized-ai-platform-architect.md">8-Week Track</a> · <a href="../../calculators/model-weight-memory.html">Weight Calculator</a></div>
+    <button class="btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Toggle Theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-003 (Module 3 of 15)</span>
+    <h1>Model Formats and Quantization</h1>
+    <div class="meta">
+      <span>⏱ 60–75 min</span>
+      <span>📚 Prereqs: <a href="INFRA-001.html">INFRA-001</a>, <a href="INFRA-002.html">INFRA-002</a>, <a href="../../html/day-050.html">Day 50</a></span>
+      <span>🎯 Focus: Safetensors, GGUF, FP32→INT4, GPTQ, AWQ, mixed precision</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Learning Objectives</h2>
+    <ul>
+      <li>Explain why artifacts moved from pickle to <strong>Safetensors</strong> and <strong>GGUF</strong>.</li>
+      <li>Read bit layouts of FP32, FP16, BF16, FP8, INT8, INT4 and compute bytes per parameter.</li>
+      <li>Explain GPTQ, AWQ and llama.cpp K-quants, including group scales and mixed-precision tensors.</li>
+      <li>Estimate checkpoint sizes with metadata overhead and evaluate quality and safety trade-offs.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Concise Summary</h2>
+    <p>Weights are numbers; the <strong>number format</strong> decides bytes per weight, accuracy, and which hardware multiplies them fast. <strong>Quantization</strong> maps BF16/FP32 weights to FP8/INT8/INT4 using <strong>scales</strong> (and sometimes zero-points) per tensor, channel or group, cutting weight memory 2–4x and often speeding up bandwidth-bound decode. The <strong>file format</strong> separately decides how safely and portably weights are stored and loaded.</p>
+  </div>
+
+  <div class="card">
+    <h2>Why: Problem → Solution</h2>
+    <p><strong>Before:</strong> legacy PyTorch checkpoints used Python <code>pickle</code>, which can execute code on load; FP32 storage made a 70B model ~280 GB.</p>
+    <p><strong>Insufficient:</strong> untrusted hub downloads became code-execution risks; FP16/BF16 only halved memory.</p>
+    <p><strong>So you use:</strong> Safetensors (JSON header + raw bytes, memory-mapped, no code execution), GGUF (single self-describing file for llama.cpp on CPU/edge/GPU), and post-training quantization (GPTQ, AWQ, FP8, K-quants).</p>
+  </div>
+
+  <div class="card">
+    <h2>Numeric Format Bit Layouts</h2>
+    <svg viewBox="0 0 760 250" role="img" aria-label="Bit layouts of FP32, FP16, BF16, FP8 E4M3, INT8 and INT4">
+      <text x="10" y="26" fill="currentColor" font-size="13" font-weight="700">FP32</text>
+      <rect x="80" y="10" width="16" height="24" fill="#dc2626"/><rect x="96" y="10" width="128" height="24" fill="#2563eb"/><rect x="224" y="10" width="368" height="24" fill="#059669"/>
+      <text x="610" y="27" fill="currentColor" font-size="12">1 + 8 + 23 = 32 bits</text>
+      <text x="10" y="66" fill="currentColor" font-size="13" font-weight="700">FP16</text>
+      <rect x="80" y="50" width="16" height="24" fill="#dc2626"/><rect x="96" y="50" width="80" height="24" fill="#2563eb"/><rect x="176" y="50" width="160" height="24" fill="#059669"/>
+      <text x="610" y="67" fill="currentColor" font-size="12">1 + 5 + 10 = 16 bits</text>
+      <text x="10" y="106" fill="currentColor" font-size="13" font-weight="700">BF16</text>
+      <rect x="80" y="90" width="16" height="24" fill="#dc2626"/><rect x="96" y="90" width="128" height="24" fill="#2563eb"/><rect x="224" y="90" width="112" height="24" fill="#059669"/>
+      <text x="610" y="107" fill="currentColor" font-size="12">1 + 8 + 7 = 16 bits</text>
+      <text x="10" y="146" fill="currentColor" font-size="13" font-weight="700">FP8 E4M3</text>
+      <rect x="80" y="130" width="16" height="24" fill="#dc2626"/><rect x="96" y="130" width="64" height="24" fill="#2563eb"/><rect x="160" y="130" width="48" height="24" fill="#059669"/>
+      <text x="610" y="147" fill="currentColor" font-size="12">1 + 4 + 3 = 8 bits</text>
+      <text x="10" y="186" fill="currentColor" font-size="13" font-weight="700">INT8</text>
+      <rect x="80" y="170" width="128" height="24" fill="#7c3aed"/>
+      <text x="610" y="187" fill="currentColor" font-size="12">integer + scale</text>
+      <text x="10" y="226" fill="currentColor" font-size="13" font-weight="700">INT4</text>
+      <rect x="80" y="210" width="64" height="24" fill="#7c3aed"/>
+      <text x="610" y="227" fill="currentColor" font-size="12">integer + group scale</text>
+    </svg>
+    <p style="font-size:.88rem;color:var(--muted)"><span style="color:#dc2626">■</span> sign · <span style="color:#2563eb">■</span> exponent (range) · <span style="color:#059669">■</span> mantissa (precision) · <span style="color:#7c3aed">■</span> integer. BF16 keeps FP32's range; FP16 keeps more precision.</p>
+  </div>
+
+  <div class="card">
+    <h2>File Layouts &amp; Quantization Flow</h2>
+    <pre><code>Safetensors: [8-byte header length N][N-byte JSON header: dtype, shape, offsets][raw tensor bytes]
+GGUF:        ["GGUF" magic][version][tensor_count][kv_count][metadata KVs][tensor info][tensor data]
+
+BF16 Safetensors --verify hash / scan / license--> Quantizer (GPTQ | AWQ | FP8 | llama.cpp)
+      ^ calibration data                                   |
+      |                                                    v
+      +------------------------------------- quality + safety evals --> serving engine</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Worked Theoretical Sizes — Llama-3.1-8B (8.03B params)</h2>
+    <div class="callout"><strong>Disclaimer:</strong> Theoretical calculations from parameter count × bits/weight, except K-quant rows, which are from the published llama.cpp bits/weight table for Llama-3.1-8B. Not measured GPU allocations.</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Precision</th><th>Bits/weight</th><th>Size (GiB)</th><th>Relative bar</th></tr></thead>
+      <tbody>
+        <tr><td>FP32</td><td>32</td><td>29.91</td><td><div style="background:#2563eb;height:12px;width:100%"></div></td></tr>
+        <tr><td>FP16 / BF16</td><td>16</td><td>14.96</td><td><div style="background:#2563eb;height:12px;width:50%"></div></td></tr>
+        <tr><td>Q8_0</td><td>~8.50</td><td>7.95</td><td><div style="background:#0f766e;height:12px;width:26.6%"></div></td></tr>
+        <tr><td>FP8 / INT8</td><td>8</td><td>7.48</td><td><div style="background:#0f766e;height:12px;width:25%"></div></td></tr>
+        <tr><td>Q6_K</td><td>~6.56</td><td>6.14</td><td><div style="background:#7c3aed;height:12px;width:20.5%"></div></td></tr>
+        <tr><td>Q5_K_M</td><td>~5.70</td><td>5.33</td><td><div style="background:#7c3aed;height:12px;width:17.8%"></div></td></tr>
+        <tr><td>Q4_K_M</td><td>~4.89</td><td>4.58</td><td><div style="background:#7c3aed;height:12px;width:15.3%"></div></td></tr>
+        <tr><td>INT4 g128 + FP16 scale</td><td>4.125</td><td>3.86</td><td><div style="background:#d97706;height:12px;width:12.9%"></div></td></tr>
+        <tr><td>INT4 ideal</td><td>4</td><td>3.74</td><td><div style="background:#d97706;height:12px;width:12.5%"></div></td></tr>
+      </tbody></table></div>
+    <p><strong>Mixed precision:</strong> embeddings + untied <code>lm_head</code> ≈ 1.05B params. INT4 body with these kept FP16 ≈ 3.49 + 2.10 = <strong>5.59 GB</strong> vs 4.02 GB fully INT4.</p>
+    <p>Try your own numbers in <a href="../../calculators/model-weight-memory.html">Calculator 1 — Model Weight Memory</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Comparison &amp; Decision Guide</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Option</th><th>Best for</th><th>Watch out for</th></tr></thead>
+      <tbody>
+        <tr><td>BF16 Safetensors</td><td>Quality baseline, judge/eval models</td><td>Largest memory</td></tr>
+        <tr><td>FP8</td><td>Production default on Ada/Hopper/Blackwell</td><td>No native FP8 on A100</td></tr>
+        <tr><td>AWQ / GPTQ INT4</td><td>VRAM-constrained GPUs</td><td>Quality loss on small models, structured output, safety</td></tr>
+        <tr><td>GGUF Q4_K_M / Q5_K_M</td><td>CPU, laptop, Apple Silicon, air-gapped</td><td>Lower GPU throughput than vLLM FP8/AWQ</td></tr>
+        <tr><td>Pickle checkpoints</td><td>Legacy only</td><td>Arbitrary code execution on load</td></tr>
+      </tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Troubleshooting &amp; Security</h2>
+    <ul>
+      <li><strong>Gibberish output:</strong> quantization method/kernel mismatch or corrupt download → check model card, verify hashes.</li>
+      <li><strong>INT4 uses more VRAM than expected:</strong> scales, FP16 embeddings/lm_head, dequant buffers.</li>
+      <li><strong>Supply chain:</strong> prefer Safetensors, pin revisions, verify SHA-256, scan artifacts, distrust unknown community quants, keep parsers patched.</li>
+      <li><strong>Safety drift:</strong> re-run safety/red-team evals on every quantized variant.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Hands-On: Group-wise Quantization Simulation (Python stdlib)</h2>
+    <pre><code>import random, math
+
+random.seed(7)
+weights = [random.gauss(0, 0.02) for _ in range(4096)]
+weights[100] = 0.25   # an outlier weight
+
+def quantize_symmetric(ws, bits, group):
+    qmax = 2 ** (bits - 1) - 1
+    deq, scale_count = [], 0
+    for i in range(0, len(ws), group):
+        g = ws[i:i + group]
+        scale = max(abs(x) for x in g) / qmax or 1.0
+        scale_count += 1
+        for x in g:
+            q = max(-qmax - 1, min(qmax, round(x / scale)))
+            deq.append(q * scale)
+    return deq, scale_count
+
+def rmse(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)) / len(a))
+
+for bits in (8, 4):
+    for group in (len(weights), 128, 32):
+        deq, n_scales = quantize_symmetric(weights, bits, group)
+        bpw = bits + n_scales * 16 / len(weights)
+        print(bits, group, round(bpw, 3), round(rmse(weights, deq), 6))</code></pre>
+    <details><summary>Expected result</summary><p>4-bit RMSE falls from ~0.0103 (one scale for all) to ~0.0029 (group 128) to ~0.0021 (group 32), while bits/weight rise from 4.004 to 4.125 to 4.5.</p></details>
+  </div>
+
+  <div class="card">
+    <h2>Interactive Recall Quiz</h2>
+    <details><summary>1. Why is Safetensors safer than pickle checkpoints?</summary><p>It stores a JSON header plus raw tensor bytes and never executes code on load.</p></details>
+    <details><summary>2. How do FP16 and BF16 differ?</summary><p>FP16: 5 exponent + 10 mantissa bits. BF16: 8 exponent + 7 mantissa bits — FP32's range with less precision.</p></details>
+    <details><summary>3. How does AWQ pick salient weights?</summary><p>By activation magnitudes; salient channels are scaled up before quantization.</p></details>
+    <details><summary>4. Why is INT4 group-128 more than 4 bits/weight?</summary><p>Each group stores a scale: 16 bits / 128 = 0.125 bits/weight extra.</p></details>
+    <details><summary>5. Does weight-only INT4 shrink the KV cache?</summary><p>No — KV cache precision is configured separately.</p></details>
+  </div>
+
+  <div class="card">
+    <h2>Principal / Architecture Review</h2>
+    <ol>
+      <li>A team proposes a community INT4 GPTQ 70B checkpoint for a single 80 GB GPU. What do you evaluate first?</li>
+      <li>How do you prove a safety judge's behavior hasn't regressed after moving from BF16 to FP8?</li>
+    </ol>
+  </div>
+
+  <div class="principle">Memorable Principle: "Format decides whether a model is safe to load; precision decides how many bytes each weight costs and how much quality you trade—verify both, and re-evaluate safety after every quantization."</div>
+
+  <div class="nav-foot">
+    <a href="INFRA-002.html">← Previous: INFRA-002 GPU Software Stack</a>
+    <a href="../INFRA-003.md">Full Markdown Lesson</a>
+    <a href="INFRA-004.html">Next: INFRA-004 GPU Memory Management →</a>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

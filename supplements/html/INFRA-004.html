@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFRA-004: GPU Memory Management — Advanced AI Infrastructure</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--code-bg:#020617;--code-fg:#e2e8f0;--warn-bg:#1c1917;--warn-border:#d97706;--ok:#34d399}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--code-bg:#0f172a;--code-fg:#e2e8f0;--warn-bg:#fffbeb;--warn-border:#f59e0b;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:6px 0 10px;font-size:1.65rem;line-height:1.25}
+h2{margin:24px 0 10px;font-size:1.25rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{margin:16px 0 8px;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-border);padding:12px 14px;border-radius:8px;margin:12px 0;font-size:.94rem}
+.principle{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-weight:600;margin:16px 0}
+code{background:var(--accent-soft);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-fg);padding:14px;border-radius:10px;overflow-x:auto;font-size:.84rem;line-height:1.5;max-width:100%}
+pre code{background:transparent;padding:0;overflow-wrap:normal;word-break:normal}
+.tbl-wrap{overflow-x:auto;max-width:100%;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+svg{max-width:100%;height:auto;display:block;margin:10px auto}
+details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.nav-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:.92rem}
+.nav-foot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><a href="../../index.html">← Lesson Index</a> · <a href="../INFRA-004.md">Markdown</a> · <a href="../../tracks/personalized-ai-platform-architect.md">8-Week Track</a> · <a href="../../calculators/total-gpu-vram-sizing.html">VRAM Calculator</a></div>
+    <button class="btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Toggle Theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Advanced AI Infrastructure · INFRA-004 (Module 4 of 15)</span>
+    <h1>GPU Memory Management</h1>
+    <div class="meta">
+      <span>⏱ 60–75 min</span>
+      <span>📚 Prereqs: <a href="INFRA-003.html">INFRA-003</a>, <a href="../../html/day-024.html">Day 24</a>, <a href="../../html/day-045.html">Day 45</a></span>
+      <span>🎯 Focus: Weights, KV cache, buffers, fragmentation, offloading, OOM</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Concise Summary</h2>
+    <p>Fitting a model is not just "weights &lt; VRAM". Serving memory holds <strong>weights</strong> (+ quantization metadata), a <strong>KV cache</strong> that grows with context × concurrency, transient <strong>activations/workspaces</strong>, and <strong>CUDA/framework overhead</strong>. Long contexts and high concurrency often make the KV cache dominant. Naive contiguous allocation wastes memory, which motivated <strong>PagedAttention</strong>.</p>
+  </div>
+
+  <div class="card">
+    <h2>GPU Memory Layout</h2>
+    <svg viewBox="0 0 760 190" role="img" aria-label="GPU memory layout: weights, KV cache blocks, activations, CUDA context and headroom">
+      <rect x="10" y="40" width="740" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="14" y="44" width="250" height="62" fill="#2563eb"/>
+      <text x="139" y="80" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">Weights + quant scales</text>
+      <rect x="266" y="44" width="300" height="62" fill="#0f766e"/>
+      <text x="416" y="74" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">Paged KV cache blocks</text>
+      <text x="416" y="92" fill="#ccfbf1" font-size="11" text-anchor="middle">grows with tokens × concurrency</text>
+      <rect x="568" y="44" width="90" height="62" fill="#d97706"/>
+      <text x="613" y="80" fill="#fff" font-size="11" text-anchor="middle" font-weight="700">Activations</text>
+      <rect x="660" y="44" width="52" height="62" fill="#7c3aed"/>
+      <text x="686" y="80" fill="#fff" font-size="10" text-anchor="middle" font-weight="700">CUDA</text>
+      <rect x="714" y="44" width="32" height="62" fill="#64748b"/>
+      <line x1="14" y1="130" x2="700" y2="130" stroke="currentColor" stroke-width="2"/>
+      <text x="357" y="150" fill="currentColor" font-size="12" text-anchor="middle">gpu_memory_utilization budget (e.g., 90%)</text>
+      <text x="730" y="150" fill="currentColor" font-size="11" text-anchor="middle">headroom</text>
+      <text x="380" y="24" fill="currentColor" font-size="13" text-anchor="middle" font-weight="700">Single serving process on one GPU</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>Fragmentation → PagedAttention</h2>
+    <svg viewBox="0 0 760 230" role="img" aria-label="Contiguous KV reservation with wasted space compared with paged blocks">
+      <text x="10" y="22" fill="currentColor" font-size="13" font-weight="700">Naive contiguous reservation (max length per request)</text>
+      <rect x="10" y="32" width="90" height="26" fill="#dc2626"/><rect x="100" y="32" width="270" height="26" fill="#fecaca"/>
+      <text x="380" y="50" fill="currentColor" font-size="11">Req A: used 4 / reserved 16</text>
+      <rect x="10" y="64" width="135" height="26" fill="#dc2626"/><rect x="145" y="64" width="225" height="26" fill="#fecaca"/>
+      <text x="380" y="82" fill="currentColor" font-size="11">Req B: used 6 / reserved 16 (pink = wasted)</text>
+      <text x="10" y="122" fill="currentColor" font-size="13" font-weight="700">Paged blocks (block size 4) + block tables</text>
+      <g font-size="11" text-anchor="middle" fill="#fff" font-weight="700">
+        <rect x="10" y="134" width="60" height="30" fill="#2563eb"/><text x="40" y="154">A0</text>
+        <rect x="72" y="134" width="60" height="30" fill="#0f766e"/><text x="102" y="154">B0</text>
+        <rect x="134" y="134" width="60" height="30" fill="#2563eb"/><text x="164" y="154">A1</text>
+        <rect x="196" y="134" width="60" height="30" fill="#0f766e"/><text x="226" y="154">B1</text>
+        <rect x="258" y="134" width="60" height="30" fill="#0f766e"/><text x="288" y="154">B2</text>
+        <rect x="320" y="134" width="60" height="30" fill="#7c3aed"/><text x="350" y="154">P</text>
+      </g>
+      <rect x="382" y="134" width="60" height="30" fill="none" stroke="currentColor" stroke-dasharray="4"/>
+      <rect x="444" y="134" width="60" height="30" fill="none" stroke="currentColor" stroke-dasharray="4"/>
+      <text x="520" y="154" fill="currentColor" font-size="11">free blocks</text>
+      <text x="10" y="190" fill="currentColor" font-size="11">A table: [0, 2] · B table: [1, 3, 4] · P = shared prefix block (copy-on-write)</text>
+      <text x="10" y="212" fill="currentColor" font-size="11">Only the last partial block wastes space; no contiguity required.</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>KV Cache Formula &amp; Worked Examples</h2>
+    <pre><code>KV bytes/token = 2 (K,V) x layers x num_kv_heads x head_dim x bytes_per_element</code></pre>
+    <div class="callout"><strong>Disclaimer:</strong> Theoretical estimates from model configs; real allocations differ (block padding, workspaces, CUDA overhead).</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Model (GQA, 8 KV heads, head_dim 128, FP16 KV)</th><th>Layers</th><th>KV / token</th><th>8,192-token sequence</th></tr></thead>
+      <tbody>
+        <tr><td>Llama-3.1-8B</td><td>32</td><td>128 KiB</td><td>1.00 GiB</td></tr>
+        <tr><td>Llama-3.1-8B if MHA (32 KV heads)</td><td>32</td><td>512 KiB</td><td>4.00 GiB</td></tr>
+        <tr><td>Llama-3.1-70B</td><td>80</td><td>320 KiB</td><td>2.50 GiB</td></tr>
+        <tr><td>Llama-3.1-405B</td><td>126</td><td>504 KiB</td><td>3.94 GiB</td></tr>
+      </tbody></table></div>
+    <p><strong>Total budget example:</strong> 8B BF16 (14.96 GiB) + KV 8 × 4,096 × 128 KiB (4.00 GiB) + activations (1 GiB, assumption) + CUDA/framework (1 GiB, assumption) = 20.96 GiB; +10% headroom ≈ 23.06 GiB → fits a 24 GB L4 only in theory.</p>
+    <p><a href="../../calculators/kv-cache-memory.html">Calculator 2 — KV Cache Memory</a> · <a href="../../calculators/total-gpu-vram-sizing.html">Calculator 3 — Total GPU VRAM Sizing</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Decision Guide: What Is Consuming Memory?</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Likely consumer</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr><td>OOM at startup</td><td>Weights + overhead</td><td>Quantize, tensor parallelism, larger GPU</td></tr>
+        <tr><td>Preemption / OOM under load</td><td>KV cache</td><td>Lower max_model_len, cap max_num_seqs, FP8 KV</td></tr>
+        <tr><td>OOM only on very long prompts</td><td>Prefill activations</td><td>Chunked prefill, lower batched tokens</td></tr>
+        <tr><td>OOM with several processes</td><td>Other GPU occupants</td><td>Check per-process memory, time-slicing</td></tr>
+      </tbody></table></div>
+    <p><strong>CPU offloading</strong> moves layers/KV to host RAM over PCIe (~32–64 GB/s per direction) vs HBM (TB/s) — a last resort for latency-sensitive serving.</p>
+  </div>
+
+  <div class="card">
+    <h2>OOM Runbook &amp; Multi-Tenant Security</h2>
+    <ol>
+      <li>Capture the error; note startup vs first request vs under load.</li>
+      <li>List GPU occupants (<code>nvidia-smi</code> per-process memory).</li>
+      <li>Read engine logs for KV cache size and max concurrency.</li>
+      <li>Apply the decision guide; consider <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> for allocator fragmentation.</li>
+      <li>Re-test at target concurrency/context; record theoretical vs observed.</li>
+    </ol>
+    <ul>
+      <li>Shared prefix caches can leak prefix presence via TTFT timing → per-tenant cache isolation/salts.</li>
+      <li>Time-slicing shares memory without hardware isolation; MIG partitions memory on supported GPUs.</li>
+      <li>Max-length prompts can exhaust KV blocks → per-tenant token limits and admission control.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Hands-On: KV Cache Budgeting (Python stdlib)</h2>
+    <pre><code>GiB = 2 ** 30
+MODELS = {
+    "Llama-3.1-8B":   {"params_b": 8.03,  "layers": 32,  "kv_heads": 8, "head_dim": 128},
+    "Llama-3.1-70B":  {"params_b": 70.6,  "layers": 80,  "kv_heads": 8, "head_dim": 128},
+}
+
+def kv_bytes_per_token(m, kv_bytes=2):
+    return 2 * m["layers"] * m["kv_heads"] * m["head_dim"] * kv_bytes
+
+for name, m in MODELS.items():
+    per_tok = kv_bytes_per_token(m)
+    print(name, per_tok // 1024, "KiB/token;",
+          round(per_tok * 8192 * 8 / GiB, 2), "GiB for 8 x 8192 tokens")</code></pre>
+    <p>The full budgeting exercise (weights + KV + overhead + headroom + GPU choice) is in the <a href="../INFRA-004.md">Markdown lesson</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Interactive Recall Quiz</h2>
+    <details><summary>1. KV cache formula per token?</summary><p><code>2 × layers × num_kv_heads × head_dim × bytes_per_element</code>.</p></details>
+    <details><summary>2. Why does idle vLLM show ~90% memory used?</summary><p>It pre-allocates KV blocks up to <code>gpu_memory_utilization</code> (default 0.9).</p></details>
+    <details><summary>3. Which wastes does PagedAttention target?</summary><p>Reservation waste, internal fragmentation, external fragmentation.</p></details>
+    <details><summary>4. Why is CPU offloading costly?</summary><p>PCIe transfers are tens of times slower than HBM bandwidth.</p></details>
+    <details><summary>5. Prefix-cache side channel?</summary><p>Cache hits make TTFT faster, revealing whether another tenant used a prefix.</p></details>
+  </div>
+
+  <div class="principle">Memorable Principle: "Weights decide whether a model can start; KV cache decides how many users and how much context it can serve—budget both, page the cache, and keep headroom for the spikes you didn't forecast."</div>
+
+  <div class="nav-foot">
+    <a href="INFRA-003.html">← Previous: INFRA-003 Model Formats and Quantization</a>
+    <a href="../INFRA-004.md">Full Markdown Lesson</a>
+    <a href="../../tracks/advanced-ai-infrastructure.md">Advanced AI Infrastructure Track →</a>
+  </div>
+</div>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+});
+</script>
+</body>
+</html>

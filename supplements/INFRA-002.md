@@ -4,7 +4,7 @@
 - **Estimated study duration:** 60–75 minutes
 - **Prerequisites:** [INFRA-001: GPU Hardware Architecture](INFRA-001.md), [Day 57: GPUs on Kubernetes](../lessons/day-057.md)
 - **Visual HTML version:** [INFRA-002.html](html/INFRA-002.html)
-- **Previous module:** [INFRA-001: GPU Hardware Architecture](INFRA-001.md) · **Accelerated Track:** [Week 4 — GPU Infrastructure on Kubernetes](../tracks/personalized-ai-platform-architect.md#week-4-gpu-infrastructure-on-kubernetes)
+- **Previous module:** [INFRA-001: GPU Hardware Architecture](INFRA-001.md) · **Next module:** [INFRA-003: Model Formats and Quantization](INFRA-003.md) · **Accelerated Track:** [Week 4 — GPU Infrastructure on Kubernetes](../tracks/personalized-ai-platform-architect.md#week-4-gpu-infrastructure-on-kubernetes)
 
 ---
 
@@ -187,4 +187,4 @@ if __name__ == "__main__":
 
 ---
 
-[← Previous: INFRA-001 GPU Hardware Architecture](INFRA-001.md) · [Visual HTML Version](html/INFRA-002.html) · [Back to Personalized 8-Week Track →](../tracks/personalized-ai-platform-architect.md)
+[← Previous: INFRA-001 GPU Hardware Architecture](INFRA-001.md) · [Visual HTML Version](html/INFRA-002.html) · [Back to Personalized 8-Week Track](../tracks/personalized-ai-platform-architect.md) · [Next: INFRA-003 Model Formats and Quantization →](INFRA-003.md)

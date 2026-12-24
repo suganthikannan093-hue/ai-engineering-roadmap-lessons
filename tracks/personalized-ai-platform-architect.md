@@ -14,7 +14,7 @@
   - **Mandatory** — Core knowledge required to pass the weekly acceptance criteria.
   - **Recommended** — High-value reinforcement, security lens, or architectural context.
   - **Optional deep dive** — Extra depth when you want to go beyond the 1-hour weekday cap.
-- **Link status:** Published lessons (Days 1–73, `INFRA-001`, `INFRA-002`) are clickable links. Scheduled lessons/supplements from upcoming publishing batches (Dec 24 – Jan 6) are shown in code formatting and will become live links automatically as each batch lands.
+- **Link status:** Published lessons (Days 1–83, [INFRA-001](../supplements/INFRA-001.md)–[INFRA-004](../supplements/INFRA-004.md)) are clickable links. Scheduled lessons/supplements from upcoming publishing batches (Dec 24 – Jan 6) are shown in code formatting and will become live links automatically as each batch lands.
 
 ### Target Time Allocation (Planning Guideline)
 
@@ -75,7 +75,7 @@ Explain and diagram the complete inference lifecycle, from receiving an input pr
 **Goal:** Understand GPU hardware bottlenecks, numerical precision, quantization formats, and exact GPU VRAM sizing so you can size hardware accurately and debug OOMs without guesswork.
 
 - **Original lesson references:** [Day 43](../lessons/day-043.md), [Day 45](../lessons/day-045.md), [Day 50](../lessons/day-050.md)
-- **Supplemental references:** [INFRA-001: GPU Hardware Architecture](../supplements/INFRA-001.md) ([HTML](../supplements/html/INFRA-001.html)), `INFRA-003` (Model Formats & Quantization, Batch 3), `INFRA-004` (GPU Memory Management, Batch 3)
+- **Supplemental references:** [INFRA-001: GPU Hardware Architecture](../supplements/INFRA-001.md) ([HTML](../supplements/html/INFRA-001.html)), [INFRA-003: Model Formats & Quantization](../supplements/INFRA-003.md) ([HTML](../supplements/html/INFRA-003.html)), [INFRA-004: GPU Memory Management](../supplements/INFRA-004.md) ([HTML](../supplements/html/INFRA-004.html))
 
 ### Daily Study Plan
 
@@ -83,10 +83,10 @@ Explain and diagram the complete inference lifecycle, from receiving an input pr
 |---|---|---|---:|
 | Mon | **Mandatory** | [INFRA-001: GPU Hardware Architecture](../supplements/INFRA-001.md) — SMs, CUDA vs Tensor Cores, HBM vs GDDR, roofline model, compute vs memory-bound | 60m |
 | Tue | **Mandatory** | [Day 43: Inference fundamentals — VRAM, bandwidth & serving anatomy](../lessons/day-043.md) — Focus on memory hierarchy and prefill/decode bottlenecks | 60m |
-| Wed | **Mandatory** | [Day 50: Quantization, precision (FP16/BF16/FP8/INT8/INT4), GPTQ/AWQ/GGUF](../lessons/day-050.md) + `INFRA-003` (when published) | 60m |
-| Thu | **Mandatory** | [Day 45: KV cache & VRAM budgeting](../lessons/day-045.md) + `INFRA-004` (when published) — Focus on weight memory, KV cache math, fragmentation, and runtime overhead | 60m |
+| Wed | **Mandatory** | [Day 50: Quantization, precision (FP16/BF16/FP8/INT8/INT4), GPTQ/AWQ/GGUF](../lessons/day-050.md) + [INFRA-003: Model Formats & Quantization](../supplements/INFRA-003.md) | 60m |
+| Thu | **Mandatory** | [Day 45: KV cache & VRAM budgeting](../lessons/day-045.md) + [INFRA-004: GPU Memory Management](../supplements/INFRA-004.md) — Focus on weight memory, KV cache math, fragmentation, and runtime overhead | 60m |
 | Fri | **Recommended** | [Day 52: Quantization quality & economics trade-offs](../lessons/day-052.md) — Skim decision tables on quantization vs quality degradation | 45m |
-| Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build & verify GPU memory sizing calculations (and cross-check with `calculators/` when published in Batch 3) | 2–3h |
+| Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build & verify GPU memory sizing calculations (and cross-check with the [Calculator Hub](../calculators/index.html): [Model Weight Memory](../calculators/model-weight-memory.html), [KV Cache Memory](../calculators/kv-cache-memory.html), [Total GPU VRAM Sizing](../calculators/total-gpu-vram-sizing.html)) | 2–3h |
 
 ### Week 2 Practical Deliverable
 Calculate model memory requirements accurately across at least 3 model sizes/precisions (e.g., 8B BF16, 8B INT4 AWQ, 70B FP8/INT4) and create/validate an interactive GPU memory sizing calculator.
@@ -167,15 +167,15 @@ Design a Kubernetes-native inference platform suitable for GKE, including archit
 
 **Goal:** Build production-grade LLM application patterns—reliable streaming clients, schema-validated structured outputs, hybrid RAG retrieval, context engineering, and retrieval evaluation with strict tenant access controls.
 
-- **Original lesson references:** [Day 8](../lessons/day-008.md), [Day 15](../lessons/day-015.md), [Day 20](../lessons/day-020.md), plus `lessons/day-078.md` through `lessons/day-091.md` (scheduled Batches 3–4)
+- **Original lesson references:** [Day 8](../lessons/day-008.md), [Day 15](../lessons/day-015.md), [Day 20](../lessons/day-020.md), plus [Day 78](../lessons/day-078.md) through [Day 83](../lessons/day-083.md), and `lessons/day-084.md` through `lessons/day-091.md` (scheduled Batch 4)
 
 ### Daily Study Plan
 
 | Session | Priority | Resource & Essential Sections | Est. Time |
 |---|---|---|---:|
 | Mon | **Mandatory** | [Day 8: Structured outputs & schema validation](../lessons/day-008.md) + [Day 15: Reliable LLM clients, retries & streaming](../lessons/day-015.md) | 60m |
-| Tue | **Mandatory** | `lessons/day-078.md`–`day-080.md` (Embeddings, document ingestion, chunking strategies, vector databases) | 60m |
-| Wed | **Mandatory** | `lessons/day-081.md`–`day-084.md` (Semantic vs keyword vs hybrid search, reranking, context engineering) | 60m |
+| Tue | **Mandatory** | [Day 78](../lessons/day-078.md)–[Day 80](../lessons/day-080.md) (Embeddings, document ingestion, chunking strategies, vector databases) | 60m |
+| Wed | **Mandatory** | [Day 81](../lessons/day-081.md)–[Day 83](../lessons/day-083.md), `day-084.md` (Semantic vs keyword vs hybrid search, reranking, context engineering) | 60m |
 | Thu | **Mandatory** | `lessons/day-085.md`–`day-088.md` (Retrieval quality evaluation, RAG vs fine-tuning vs long context, data lifecycle & tenant ACLs) | 60m |
 | Fri | **Recommended** | [Day 20: Milestone M1 patterns](../lessons/day-020.md) + `lessons/day-089.md`–`day-091.md` (RAG security & testing) | 45m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build a tested RAG-backed application using synthetic or public documents | 2–3h |
@@ -294,8 +294,10 @@ Publish a complete AI Platform Architecture Proposal covering C4 diagrams, ADRs,
 - **Advanced AI Infrastructure Supplements (published so far):**
   - [INFRA-001: GPU Hardware Architecture](../supplements/INFRA-001.md) ([Visual HTML](../supplements/html/INFRA-001.html))
   - [INFRA-002: GPU Software Stack](../supplements/INFRA-002.md) ([Visual HTML](../supplements/html/INFRA-002.html))
+  - [INFRA-003: Model Formats and Quantization](../supplements/INFRA-003.md) ([Visual HTML](../supplements/html/INFRA-003.html))
+  - [INFRA-004: GPU Memory Management](../supplements/INFRA-004.md) ([Visual HTML](../supplements/html/INFRA-004.html))
 - **Upcoming Companion Tools (Batches 3–13):**
-  - `tracks/advanced-ai-infrastructure.md` (Batch 3)
+  - [Advanced AI Infrastructure specialization index](advanced-ai-infrastructure.md) (Batch 3)
   - `tracks/personalized-learning-dashboard.html` (Batch 4)
-  - `calculators/` — 11 interactive educational calculators (Batches 3–11)
+  - [Calculator Hub](../calculators/index.html) — 11 interactive educational calculators (Calculators 1–3 live; 4–11 in Batches 5–11)
 - **Publishing Status:** [PUBLISHING_PROGRESS.md](../PUBLISHING_PROGRESS.md)
