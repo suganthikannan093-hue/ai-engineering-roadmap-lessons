@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 83: Deep work: lab — Embeddings, chunking and vector databases</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="83">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 83 / 203</span><span class="pill">Saturday 2027-01-09</span><span class="pill">Week 12 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep work: lab — Embeddings, chunking and vector databases</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Embeddings, chunking and vector databases · Guides G4, G5, G6</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:40.89%"></span></div>
+<div class="barlabel"><span>Roadmap progress 40.9%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> Retrieval quality claims (&#x27;our RAG works&#x27;) are hard to trust without a frozen evaluation set, a fair comparison between chunking strategies, and proof that tenants cannot see each other&#x27;s data. Today&#x27;s deep-work lab builds that evidence for Project Bastion&#x27;s Knowledge context.</p>
+<p><strong>Lab:</strong> Using G4–G6, pick an embedder (justify against a 50-query retrieval set), implement structure-aware + parent-child chunking over a public security corpus (OWASP GenAI, ATLAS, NIST AI 100-2), store in Postgres + pgvector with <code>tenant_id</code> and <code>classification</code> on every chunk, and report recall@5 for at least two chunking strategies.</p>
+<p><strong>Estimated study duration:</strong> 195 minutes (planned). <strong>Prerequisites:</strong> Days 78–82, including the lab-prep environment and the security lens. Previous lesson: Day 82. Next lesson: Day 84 (ship Week 12).</p>
+<p><strong>Honesty rule:</strong> Report only results you actually measured, with versions and hardware; mark anything not run as unverified.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Complete the main Week 12 retrieval lab end to end</li><li>Justify the embedder choice with recall@5 on a frozen 50-query set</li><li>Implement structure-aware + parent-child chunking and at least one comparison strategy</li><li>Store chunks in Postgres + pgvector with tenant_id and classification on every chunk, enforcing filters in the query</li><li>Commit working code with tests and a results table</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Lab Plan and Time Boxes (195 minutes)</h3><p>1. <strong>0–20 min — Environment check:</strong> Postgres + pgvector reachable; embedder loads; corpus and sources present (from Day 81).</p>
+<p>2. <strong>20–50 min — Corpus and evaluation set:</strong> normalise public documents to Markdown with headings; finish the 50 queries with section-level relevance labels; freeze the file (commit hash).</p>
+<p>3. <strong>50–80 min — Chunkers:</strong> fixed-size baseline and structure-aware + parent-child.</p>
+<p>4. <strong>80–110 min — Schema and ingestion:</strong> create tables, embed chunks with a pinned model and revision, insert rows with metadata.</p>
+<p>5. <strong>110–135 min — Retrieval:</strong> filtered vector search, map children to parents, optional BM25 hybrid.</p>
+<p>6. <strong>135–165 min — Evaluation:</strong> recall@5 per embedder and per chunking strategy.</p>
+<p>7. <strong>165–185 min — Security tests:</strong> tenant isolation and classification filtering.</p>
+<p>8. <strong>185–195 min — Commit and notes:</strong> results table, observations, follow-ups for Day 84.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Week 12 lab pipeline" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Public corpus</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Markdown + headings</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Chunkers</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">fixed vs structure +</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">parent-child</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Embedder</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">pinned model/revision</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">pgvector</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tenant_id, classification,</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">parent_id</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Filtered retrieval</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">identity-derived filters</text><line x1="182" y1="161.0" x2="210" y2="161.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">recall@5</text><text x="299.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">50 frozen queries</text></g></svg><div class="counter">Week 12 lab pipeline</div></div></article><article class="concept wide"><h3>Fair Comparison: Embedders and Chunking Strategies</h3><p><strong>Embedder choice (G4):</strong> Shortlist candidates with MTEB, then evaluate on your 50 queries. Keep chunking fixed while comparing embedders. Record model name, revision, dimension, whether query/document prefixes are required, and embedding time.</p>
+<p><strong>Chunking comparison (G5):</strong> Keep the embedder fixed while comparing chunking strategies. Label relevance at the section (parent) level, deduplicate parents in the retrieved list, and compute recall@5 over the same queries.</p>
+<p><strong>Metrics:</strong> <code>recall@k</code> = fraction of relevant items found in the top k. Also record MRR (reciprocal rank of the first relevant result) if useful, plus latency.</p>
+<p><strong>Worked example (illustrative numbers, not measured results):</strong> If strategy A finds all relevant sections in the top 5 for 34 of 50 queries and misses some in others, its mean recall@5 might be 0.78; strategy B might score 0.71. With only 50 queries, small differences may be noise: inspect per-query differences and consider a paired comparison before declaring a winner.</p>
+<p><strong>Reporting template:</strong></p>
+<p>| Run | Embedder | Chunking | recall@5 | p50 latency | Notes |</p>
+<p>|---|---|---|---|---|---|</p>
+<p>| 1 | candidate 1 | structure+parent | measured | measured | |</p>
+<p>| 2 | candidate 2 | structure+parent | measured | measured | |</p>
+<p>| 3 | chosen | fixed baseline | measured | measured | |</p></article><article class="concept wide"><h3>Storage, Filtering and Tenant Isolation in pgvector</h3><p><strong>Schema requirements:</strong> every chunk row carries <code>tenant_id</code>, <code>classification</code>, <code>source</code>, <code>strategy</code>, <code>parent_id</code>, <code>embedding_model</code>, <code>embedding_revision</code>. Add <code>NOT NULL</code> constraints so missing metadata fails loudly.</p>
+<p><strong>Tenant assignment for a public corpus:</strong> Assign synthetic tenants (for example split documents between <code>tenant-a</code> and <code>tenant-b</code>) and classifications (<code>public</code>, <code>internal</code>) to exercise filters.</p>
+<p><strong>Filtering:</strong> Retrieval SQL always includes <code>WHERE tenant_id = %s AND classification = ANY(%s)</code> with values derived from the authenticated identity. Optionally enable row-level security: <code>ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;</code> and a policy <code>USING (tenant_id = current_setting(&#x27;app.tenant_id&#x27;, true))</code>, setting <code>app.tenant_id</code> per transaction. Note that table owners and superusers bypass RLS unless <code>FORCE ROW LEVEL SECURITY</code> is set, so test with a non-owner application role.</p>
+<p><strong>Index choice (G6):</strong> For a small lab corpus, exact search is fine and gives ground truth. Add HNSW if you want to explore ANN behaviour, and compare recall against exact search.</p>
+<p><strong>Parent-child flow:</strong> retrieve top child chunks with filters → collect <code>parent_id</code>s in rank order → deduplicate → fetch parent bodies with the same tenant filter → send to the LLM or evaluate.</p><div class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as Client
+  participant G as Bastion API
+  participant E as Embedder
+  participant P as Postgres + pgvector
+  C-&gt;&gt;G: query + auth token
+  G-&gt;&gt;G: derive tenant_id, classifications from token
+  G-&gt;&gt;E: embed query
+  E--&gt;&gt;G: query vector
+  G-&gt;&gt;P: SELECT children WHERE tenant_id=$t AND classification=ANY($c) ORDER BY embedding &lt;=&gt; $q LIMIT n
+  P--&gt;&gt;G: child hits (filtered)
+  G-&gt;&gt;P: SELECT parents WHERE parent_id=ANY($ids) AND tenant_id=$t
+  P--&gt;&gt;G: parent sections
+  G--&gt;&gt;C: results + citations</pre><div class="mermaid-fallback"><p class="counter">Diagram source (Mermaid CDN unavailable):</p><pre class="code">sequenceDiagram
+  participant C as Client
+  participant G as Bastion API
+  participant E as Embedder
+  participant P as Postgres + pgvector
+  C-&gt;&gt;G: query + auth token
+  G-&gt;&gt;G: derive tenant_id, classifications from token
+  G-&gt;&gt;E: embed query
+  E--&gt;&gt;G: query vector
+  G-&gt;&gt;P: SELECT children WHERE tenant_id=$t AND classification=ANY($c) ORDER BY embedding &lt;=&gt; $q LIMIT n
+  P--&gt;&gt;G: child hits (filtered)
+  G-&gt;&gt;P: SELECT parents WHERE parent_id=ANY($ids) AND tenant_id=$t
+  P--&gt;&gt;G: parent sections
+  G--&gt;&gt;C: results + citations</pre></div><div class="counter">Filtered parent-child retrieval sequence</div></div></article><article class="concept wide"><h3>Troubleshooting, Operations and Acceptance Criteria</h3><p><strong>Troubleshooting:</strong></p>
+<ul><li><em><code>type &quot;vector&quot; does not exist</code>:</em> extension not created in this database; run <code>CREATE EXTENSION vector;</code>.</li><li><em><code>expected 768 dimensions, not 384</code>:</em> column dimension differs from model output; recreate the column or use the matching model.</li><li><em>Low recall for all strategies:</em> wrong query/document prefixes, unnormalised vectors with mismatched distance operator, or relevance labels pointing to wrong IDs.</li><li><em>Tenant test fails:</em> filter applied after retrieval, parent lookup missing the tenant filter, or RLS bypassed by the owner role.</li><li><em>Slow queries:</em> check <code>EXPLAIN ANALYZE</code>; consider an index once the corpus grows.</li></ul>
+<p><strong>Operations:</strong> Record versions (PostgreSQL, pgvector, Python packages, model revision); keep ingestion idempotent (upsert by chunk_id); plan re-indexing with blue/green tables if the embedder changes.</p>
+<p><strong>Security:</strong> Public data only; no secrets in the repo; tenant filters in SQL; treat stored vectors as sensitive.</p>
+<p><strong>Measurable acceptance criteria:</strong></p>
+<ul><li>Lab runs end to end with one command documented in the README.</li><li>50 frozen queries with section-level labels committed.</li><li>recall@5 reported for at least two chunking strategies and embedder choice justified with numbers.</li><li>Every chunk row has non-null tenant_id and classification (verified by a query counting NULLs = 0).</li><li>Isolation test passes: tenant-a queries never return tenant-b rows.</li><li>Tests or measurements recorded in the repo.</li></ul><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>type &quot;vector&quot; does not exist</code></td><td>Extension not enabled</td><td><code>CREATE EXTENSION IF NOT EXISTS vector;</code></td></tr><tr><td>Dimension mismatch on insert</td><td>Model output != column dimension</td><td>Match column to model; record model revision</td></tr><tr><td>Isolation test fails</td><td>Post-filtering or owner bypasses RLS</td><td>Filter in WHERE; use non-owner role; FORCE RLS</td></tr><tr><td>Recall unexpectedly low</td><td>Missing prefixes or label mismatch</td><td>Check model card prefixes; verify labels</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G4. Embeddings</h3><p>Record the embedder chosen and its recall@5 on the 50-query set.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Dense bi-encoder</td><td>One vector per text; similarity by cosine/dot product</td><td>Semantic matching; fast ANN search</td><td>Misses exact terms, IDs, rare jargon</td><td>Default semantic search</td></tr><tr><td>Sparse lexical (BM25)</td><td>Term-frequency scoring over an inverted index</td><td>Exact matches, IDs, codes; no training; explainable</td><td>No synonyms or semantics</td><td>Always as part of hybrid; logs, CVE IDs, error codes</td></tr><tr><td>Learned sparse (SPLADE)</td><td>Model predicts weighted vocabulary terms, including expansions</td><td>Semantics plus inverted-index efficiency and interpretability</td><td>Extra model; less tooling than dense</td><td>Hybrid quality without two separate systems; keyword-heavy domains</td></tr><tr><td>Late interaction (ColBERT)</td><td>One vector per token; score by max-similarity across tokens</td><td>High accuracy, good out-of-domain</td><td>Large index; specialised serving</td><td>Precision-critical search; reranking stage</td></tr><tr><td>Multi-vector</td><td>Several vectors per document (per section, per page image, summaries)</td><td>Captures multiple topics per doc</td><td>Storage and complexity</td><td>Long, multi-topic documents; visual documents (ColPali)</td></tr><tr><td>Matryoshka embeddings</td><td>Trained so the first k dimensions are a usable smaller embedding</td><td>Trade accuracy for storage by truncating</td><td>Must be trained this way</td><td>Large corpora where storage/latency matter; two-stage search (small dims, then full)</td></tr><tr><td>Multimodal (CLIP-style, ColPali)</td><td>Text and images in a shared space</td><td>Search images, screenshots, PDFs as images</td><td>Heavier models</td><td>Scanned docs, slides, UI screenshots</td></tr><tr><td>Fine-tuned embedder</td><td>Continue contrastive training on your query/passage pairs</td><td>Often large domain gains</td><td>Needs pairs; must re-embed corpus</td><td>Domain vocabulary (security, legal) where off-the-shelf recall is poor</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g4-embeddings">G4 Embeddings</a>.</p><h3>G5. Chunking</h3><p>Record the chunking strategies compared and their recall@5.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Fixed-size (tokens) with overlap</td><td>Split every N tokens, overlap M</td><td>Simple, predictable</td><td>Cuts sentences and ideas</td><td>Baseline; homogeneous text</td></tr><tr><td>Recursive</td><td>Split on paragraphs, then sentences, then words until under size</td><td>Respects natural boundaries; good default</td><td>Still structure-blind</td><td>General prose; default starting point</td></tr><tr><td>Document-structure aware</td><td>Split on headings, sections, tables, code blocks (Markdown/HTML/PDF layout parsing)</td><td>Coherent chunks; keeps section titles as context</td><td>Needs good parsing (PDFs are hard)</td><td>Docs, wikis, specs, policies, code</td></tr><tr><td>Semantic</td><td>Split where embedding similarity between sentences drops</td><td>Topic-coherent chunks</td><td>Extra embedding cost; tuning thresholds</td><td>Long unstructured text with topic shifts</td></tr><tr><td>Proposition / sentence-level</td><td>Break into atomic facts or sentences, often with an LLM</td><td>Precise retrieval units</td><td>Expensive to build; loses surrounding context</td><td>Fact-lookup QA</td></tr><tr><td>Parent-child (small-to-big)</td><td>Index small chunks; return their larger parent section</td><td>Precise matching plus enough context</td><td>Two levels to manage</td><td>Most production RAG; pairs with structure-aware</td></tr><tr><td>Contextual chunking</td><td>LLM prepends a short summary of where the chunk sits in the doc before embedding</td><td>Large recall gains in published tests</td><td>One LLM call per chunk at index time</td><td>Valuable corpora where recall matters; use prompt caching to cut cost</td></tr><tr><td>Late chunking</td><td>Embed the whole document with a long-context embedder, then pool token vectors per chunk</td><td>Chunks carry document context; no LLM calls</td><td>Needs long-context embedder; newer</td><td>Documents with heavy cross-references (pronouns, &quot;this section&quot;)</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> structure-aware + recursive fallback, 300-800 tokens, parent-child retrieval; add contextual chunking if recall is still short. Measure with a retrieval eval; chunking choices often matter more than the embedder.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g5-chunking">G5 Chunking</a>.</p><h3>G6. Vector indexes and databases</h3><p>Record the index used (exact or HNSW) in pgvector.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Flat (exact)</td><td>Compare the query with every vector</td><td>Perfect recall; no build</td><td>Linear cost</td><td>Under ~100k vectors, or per-tenant small collections; ground truth for evals</td></tr><tr><td>IVF</td><td>Cluster vectors; search only the nearest clusters</td><td>Fast, low memory; good for batch builds</td><td>Recall depends on clusters probed; retrain on drift</td><td>Large static corpora; GPU search (Faiss)</td></tr><tr><td>HNSW</td><td>Multi-layer proximity graph, greedy search</td><td>Excellent recall/latency; incremental inserts</td><td>Memory-hungry; slow builds; deletes are tricky</td><td>Default for most vector DBs up to hundreds of millions</td></tr><tr><td>Product quantisation (PQ)</td><td>Compress vectors into short codes of sub-vector centroids</td><td>10-60x memory reduction</td><td>Recall loss; needs re-scoring</td><td>Billion-scale or memory-bound</td></tr><tr><td>Scalar / binary quantisation</td><td>Store int8 or 1-bit per dimension, re-score top results with full vectors</td><td>4x / 32x smaller and faster</td><td>Some recall loss, model-dependent</td><td>Cost reduction on large indexes; try first before PQ</td></tr><tr><td>DiskANN (Vamana graph on SSD)</td><td>Graph index stored on SSD with compressed vectors in RAM</td><td>Billion-scale on one node, low RAM</td><td>SSD dependence; fewer implementations</td><td>Huge corpora where RAM cost dominates</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g6-vector-indexes-and-databases">G6 Vector indexes and databases</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Lab Core: Chunking, Filtered pgvector Retrieval and recall@5 (Python)</h2><p>A compact reference implementation skeleton for the lab. Database functions need <code>psycopg</code> and a running pgvector database; the chunking and metric functions use only the standard library. Nothing here has been executed as a benchmark.</p><pre class="code"><code><span class="k">import</span> re
+
+<span class="k">def</span> <span class="f">structure_parent_child</span>(md: <span class="b">str</span>, child_words: <span class="b">int</span> = <span class="n">120</span>) -&gt; <span class="b">tuple</span>[<span class="b">list</span>[<span class="b">dict</span>], <span class="b">list</span>[<span class="b">dict</span>]]:
+    parents, children, path, buf = [], [], [], []
+
+    <span class="k">def</span> <span class="f">flush</span>() -&gt; <span class="k">None</span>:
+        body = <span class="s">&quot; &quot;</span>.join(buf).strip()
+        buf.clear()
+        <span class="k">if</span> <span class="k">not</span> body:
+            <span class="k">return</span>
+        pid = <span class="s">f&quot;</span><span class="s">p</span>{<span class="b">len</span>(parents)}<span class="s">&quot;</span>
+        section = <span class="s">&quot; &gt; &quot;</span>.join(path)
+        parents.append({<span class="s">&quot;parent_id&quot;</span>: pid, <span class="s">&quot;section&quot;</span>: section, <span class="s">&quot;body&quot;</span>: body})
+        words = body.split()
+        <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">0</span>, <span class="b">len</span>(words), child_words):
+            piece = <span class="s">&quot; &quot;</span>.join(words[i:i + child_words])
+            children.append({<span class="s">&quot;chunk_id&quot;</span>: <span class="s">f&quot;</span>{pid}<span class="s">-c</span>{i // child_words}<span class="s">&quot;</span>, <span class="s">&quot;parent_id&quot;</span>: pid,
+                             <span class="s">&quot;section&quot;</span>: section, <span class="s">&quot;text&quot;</span>: <span class="s">f&quot;</span>{section}<span class="s">: </span>{piece}<span class="s">&quot;</span>})
+
+    <span class="k">for</span> line <span class="k">in</span> md.splitlines():
+        m = re.<span class="k">match</span>(<span class="s">r&quot;(#+)\s+(.*)&quot;</span>, line)
+        <span class="k">if</span> m:
+            flush()
+            level = <span class="b">len</span>(m.group(<span class="n">1</span>))
+            path = path[: level - <span class="n">1</span>] + [m.group(<span class="n">2</span>).strip()]
+        <span class="k">elif</span> line.strip():
+            buf.append(line.strip())
+    flush()
+    <span class="k">return</span> parents, children
+
+<span class="k">def</span> <span class="f">fixed_children</span>(md: <span class="b">str</span>, size: <span class="b">int</span> = <span class="n">120</span>, overlap: <span class="b">int</span> = <span class="n">20</span>) -&gt; <span class="b">list</span>[<span class="b">dict</span>]:
+    words = re.sub(<span class="s">r&quot;#+\s+&quot;</span>, <span class="s">&quot;&quot;</span>, md).split()
+    step = <span class="b">max</span>(<span class="n">1</span>, size - overlap)
+    <span class="k">return</span> [{<span class="s">&quot;chunk_id&quot;</span>: <span class="s">f&quot;</span><span class="s">f</span>{i // step}<span class="s">&quot;</span>, <span class="s">&quot;parent_id&quot;</span>: <span class="k">None</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot; &quot;</span>.join(words[i:i + size])}
+            <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">0</span>, <span class="b">len</span>(words), step) <span class="k">if</span> words[i:i + size]]
+
+<span class="k">def</span> <span class="f">vec_literal</span>(v: <span class="b">list</span>[<span class="b">float</span>]) -&gt; <span class="b">str</span>:
+    <span class="k">return</span> <span class="s">&quot;[&quot;</span> + <span class="s">&quot;,&quot;</span>.join(<span class="s">f&quot;</span>{x:<span class="s">.6f</span>}<span class="s">&quot;</span> <span class="k">for</span> x <span class="k">in</span> v) + <span class="s">&quot;]&quot;</span>
+
+<span class="k">def</span> <span class="f">search_children</span>(conn, query_vec: <span class="b">list</span>[<span class="b">float</span>], tenant: <span class="b">str</span>, allowed: <span class="b">list</span>[<span class="b">str</span>],
+                    strategy: <span class="b">str</span>, limit: <span class="b">int</span> = <span class="n">20</span>) -&gt; <span class="b">list</span>[<span class="b">tuple</span>[<span class="b">str</span>, <span class="b">str</span>]]:
+    <span class="s">&quot;&quot;&quot;Filtered retrieval: tenant and classification are bound parameters from the identity.&quot;&quot;&quot;</span>
+    sql = <span class="s">&quot;&quot;&quot;
+        SELECT chunk_id, parent_id
+        FROM chunks
+        WHERE tenant_id = %s AND classification = ANY(%s) AND strategy = %s
+        ORDER BY embedding &lt;=&gt; %s::vector
+        LIMIT %s
+    &quot;&quot;&quot;</span>
+    <span class="k">with</span> conn.cursor() <span class="k">as</span> cur:
+        cur.execute(sql, (tenant, allowed, strategy, vec_literal(query_vec), limit))
+        <span class="k">return</span> cur.fetchall()
+
+<span class="k">def</span> <span class="f">parents_in_order</span>(child_hits: <span class="b">list</span>[<span class="b">tuple</span>[<span class="b">str</span>, <span class="b">str</span>]]) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    <span class="k">return</span> <span class="b">list</span>(<span class="b">dict</span>.fromkeys(pid <span class="k">for</span> _, pid <span class="k">in</span> child_hits <span class="k">if</span> pid <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>))
+
+<span class="k">def</span> <span class="f">recall_at_k</span>(retrieved: <span class="b">list</span>[<span class="b">str</span>], relevant: <span class="b">set</span>[<span class="b">str</span>], k: <span class="b">int</span> = <span class="n">5</span>) -&gt; <span class="b">float</span>:
+    <span class="k">if</span> <span class="k">not</span> relevant:
+        <span class="k">return</span> <span class="n">0.0</span>
+    <span class="k">return</span> <span class="b">len</span>(<span class="b">set</span>(retrieved[:k]) &amp; relevant) / <span class="b">len</span>(relevant)
+
+<span class="k">def</span> <span class="f">mean_recall_at_5</span>(runs: <span class="b">list</span>[<span class="b">tuple</span>[<span class="b">list</span>[<span class="b">str</span>], <span class="b">set</span>[<span class="b">str</span>]]]) -&gt; <span class="b">float</span>:
+    <span class="k">return</span> <span class="b">sum</span>(recall_at_k(r, rel, <span class="n">5</span>) <span class="k">for</span> r, rel <span class="k">in</span> runs) / <span class="b">len</span>(runs) <span class="k">if</span> runs <span class="k">else</span> <span class="n">0.0</span>
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    doc = <span class="s">&quot;# RAG Security\nOverview.\n\n## Poisoning\nPoisoned documents can inject instructions.\n\n## Isolation\nFilter by tenant in the query.&quot;</span>
+    parents, children = structure_parent_child(doc, child_words=<span class="n">5</span>)
+    <span class="b">print</span>(<span class="s">&quot;parents:&quot;</span>, [(p[<span class="s">&quot;parent_id&quot;</span>], p[<span class="s">&quot;section&quot;</span>]) <span class="k">for</span> p <span class="k">in</span> parents])
+    <span class="b">print</span>(<span class="s">&quot;children:&quot;</span>, <span class="b">len</span>(children), <span class="s">&quot;fixed:&quot;</span>, <span class="b">len</span>(fixed_children(doc, <span class="n">5</span>, <span class="n">1</span>)))
+    hits = [(<span class="s">&quot;p1-c0&quot;</span>, <span class="s">&quot;p1&quot;</span>), (<span class="s">&quot;p1-c1&quot;</span>, <span class="s">&quot;p1&quot;</span>), (<span class="s">&quot;p2-c0&quot;</span>, <span class="s">&quot;p2&quot;</span>)]  <span class="c"># placeholder hits</span>
+    <span class="b">print</span>(<span class="s">&quot;parents in order:&quot;</span>, parents_in_order(hits))
+    <span class="b">print</span>(<span class="s">&quot;recall@5:&quot;</span>, recall_at_k(parents_in_order(hits), {<span class="s">&quot;p2&quot;</span>}, <span class="n">5</span>))</code></pre><p>The <code>&lt;=&gt;</code> operator is pgvector&#x27;s cosine distance. Filters are in the WHERE clause with bound parameters, so tenant isolation does not depend on the model. Replace placeholder hits with real query results when computing recall@5.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Using G4-G6, pick an embedder (justify against a 50-query retrieval set), implement structure-aware + parent-child chunking over a public security corpus (OWASP GenAI, ATLAS, NIST AI 100-2), store in Postgres+pgvector with <code>tenant_id</code> and <code>classification</code> on every chunk. Report recall@5 for at least two chunking strategies.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Lab runs end to end</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Tests or measurements recorded in the repo</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">50-query evaluation set frozen and committed</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Embedder choice justified with recall@5 numbers</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">recall@5 reported for at least two chunking strategies</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Every chunk has tenant_id and classification; tenant-isolation test passes</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Versions, model revision and hardware recorded; unrun items marked unverified</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Embeddings can leak source text, so protect the vector store like the documents. Enforce tenant and classification filters inside the SQL query using identity-derived values, apply the same filters to parent lookups, and use only public corpus documents.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-05): <strong>Modular monolith vs microservices; DDD primer</strong>. Exercise: Name 3 bounded contexts in Bastion (e.g. Triage, Knowledge, Assurance) and the data each owns.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://sbert.net/docs/sentence_transformer/training_overview.html" target="_blank" rel="noopener">Sentence Transformers training overview</a> — Embedder background.</li><li><a href="https://arxiv.org/abs/2210.07316" target="_blank" rel="noopener">MTEB paper</a> — Shortlisting candidates.</li><li><a href="https://huggingface.co/spaces/mteb/leaderboard" target="_blank" rel="noopener">MTEB leaderboard</a> — Candidate models.</li><li><a href="https://research.trychroma.com/evaluating-chunking" target="_blank" rel="noopener">Chroma — Evaluating Chunking Strategies</a> — Chunking comparison methodology.</li><li><a href="https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index" target="_blank" rel="noopener">Faiss — Guidelines to choose an index</a> — Index trade-offs.</li><li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector (GitHub)</a> — Operators, indexes and filtering.</li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noopener">PostgreSQL row security policies</a> — RLS for tenant isolation.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What surprised you in today&#x27;s build?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Common surprises: chunking strategy changes recall more than switching between similar embedders; parent-child retrieval needs parent deduplication and a tenant filter on the parent lookup; and RLS can be silently bypassed by the table owner unless tested with an application role.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would you measure next?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Hybrid dense + BM25 recall@5, recall with selective tenant filters under an HNSW index versus exact search, retrieval latency percentiles, and the effect of contextual chunking or a reranker.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why compare embedders with chunking fixed, and chunking strategies with the embedder fixed?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>To isolate the variable under test. Changing both at once makes it impossible to attribute recall differences to either choice.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 84 · Sunday 10 Jan 2027 · 150 min</strong> — Ship week 12: finish lab, security lens, tracker.</p>
+<p><strong>Previous:</strong> Day 82 · Recall + security lens: Embeddings, chunking and vector databases.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 83 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

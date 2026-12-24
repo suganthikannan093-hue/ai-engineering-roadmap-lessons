@@ -2,13 +2,20 @@
 
 Daily visual lessons from a **29-week** (203-day) AI engineering roadmap covering four roles — **AI engineer**, **AI architect**, **AI security engineer**, and **AI platform engineer** — plus a parallel general architecture track.
 
-The plan runs **Mon 19 Oct 2026 – Sun 9 May 2027** (times in Asia/Kolkata). This repository currently publishes **Days 1–73** of 203 as both Markdown and self-contained HTML. New days are added here as they are written.
+The plan runs **Mon 19 Oct 2026 – Sun 9 May 2027** (times in Asia/Kolkata). This repository currently publishes **Days 1–83** of 203 as both Markdown and self-contained HTML. New days are added here as they are written.
 
 The capstone through-line is **Project Bastion**, a threat-modelled, multi-tenant AI agent platform built week by week.
 
 - Full syllabus: [roadmap.md](roadmap.md)
 - Browse the HTML lessons on GitHub Pages (once enabled): [lesson index](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/)
 - License: [CC BY 4.0](LICENSE)
+
+## Learning tracks and tools
+
+- [Personalized 8-Week AI Platform Architect track](tracks/personalized-ai-platform-architect.md) — accelerated Week 1–8 study plan built on the daily lessons.
+- [Advanced AI Infrastructure track](tracks/advanced-ai-infrastructure.md) — specialization index for the INFRA-001–INFRA-015 supplemental modules (INFRA-001–INFRA-004 published).
+- [AI Infrastructure Calculator Hub](calculators/index.html) — interactive educational calculators (Calculators 1–3 live: [Model Weight Memory](calculators/model-weight-memory.html), [KV Cache Memory](calculators/kv-cache-memory.html), [Total GPU VRAM Sizing](calculators/total-gpu-vram-sizing.html)).
+- Publishing status: [PUBLISHING_PROGRESS.md](PUBLISHING_PROGRESS.md)
 
 ## Phase syllabus
 
@@ -101,6 +108,16 @@ The capstone through-line is **Project Bastion**, a threat-modelled, multi-tenan
 | 71 | Rest day | 11: Holiday / rest | Buffer | [day-071.md](lessons/day-071.md) | [page](html/day-071.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-071.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-071.html) |
 | 72 | Architecture (light): C4 model overview (light week) | 11: Holiday / rest | Buffer | [day-072.md](lessons/day-072.md) | [page](html/day-072.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-072.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-072.html) |
 | 73 | Rest day | 11: Holiday / rest | Buffer | [day-073.md](lessons/day-073.md) | [page](html/day-073.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-073.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-073.html) |
+| 74 | Rest day | 11: Holiday / rest | Buffer | [day-074.md](lessons/day-074.md) | [page](html/day-074.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-074.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-074.html) |
+| 75 | Rest day | 11: Holiday / rest | Buffer | [day-075.md](lessons/day-075.md) | [page](html/day-075.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-075.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-075.html) |
+| 76 | Optional light reading: MITRE ATLAS case studies | 11: Holiday / rest | Buffer | [day-076.md](lessons/day-076.md) | [page](html/day-076.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-076.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-076.html) |
+| 77 | Rest day / plan Phase 4 | 11: Holiday / rest | Buffer | [day-077.md](lessons/day-077.md) | [page](html/day-077.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-077.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-077.html) |
+| 78 | Embeddings, chunking and vector databases: concepts I | 12: Embeddings, chunking and vector databases | Phase 4: RAG, agents, memory, MCP and agent security | [day-078.md](lessons/day-078.md) | [page](html/day-078.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-078.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-078.html) |
+| 79 | Architecture track: Modular monolith vs microservices; DDD primer | 12: Embeddings, chunking and vector databases | Phase 4: RAG, agents, memory, MCP and agent security | [day-079.md](lessons/day-079.md) | [page](html/day-079.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-079.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-079.html) |
+| 80 | Embeddings, chunking and vector databases: concepts II + decision guides | 12: Embeddings, chunking and vector databases | Phase 4: RAG, agents, memory, MCP and agent security | [day-080.md](lessons/day-080.md) | [page](html/day-080.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-080.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-080.html) |
+| 81 | Lab prep: Embeddings, chunking and vector databases | 12: Embeddings, chunking and vector databases | Phase 4: RAG, agents, memory, MCP and agent security | [day-081.md](lessons/day-081.md) | [page](html/day-081.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-081.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-081.html) |
+| 82 | Recall + security lens: Embeddings, chunking and vector databases | 12: Embeddings, chunking and vector databases | Phase 4: RAG, agents, memory, MCP and agent security | [day-082.md](lessons/day-082.md) | [page](html/day-082.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-082.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-082.html) |
+| 83 | Deep work: lab — Embeddings, chunking and vector databases | 12: Embeddings, chunking and vector databases | Phase 4: RAG, agents, memory, MCP and agent security | [day-083.md](lessons/day-083.md) | [page](html/day-083.html) · [GitHub Pages](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/html/day-083.html) · [preview](https://htmlpreview.github.io/?https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/html/day-083.html) |
 
 ## Formats
 

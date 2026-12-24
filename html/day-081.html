@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 81: Lab prep: Embeddings, chunking and vector databases</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="81">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 81 / 203</span><span class="pill">Thursday 2027-01-07</span><span class="pill">Week 12 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab prep: Embeddings, chunking and vector databases</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Embeddings, chunking and vector databases · Guides G4</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:39.90%"></span></div>
+<div class="barlabel"><span>Roadmap progress 39.9%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> A 195-minute lab on Saturday goes badly when the first hour disappears into dependency issues, a missing Postgres extension, or an unclear definition of &#x27;done&#x27;. Lab prep exists to make the environment run, scaffold the code, and write acceptance criteria <em>before</em> building.</p>
+<p><strong>This week&#x27;s lab (Day 83):</strong> Using G4–G6, pick an embedder (justify against a 50-query retrieval set), implement structure-aware + parent-child chunking over a public security corpus (OWASP GenAI, MITRE ATLAS, NIST AI 100-2), store in Postgres + pgvector with <code>tenant_id</code> and <code>classification</code> on every chunk, and report recall@5 for at least two chunking strategies.</p>
+<p><strong>Estimated study duration:</strong> 60 minutes (planned). <strong>Prerequisites:</strong> Days 78–80. Previous lesson: Day 80. Next lesson: Day 82 (recall + security lens).</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Prepare the environment and scaffolding for this week&#x27;s lab (Python, PostgreSQL with pgvector, public corpus)</li><li>Write the lab&#x27;s done criteria before coding</li><li>Design the chunk schema with tenant_id and classification, and a 50-query evaluation set format</li><li>Identify the risk most likely to derail Saturday&#x27;s lab</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Define &#x27;Done&#x27; Before Coding</h3><p><strong>What problem existed?</strong> Labs without written acceptance criteria drift: you keep tuning chunk sizes without knowing whether the comparison is fair.</p>
+<p><strong>Proposed done criteria for the Week 12 lab:</strong></p>
+<p>1. Public corpus ingested: documents from OWASP GenAI Security Project, MITRE ATLAS and NIST AI 100-2, with source and licence recorded.</p>
+<p>2. Two chunking strategies implemented, including structure-aware + parent-child.</p>
+<p>3. Every stored chunk row has non-null <code>tenant_id</code>, <code>classification</code>, <code>source</code>, <code>parent_id</code>, <code>embedding_model</code> and <code>embedding_revision</code>.</p>
+<p>4. Embedder choice justified with recall@5 on a frozen 50-query set (at least two candidate embedders, or one embedder vs BM25 baseline).</p>
+<p>5. recall@5 reported for at least two chunking strategies on the same query set.</p>
+<p>6. A tenant-isolation test shows tenant A cannot retrieve tenant B&#x27;s chunks, including when the query text asks for them.</p>
+<p>7. Code, results table and notes committed.</p>
+<p>Results must be recorded as measured on your machine, with hardware and versions noted; if something could not be run, mark it unverified.</p></article><article class="concept wide"><h3>Environment and Scaffolding</h3><p><strong>Components:</strong> Python 3.11+, PostgreSQL with the <code>pgvector</code> extension (local install, or a container such as the official <code>pgvector/pgvector</code> image), an embedding library (for example <code>sentence-transformers</code> for local open models, or a hosted embedding API if you accept sending public text to it), and optionally a BM25 library for the hybrid baseline.</p>
+<p><strong>Suggested layout:</strong></p>
+<p>```</p>
+<p>bastion/labs/week-12-retrieval/</p>
+<p>  README.md            # done criteria, versions, how to run</p>
+<p>  corpus/              # public documents + sources.json</p>
+<p>  eval/queries.jsonl   # 50 queries with relevant chunk/doc ids</p>
+<p>  chunkers.py          # fixed, structure-aware, parent-child</p>
+<p>  ingest.py            # chunk -&gt; embed -&gt; insert</p>
+<p>  retrieve.py          # filtered retrieval (tenant, classification)</p>
+<p>  evaluate.py          # recall@k per strategy</p>
+<p>  schema.sql</p>
+<p>  tests/</p>
+<p>```</p>
+<p><strong>Data flow:</strong> corpus → parse structure → parent sections → child chunks → embed → insert rows with metadata → query embed → filtered vector search → map children to parents → evaluate.</p>
+<p><strong>Corpus notes:</strong> Use only public documents and respect their licences. Record the URL and retrieval date of each source so results are reproducible. Synthetic tenants (for example <code>tenant-a</code>, <code>tenant-b</code>) are enough to test isolation.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Week 12 retrieval lab data flow" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Public corpus</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">OWASP GenAI, ATLAS, NIST</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">AI 100-2</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Chunk</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">structure-aware +</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">parent-child</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Embed</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">pinned model + revision</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">pgvector</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tenant_id + classification</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">per row</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="149.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Filtered search</text><text x="95.0" y="165.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">WHERE</text><text x="95.0" y="181.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tenant/classification</text><line x1="182" y1="161.0" x2="210" y2="161.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Evaluate</text><text x="299.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">recall@5 per strategy</text></g></svg><div class="counter">Week 12 retrieval lab data flow</div></div></article><article class="concept wide"><h3>Schema Design, Evaluation Set and Risks</h3><p><strong>Schema sketch (illustrative):</strong></p>
+<p>```</p>
+<p>CREATE EXTENSION IF NOT EXISTS vector;</p>
+<p>CREATE TABLE parents (parent_id text PRIMARY KEY, tenant_id text NOT NULL,</p>
+<p>  classification text NOT NULL, source text NOT NULL, section text, body text NOT NULL);</p>
+<p>CREATE TABLE chunks (chunk_id text PRIMARY KEY, parent_id text REFERENCES parents,</p>
+<p>  tenant_id text NOT NULL, classification text NOT NULL, strategy text NOT NULL,</p>
+<p>  embedding_model text NOT NULL, embedding_revision text NOT NULL,</p>
+<p>  body text NOT NULL, embedding vector /* dimension of chosen model */);</p>
+<p>```</p>
+<p>Set the vector dimension to the chosen model&#x27;s output size. Add row-level security policies keyed on a per-transaction tenant setting in the lab.</p>
+<p><strong>50-query evaluation set:</strong> Write queries an analyst would ask (for example &#x27;how can indirect prompt injection happen through retrieved documents?&#x27;), each with the IDs of relevant documents or sections. Label at the parent/section level so different chunking strategies can be compared fairly. Include some queries with exact identifiers.</p>
+<p><strong>Risks:</strong></p>
+<ul><li><em>Time:</em> building the 50-query set takes longer than expected — draft 20 today, finish on Saturday.</li><li><em>Environment:</em> pgvector extension not installed or dimension mismatch — verify today with a one-row insert.</li><li><em>Security:</em> accidentally using non-public documents — use only the listed public sources.</li><li><em>Fairness:</em> comparing strategies with different labelling — label relevance at section level.</li></ul><div class="tablewrap"><table><thead><tr><th>Prep check</th><th>Command / action</th><th>Expected</th></tr></thead><tbody><tr><td>Postgres reachable</td><td><code>psql -c &#x27;select version()&#x27;</code></td><td>Version string printed</td></tr><tr><td>pgvector available</td><td><code>select * from pg_available_extensions where name=&#x27;vector&#x27;</code></td><td>One row</td></tr><tr><td>Embedder loads</td><td>Embed one sentence</td><td>Vector of expected dimension</td></tr><tr><td>Corpus present</td><td>List <code>corpus/</code></td><td>Files + sources.json with URLs</td></tr><tr><td>Eval draft</td><td>Count lines in <code>eval/queries.jsonl</code></td><td>&gt;= 20 drafted today</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G4. Embeddings</h3><p>Shortlist two embedders (or one embedder + BM25) for Saturday&#x27;s comparison.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Dense bi-encoder</td><td>One vector per text; similarity by cosine/dot product</td><td>Semantic matching; fast ANN search</td><td>Misses exact terms, IDs, rare jargon</td><td>Default semantic search</td></tr><tr><td>Sparse lexical (BM25)</td><td>Term-frequency scoring over an inverted index</td><td>Exact matches, IDs, codes; no training; explainable</td><td>No synonyms or semantics</td><td>Always as part of hybrid; logs, CVE IDs, error codes</td></tr><tr><td>Learned sparse (SPLADE)</td><td>Model predicts weighted vocabulary terms, including expansions</td><td>Semantics plus inverted-index efficiency and interpretability</td><td>Extra model; less tooling than dense</td><td>Hybrid quality without two separate systems; keyword-heavy domains</td></tr><tr><td>Late interaction (ColBERT)</td><td>One vector per token; score by max-similarity across tokens</td><td>High accuracy, good out-of-domain</td><td>Large index; specialised serving</td><td>Precision-critical search; reranking stage</td></tr><tr><td>Multi-vector</td><td>Several vectors per document (per section, per page image, summaries)</td><td>Captures multiple topics per doc</td><td>Storage and complexity</td><td>Long, multi-topic documents; visual documents (ColPali)</td></tr><tr><td>Matryoshka embeddings</td><td>Trained so the first k dimensions are a usable smaller embedding</td><td>Trade accuracy for storage by truncating</td><td>Must be trained this way</td><td>Large corpora where storage/latency matter; two-stage search (small dims, then full)</td></tr><tr><td>Multimodal (CLIP-style, ColPali)</td><td>Text and images in a shared space</td><td>Search images, screenshots, PDFs as images</td><td>Heavier models</td><td>Scanned docs, slides, UI screenshots</td></tr><tr><td>Fine-tuned embedder</td><td>Continue contrastive training on your query/passage pairs</td><td>Often large domain gains</td><td>Needs pairs; must re-embed corpus</td><td>Domain vocabulary (security, legal) where off-the-shelf recall is poor</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g4-embeddings">G4 Embeddings</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Schema and Metadata Validator for Lab Prep (stdlib Python)</h2><p>Checks chunk records before insertion: required metadata present, classification from an allowed set, and embedding dimension consistent with the pinned model. Useful as a pre-ingest gate on Saturday.</p><pre class="code"><code>REQUIRED = (<span class="s">&quot;chunk_id&quot;</span>, <span class="s">&quot;parent_id&quot;</span>, <span class="s">&quot;tenant_id&quot;</span>, <span class="s">&quot;classification&quot;</span>, <span class="s">&quot;source&quot;</span>,
+            <span class="s">&quot;strategy&quot;</span>, <span class="s">&quot;embedding_model&quot;</span>, <span class="s">&quot;embedding_revision&quot;</span>, <span class="s">&quot;embedding&quot;</span>)
+CLASSIFICATIONS = {<span class="s">&quot;public&quot;</span>, <span class="s">&quot;internal&quot;</span>, <span class="s">&quot;confidential&quot;</span>}
+
+<span class="k">def</span> <span class="f">validate_chunk</span>(row: <span class="b">dict</span>, expected_dim: <span class="b">int</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    errs = [<span class="s">f&quot;</span><span class="s">missing </span>{k}<span class="s">&quot;</span> <span class="k">for</span> k <span class="k">in</span> REQUIRED <span class="k">if</span> row.get(k) <span class="k">in</span> (<span class="k">None</span>, <span class="s">&quot;&quot;</span>)]
+    <span class="k">if</span> row.get(<span class="s">&quot;classification&quot;</span>) <span class="k">not</span> <span class="k">in</span> CLASSIFICATIONS:
+        errs.append(<span class="s">f&quot;</span><span class="s">bad classification </span>{row.get(<span class="s">&#x27;classification&#x27;</span>)!r}<span class="s">&quot;</span>)
+    emb = row.get(<span class="s">&quot;embedding&quot;</span>)
+    <span class="k">if</span> <span class="b">isinstance</span>(emb, <span class="b">list</span>) <span class="k">and</span> <span class="b">len</span>(emb) != expected_dim:
+        errs.append(<span class="s">f&quot;</span><span class="s">embedding dim </span>{<span class="b">len</span>(emb)}<span class="s"> != </span>{expected_dim}<span class="s">&quot;</span>)
+    <span class="k">return</span> errs
+
+<span class="k">def</span> <span class="f">recall_at_k</span>(retrieved_parents: <span class="b">list</span>[<span class="b">str</span>], relevant: <span class="b">set</span>[<span class="b">str</span>], k: <span class="b">int</span>) -&gt; <span class="b">float</span>:
+    top = <span class="b">list</span>(<span class="b">dict</span>.fromkeys(retrieved_parents))[:k]  <span class="c"># dedupe parents, keep order</span>
+    <span class="k">return</span> <span class="b">len</span>(<span class="b">set</span>(top) &amp; relevant) / <span class="b">len</span>(relevant) <span class="k">if</span> relevant <span class="k">else</span> <span class="n">0.0</span>
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    good = {<span class="s">&quot;chunk_id&quot;</span>: <span class="s">&quot;c1&quot;</span>, <span class="s">&quot;parent_id&quot;</span>: <span class="s">&quot;p1&quot;</span>, <span class="s">&quot;tenant_id&quot;</span>: <span class="s">&quot;tenant-a&quot;</span>,
+            <span class="s">&quot;classification&quot;</span>: <span class="s">&quot;public&quot;</span>, <span class="s">&quot;source&quot;</span>: <span class="s">&quot;owasp-genai&quot;</span>, <span class="s">&quot;strategy&quot;</span>: <span class="s">&quot;structure&quot;</span>,
+            <span class="s">&quot;embedding_model&quot;</span>: <span class="s">&quot;example-embedder&quot;</span>, <span class="s">&quot;embedding_revision&quot;</span>: <span class="s">&quot;rev-1&quot;</span>,
+            <span class="s">&quot;embedding&quot;</span>: [<span class="n">0.1</span>, <span class="n">0.2</span>, <span class="n">0.3</span>]}
+    bad = <span class="b">dict</span>(good, chunk_id=<span class="s">&quot;c2&quot;</span>, tenant_id=<span class="s">&quot;&quot;</span>, classification=<span class="s">&quot;secret&quot;</span>)
+    <span class="k">for</span> row <span class="k">in</span> (good, bad):
+        <span class="b">print</span>(row[<span class="s">&quot;chunk_id&quot;</span>], validate_chunk(row, expected_dim=<span class="n">3</span>) <span class="k">or</span> <span class="s">&quot;OK&quot;</span>)
+    <span class="b">print</span>(<span class="s">&quot;recall@5:&quot;</span>, recall_at_k([<span class="s">&quot;p1&quot;</span>, <span class="s">&quot;p1&quot;</span>, <span class="s">&quot;p3&quot;</span>, <span class="s">&quot;p2&quot;</span>], {<span class="s">&quot;p2&quot;</span>, <span class="s">&quot;p4&quot;</span>}, <span class="n">5</span>))</code></pre><p>Parent-child retrieval can return several children of the same parent, so deduplicate parents before computing recall@k at section level. This keeps the comparison between chunking strategies fair.</p></section>
+<section><h2><span class="ico">🐍</span>Local Environment Bootstrap (shell)</h2><p>Optional commands to start PostgreSQL with pgvector in a container and enable the extension. Versions are examples; pin the image tag you actually use.</p><pre class="code"><code><span class="c">#!/bin/bash</span>
+docker run -d --name bastion-pgvector -e POSTGRES_PASSWORD=local-dev-only \
+  -p <span class="n">5432</span>:<span class="n">5432</span> pgvector/pgvector:pg16
+docker <span class="b">exec</span> -it bastion-pgvector psql -U postgres -c <span class="s">&#x27;CREATE EXTENSION IF NOT EXISTS vector;&#x27;</span>
+docker <span class="b">exec</span> -it bastion-pgvector psql -U postgres -c <span class="s">&quot;select extversion from pg_extension where extname=&#x27;vector&#x27;;&quot;</span>
+python3 -m venv .venv &amp;&amp; . .venv/<span class="b">bin</span>/activate
+pip install <span class="s">&#x27;psycopg[binary]&#x27;</span> sentence-transformers</code></pre><p>The password is a local development placeholder for an isolated container, not a secret to reuse. Stop and remove the container after the lab if you do not need it.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Set up and start: Using G4-G6, pick an embedder (justify against a 50-query retrieval set), implement structure-aware + parent-child chunking over a public security corpus (OWASP GenAI, ATLAS, NIST AI 100-2), store in Postgres+pgvector with <code>tenant_id</code> and <code>classification</code> on every chunk.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Environment runs (deps installed, keys/budgets configured)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">PostgreSQL with pgvector reachable and extension enabled</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Public corpus downloaded with sources and licences recorded</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Skeleton committed with a TODO list for Saturday</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Done criteria written in the lab README</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">At least 20 of the 50 evaluation queries drafted</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use only public documents and synthetic tenant IDs. Keep database passwords local, never commit them, and design retrieval so tenant filters are applied in SQL from the authenticated identity.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-05): <strong>Modular monolith vs microservices; DDD primer</strong>. Exercise: Name 3 bounded contexts in Bastion (e.g. Triage, Knowledge, Assurance) and the data each owns.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://sbert.net/docs/sentence_transformer/training_overview.html" target="_blank" rel="noopener">Sentence Transformers training overview</a> — Background on the embedders you will compare.</li><li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector (GitHub)</a> — Installation, vector type and indexes.</li><li><a href="https://genai.owasp.org/" target="_blank" rel="noopener">OWASP GenAI Security Project</a> — Public security corpus source.</li><li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a> — Public security corpus source.</li><li><a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener">NIST AI 100-2 — Adversarial Machine Learning</a> — Public taxonomy of adversarial ML attacks and mitigations.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What will &#x27;done&#x27; look like for this week&#x27;s lab?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Public corpus ingested with sources recorded; structure-aware + parent-child chunking plus a second strategy; every chunk stored in pgvector with tenant_id and classification; embedder justified on a frozen 50-query set; recall@5 reported for at least two chunking strategies; a tenant-isolation test passing; code and results committed.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk (cost, security, time) is most likely to derail it?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Usually time: writing and labelling a fair 50-query evaluation set and fixing environment issues. Drafting queries and verifying pgvector today reduces that risk. Security risk comes from using non-public data, which the public-corpus rule avoids.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why label relevance at the parent/section level rather than the chunk level?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Different chunking strategies produce different chunk boundaries, so chunk-level labels would not be comparable. Section-level labels let each strategy be scored on whether it retrieves the right section.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 82 · Friday 8 Jan 2027 · 30 min</strong> — Recall + security lens: Embeddings, chunking and vector databases.</p>
+<p><strong>Previous:</strong> Day 80 · Embeddings, chunking and vector databases: concepts II + decision guides.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 81 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

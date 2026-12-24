@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 79: Architecture track: Modular monolith vs microservices; DDD primer</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="79">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 79 / 203</span><span class="pill">Tuesday 2027-01-05</span><span class="pill">Week 12 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture track: Modular monolith vs microservices; DDD primer</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Embeddings, chunking and vector databases · Guides G19, G19</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:38.92%"></span></div>
+<div class="barlabel"><span>Roadmap progress 38.9%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p><strong>Problem first:</strong> As Project Bastion grows from a triage API (M1) into a platform with retrieval, agents, gateways and evaluations (Phase 4 onward), the question &#x27;should we split into microservices?&#x27; arrives early — often driven by fashion rather than by a real scaling, isolation or team-autonomy need. Splitting too early buys distributed-systems complexity (network failures, data consistency, tracing, deployment coordination) before the domain boundaries are understood.</p>
+<p><strong>So you use Domain-Driven Design (DDD)</strong> to find the natural boundaries — <em>bounded contexts</em> with their own language and data ownership — and then decide whether those modules live in one deployable (a <strong>modular monolith</strong>) or several (microservices).</p>
+<p><strong>Estimated study duration:</strong> 120 minutes (planned). <strong>Prerequisites:</strong> Day 72 (C4 model overview) and Bastion&#x27;s M1–M3 architecture. Previous lesson: Day 78 (embeddings concepts I). Next lesson: Day 80 (chunking, indexes and vector databases).</p>
+<p><strong>Exercise:</strong> Name 3 bounded contexts in Bastion (for example Triage, Knowledge, Assurance) and the data each owns.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain the difference between a module boundary and a deployment boundary</li><li>Compare modular monolith, microservices, event-driven and cell-based styles using decision guide G19</li><li>Define core DDD terms: ubiquitous language, bounded context, context map, aggregate, domain event</li><li>Name three Bastion bounded contexts and the data each owns, and state one explicit trade-off</li><li>Connect context boundaries to Kubernetes namespaces, IAM and tenant isolation</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Modular Monolith vs Microservices: Two Different Kinds of Boundary</h3><p><strong>What problem existed?</strong> Large single codebases become &#x27;big balls of mud&#x27; where any change can break anything, and teams queue behind each other to release.</p>
+<p><strong>Why the naive fix failed:</strong> Splitting into microservices without clear boundaries produces a <em>distributed monolith</em>: services that must be deployed together, share databases, and call each other synchronously in long chains. You pay the network cost without gaining autonomy.</p>
+<p><strong>So separate two decisions:</strong></p>
+<p>1. <strong>Module boundaries</strong> — which code owns which data and rules. This is a design question answered with DDD.</p>
+<p>2. <strong>Deployment boundaries</strong> — which modules run as separately deployable processes. This is an operational question driven by scaling, isolation, reliability and team structure.</p>
+<p><strong>Modular monolith:</strong> One deployable unit with enforced internal modules (separate packages, each module&#x27;s tables private, communication through explicit interfaces). Simple operations, easy refactoring, in-process calls, and strong consistency through one database with transactions.</p>
+<p><strong>Microservices:</strong> Independently deployable services organised around business capabilities. Enables team autonomy and selective scaling, but adds network failure modes, eventual consistency, distributed tracing, versioned APIs and more infrastructure.</p>
+<p><strong>G19 default for Bastion:</strong> modular monolith with clear modules early; extract inference, gateway and sandbox as separate services when scaling or isolation demands it; use cells for tenant blast-radius later.</p>
+<p><strong>Memorable principle:</strong> Draw module boundaries first; draw deployment boundaries only when a force (scale, isolation, team, reliability) demands it.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Boundary decisions in order: domain first, deployment second" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Domain language</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Triage, Knowledge,</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Assurance</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bounded contexts</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Each owns its data and</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">rules</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Modules</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Enforced in one codebase</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Deployment</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Monolith now; extract when</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">forced</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="149.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Cells (later)</text><text x="95.0" y="165.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Blast-radius control per</text><text x="95.0" y="181.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tenant group</text></g></svg><div class="counter">Boundary decisions in order: domain first, deployment second</div></div><div class="analogy"><b>Analogy:</b> A modular monolith is like a well-partitioned Kubernetes cluster with namespaces and NetworkPolicies: strong internal boundaries without separate clusters. Microservices are like separate clusters: stronger isolation, more operational surface. <strong>Where the analogy breaks down:</strong> Namespaces share a control plane and node kernel; microservices can run on separate infrastructure with independent release cycles, which namespaces alone do not provide.</div></article><article class="concept wide"><h3>DDD Primer: Language, Bounded Contexts, Context Maps and Aggregates</h3><p><strong>Ubiquitous language:</strong> A shared vocabulary between engineers and domain experts, used in conversation, docs and code. If &#x27;finding&#x27; means a scanner result to one team and an analyst&#x27;s conclusion to another, that is a clue that two contexts exist.</p>
+<p><strong>Bounded context:</strong> A boundary within which a model and its language are consistent. The same real-world thing can have different models in different contexts: a &#x27;document&#x27; in Knowledge is chunked, embedded and versioned; in Assurance it may be evidence attached to an evaluation.</p>
+<p><strong>Context map:</strong> Shows how contexts relate. Common relationships: <em>customer–supplier</em> (downstream depends on upstream), <em>conformist</em> (downstream adopts upstream&#x27;s model), <em>anticorruption layer</em> (downstream translates an external model, for example a hosted LLM provider&#x27;s API, into its own), <em>shared kernel</em> (a small shared model, used sparingly), <em>open-host service / published language</em> (a stable API for many consumers).</p>
+<p><strong>Strategic vs tactical DDD:</strong> Strategic design (contexts, maps) is the part most valuable to architects. Tactical patterns — <em>entities</em>, <em>value objects</em>, <em>aggregates</em> (a consistency boundary modified as a unit), <em>repositories</em>, <em>domain events</em> — help inside a context.</p>
+<p><strong>Subdomains:</strong> <em>Core</em> (competitive differentiator), <em>supporting</em>, and <em>generic</em> (buy or reuse, for example authentication). Invest design effort in the core.</p>
+<p><strong>How it relates to DevOps:</strong> Bounded contexts often map to ownership (CODEOWNERS), to separate database schemas, and sometimes to Kubernetes namespaces or service accounts. Deployment topology can follow later.</p><div class="tablewrap"><table><thead><tr><th>DDD term</th><th>Meaning</th><th>Bastion example</th></tr></thead><tbody><tr><td>Ubiquitous language</td><td>Shared vocabulary in talk and code</td><td>&#x27;Chunk&#x27;, &#x27;finding&#x27;, &#x27;eval run&#x27; defined once per context</td></tr><tr><td>Bounded context</td><td>Consistent model and language boundary</td><td>Triage, Knowledge, Assurance</td></tr><tr><td>Context map</td><td>Relationships between contexts</td><td>Triage consumes Knowledge via a published retrieval API</td></tr><tr><td>Anticorruption layer</td><td>Translate external models</td><td>Adapter around hosted LLM provider APIs</td></tr><tr><td>Aggregate</td><td>Consistency boundary changed as a unit</td><td>A document with its chunks and metadata</td></tr><tr><td>Domain event</td><td>Something meaningful that happened</td><td>&#x27;DocumentIndexed&#x27;, &#x27;EvalCompleted&#x27;</td></tr></tbody></table></div></article><article class="concept wide"><h3>Exercise Walkthrough: Three Bounded Contexts in Bastion</h3><p>A suggested answer (yours may differ; what matters is clear ownership):</p>
+<ul><li><strong>Triage context</strong> — owns triage requests, classifications, analyst feedback and routing decisions. Consumes retrieval results and model outputs.</li><li><strong>Knowledge context</strong> — owns source documents, chunks, embeddings, index versions, and the <code>tenant_id</code> and <code>classification</code> metadata on every chunk. Exposes a retrieval API that always applies access filters.</li><li><strong>Assurance context</strong> — owns evaluation datasets, evaluation runs, red-team findings, guardrail policies and audit records.</li></ul>
+<p><strong>Data ownership rule:</strong> Each context is the only writer of its data. Other contexts read through an API or through published events, never by querying another context&#x27;s tables directly.</p>
+<p><strong>Trade-off to state:</strong> Keeping all three contexts in one deployable with one PostgreSQL instance (separate schemas) is simpler to operate and lets Week 12 use pgvector row-level security for tenant isolation; the cost is that a runaway evaluation job could compete for the same database resources as online retrieval. Mitigations: separate connection pools/roles, read replicas, and resource limits — extraction into a service only if measurements show interference.</p><div class="diagram"><pre class="mermaid">flowchart LR
+  U[Analysts / Apps] --&gt; T[Triage context]
+  T -- &quot;retrieval API (published language)&quot; --&gt; K[Knowledge context]
+  A[Assurance context] -- &quot;eval queries&quot; --&gt; T
+  A -- &quot;retrieval quality evals&quot; --&gt; K
+  K -- &quot;ACL around provider API&quot; --&gt; L[Hosted LLM / embedding providers]
+  G[Gateway: authn, quotas, routing] --&gt; T</pre><div class="mermaid-fallback"><p class="counter">Diagram source (Mermaid CDN unavailable):</p><pre class="code">flowchart LR
+  U[Analysts / Apps] --&gt; T[Triage context]
+  T -- &quot;retrieval API (published language)&quot; --&gt; K[Knowledge context]
+  A[Assurance context] -- &quot;eval queries&quot; --&gt; T
+  A -- &quot;retrieval quality evals&quot; --&gt; K
+  K -- &quot;ACL around provider API&quot; --&gt; L[Hosted LLM / embedding providers]
+  G[Gateway: authn, quotas, routing] --&gt; T</pre></div><div class="counter">Bastion context map (illustrative)</div></div></article><article class="concept wide"><h3>Trade-offs, Decision Guide, Troubleshooting and Operations</h3><p><strong>When to extract a service from the modular monolith:</strong></p>
+<ul><li><strong>Scaling:</strong> the component has a very different resource profile (GPU inference vs CPU API).</li><li><strong>Isolation:</strong> it runs untrusted code (tool/sandbox execution) or needs a stricter security boundary.</li><li><strong>Reliability:</strong> failures must not cascade (bulkheads).</li><li><strong>Team autonomy:</strong> independent release cadence for a separate team.</li></ul>
+<p><strong>Trade-offs of microservices:</strong> independent scaling and deployment vs latency, partial failure, eventual consistency, more observability needs, and duplicated platform plumbing.</p>
+<p><strong>Troubleshooting architecture smells:</strong></p>
+<ul><li><em>Services share one database schema:</em> distributed monolith; restore ownership or merge.</li><li><em>A change requires coordinated releases of three services:</em> boundaries follow technical layers, not the domain.</li><li><em>Modules import each other&#x27;s internals:</em> boundaries not enforced; add module checks in CI.</li></ul>
+<p><strong>Security considerations:</strong> Context boundaries are good places for trust boundaries: the Knowledge context enforces tenant filters; the gateway authenticates; sandboxes isolate tool execution. Separate service accounts and least-privilege database roles per context limit blast radius.</p>
+<p><strong>Production operations:</strong> Keep one deploy pipeline and one observability standard while monolithic; when extracting, add distributed tracing (OpenTelemetry), contract tests and API versioning before the split.</p>
+<p><strong>Acceptance criteria for today&#x27;s exercise:</strong> three contexts named; data owned by each listed; one relationship per pair described; one trade-off stated with the condition that would change the decision.</p><div class="tablewrap"><table><thead><tr><th>Force</th><th>Favours modular monolith</th><th>Favours extracting a service</th></tr></thead><tbody><tr><td>Team size</td><td>Small team, shared ownership</td><td>Multiple teams needing independent releases</td></tr><tr><td>Resource profile</td><td>Similar CPU/memory needs</td><td>GPU inference, heavy batch evals</td></tr><tr><td>Isolation</td><td>Trusted internal code</td><td>Untrusted tool execution / sandbox</td></tr><tr><td>Consistency</td><td>Transactions across modules useful</td><td>Eventual consistency acceptable</td></tr><tr><td>Operational maturity</td><td>Early platform</td><td>Mature CI/CD, tracing, platform team</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G19. Architecture styles</h3><p>Apply G19 to Bastion: which style fits today, and which force would justify extracting inference, gateway or sandbox?</p><div class="tablewrap"><table><thead><tr><th>Style</th><th>Idea</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Layered / modular monolith</td><td>One deployable, clear internal modules</td><td>Simple ops, easy refactor, strong consistency</td><td>Scaling and team autonomy limits</td><td>Early Bastion; most internal tools</td></tr><tr><td>Microservices</td><td>Independently deployable services by business capability</td><td>Team autonomy, selective scale</td><td>Distributed complexity, data coupling</td><td>Clear bounded contexts and platform maturity</td></tr><tr><td>Event-driven</td><td>Services communicate via events/messages</td><td>Loose coupling, resilience</td><td>Eventual consistency, harder tracing</td><td>Fan-out, audit streams, async AI jobs</td></tr><tr><td>CQRS</td><td>Separate read and write models</td><td>Optimise each side</td><td>Two models to keep in sync</td><td>Read-heavy dashboards vs write-heavy command paths</td></tr><tr><td>Event sourcing</td><td>Persist state as an append-only event log</td><td>Full history, rebuildable projections</td><td>Complexity, PII retention challenges</td><td>Audit-critical domains</td></tr><tr><td>Serverless / FaaS</td><td>Event-triggered functions, managed scale</td><td>No servers for spiky loads</td><td>Cold starts, time limits, vendor coupling</td><td>Spiky, short tasks (webhooks, light transforms)</td></tr><tr><td>Cell-based</td><td>Independent copies of the stack, routed by partition key</td><td>Blast-radius control</td><td>Routing and more infra</td><td>Multi-tenant platforms at serious scale</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> modular monolith with clear modules early; extract inference, gateway and sandbox as separate services when scaling or isolation demands it; use cells for tenant blast-radius later.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g19-architecture-styles">G19 Architecture styles</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Enforcing Module Boundaries in a Modular Monolith (stdlib Python)</h2><p>A lightweight CI check: modules may import only from the modules they are allowed to depend on, and only through each module&#x27;s public API package. This keeps context boundaries real without splitting deployments.</p><pre class="code"><code><span class="k">import</span> ast
+
+<span class="c"># Allowed dependencies between Bastion contexts (module -&gt; modules it may import)</span>
+ALLOWED = {
+    <span class="s">&quot;triage&quot;</span>: {<span class="s">&quot;knowledge.api&quot;</span>, <span class="s">&quot;shared&quot;</span>},
+    <span class="s">&quot;knowledge&quot;</span>: {<span class="s">&quot;shared&quot;</span>},
+    <span class="s">&quot;assurance&quot;</span>: {<span class="s">&quot;triage.api&quot;</span>, <span class="s">&quot;knowledge.api&quot;</span>, <span class="s">&quot;shared&quot;</span>},
+    <span class="s">&quot;shared&quot;</span>: <span class="b">set</span>(),
+}
+
+<span class="c"># Illustrative sources: file path -&gt; source code</span>
+FILES = {
+    <span class="s">&quot;triage/service.py&quot;</span>: <span class="s">&quot;from knowledge.api import retrieve\nfrom shared.logging import log\n&quot;</span>,
+    <span class="s">&quot;knowledge/indexer.py&quot;</span>: <span class="s">&quot;from triage.service import classify\n&quot;</span>,
+    <span class="s">&quot;assurance/evals.py&quot;</span>: <span class="s">&quot;from knowledge.store import chunks_table\n&quot;</span>,
+}
+
+<span class="k">def</span> <span class="f">imports_of</span>(source: <span class="b">str</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    tree = ast.parse(source)
+    found = []
+    <span class="k">for</span> node <span class="k">in</span> ast.walk(tree):
+        <span class="k">if</span> <span class="b">isinstance</span>(node, ast.Import):
+            found.extend(alias.name <span class="k">for</span> alias <span class="k">in</span> node.names)
+        <span class="k">elif</span> <span class="b">isinstance</span>(node, ast.ImportFrom) <span class="k">and</span> node.module:
+            found.append(node.module)
+    <span class="k">return</span> found
+
+<span class="k">def</span> <span class="f">check_boundaries</span>(files: <span class="b">dict</span>[<span class="b">str</span>, <span class="b">str</span>]) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    violations = []
+    <span class="k">for</span> path, source <span class="k">in</span> files.items():
+        owner = path.split(<span class="s">&quot;/&quot;</span>)[<span class="n">0</span>]
+        <span class="k">for</span> mod <span class="k">in</span> imports_of(source):
+            target = mod.split(<span class="s">&quot;.&quot;</span>)[<span class="n">0</span>]
+            <span class="k">if</span> target == owner <span class="k">or</span> target <span class="k">not</span> <span class="k">in</span> ALLOWED:
+                <span class="k">continue</span>
+            allowed = ALLOWED[owner]
+            <span class="k">if</span> target <span class="k">not</span> <span class="k">in</span> allowed <span class="k">and</span> mod <span class="k">not</span> <span class="k">in</span> allowed:
+                violations.append(<span class="s">f&quot;</span>{path}<span class="s">: </span>{owner}<span class="s"> may not import </span>{mod}<span class="s">&quot;</span>)
+    <span class="k">return</span> violations
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    <span class="k">for</span> v <span class="k">in</span> check_boundaries(FILES) <span class="k">or</span> [<span class="s">&quot;no boundary violations&quot;</span>]:
+        <span class="b">print</span>(v)</code></pre><p>Expected output flags <code>knowledge/indexer.py</code> importing <code>triage.service</code> and <code>assurance/evals.py</code> importing <code>knowledge.store</code> (it may only use <code>knowledge.api</code>). Boundary checks like this are how a modular monolith keeps the option to extract services later.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Name 3 bounded contexts in Bastion (e.g. Triage, Knowledge, Assurance) and the data each owns. Keep the write-up to one page or less and commit it under <code>bastion/docs/architecture/</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Skim Fowler&#x27;s Microservices article and the DDD Reference sections on bounded contexts and context maps</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Name three Bastion bounded contexts and list the data each owns (single writer per data set)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Sketch a context map showing relationships (published API, anticorruption layer around providers)</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">State one trade-off explicitly (for example one database with separate schemas vs separate services) and what would change the decision</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Exercise written up (≤1 page) and committed under <code>bastion/docs/architecture/</code></label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Optionally run the module-boundary checker and adapt ALLOWED to your contexts</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Treat bounded-context boundaries as candidate trust boundaries: the Knowledge context must enforce tenant and classification filters itself, and each context should use its own least-privilege database role and service account so a compromise in one context cannot read another&#x27;s data.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>Architecture track (Tuesday 5 Jan 2027): <strong>Modular monolith vs microservices; DDD primer</strong>. Exercise: Name 3 bounded contexts in Bastion (e.g. Triage, Knowledge, Assurance) and the data each owns. Guide: G19.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://martinfowler.com/articles/microservices.html" target="_blank" rel="noopener">Martin Fowler — Microservices</a> — Definition, characteristics and trade-offs of the microservice style.</li><li><a href="https://martinfowler.com/bliki/MonolithFirst.html" target="_blank" rel="noopener">Martin Fowler — Monolith First</a> — Why starting with a monolith is often sensible.</li><li><a href="https://www.oreilly.com/library/view/learning-domain-driven-design/9781098100124/" target="_blank" rel="noopener">Khononov, Learning Domain-Driven Design</a> — Book covering strategic and tactical DDD.</li><li><a href="https://www.domainlanguage.com/ddd/reference/" target="_blank" rel="noopener">DDD Reference (Eric Evans)</a> — Concise definitions of DDD patterns.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>In your own words, what is the core idea of: Modular monolith vs microservices; DDD primer?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Use DDD to find bounded contexts — boundaries of consistent language and data ownership — and enforce them as modules. Decide separately whether modules are deployed together (modular monolith) or independently (microservices), extracting services only when scale, isolation, reliability or team autonomy demands it.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name one tradeoff this topic forces in Bastion and how you would decide it.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>One PostgreSQL instance with separate schemas for Triage, Knowledge and Assurance is simpler and supports pgvector row-level security, but evaluation jobs may contend with online retrieval. Decide by measuring interference; mitigate with roles, pools and replicas; extract a service only if contention or isolation needs persist.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is a distributed monolith?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>A system split into services that still share data or must be released together, so it has the operational cost of distribution without the autonomy benefits — usually caused by splitting before domain boundaries were understood.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is an anticorruption layer, and where would Bastion use one?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A translation layer that protects a context&#x27;s model from an external or legacy model. Bastion can wrap hosted LLM or embedding provider APIs in adapters so provider-specific request and response shapes do not leak into Triage or Knowledge.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Architecture review: which Bastion components does G19 suggest extracting first, and why?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Inference (very different GPU resource profile and scaling), the gateway (central policy, routing and quotas), and the sandbox (runs untrusted tool code and needs strong isolation).</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 80 · Wednesday 6 Jan 2027 · 90 min</strong> — Embeddings, chunking and vector databases: concepts II + decision guides.</p>
+<p><strong>Previous:</strong> Day 78 · Embeddings, chunking and vector databases: concepts I.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 79 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
