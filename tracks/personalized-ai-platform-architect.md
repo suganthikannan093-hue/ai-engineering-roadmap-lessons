@@ -14,7 +14,7 @@
   - **Mandatory** — Core knowledge required to pass the weekly acceptance criteria.
   - **Recommended** — High-value reinforcement, security lens, or architectural context.
   - **Optional deep dive** — Extra depth when you want to go beyond the 1-hour weekday cap.
-- **Link status:** Published lessons (Days 1–83, [INFRA-001](../supplements/INFRA-001.md)–[INFRA-004](../supplements/INFRA-004.md)) are clickable links. Scheduled lessons/supplements from upcoming publishing batches (Dec 24 – Jan 6) are shown in code formatting and will become live links automatically as each batch lands.
+- **Link status:** Published lessons (Days 1–100, [INFRA-001](../supplements/INFRA-001.md)–[INFRA-004](../supplements/INFRA-004.md)) are clickable links. Scheduled lessons/supplements from upcoming publishing batches (Dec 24 – Jan 6) are shown in code formatting and will become live links automatically as each batch lands.
 
 ### Target Time Allocation (Planning Guideline)
 
@@ -106,15 +106,15 @@ Calculate model memory requirements accurately across at least 3 model sizes/pre
 **Goal:** Master modern inference engines, scheduling optimizations, latency/throughput metrics, and reproducible benchmarking so you can defend hosted-vs-self-hosted recommendations with data.
 
 - **Original lesson references:** [Day 46](../lessons/day-046.md), [Day 47](../lessons/day-047.md), [Day 48](../lessons/day-048.md), [Day 49](../lessons/day-049.md), [Day 52](../lessons/day-052.md)
-- **Supplemental references:** `INFRA-006` (Inference Optimization, Batch 4), `INFRA-007` (Inference Orchestration, Batch 5)
+- **Supplemental references:** [INFRA-006](../supplements/INFRA-006.md) (Inference Optimization, Batch 4), [INFRA-007](../supplements/INFRA-007.md) (Inference Orchestration, Batch 5)
 
 ### Daily Study Plan
 
 | Session | Priority | Resource & Essential Sections | Est. Time |
 |---|---|---|---:|
 | Mon | **Mandatory** | [Day 46: Serving engines — vLLM, SGLang, TensorRT-LLM, llama.cpp, Ollama, MLX](../lessons/day-046.md) | 60m |
-| Tue | **Mandatory** | [Day 47: Recall + security lens on serving engines](../lessons/day-047.md) + `INFRA-006` (PagedAttention, continuous batching, prefix caching, chunked prefill, speculative decoding) | 60m |
-| Wed | **Mandatory** | [Day 52: Hosted vs self-hosted economics & TTFT/TPOT/ITL metrics](../lessons/day-052.md) + `INFRA-007` (engine selection) | 60m |
+| Tue | **Mandatory** | [Day 47: Recall + security lens on serving engines](../lessons/day-047.md) + [INFRA-006](../supplements/INFRA-006.md) (PagedAttention, continuous batching, prefix caching, chunked prefill, speculative decoding) | 60m |
+| Wed | **Mandatory** | [Day 52: Hosted vs self-hosted economics & TTFT/TPOT/ITL metrics](../lessons/day-052.md) + [INFRA-007](../supplements/INFRA-007.md) (engine selection) | 60m |
 | Thu | **Recommended** | [Day 48: Serving benchmark methodology & load profiles](../lessons/day-048.md) — Focus on reproducible workload design | 60m |
 | Fri | **Optional deep dive** | [Day 49: Ship serving lab & ADR notes](../lessons/day-049.md) + [Day 53](../lessons/day-053.md) | 45m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Produce a measured inference benchmark and cost report | 2–3h |
@@ -137,16 +137,16 @@ Produce a reproducible inference benchmark and cost report comparing at least tw
 **Goal:** Leverage your Kubernetes/GKE expertise to architect production-grade, multi-node, inference-aware GPU platforms—covering the NVIDIA software stack, GPU Operator, MIG/time-slicing, KServe/Ray Serve/llm-d, parallelism, and inference autoscaling.
 
 - **Original lesson references:** [Day 57](../lessons/day-057.md), [Day 58](../lessons/day-058.md), [Day 59](../lessons/day-059.md), [Day 60](../lessons/day-060.md), [Day 61](../lessons/day-061.md), [Day 62](../lessons/day-062.md), [Day 63](../lessons/day-063.md)
-- **Supplemental references:** [INFRA-002: GPU Software Stack](../supplements/INFRA-002.md) ([HTML](../supplements/html/INFRA-002.html)), `INFRA-005` (Distributed Inference, Batch 4), `INFRA-008` (GPU Networking, Batch 6), `INFRA-009` (Disaggregated Inference, Batch 6), `INFRA-010` (Kubernetes GPU Infrastructure, Batch 7), `INFRA-012` (Autoscaling, Batch 9)
+- **Supplemental references:** [INFRA-002: GPU Software Stack](../supplements/INFRA-002.md) ([HTML](../supplements/html/INFRA-002.html)), [INFRA-005](../supplements/INFRA-005.md) (Distributed Inference, Batch 4), [INFRA-008](../supplements/INFRA-008.md) (GPU Networking, Batch 6), [INFRA-009](../supplements/INFRA-009.md) (Disaggregated Inference, Batch 6), [INFRA-010](../supplements/INFRA-010.md) (Kubernetes GPU Infrastructure, Batch 7), [INFRA-012](../supplements/INFRA-012.md) (Autoscaling, Batch 9)
 
 ### Daily Study Plan
 
 | Session | Priority | Resource & Essential Sections | Est. Time |
 |---|---|---|---:|
 | Mon | **Mandatory** | [INFRA-002: GPU Software Stack](../supplements/INFRA-002.md) + [Day 57: GPUs on Kubernetes & GPU Operator](../lessons/day-057.md) | 60m |
-| Tue | **Mandatory** | [Day 58: KServe, Ray Serve, llm-d & Gateway API Inference Extension](../lessons/day-058.md) + `INFRA-010` (MIG, time-slicing, node pools, model caching) | 60m |
-| Wed | **Mandatory** | [Day 59: Inference-aware autoscaling, queue depth & KV pressure](../lessons/day-059.md) + `INFRA-012` (cold starts, scale-to-zero trade-offs) | 60m |
-| Thu | **Mandatory** | `INFRA-005` (TP/PP/DP/EP/CP parallelism) + `INFRA-008` (NVLink, NCCL, RDMA) + `INFRA-009` (Prefill/Decode disaggregation) | 60m |
+| Tue | **Mandatory** | [Day 58: KServe, Ray Serve, llm-d & Gateway API Inference Extension](../lessons/day-058.md) + [INFRA-010](../supplements/INFRA-010.md) (MIG, time-slicing, node pools, model caching) | 60m |
+| Wed | **Mandatory** | [Day 59: Inference-aware autoscaling, queue depth & KV pressure](../lessons/day-059.md) + [INFRA-012](../supplements/INFRA-012.md) (cold starts, scale-to-zero trade-offs) | 60m |
+| Thu | **Mandatory** | [INFRA-005](../supplements/INFRA-005.md) (TP/PP/DP/EP/CP parallelism) + [INFRA-008](../supplements/INFRA-008.md) (NVLink, NCCL, RDMA) + [INFRA-009](../supplements/INFRA-009.md) (Prefill/Decode disaggregation) | 60m |
 | Fri | **Recommended** | [Day 60](../lessons/day-060.md), [Day 61](../lessons/day-061.md), [Day 62](../lessons/day-062.md), [Day 63: Milestone M3 & ADR-003](../lessons/day-063.md) — Focus on Pod Security, NetworkPolicy, and ADR-003 | 60m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Design a complete Kubernetes-native inference platform for GKE | 2–3h |
 
@@ -198,7 +198,7 @@ Build and test a RAG-backed application using synthetic or public documents that
 **Goal:** Architect secure, bounded agentic systems and MCP tool execution planes—applying OWASP Top 10 for LLM & Agentic Applications to prevent prompt injection, confused-deputy tool abuse, and supply-chain compromise.
 
 - **Original lesson references:** `lessons/day-092.md` through `lessons/day-112.md` (scheduled Batches 4–6)
-- **Supplemental references:** `INFRA-014` (AI Supply-Chain Security, Batch 11)
+- **Supplemental references:** [INFRA-014](../supplements/INFRA-014.md) (AI Supply-Chain Security, Batch 11)
 
 ### Daily Study Plan
 
@@ -207,7 +207,7 @@ Build and test a RAG-backed application using synthetic or public documents that
 | Mon | **Mandatory** | `lessons/day-092.md`–`day-095.md` (Agent execution lifecycle, tool calling, bounded state machines vs open loops, memory scoping) | 60m |
 | Tue | **Mandatory** | `lessons/day-096.md`–`day-099.md` (Model Context Protocol / MCP architecture, server/client boundaries, schema validation) | 60m |
 | Wed | **Mandatory** | `lessons/day-100.md`–`day-104.md` (Direct & indirect prompt injection, confused deputy attacks, sandboxing, egress controls) | 60m |
-| Thu | **Mandatory** | `lessons/day-105.md`–`day-108.md` (OWASP LLM & Agentic Top 10, least-privilege OAuth/IAM, human-in-the-loop approval gates) + `INFRA-014` | 60m |
+| Thu | **Mandatory** | `lessons/day-105.md`–`day-108.md` (OWASP LLM & Agentic Top 10, least-privilege OAuth/IAM, human-in-the-loop approval gates) + [INFRA-014](../supplements/INFRA-014.md) | 60m |
 | Fri | **Recommended** | `lessons/day-109.md`–`day-112.md` (Milestone M4 secured multi-tenant agent integration & threat model review) | 60m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build a threat-modeled, sandboxed agent/MCP workflow with deterministic security controls | 2–3h |
 
@@ -228,7 +228,7 @@ Deliver a threat-modeled multi-tenant agent/MCP reference implementation (using 
 **Goal:** Treat AI quality, safety, and serving telemetry as first-class CI/CD and SRE signals—correlating OpenTelemetry GenAI traces with GPU DCGM metrics and gating deployments on reproducible evaluation suites.
 
 - **Original lesson references:** `lessons/day-113.md` through `lessons/day-133.md` (scheduled Batches 6–8)
-- **Supplemental references:** `INFRA-011` (AI Reliability & SLOs, Batch 8)
+- **Supplemental references:** [INFRA-011](../supplements/INFRA-011.md) (AI Reliability & SLOs, Batch 8)
 
 ### Daily Study Plan
 
@@ -237,7 +237,7 @@ Deliver a threat-modeled multi-tenant agent/MCP reference implementation (using 
 | Mon | **Mandatory** | `lessons/day-113.md`–`day-116.md` (Golden datasets, deterministic vs LLM-as-a-judge evals, judge calibration & inter-rater consistency) | 60m |
 | Tue | **Mandatory** | `lessons/day-117.md`–`day-120.md` (RAG faithfulness/groundedness evals, agent trajectory evals, controlled defensive security benchmarks) | 60m |
 | Wed | **Mandatory** | `lessons/day-121.md`–`day-125.md` (OpenTelemetry GenAI semantic conventions, Arize Phoenix, Langfuse, distributed tracing & PII redaction) | 60m |
-| Thu | **Mandatory** | `INFRA-011` (AI Reliability: TTFT/TPOT/ITL/queue latency, GPU monitoring, error budgets) + `lessons/day-126.md`–`day-129.md` | 60m |
+| Thu | **Mandatory** | [INFRA-011](../supplements/INFRA-011.md) (AI Reliability: TTFT/TPOT/ITL/queue latency, GPU monitoring, error budgets) + `lessons/day-126.md`–`day-129.md` | 60m |
 | Fri | **Recommended** | `lessons/day-130.md`–`day-133.md` (Evaluation gates in CI/CD, Milestone M5 review) | 45m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build a quality and reliability dashboard using controlled evaluation data | 2–3h |
 
@@ -260,7 +260,7 @@ Build a quality and reliability observability setup using controlled/synthetic e
 **Goal:** Synthesize everything into a Principal-level enterprise AI platform architecture—combining LLM gateways, multi-tenant governance, progressive delivery, FinOps capacity planning, C4/ATAM trade-off analysis, and executive communication.
 
 - **Original lesson references:** [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), [Day 65](../lessons/day-065.md), [Day 72](../lessons/day-072.md), plus `lessons/day-155.md` through `lessons/day-175.md` (scheduled Batches 11–13)
-- **Supplemental references:** `INFRA-013` (AI FinOps, Batch 10), `INFRA-015` (Production AI Platform Architecture, Batch 12)
+- **Supplemental references:** [INFRA-013](../supplements/INFRA-013.md) (AI FinOps, Batch 10), [INFRA-015](../supplements/INFRA-015.md) (Production AI Platform Architecture, Batch 12)
 
 ### Daily Study Plan
 
@@ -268,8 +268,8 @@ Build a quality and reliability observability setup using controlled/synthetic e
 |---|---|---|---:|
 | Mon | **Mandatory** | `lessons/day-155.md`–`day-159.md` (LLM gateways, model routing/fallback, token-based rate limiting, tenant quotas, backpressure & overload protection) | 60m |
 | Tue | **Mandatory** | `lessons/day-160.md`–`day-164.md` (Multi-tenancy, model registry & provenance, GitOps progressive delivery, disaster recovery) | 60m |
-| Wed | **Mandatory** | `INFRA-013` (AI FinOps: cost per 1M tokens/task/tenant, capacity planning, build vs buy) + `lessons/day-165.md`–`day-169.md` | 60m |
-| Thu | **Mandatory** | `INFRA-015` (Production AI Platform Architecture) + [Day 65: Architect soft skills & writing](../lessons/day-065.md) + [Day 72: C4 model](../lessons/day-072.md) | 60m |
+| Wed | **Mandatory** | [INFRA-013](../supplements/INFRA-013.md) (AI FinOps: cost per 1M tokens/task/tenant, capacity planning, build vs buy) + `lessons/day-165.md`–`day-169.md` | 60m |
+| Thu | **Mandatory** | [INFRA-015](../supplements/INFRA-015.md) (Production AI Platform Architecture) + [Day 65: Architect soft skills & writing](../lessons/day-065.md) + [Day 72: C4 model](../lessons/day-072.md) | 60m |
 | Fri | **Recommended** | [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), `lessons/day-170.md`–`day-175.md` (ATAM trade-off analysis, architecture fitness functions, AI governance) | 60m |
 | Sat–Sun | **Mandatory Capstone** | **Weekly Deliverable:** Publish a complete Principal-grade AI Platform Architecture Proposal | 3h |
 
@@ -298,6 +298,6 @@ Publish a complete AI Platform Architecture Proposal covering C4 diagrams, ADRs,
   - [INFRA-004: GPU Memory Management](../supplements/INFRA-004.md) ([Visual HTML](../supplements/html/INFRA-004.html))
 - **Upcoming Companion Tools (Batches 3–13):**
   - [Advanced AI Infrastructure specialization index](advanced-ai-infrastructure.md) (Batch 3)
-  - `tracks/personalized-learning-dashboard.html` (Batch 4)
+  - [Interactive Learning Dashboard](personalized-learning-dashboard.html) (Batch 4)
   - [Calculator Hub](../calculators/index.html) — 11 interactive educational calculators (Calculators 1–3 live; 4–11 in Batches 5–11)
 - **Publishing Status:** [PUBLISHING_PROGRESS.md](../PUBLISHING_PROGRESS.md)

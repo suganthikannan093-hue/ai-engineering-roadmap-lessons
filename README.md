@@ -10,6 +10,18 @@ The capstone through-line is **Project Bastion**, a threat-modelled, multi-tenan
 - Browse the HTML lessons on GitHub Pages (once enabled): [lesson index](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/)
 - License: [CC BY 4.0](LICENSE)
 
+## Three Learning Paths & Interactive Tools
+
+Choose the path that fits your goal — every path links cleanly into the same shared lessons and **Project Bastion** capstone:
+
+| Path | Best For | Key Links |
+|---|---|---|
+| **1. Complete 29-Week (203-Day) Curriculum** | End-to-end mastery across AI Engineering, Architecture, Security & Platform | [Full Syllabus](roadmap.md) · [Visual Index (Days 1–100)](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/) |
+| **2. Personalized 8-Week Accelerated Track** | Experienced DevOps / K8s engineers targeting Staff & Principal AI Platform / Security roles | [8-Week Track Guide](tracks/personalized-ai-platform-architect.md) · [Interactive Learning Dashboard](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/tracks/personalized-learning-dashboard.html) ([local file](tracks/personalized-learning-dashboard.html)) |
+| **3. Advanced AI Infrastructure Specialization** | Deep GPU hardware, vLLM/llm-d, networking, K8s MIG, Goodput SLOs, FinOps & supply-chain security | [All 15 INFRA Modules](tracks/advanced-ai-infrastructure.md) · [All 11 Interactive Calculators](https://suganthikannan093-hue.github.io/ai-engineering-roadmap-lessons/calculators/index.html) ([local hub](calculators/index.html)) |
+
+- **Publishing tracker:** [PUBLISHING_PROGRESS.md](PUBLISHING_PROGRESS.md) (Days 1–100, all 15 INFRA modules, all 11 calculators, and the Interactive Dashboard are live; Days 101–203 continue on schedule).
+
 ## Phase syllabus
 
 | Phase | Weeks | Days | Dates | Theme | Milestone |

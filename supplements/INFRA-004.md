@@ -299,4 +299,4 @@ for name, wbp, ctx, conc in [
 
 ---
 
-[← Previous: INFRA-003 Model Formats and Quantization](INFRA-003.md) · [Visual HTML Version](html/INFRA-004.html) · [Advanced AI Infrastructure Track →](../tracks/advanced-ai-infrastructure.md)
+[← Previous: INFRA-003 Model Formats and Quantization](INFRA-003.md) · [Visual HTML Version](html/INFRA-004.html) · [Advanced AI Infrastructure Track](../tracks/advanced-ai-infrastructure.md) · [Next: INFRA-005 Distributed Inference →](INFRA-005.md)

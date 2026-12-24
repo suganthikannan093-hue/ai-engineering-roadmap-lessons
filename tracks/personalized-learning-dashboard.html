@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personalized 8-Week AI Platform Architect — Interactive Learning Dashboard</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--ok:#059669;--ok-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fffbeb;--danger:#dc2626;--danger-bg:#fef2f2}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--ok:#34d399;--ok-bg:#064e3b;--warn:#fbbf24;--warn-bg:#1c1917;--danger:#f87171;--danger-bg:#450a0a}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--ok:#34d399;--ok-bg:#064e3b;--warn:#fbbf24;--warn-bg:#1c1917;--danger:#f87171;--danger-bg:#450a0a}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--ok:#059669;--ok-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fffbeb;--danger:#dc2626;--danger-bg:#fef2f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.topbar a:hover{text-decoration:underline}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.85rem;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.76rem;padding:2px 9px;border-radius:999px}
+.tag-m{background:var(--ok-bg);color:var(--ok)}
+.tag-r{background:var(--accent-soft);color:var(--accent)}
+.tag-o{background:var(--warn-bg);color:var(--warn)}
+h1{margin:6px 0 8px;font-size:1.55rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:12px}
+.kpi .lbl{font-size:.78rem;color:var(--muted);font-weight:600}
+.kpi .val{font-size:1.4rem;font-weight:700;color:var(--accent);margin:3px 0}
+.kpi .sub{font-size:.76rem;color:var(--muted)}
+.bar-bg{height:12px;background:var(--border);border-radius:999px;overflow:hidden;margin:8px 0}
+.bar-fill{height:100%;background:var(--ok);width:0%;transition:width .25s}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.status-msg{font-size:.84rem;color:var(--ok);margin-top:8px;min-height:1.1em}
+.week-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.week-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.week-head h3{margin:0;font-size:1.08rem}
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+.task-row:last-child{border-bottom:none}
+.task-row input[type="checkbox"]{margin-top:4px;width:17px;height:17px;flex-shrink:0;cursor:pointer}
+.task-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.task-body a{color:var(--accent);text-decoration:none}
+.task-body a:hover{text-decoration:underline}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+textarea,input[type="number"],select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit;font-size:.88rem}
+textarea{min-height:70px;resize:vertical}
+label.sm{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.confirm-box{background:var(--danger-bg);border:1px solid var(--danger);border-radius:10px;padding:12px;margin-top:10px;display:none}
+.infra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.infra-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:.85rem}
+.infra-item a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="../index.html">← All 3 Learning Paths</a> ·
+      <a href="personalized-ai-platform-architect.md">8-Week Track Guide</a> ·
+      <a href="advanced-ai-infrastructure.md">15 INFRA Modules</a> ·
+      <a href="../calculators/index.html">11 Calculators</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Interactive Tracker · Saved Locally in Your Browser</span>
+    <h1>Personalized 8-Week AI Platform Architect Dashboard</h1>
+    <p style="margin:6px 0 0;color:var(--muted)"><strong>How this works (plain English):</strong> Check off daily lessons, INFRA modules, and weekly deliverables as you complete them. Your progress, study time, streak, quiz scores, and notes save automatically in your browser (<code>localStorage</code>) — zero accounts or servers required. Use <strong>Export JSON</strong> to back up or move your progress to another device.</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Overall Progress</div><div class="val" id="kpi_overall">0%</div><div class="sub" id="kpi_overall_sub">0 / 0 items done</div></div>
+      <div class="kpi"><div class="lbl">Milestones Completed</div><div class="val" id="kpi_milestones">0 / 8</div><div class="sub">Weekly deliverables</div></div>
+      <div class="kpi"><div class="lbl">Study Streak</div><div class="val" id="kpi_streak">0 days</div><div class="sub" id="kpi_days_sub">0 total study days</div></div>
+      <div class="kpi"><div class="lbl">Time Spent Studying</div><div class="val" id="kpi_time">0h 0m</div><div class="sub">Log minutes below</div></div>
+      <div class="kpi"><div class="lbl">Avg Quiz / Self-Score</div><div class="val" id="kpi_quiz">-</div><div class="sub">Across scored weeks</div></div>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="overall_bar"></div></div>
+
+    <div class="controls">
+      <input id="log_mins_input" type="number" min="5" max="600" step="5" value="60" style="width:92px" aria-label="Minutes studied">
+      <button class="btn btn-primary" id="logSessionBtn" type="button">+ Log Study Session (min)</button>
+      <button class="btn" id="exportBtn" type="button">Export JSON Backup</button>
+      <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Import JSON<input id="importFile" type="file" accept="application/json" style="display:none"></label>
+      <button class="btn btn-danger" id="resetAskBtn" type="button">Reset Progress</button>
+    </div>
+
+    <div class="confirm-box" id="resetConfirmBox">
+      <strong>Reset all dashboard progress?</strong> This clears all checkboxes, notes, quiz scores, streak, and logged time in this browser.
+      <div class="controls" style="margin-top:8px">
+        <button class="btn btn-danger" id="resetConfirmBtn" type="button">Yes, permanently reset</button>
+        <button class="btn" id="resetCancelBtn" type="button">Cancel</button>
+      </div>
+    </div>
+    <div class="status-msg" id="statusMsg" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>8-Week Accelerated Track (Weeks 1–8)</h2>
+    <div id="weeksContainer"></div>
+  </div>
+
+  <div class="card">
+    <h2>Advanced AI Infrastructure Specialization Checklist (All 15 Modules)</h2>
+    <p style="margin:0 0 12px;font-size:.88rem;color:var(--muted)">Every module below links directly to its visual HTML lesson. Check them off as you master each layer.</p>
+    <div class="infra-grid" id="infraContainer"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ai_platform_architect_dashboard_v1';
+
+const WEEKS = [
+  {
+    id: 'w1', num: 1, title: 'Week 1: LLM Internals, Tokenization, Attention & KV Cache',
+    deliverable: 'Mental-model diagram + Bastion context-budget estimator script',
+    acceptance: 'Explain prefill vs decode, MHA vs GQA, and calculate KV cache by hand.',
+    tasks: [
+      { id: 'w1_t1', label: 'Transformers, tokenization & attention basics', tag: 'Mandatory', mins: 60, link: '../html/day-022.html', linkText: 'Day 22' },
+      { id: 'w1_t2', label: 'LLM inference lifecycle: prefill vs decode & KV cache', tag: 'Mandatory', mins: 60, link: '../html/day-024.html', linkText: 'Day 24' },
+      { id: 'w1_t3', label: 'KV cache memory hands-on with Calculator 2', tag: 'Recommended', mins: 45, link: '../calculators/kv-cache-memory.html', linkText: 'Calc 2' },
+      { id: 'w1_deliv', label: 'Deliverable: Bastion context & KV budget note committed', tag: 'Mandatory', mins: 120, isMilestone: true }
+    ]
+  },
+  {
+    id: 'w2', num: 2, title: 'Week 2: GPU Hardware, Software Stack, Formats & Memory',
+    deliverable: '3-model GPU VRAM sizing matrix + driver/CUDA compatibility validator',
+    acceptance: 'Budget weights + KV + overhead for 8B, 70B, and 405B models across FP16/FP8/INT4.',
+    tasks: [
+      { id: 'w2_t1', label: 'GPU Hardware Architecture (SMs, HBM, Roofline)', tag: 'Mandatory', mins: 60, link: '../supplements/html/INFRA-001.html', linkText: 'INFRA-001' },
+      { id: 'w2_t2', label: 'GPU Software Stack (Drivers, CUDA, GPU Operator, DCGM)', tag: 'Mandatory', mins: 60, link: '../supplements/html/INFRA-002.html', linkText: 'INFRA-002' },
+      { id: 'w2_t3', label: 'Model Formats & Quantization (Safetensors, FP8, INT4) + Calc 1 & 4', tag: 'Mandatory', mins: 60, link: '../supplements/html/INFRA-003.html', linkText: 'INFRA-003' },
+      { id: 'w2_t4', label: 'GPU Memory Management & OOM Runbook + Calc 3', tag: 'Mandatory', mins: 60, link: '../supplements/html/INFRA-004.html', linkText: 'INFRA-004' },
+      { id: 'w2_deliv', label: 'Deliverable: 3-model VRAM sizing ADR + Calc 3 verification', tag: 'Mandatory', mins: 150, isMilestone: true }
+    ]
+  },
+  {
+    id: 'w3', num: 3, title: 'Week 3: Serving Engines, Optimization, Distributed Inference & Benchmarking',
+    deliverable: 'Serving engine + TP/DP/PP parallelism ADR with throughput estimates',
+    acceptance: 'Compare vLLM/SGLang/TRT-LLM, explain prefix caching & chunked prefill, size TP vs DP.',
+    tasks: [
+      { id: 'w3_t1', label: 'Distributed Inference (DP, TP, PP, EP, CP)', tag: 'Mandatory', mins: 75, link: '../supplements/html/INFRA-005.html', linkText: 'INFRA-005' },
+      { id: 'w3_t2', label: 'Inference Optimization (PagedAttention, APC, Chunked Prefill, Speculative)', tag: 'Mandatory', mins: 75, link: '../supplements/html/INFRA-006.html', linkText: 'INFRA-006' },
+      { id: 'w3_t3', label: 'Inference Orchestration (vLLM, SGLang, llm-d, Gateway API Inf. Ext.)', tag: 'Mandatory', mins: 75, link: '../supplements/html/INFRA-007.html', linkText: 'INFRA-007' },
+      { id: 'w3_t4', label: 'Serving engines & benchmarking deep dive (Day 58 + Calc 8)', tag: 'Recommended', mins: 60, link: '../html/day-058.html', linkText: 'Day 58' },
+      { id: 'w3_deliv', label: 'Deliverable: Serving engine & parallelism ADR', tag: 'Mandatory', mins: 150, isMilestone: true }
+    ]
+  },
+  {
+    id: 'w4', num: 4, title: 'Week 4: GPU Networking, Disaggregated Serving & Kubernetes GPU Infra',
+    deliverable: 'GKE GPU node-pool blueprint (taints, MIG vs whole GPU, NVMe model cache)',
+    acceptance: 'Verify NCCL topology, distinguish MIG vs Time-Slicing security, size KV RDMA transfer.',
+    tasks: [
+      { id: 'w4_t1', label: 'GPU Networking (NVLink, PCIe, NCCL, InfiniBand, RDMA)', tag: 'Mandatory', mins: 60, link: '../supplements/html/INFRA-008.html', linkText: 'INFRA-008' },
+      { id: 'w4_t2', label: 'Disaggregated Prefill / Decode Inference', tag: 'Recommended', mins: 60, link: '../supplements/html/INFRA-009.html', linkText: 'INFRA-009' },
+      { id: 'w4_t3', label: 'Kubernetes GPU Infrastructure (Pools, MIG, Model Lifecycle)', tag: 'Mandatory', mins: 75, link: '../supplements/html/INFRA-010.html', linkText: 'INFRA-010' },
+      { id: 'w4_t4', label: 'Kubernetes GPU scheduling foundations (Day 57)', tag: 'Optional', mins: 45, link: '../html/day-057.html', linkText: 'Day 57' },
+      { id: 'w4_deliv', label: 'Deliverable: Tainted K8s GPU pool + MIG isolation manifest', tag: 'Mandatory', mins: 150, isMilestone: true }
+    ]
+  },
+  {
+    id: 'w5', num: 5, title: 'Week 5: Production RAG, Hybrid Search, Reranking & RAG Security',
+    deliverable: 'Bastion Hybrid + RRF + Rerank + Parent-Doc pipeline with ACL & injection tests',
+    acceptance: 'Recall@5 >= 80%, 0 cross-tenant ACL leaks, 100% abstention on unanswerable traps.',
+    tasks: [
+      { id: 'w5_t1', label: 'Embeddings, chunking & vector DBs + embedding inversion ACLs', tag: 'Mandatory', mins: 60, link: '../html/day-084.html', linkText: 'Day 84' },
+      { id: 'w5_t2', label: 'Hybrid BM25+Vector, RRF, Rerank, Query Rewriting & Parent-Doc', tag: 'Mandatory', mins: 60, link: '../html/day-085.html', linkText: 'Day 85' },
+      { id: 'w5_t3', label: 'CRAG, GraphRAG & separate Retrieval vs Generation RAGAS eval', tag: 'Mandatory', mins: 60, link: '../html/day-087.html', linkText: 'Day 87' },
+      { id: 'w5_t4', label: 'Security Lens: Indirect Prompt Injection & Trust Tagging', tag: 'Mandatory', mins: 45, link: '../html/day-089.html', linkText: 'Day 89' },
+      { id: 'w5_deliv', label: 'Deliverable: Week 13 RAG lab benchmark + ADR-0013', tag: 'Mandatory', mins: 180, isMilestone: true }
+    ]
+  },
+  {
+    id: 'w6', num: 6, title: 'Week 6: Stateful Agents, Memory, Lethal Trifecta & AI Supply-Chain Security',
+    deliverable: 'Checkpointed Bastion triage agent with budgets, human interrupt & taint guard',
+    acceptance: '6/6 agent safety tests pass; supply-chain policy blocks pickle & unsigned models.',
+    tasks: [
+      { id: 'w6_t1', label: 'Workflows vs Agents, ReAct, Plan-Execute & Reflection', tag: 'Mandatory', mins: 60, link: '../html/day-092.html', linkText: 'Day 92' },
+      { id: 'w6_t2', label: 'Checkpoints, Human Interrupts, Budgets & No-Framework (G9)', tag: 'Mandatory', mins: 60, link: '../html/day-094.html', linkText: 'Day 94' },
+      { id: 'w6_t3', label: 'Security Lens: Simon Willison Lethal Trifecta & Taint Tracking', tag: 'Mandatory', mins: 45, link: '../html/day-096.html', linkText: 'Day 96' },
+      { id: 'w6_t4', label: 'Agent Memory Architectures (CoALA, MemGPT/Letta, LangGraph Store)', tag: 'Recommended', mins: 60, link: '../html/day-099.html', linkText: 'Day 99' },
+      { id: 'w6_t5', label: 'AI Supply-Chain Security (Safetensors, Cosign, Provenance)', tag: 'Mandatory', mins: 75, link: '../supplements/html/INFRA-014.html', linkText: 'INFRA-014' },
+      { id: 'w6_deliv', label: 'Deliverable: Stateful triage agent + ADR-0014 + Model Promotion SOP', tag: 'Mandatory', mins: 180, isMilestone: true }
+    ]
+  },
+  {
+    id: 'w7', num: 7, title: 'Week 7: AI Reliability (SLOs), GPU Autoscaling & AI FinOps',
+    deliverable: 'Bastion Goodput SLO spec + KEDA scaling policy + Hosted vs Self-Hosted CFO model',
+    acceptance: 'Define TTFT/TPOT/Goodput SLOs, asymmetric KEDA rules, and honest break-even math.',
+    tasks: [
+      { id: 'w7_t1', label: 'AI Reliability: TTFT, TPOT, ITL, Goodput & Burn-Rate SLOs + Calc 11', tag: 'Mandatory', mins: 75, link: '../supplements/html/INFRA-011.html', linkText: 'INFRA-011' },
+      { id: 'w7_t2', label: 'GPU Autoscaling: KV%, Queue Depth, Cold Starts & Scale-to-Zero + Calc 10', tag: 'Mandatory', mins: 60, link: '../supplements/html/INFRA-012.html', linkText: 'INFRA-012' },
+      { id: 'w7_t3', label: 'AI FinOps: $/1M Tokens, Utilization & Break-Even + Calcs 5, 6, 7, 9', tag: 'Mandatory', mins: 75, link: '../supplements/html/INFRA-013.html', linkText: 'INFRA-013' },
+      { id: 'w7_deliv', label: 'Deliverable: SLO + KEDA + FinOps executive package', tag: 'Mandatory', mins: 150, isMilestone: true }
+    ]
+  },
+  {
+    id: 'w8', num: 8, title: 'Week 8: Capstone — Production AI Platform Architecture & Principal Review',
+    deliverable: '2-page Project Bastion Executive RFC (6 planes, C4 diagram, threat model, ADRs)',
+    acceptance: 'Defend all Reliability, Security, Scalability & FinOps trade-offs in a 10-min mock review.',
+    tasks: [
+      { id: 'w8_t1', label: 'Event-Driven Architecture, CQRS & Service Boundaries (Days 86 & 93)', tag: 'Recommended', mins: 60, link: '../html/day-093.html', linkText: 'Day 93' },
+      { id: 'w8_t2', label: 'API Design: REST, gRPC, Async APIs & SSE Streaming', tag: 'Mandatory', mins: 60, link: '../html/day-100.html', linkText: 'Day 100' },
+      { id: 'w8_t3', label: 'Production AI Platform Architecture Capstone (6-Plane Blueprint)', tag: 'Mandatory', mins: 90, link: '../supplements/html/INFRA-015.html', linkText: 'INFRA-015' },
+      { id: 'w8_deliv', label: 'Deliverable: Complete Project Bastion Executive RFC + Canary Gate', tag: 'Mandatory', mins: 180, isMilestone: true }
+    ]
+  }
+];
+
+const INFRA_LIST = [
+  ['INFRA-001', 'GPU Hardware Architecture'],
+  ['INFRA-002', 'GPU Software Stack'],
+  ['INFRA-003', 'Model Formats & Quantization'],
+  ['INFRA-004', 'GPU Memory Management'],
+  ['INFRA-005', 'Distributed Inference'],
+  ['INFRA-006', 'Inference Optimization'],
+  ['INFRA-007', 'Inference Orchestration'],
+  ['INFRA-008', 'GPU Networking'],
+  ['INFRA-009', 'Disaggregated Inference'],
+  ['INFRA-010', 'Kubernetes GPU Infrastructure'],
+  ['INFRA-011', 'AI Reliability'],
+  ['INFRA-012', 'Autoscaling'],
+  ['INFRA-013', 'AI FinOps'],
+  ['INFRA-014', 'AI Supply-Chain Security'],
+  ['INFRA-015', 'Production AI Platform Architecture']
+];
+
+function defaultState() {
+  return {
+    checked: {},
+    notes: {},
+    reflections: {},
+    quizScores: {},
+    selfScores: {},
+    minutesSpent: 0,
+    studyDates: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  } catch {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+
+function saveState(msg) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (msg) document.getElementById('statusMsg').textContent = msg;
+  updateKpis();
+}
+
+function calcStreak(dates) {
+  if (!dates.length) return 0;
+  const uniq = Array.from(new Set(dates)).sort().reverse();
+  let streak = 1;
+  for (let i = 1; i < uniq.length; i++) {
+    const dPrev = new Date(uniq[i - 1] + 'T00:00:00Z');
+    const dCur = new Date(uniq[i] + 'T00:00:00Z');
+    const diffDays = Math.round((dPrev - dCur) / 86400000);
+    if (diffDays === 1) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function updateKpis() {
+  const allTaskIds = [];
+  let milestonesDone = 0;
+  for (const w of WEEKS) {
+    let wDone = 0;
+    for (const t of w.tasks) {
+      allTaskIds.push(t.id);
+      if (state.checked[t.id]) {
+        wDone++;
+        if (t.isMilestone) milestonesDone++;
+      }
+    }
+    const wPct = Math.round((wDone / w.tasks.length) * 100);
+    const bar = document.getElementById('wbar_' + w.id);
+    const lbl = document.getElementById('wlbl_' + w.id);
+    if (bar) bar.style.width = wPct + '%';
+    if (lbl) lbl.textContent = wDone + '/' + w.tasks.length + ' (' + wPct + '%)';
+  }
+  for (const [id] of INFRA_LIST) allTaskIds.push('infra_' + id);
+
+  const doneCount = allTaskIds.filter(id => state.checked[id]).length;
+  const pct = allTaskIds.length ? Math.round((doneCount / allTaskIds.length) * 100) : 0;
+  document.getElementById('kpi_overall').textContent = pct + '%';
+  document.getElementById('kpi_overall_sub').textContent = doneCount + ' / ' + allTaskIds.length + ' items done';
+  document.getElementById('overall_bar').style.width = pct + '%';
+  document.getElementById('kpi_milestones').textContent = milestonesDone + ' / ' + WEEKS.length;
+
+  const streak = calcStreak(state.studyDates);
+  document.getElementById('kpi_streak').textContent = streak + (streak === 1 ? ' day' : ' days');
+  document.getElementById('kpi_days_sub').textContent = new Set(state.studyDates).size + ' total study day(s)';
+
+  const hrs = Math.floor(state.minutesSpent / 60);
+  const mins = state.minutesSpent % 60;
+  document.getElementById('kpi_time').textContent = hrs + 'h ' + mins + 'm';
+
+  const qVals = Object.values(state.quizScores).filter(v => v !== '' && !Number.isNaN(Number(v))).map(Number);
+  document.getElementById('kpi_quiz').textContent = qVals.length
+    ? (qVals.reduce((a, b) => a + b, 0) / qVals.length).toFixed(0) + '%'
+    : '-';
+}
+
+function renderAll() {
+  const wc = document.getElementById('weeksContainer');
+  wc.innerHTML = WEEKS.map(w => {
+    const tasksHtml = w.tasks.map(t => {
+      const tagCls = t.tag === 'Mandatory' ? 'tag-m' : (t.tag === 'Recommended' ? 'tag-r' : 'tag-o');
+      const linkHtml = t.link ? ' · <a href="' + t.link + '">' + t.linkText + ' →</a>' : '';
+      return '<div class="task-row">' +
+        '<input type="checkbox" data-check="' + t.id + '"' + (state.checked[t.id] ? ' checked' : '') + '>' +
+        '<div class="task-body"><strong>' + t.label + '</strong> ' +
+        '<span class="badge ' + tagCls + '">' + t.tag + '</span> ' +
+        '<span style="color:var(--muted);font-size:.82rem">(' + t.mins + ' min)</span>' + linkHtml +
+        '</div></div>';
+    }).join('');
+    return '<div class="week-card">' +
+      '<div class="week-head"><h3>' + w.title + '</h3><span class="badge" id="wlbl_' + w.id + '">0%</span></div>' +
+      '<div class="bar-bg"><div class="bar-fill" id="wbar_' + w.id + '"></div></div>' +
+      '<div style="font-size:.84rem;color:var(--muted);margin-bottom:8px"><strong>Deliverable:</strong> ' + w.deliverable + ' · <strong>Done when:</strong> ' + w.acceptance + '</div>' +
+      tasksHtml +
+      '<div class="grid2">' +
+        '<div><label class="sm" for="note_' + w.id + '">Study Notes</label><textarea id="note_' + w.id + '" data-note="' + w.id + '" placeholder="Key takeaways, commands, or Bastion ADR notes...">' + (state.notes[w.id] || '') + '</textarea></div>' +
+        '<div><label class="sm" for="refl_' + w.id + '">Learning Reflection</label><textarea id="refl_' + w.id + '" data-refl="' + w.id + '" placeholder="What clicked? What still feels fuzzy?">' + (state.reflections[w.id] || '') + '</textarea></div>' +
+      '</div>' +
+      '<div class="grid2">' +
+        '<div><label class="sm" for="quiz_' + w.id + '">Quiz Score (0–100%)</label><input id="quiz_' + w.id + '" data-quiz="' + w.id + '" type="number" min="0" max="100" value="' + (state.quizScores[w.id] ?? '') + '" placeholder="e.g. 85"></div>' +
+        '<div><label class="sm" for="self_' + w.id + '">Self-Assessment Confidence (1–5)</label><select id="self_' + w.id + '" data-self="' + w.id + '">' +
+          '<option value="">Not rated</option>' +
+          [1,2,3,4,5].map(n => '<option value="' + n + '"' + (String(state.selfScores[w.id]) === String(n) ? ' selected' : '') + '>' + n + ' / 5</option>').join('') +
+        '</select></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  const ic = document.getElementById('infraContainer');
+  ic.innerHTML = INFRA_LIST.map(([id, title]) => {
+    const cid = 'infra_' + id;
+    return '<label class="infra-item"><input type="checkbox" data-check="' + cid + '"' + (state.checked[cid] ? ' checked' : '') + '><span><a href="../supplements/html/' + id + '.html"><strong>' + id + '</strong>: ' + title + '</a></span></label>';
+  }).join('');
+
+  document.querySelectorAll('input[data-check]').forEach(el => {
+    el.addEventListener('change', () => {
+      state.checked[el.dataset.check] = el.checked;
+      saveState('Progress saved locally.');
+    });
+  });
+  document.querySelectorAll('textarea[data-note]').forEach(el => {
+    el.addEventListener('input', () => { state.notes[el.dataset.note] = el.value; saveState(); });
+  });
+  document.querySelectorAll('textarea[data-refl]').forEach(el => {
+    el.addEventListener('input', () => { state.reflections[el.dataset.refl] = el.value; saveState(); });
+  });
+  document.querySelectorAll('input[data-quiz]').forEach(el => {
+    el.addEventListener('input', () => { state.quizScores[el.dataset.quiz] = el.value; saveState(); });
+  });
+  document.querySelectorAll('select[data-self]').forEach(el => {
+    el.addEventListener('change', () => { state.selfScores[el.dataset.self] = el.value; saveState(); });
+  });
+  updateKpis();
+}
+
+document.getElementById('logSessionBtn').addEventListener('click', () => {
+  const mins = Math.max(5, Math.min(600, Number(document.getElementById('log_mins_input').value) || 60));
+  state.minutesSpent += mins;
+  const today = new Date().toISOString().slice(0, 10);
+  if (!state.studyDates.includes(today)) state.studyDates.push(today);
+  saveState('Logged ' + mins + ' minutes for ' + today + '!');
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ai-roadmap-dashboard-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  document.getElementById('statusMsg').textContent = 'Exported JSON backup.';
+});
+
+document.getElementById('importFile').addEventListener('change', (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (typeof parsed !== 'object' || !parsed) throw new Error('Invalid JSON');
+      state = Object.assign(defaultState(), parsed);
+      saveState('Imported progress backup successfully!');
+      renderAll();
+    } catch {
+      document.getElementById('statusMsg').textContent = 'Import failed: please select a valid dashboard JSON backup.';
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+});
+
+document.getElementById('resetAskBtn').addEventListener('click', () => {
+  document.getElementById('resetConfirmBox').style.display = 'block';
+});
+document.getElementById('resetCancelBtn').addEventListener('click', () => {
+  document.getElementById('resetConfirmBox').style.display = 'none';
+});
+document.getElementById('resetConfirmBtn').addEventListener('click', () => {
+  state = defaultState();
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('resetConfirmBox').style.display = 'none';
+  renderAll();
+  document.getElementById('statusMsg').textContent = 'All dashboard progress has been reset.';
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+
+renderAll();
+</script>
+</body>
+</html>

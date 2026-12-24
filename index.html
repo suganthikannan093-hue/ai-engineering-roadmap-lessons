@@ -3,21 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Engineering Roadmap Lessons</title>
+<title>AI Engineering Roadmap — 3 Learning Paths, 15 Infra Modules &amp; 11 Calculators</title>
 <style>
-  :root { font-family: system-ui, sans-serif; color: #111; background: #fafafa; }
-  body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-  h1 { font-size: 1.6rem; }
-  .meta { color: #555; font-size: 0.9rem; }
-  li { margin: 0.35rem 0; }
-  a { color: #0b57d0; }
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--ok:#059669;--ok-bg:#ecfdf5}
+@media (prefers-color-scheme: dark){:root{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--ok:#34d399;--ok-bg:#064e3b}}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--accent:#60a5fa;--accent-soft:#1e293b;--ok:#34d399;--ok-bg:#064e3b}
+[data-theme="light"]{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--ok:#059669;--ok-bg:#ecfdf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 16px 64px}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:.9rem}
+.topbar a{color:var(--accent);text-decoration:none}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.hero,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.badge{display:inline-block;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:.78rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{margin:4px 0 10px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.25rem}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+.path-card{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.path-card:hover{border-color:var(--accent)}
+.path-num{font-size:.78rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.path-card h3{margin:6px 0 8px;font-size:1.12rem}
+.path-card p{margin:0 0 12px;font-size:.9rem;color:var(--muted)}
+.cta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cta{display:inline-block;background:var(--accent-soft);color:var(--accent);padding:6px 12px;border-radius:8px;font-weight:600;font-size:.86rem;text-decoration:none}
+.cta-primary{background:var(--accent);color:#fff}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:480px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}
+th{background:var(--accent-soft);font-weight:600}
+ol{padding-left:22px}
+li{margin:.4rem 0;overflow-wrap:anywhere}
+li a{color:var(--accent);text-decoration:none}
+li a:hover{text-decoration:underline}
+.meta{color:var(--muted);font-size:.86rem}
 </style>
 </head>
 <body>
-<h1>AI Engineering Roadmap Lessons</h1>
-<p>Daily visual lessons from a 29-week AI engineering roadmap (AI engineer, architect, security, platform). Days 1–100 of 203 are published so far.</p>
-<p><a href="roadmap.html">Full roadmap</a> · <a href="https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons">GitHub repository</a></p>
-<ol>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a href="tracks/personalized-learning-dashboard.html">Interactive Dashboard</a> ·
+      <a href="calculators/index.html">11 Calculators</a> ·
+      <a href="tracks/advanced-ai-infrastructure.md">15 INFRA Modules</a> ·
+      <a href="roadmap.html">29-Week Syllabus</a> ·
+      <a href="https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons">GitHub Repo</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+
+  <div class="hero">
+    <span class="badge">Days 1–100 Live · All 15 INFRA Modules · All 11 Calculators · Interactive Dashboard</span>
+    <h1>AI Engineering &amp; Platform Architect Learning Hub</h1>
+    <p style="margin:6px 0 0;color:var(--muted)">Plain-English, visual, hands-on lessons built around <strong>Project Bastion</strong> (a secure, multi-tenant AI platform). Every concept starts with everyday intuition before diving into architecture, math, runnable code, and security — choose the path that matches your goal below.</p>
+  </div>
+
+  <div class="paths">
+    <div class="path-card">
+      <div>
+        <div class="path-num">Learning Path 1 · Comprehensive</div>
+        <h3>29-Week (203-Day) Full Curriculum</h3>
+        <p>The complete day-by-day journey covering AI Engineering, Architecture, AI Security, and Platform Engineering — with Project Bastion labs, decision guides, and quizzes. <strong>Days 1–100 live now</strong> (Days 101–203 publishing on schedule).</p>
+      </div>
+      <div class="cta-row">
+        <a class="cta cta-primary" href="#daily-lessons">Browse Days 1–100 ↓</a>
+        <a class="cta" href="roadmap.html">Full Syllabus</a>
+      </div>
+    </div>
+
+    <div class="path-card">
+      <div>
+        <div class="path-num">Learning Path 2 · Accelerated</div>
+        <h3>Personalized 8-Week AI Platform Architect Track</h3>
+        <p>Fast-track for experienced DevOps / Kubernetes engineers targeting Staff &amp; Principal AI Platform &amp; Security roles (~1 hr weekdays + weekend lab), complete with an interactive progress dashboard saved in your browser.</p>
+      </div>
+      <div class="cta-row">
+        <a class="cta cta-primary" href="tracks/personalized-learning-dashboard.html">Open Interactive Dashboard →</a>
+        <a class="cta" href="tracks/personalized-ai-platform-architect.md">8-Week Track Guide</a>
+      </div>
+    </div>
+
+    <div class="path-card">
+      <div>
+        <div class="path-num">Learning Path 3 · Deep Specialization</div>
+        <h3>Advanced AI Infrastructure (15 Modules + 11 Calculators)</h3>
+        <p>Go deep from GPU silicon and CUDA to Distributed Inference, PagedAttention, vLLM/llm-d, NVLink/RDMA, Disaggregated Serving, K8s MIG, Goodput SLOs, Autoscaling, FinOps, and Supply-Chain Security.</p>
+      </div>
+      <div class="cta-row">
+        <a class="cta cta-primary" href="supplements/html/INFRA-001.html">Start INFRA-001 →</a>
+        <a class="cta" href="tracks/advanced-ai-infrastructure.md">All 15 Modules</a>
+        <a class="cta" href="calculators/index.html">11 Calculators</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Which Path Should I Choose? (Plain-English Guide)</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>If your goal is...</th><th>Start here</th><th>Time commitment</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Build deep fundamentals end to end</strong> (LLM apps, fine-tuning, RAG, agents, security, serving)</td><td><a href="#daily-lessons" style="color:var(--accent)">Path 1: 29-Week Curriculum (Days 1–100)</a></td><td>45–120 min/day, 29 weeks</td></tr>
+        <tr><td><strong>Prepare fast for Staff / Principal AI Platform &amp; Security interviews</strong> (you already know K8s/cloud)</td><td><a href="tracks/personalized-learning-dashboard.html" style="color:var(--accent)">Path 2: 8-Week Track + Dashboard</a></td><td>~1 hr weekdays + 2–3 hr weekend lab</td></tr>
+        <tr><td><strong>Master GPU serving, sizing, latency SLOs, Kubernetes GPUs &amp; AI FinOps</strong></td><td><a href="supplements/html/INFRA-001.html" style="color:var(--accent)">Path 3: 15 INFRA Modules</a> + <a href="calculators/index.html" style="color:var(--accent)">11 Calculators</a></td><td>Self-paced (15 modules, ~18–22 hrs total)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card" id="daily-lessons">
+    <h2>Original Daily Lessons (Days 1–100 of 203 Published)</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem">Original numbering, study dates, phases, and Project Bastion milestones are 100% preserved. Days 101–203 continue publishing on schedule.</p>
+    <ol>
 <li><a href="html/day-001.html">Day 1: Tokens, context windows, sampling and chat roles</a> <span class="meta">Week 1 · Tokens, context and the API surface · 45 min</span></li>
 <li><a href="html/day-002.html">Day 2: What architects do, and quality attributes you can measure</a> <span class="meta">Week 1 · Tokens, context and the API surface · 120 min</span></li>
 <li><a href="html/day-003.html">Day 3: Pricing, streaming (SSE), rate limits and error classes</a> <span class="meta">Week 1 · Tokens, context and the API surface · 90 min</span></li>
@@ -119,5 +214,13 @@
 <li><a href="html/day-099.html">Day 99: Agent Memory Architectures: Concepts I (Working, Short-Term, Long-Term, MemGPT/Letta, Mem0 &amp; LangGraph Store)</a> <span class="meta">Week 15 · Agent memory architectures · 45 min</span></li>
 <li><a href="html/day-100.html">Day 100: Architecture Track: API Design — REST, gRPC, Async APIs, SSE Streaming &amp; Versioning</a> <span class="meta">Week 15 · Agent memory architectures · 120 min</span></li>
 </ol>
+  </div>
+</div>
+<script>
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+</script>
 </body>
 </html>
