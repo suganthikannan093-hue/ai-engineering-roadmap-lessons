@@ -197,18 +197,18 @@ Build and test a RAG-backed application using synthetic or public documents that
 
 **Goal:** Architect secure, bounded agentic systems and MCP tool execution planes—applying OWASP Top 10 for LLM & Agentic Applications to prevent prompt injection, confused-deputy tool abuse, and supply-chain compromise.
 
-- **Original lesson references:** `lessons/day-092.md` through `lessons/day-112.md` (scheduled Batches 4–6)
+- **Original lesson references:** [Day 92](../lessons/day-092.md)–[Day 110](../lessons/day-110.md) (live) through `lessons/day-111.md`–`day-112.md` (upcoming)
 - **Supplemental references:** [INFRA-014](../supplements/INFRA-014.md) (AI Supply-Chain Security, Batch 11)
 
 ### Daily Study Plan
 
 | Session | Priority | Resource & Essential Sections | Est. Time |
 |---|---|---|---:|
-| Mon | **Mandatory** | `lessons/day-092.md`–`day-095.md` (Agent execution lifecycle, tool calling, bounded state machines vs open loops, memory scoping) | 60m |
-| Tue | **Mandatory** | `lessons/day-096.md`–`day-099.md` (Model Context Protocol / MCP architecture, server/client boundaries, schema validation) | 60m |
-| Wed | **Mandatory** | `lessons/day-100.md`–`day-104.md` (Direct & indirect prompt injection, confused deputy attacks, sandboxing, egress controls) | 60m |
-| Thu | **Mandatory** | `lessons/day-105.md`–`day-108.md` (OWASP LLM & Agentic Top 10, least-privilege OAuth/IAM, human-in-the-loop approval gates) + [INFRA-014](../supplements/INFRA-014.md) | 60m |
-| Fri | **Recommended** | `lessons/day-109.md`–`day-112.md` (Milestone M4 secured multi-tenant agent integration & threat model review) | 60m |
+| Mon | **Mandatory** | [Day 92](../lessons/day-092.md)–[Day 95](../lessons/day-095.md) (Agent execution lifecycle, tool calling, bounded state machines vs open loops, memory scoping) | 60m |
+| Tue | **Mandatory** | [Day 96](../lessons/day-096.md)–[Day 99](../lessons/day-099.md) (Model Context Protocol / MCP architecture, server/client boundaries, schema validation) | 60m |
+| Wed | **Mandatory** | [Day 100](../lessons/day-100.md)–[Day 104](../lessons/day-104.md) (Direct & indirect prompt injection, confused deputy attacks, sandboxing, egress controls) | 60m |
+| Thu | **Mandatory** | [Day 105](../lessons/day-105.md)–[Day 108](../lessons/day-108.md) (OWASP LLM & Agentic Top 10, least-privilege OAuth/IAM, human-in-the-loop approval gates) + [INFRA-014](../supplements/INFRA-014.md) | 60m |
+| Fri | **Recommended** | [Day 109](../lessons/day-109.md)–[Day 110](../lessons/day-110.md), `day-111.md`–`day-112.md` (Milestone M4 secured multi-tenant agent integration & threat model review) | 60m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build a threat-modeled, sandboxed agent/MCP workflow with deterministic security controls | 2–3h |
 
 ### Week 6 Practical Deliverable

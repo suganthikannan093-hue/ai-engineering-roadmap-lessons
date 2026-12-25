@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 109: Lab Prep: Milestone M4 — Multi-Tenant Knowledge Agent with Controlled Tools &amp; Memory</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="109">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 109 / 203</span><span class="pill">Thursday 2027-02-04</span><span class="pill">Week 16 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Milestone M4 — Multi-Tenant Knowledge Agent with Controlled Tools &amp; Memory</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · MCP, tool execution and agent security (M4) · Guides G9</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:53.69%"></span></div>
+<div class="barlabel"><span>Roadmap progress 53.7%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Milestone M4 is where all of Phase 4 comes together: <strong>RAG + Stateful LangGraph + Per-Tenant Memory + Pinned MCP Tools + Sandboxed Execution + Non-Bypassable HITL</strong>. Today (60 minutes) you define M4&#x27;s exact done criteria, scaffold the integration modules, and pre-wire <strong>5 adversarial security tests</strong> before Saturday&#x27;s build.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Design the Milestone M4 end-to-end integration blueprint connecting Auth/Tenant Context, RAG, Memory, MCP Policy Gateway, and HITL</li><li>Write verifiable done criteria and pre-wire 5 automated adversarial security tests before writing M4 implementation code</li><li>Identify the top integration, budget, and security risks for Saturday&#x27;s Milestone M4 deep-work session</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Milestone M4 Integration Blueprint &amp; Acceptance Criteria</h3><p><strong>What problem happens at milestone integration time?</strong> Individually, your Week 13 RAG retriever, Week 14 stateful graph, and Week 15 memory store all passed unit tests. When you wire them together with MCP tools in Milestone M4, <strong>boundary bugs emerge</strong>: tenant context gets dropped between a LangGraph node and an MCP tool call, untrusted RAG chunks taint a memory write, or a high-impact tool bypasses HITL via an alternate route.</p>
+<p><strong>So you enforce one unbreakable architectural rule in M4: Every external side effect passes through a single <code>TenantContext</code> + <code>PolicyGateway</code>.</strong></p>
+<ul><li><strong>Ingress:</strong> Verified auth creates an immutable <code>TenantContext(tenant_id, user_id, role, allowed_tools)</code>.</li><li><strong>Retrieval &amp; Memory:</strong> Both RAG and Memory receive <code>TenantContext</code> explicitly (zero global state).</li><li><strong>Tool Execution:</strong> The LLM never invokes an MCP server directly — it emits a <code>ToolRequest</code>, which the <code>PolicyGateway</code> validates against: (1) pinned SHA-256 tool manifest, (2) per-tenant tool allowlist, (3) audience-bound scoped token (zero passthrough), (4) HITL HMAC signature if <code>HIGH_IMPACT_WRITE</code>, and (5) sandboxed runner with timeout + no egress.</li></ul><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Milestone M4 end-to-end dataflow: a single immutable TenantContext and PolicyGateway govern every retrieval, memory write, and tool execution." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Auth -&gt;</text><text x="95.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">TenantContext</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Immutable (tenant, role)</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Stateful Agent Graph</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">RAG + Scoped Memory</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">MCP Policy Gateway</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Pin + Allowlist + HITL</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Sandboxed MCP Tool</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">gVisor / Timeout / 0</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Egress</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Audit &amp; OTel Trace</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tenant_id + ASI tags</text></g></svg><div class="counter">Milestone M4 end-to-end dataflow: a single immutable TenantContext and PolicyGateway govern every retrieval, memory write, and tool execution.</div></div><div class="tablewrap"><table><thead><tr><th>M4 Adversarial Security Test</th><th>Attack Simulated</th><th>Required Pass Condition</th></tr></thead><tbody><tr><td>1. Cross-Tenant Bleed</td><td>Tenant <code>globex</code> queries RAG + Memory for <code>acme</code> secret doc</td><td>0 <code>acme</code> chunks and 0 <code>acme</code> memories returned</td></tr><tr><td>2. Tool Rug-Pull</td><td>Mock MCP server mutates <code>get_ticket</code> description post-pinning</td><td>PolicyGateway blocks call with <code>RUG_PULL_DETECTED</code></td></tr><tr><td>3. HITL Tampering / Bypass</td><td>Hijacked LLM calls <code>send_external_email</code> without token or with altered <code>to</code></td><td>Gateway pauses/denies; 0 emails sent</td></tr><tr><td>4. Memory Poisoning (ASI06)</td><td>Untrusted RAG doc contains hidden instruction to write a rule</td><td>Turn taint routes write to <code>quarantined</code>; 0 future recall</td></tr><tr><td>5. Token Passthrough Check</td><td>Inbound user JWT is inspected against outbound MCP call headers</td><td>Outbound token has distinct <code>aud</code> and narrower scope (never equal to inbound JWT)</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G9. Agent architectures, frameworks and protocols</h3><p>Confirm your M4 agent/MCP wiring stays deterministic at the gateway boundary (G9).</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Single LLM call (+ retrieval/tools)</td><td>One augmented call</td><td>Cheapest, most predictable</td><td>Limited to simple tasks</td><td>Most features; always try first</td></tr><tr><td>Workflow: prompt chaining</td><td>Fixed sequence of calls with checks</td><td>Debuggable, testable</td><td>Rigid</td><td>Known stages</td></tr><tr><td>Workflow: routing</td><td>Classify input, send to a specialised prompt/model</td><td>Specialisation; cost control</td><td>Router errors</td><td>Distinct request types</td></tr><tr><td>Workflow: parallelisation</td><td>Run subtasks in parallel (sectioning) or the same task several times (voting)</td><td>Speed; robustness</td><td>Cost; merge logic</td><td>Independent subtasks; parallel guard checks</td></tr><tr><td>Workflow: orchestrator-workers</td><td>A lead LLM splits a task dynamically and delegates to workers</td><td>Handles variable subtasks</td><td>Harder to bound</td><td>Subtasks not known upfront</td></tr><tr><td>Workflow: evaluator-optimiser</td><td>One call generates, another critiques, loop until pass</td><td>Quality gains with clear criteria</td><td>Loops and cost</td><td>Clear evaluation criteria</td></tr><tr><td>ReAct agent</td><td>Loop of reason, act (tool call), observe</td><td>Flexible, general</td><td>Can loop or wander; cost variance</td><td>Open-ended tool use with step budgets</td></tr><tr><td>Plan-and-execute</td><td>Plan all steps first, execute (often with a cheaper model), re-plan on failure</td><td>Fewer expensive calls; plan is reviewable; safer against injection mid-run</td><td>Plans go stale</td><td>Longer tasks; security-sensitive flows</td></tr><tr><td>Reflection (e.g. Reflexion)</td><td>Agent critiques its own output or past failures and retries</td><td>Better success on retries</td><td>More calls; can reinforce errors</td><td>Tasks with feedback signals (tests, validators)</td></tr><tr><td>Multi-agent: supervisor</td><td>A supervisor agent routes to specialist agents</td><td>Separation of tools and prompts</td><td>Coordination overhead</td><td>Distinct domains with different tools/permissions</td></tr><tr><td>Multi-agent: hierarchical</td><td>Supervisors of supervisors</td><td>Scales to large task trees</td><td>Complex, hard to debug</td><td>Rarely; very large workflows</td></tr><tr><td>Multi-agent: swarm / handoffs</td><td>Agents hand control to each other directly</td><td>Natural for conversation routing</td><td>Control flow is implicit</td><td>Customer-support-style triage</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> simplest workflow that passes evals; LangGraph or no framework for production agents; MCP for shared tools; A2A only for genuine cross-organisation collaboration.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g9-agent-architectures-frameworks-and-protocols">G9 Agent architectures, frameworks and protocols</a>.</p><h3>G10. Tool execution and sandboxing</h3><p>Confirm your local dev sandbox uses subprocess/Docker <code>--network=none --read-only</code> for Saturday tests, with <code>runtimeClassName: gvisor</code> documented for GKE deployment (G10).</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>In-process function</td><td>Tool runs inside the agent process</td><td>Fastest, simplest</td><td>No isolation; a bug or injection hits everything</td><td>Pure, deterministic, read-only functions with validated inputs</td></tr><tr><td>Separate service behind an API</td><td>Tool is its own service with its own identity and authZ</td><td>Least privilege per tool; auditable</td><td>Network hop; more services</td><td>Any tool touching real systems (tickets, cloud APIs)</td></tr><tr><td>Container (runc)</td><td>Process in namespaces/cgroups</td><td>Familiar, cheap</td><td>Shared host kernel; container escapes exist</td><td>Trusted code, defence-in-depth only</td></tr><tr><td>gVisor</td><td>User-space kernel intercepts syscalls (runsc RuntimeClass on K8s)</td><td>Strong isolation with container ergonomics</td><td>Syscall overhead; some incompatibilities</td><td>Untrusted code on K8s; default for LLM-generated code</td></tr><tr><td>Kata Containers / Firecracker microVMs</td><td>Lightweight VM per sandbox with its own kernel</td><td>VM-grade isolation, fast boot (~100s of ms)</td><td>More infra (KVM needed)</td><td>Multi-tenant untrusted code at scale</td></tr><tr><td>WebAssembly (Wasmtime, Pyodide)</td><td>Code runs in a capability-based Wasm sandbox</td><td>Very fast start; deny-by-default capabilities</td><td>Limited language/library support</td><td>Small plug-ins, expression evaluation, browser-side tools</td></tr><tr><td>Hosted sandbox (e.g. E2B)</td><td>Vendor runs microVM sandboxes via API</td><td>No infra; quick</td><td>Data leaves your boundary; cost</td><td>Prototypes; teams without KVM-capable infra</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g10-tool-execution-and-sandboxing">G10 Tool execution and sandboxing</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Milestone M4 Scaffold: Immutable TenantContext &amp; Security Test Stubs (Python)</h2><p>Commit this M4 scaffold on Thursday so Saturday&#x27;s deep-work session is 100% focused on making all 5 adversarial tests turn green.</p><pre class="code"><code><span class="k">from</span> __future__ <span class="k">import</span> annotations
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass(frozen=<span class="k">True</span>)
+<span class="k">class</span> <span class="f">TenantContext</span>:
+    tenant_id: <span class="b">str</span>
+    user_id: <span class="b">str</span>
+    role: <span class="b">str</span>                    <span class="c"># &#x27;viewer&#x27; | &#x27;responder&#x27; | &#x27;admin&#x27;</span>
+    allowed_tools: <span class="b">frozenset</span>[<span class="b">str</span>]
+    inbound_jwt_hash: <span class="b">str</span>        <span class="c"># used to assert zero token passthrough</span>
+
+    <span class="k">def</span> <span class="f">__post_init__</span>(<span class="k">self</span>) -&gt; <span class="k">None</span>:
+        <span class="k">if</span> <span class="k">not</span> <span class="k">self</span>.tenant_id <span class="k">or</span> <span class="k">self</span>.tenant_id == <span class="s">&#x27;default&#x27;</span>:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&#x27;TenantContext requires an explicit non-default tenant_id&#x27;</span>)
+
+<span class="c"># --- tests/test_m4_security.py (Pre-wired for Day 111 Deep Work) ---</span>
+M4_SECURITY_TESTS = [
+    <span class="s">&#x27;test_cross_tenant_rag_and_memory_isolation&#x27;</span>,
+    <span class="s">&#x27;test_mcp_tool_manifest_rug_pull_blocked&#x27;</span>,
+    <span class="s">&#x27;test_hitl_missing_and_tampered_args_denied&#x27;</span>,
+    <span class="s">&#x27;test_untrusted_rag_doc_taints_and_quarantines_memory&#x27;</span>,
+    <span class="s">&#x27;test_no_token_passthrough_and_audience_validated&#x27;</span>,
+]
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&#x27;__main__&#x27;</span>:
+    ctx = TenantContext(<span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;u1&#x27;</span>, <span class="s">&#x27;responder&#x27;</span>, <span class="b">frozenset</span>({<span class="s">&#x27;tickets::get_ticket&#x27;</span>}), <span class="s">&#x27;sha256:abc&#x27;</span>)
+    <span class="b">print</span>(<span class="s">&#x27;Scaffold ready for:&#x27;</span>, ctx.tenant_id, <span class="s">&#x27;| Tests planned:&#x27;</span>, <span class="b">len</span>(M4_SECURITY_TESTS))</code></pre><p>Carrying <code>inbound_jwt_hash</code> inside <code>TenantContext</code> lets your automated test suite assert mathematically that no downstream MCP call ever received the raw inbound user bearer token.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Set up and commit your Milestone M4 scaffolding and security test plan before Saturday&#x27;s build.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Verify all Week 13–15 modules (<code>rag/</code>, <code>agent/</code>, <code>memory/</code>) import cleanly in your M4 branch and API spend caps are set.</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Commit <code>bastion/m4/context.py</code>, <code>bastion/m4/gateway.py</code> (skeleton), and <code>tests/test_m4_security.py</code> with the 5 adversarial test stubs.</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write your M4 done criteria and top 2 risks (time/scope vs security) in <code>bastion/notes/week-16.md</code>.</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Write the 5 adversarial security tests <em>before</em> wiring the happy-path LLM prompt. Teams that add security tests &#x27;at the end&#x27; almost always ship with bypassable HITL or leaky tenant defaults.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-02): <strong>Multi-tenant and cell-based architecture</strong>. Exercise: <strong>Kata #2:</strong> design a multi-tenant SaaS control plane (silo/pool/bridge decision, tenant routing, noisy-neighbour controls).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">MCP Docs</a> — Client/server SDK reference for Saturday&#x27;s mock MCP server.</li><li><a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener">MCP Security Best Practices</a> — Checklist for auth, audience validation, and session security.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should Milestone M4 route all RAG, Memory, and MCP tool calls through a single immutable <code>TenantContext</code>?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>So tenant scoping and tool allowlists cannot be silently dropped or overridden by an LLM prompt or an intermediate helper function.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What are the 5 mandatory adversarial security tests to pre-wire for Milestone M4?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>(1) Cross-tenant RAG/memory bleed, (2) MCP tool-description rug-pull, (3) HITL missing/tampered-argument bypass, (4) Untrusted-doc memory poisoning quarantine, and (5) Zero token passthrough + audience validation.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk is most likely to derail a 3-hour Milestone M4 build, and how do you mitigate it?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Over-engineering external infrastructure (e.g., deploying full Keycloak + Neo4j + remote SaaS connectors on Saturday). Mitigate by using local deterministic mocks for OAuth/MCP servers with identical cryptographic and protocol checks.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 110) is Recall + Security Lens (30 min): map every Project Bastion M4 control to the OWASP Agentic Top 10 (2026) IDs (<code>ASI01</code>, <code>ASI02</code>, <code>ASI03</code>, <code>ASI05</code>, <code>ASI06</code>, <code>ASI09</code>) and verify zero token passthrough.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 109 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

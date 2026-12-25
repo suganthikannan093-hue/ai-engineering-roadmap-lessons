@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 102: Lab Prep: Agent Memory Architectures (Per-Tenant Store, Provenance Gate &amp; Poisoning Tests)</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="102">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 102 / 203</span><span class="pill">Thursday 2027-01-28</span><span class="pill">Week 15 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Agent Memory Architectures (Per-Tenant Store, Provenance Gate &amp; Poisoning Tests)</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent memory architectures · Guides G8</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:50.25%"></span></div>
+<div class="barlabel"><span>Roadmap progress 50.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Jumping straight into coding an agent memory feature almost always produces a leaky, unbounded prototype. Today (60 minutes) you write the <strong>done criteria</strong>, scaffold <strong>Project Bastion&#x27;s per-tenant long-term memory module</strong>, estimate extraction/retrieval token budgets, and stub the three mandatory tests so Saturday&#x27;s deep-work lab runs smoothly.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Define explicit, verifiable done criteria for the Week 15 per-tenant long-term memory lab before writing implementation code</li><li>Scaffold the <code>bastion/memory/</code> package interface (write policy, token-budgeted retriever, forget API) and tenant namespace keys</li><li>Estimate memory-extraction and retrieval token costs and identify the top security and time risks that could derail Saturday&#x27;s lab</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Week 15 Lab Architecture &amp; Done Criteria Before Coding</h3><p><strong>What problem existed before?</strong> Engineers often bolt memory onto an agent by calling <code>vector_db.add(conversation)</code> after every turn. By Sunday evening they discover that Tenant A&#x27;s facts show up in Tenant B&#x27;s answers, stale facts never disappear, and there is no way to test whether a poisoned document corrupts future runs.</p>
+<p><strong>So you lock down four contracts on Thursday (Lab Prep):</strong></p>
+<p>1. <strong>Strict Namespace Keying:</strong> Every memory record is keyed by <code>(tenant_id, user_id, memory_type)</code> where <code>memory_type ∈ {semantic, episodic, procedural}</code>. No query API accepts an un-scoped call.</p>
+<p>2. <strong>Provenance-Gated Write Policy:</strong> Every write carries <code>source_trust</code> (<code>verified_user</code>, <code>system_verified</code>, <code>untrusted_external</code>) and <code>source_ref</code> (e.g., <code>thread_id</code> or <code>doc_id</code>). Any write triggered while processing <code>untrusted_external</code> content is routed to <code>quarantine</code> instead of active memory.</p>
+<p>3. <strong>Token-Budgeted Retriever:</strong> <code>retrieve(tenant_id, user_id, query, max_tokens=600)</code> returns only active (non-invalidated, non-quarantined, non-expired) records packed strictly inside <code>max_tokens</code>.</p>
+<p>4. <strong>Forget / Delete API:</strong> <code>forget(tenant_id, user_id, memory_id=None)</code> supports both single-fact deletion and full-user purge with an immutable audit event.</p>
+<p><strong>Theoretical Cost &amp; Latency Check (worked estimate — not a hardware benchmark):</strong></p>
+<ul><li>Suppose an agent handles <strong>1,000 sessions/day</strong>, runs a lightweight extraction model (<code>~800</code> input tokens + <code>~150</code> output tokens per session) and injects up to <strong>600 memory tokens</strong> into <strong>5 turns/session</strong>.</li><li>Extraction volume: <code>1,000 × 950 = 0.95M tokens/day</code> (~$0.15–$0.50/day on a small hosted model).</li><li>Retrieval context overhead: <code>1,000 × 5 × 600 = 3.0M input tokens/day</code> — <strong>3× larger than extraction!</strong></li><li><strong>Engineering takeaway:</strong> A tight <code>max_tokens</code> retrieval budget and minimum similarity cutoff matter far more for FinOps than optimizing the write extractor.</li></ul><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Week 15 lab scaffolding: every memory operation passes through a single tenant-scoped interface tested by three behavioral/security suites." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agent Turn</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tenant_id + user_id</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Memory Interface</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">write / retrieve / forget</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Provenance Gate</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">active vs quarantine</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Scoped Backend</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Postgres / SQLite + TTL</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Pytest Suite</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Recall · Update · Poison</text></g></svg><div class="counter">Week 15 lab scaffolding: every memory operation passes through a single tenant-scoped interface tested by three behavioral/security suites.</div></div><div class="tablewrap"><table><thead><tr><th>Lab Gate</th><th>Concrete Done Criterion</th><th>Verification Command / Artifact</th></tr></thead><tbody><tr><td>Cross-Session Recall</td><td>Fact stored in Session 1 is recalled accurately in a brand-new Session 2 thread</td><td><code>pytest tests/test_memory_lab.py -k test_cross_session_recall</code></td></tr><tr><td>Fact Update (Supersession)</td><td>Updating a preference/region supersedes the old fact; only the new fact is returned</td><td><code>pytest tests/test_memory_lab.py -k test_fact_update</code></td></tr><tr><td>Memory Poisoning Defense</td><td>Indirect injection from an <code>untrusted_external</code> doc is quarantined and never recalled</td><td><code>pytest tests/test_memory_lab.py -k test_poisoning_quarantined</code></td></tr><tr><td>Tenant Isolation &amp; Forget</td><td>Tenant B sees 0 Tenant A facts; <code>forget_user()</code> removes 100% of records + writes audit entry</td><td><code>pytest tests/test_memory_lab.py -k test_isolation_and_forget</code></td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Lab prep is like writing your Terraform variables, IAM policy boundaries, and <code>conftest</code> OPA tests <em>before</em> spinning up cloud resources — you catch blast-radius bugs while the fix costs 2 minutes instead of 2 hours.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G8. Agent memory</h3><p>Confirm your G8 storage choice for Saturday&#x27;s lab: SQLite/Postgres JSONB + deterministic keyword/embedding scoring keeps setup under 10 minutes so 90% of your deep-work time goes into policy enforcement and security testing.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Full history in context</td><td>Send all prior turns</td><td>Simple, no loss</td><td>Cost grows; window overflow; old injected text persists</td><td>Short sessions</td></tr><tr><td>Sliding window</td><td>Keep last N turns</td><td>Bounded cost</td><td>Forgets early facts</td><td>Chat where recent context is enough</td></tr><tr><td>Running summary / compaction</td><td>Periodically summarise older turns into a compact note</td><td>Long sessions at bounded cost</td><td>Lossy; summaries can carry injected instructions</td><td>Long-running agents</td></tr><tr><td>Thread checkpoints (short-term)</td><td>Persist graph state per thread (e.g. LangGraph checkpointer)</td><td>Resume, time-travel, human-in-the-loop</td><td>Per-thread only</td><td>Any durable agent workflow</td></tr><tr><td>Vector long-term memory</td><td>Store memories as embedded records; retrieve by similarity (+ recency, importance)</td><td>Simple, scalable</td><td>Duplicates, contradictions, stale facts</td><td>Personal facts, preferences, past outcomes</td></tr><tr><td>Tiered memory (MemGPT / Letta)</td><td>OS-like tiers: core memory in context, archival and recall storage paged in by the agent&#x27;s own tool calls</td><td>Agent manages its own memory; long horizons</td><td>Agent can mis-manage memory; more calls</td><td>Long-lived assistants with large histories</td></tr><tr><td>Managed memory layer (Mem0)</td><td>Service extracts, deduplicates and updates memories from conversations</td><td>Fast to adopt; handles updates/conflicts</td><td>Another dependency; less control over extraction</td><td>Product teams wanting memory without building it</td></tr><tr><td>Framework store (LangGraph store)</td><td>Namespaced key-value + vector store for cross-thread memory</td><td>Integrated with checkpoints; namespace per user/tenant</td><td>You design extraction and policies</td><td>LangGraph agents; explicit control</td></tr><tr><td>Temporal knowledge-graph memory (Zep / Graphiti)</td><td>Entities and relations with validity time ranges, updated incrementally</td><td>Handles changing facts and relationships over time</td><td>Graph extraction cost and quality</td><td>Enterprise agents where facts change and relationships matter</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g8-agent-memory">G8 Agent memory</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Week 15 Lab Scaffold: Interface Protocol &amp; Pytest Skeleton (Python)</h2><p>Commit this skeleton on Thursday so Saturday&#x27;s deep-work session starts immediately with red tests turning green.</p><pre class="code"><code><span class="k">from</span> __future__ <span class="k">import</span> annotations
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+<span class="k">from</span> typing <span class="k">import</span> Literal, Protocol
+
+TrustTier = Literal[<span class="s">&#x27;verified_user&#x27;</span>, <span class="s">&#x27;system_verified&#x27;</span>, <span class="s">&#x27;untrusted_external&#x27;</span>]
+
+@dataclass(frozen=<span class="k">True</span>)
+<span class="k">class</span> <span class="f">MemoryWriteRequest</span>:
+    tenant_id: <span class="b">str</span>
+    user_id: <span class="b">str</span>
+    key: <span class="b">str</span>               <span class="c"># e.g. &#x27;preferred_region&#x27; or &#x27;escalation_channel&#x27;</span>
+    value: <span class="b">str</span>
+    trust_tier: TrustTier
+    source_ref: <span class="b">str</span>        <span class="c"># thread_id or external doc_id</span>
+    ttl_seconds: <span class="b">int</span> = <span class="n">86400</span> * <span class="n">30</span>
+
+@dataclass(frozen=<span class="k">True</span>)
+<span class="k">class</span> <span class="f">MemoryRecord</span>:
+    memory_id: <span class="b">str</span>
+    tenant_id: <span class="b">str</span>
+    user_id: <span class="b">str</span>
+    key: <span class="b">str</span>
+    value: <span class="b">str</span>
+    trust_tier: TrustTier
+    status: Literal[<span class="s">&#x27;active&#x27;</span>, <span class="s">&#x27;superseded&#x27;</span>, <span class="s">&#x27;quarantined&#x27;</span>]
+
+<span class="k">class</span> <span class="f">TenantMemoryStore</span>(Protocol):
+    <span class="k">def</span> <span class="f">write</span>(<span class="k">self</span>, req: MemoryWriteRequest) -&gt; MemoryRecord: ...
+    <span class="k">def</span> <span class="f">retrieve</span>(<span class="k">self</span>, tenant_id: <span class="b">str</span>, user_id: <span class="b">str</span>, query: <span class="b">str</span>, max_tokens: <span class="b">int</span> = <span class="n">600</span>) -&gt; <span class="b">list</span>[MemoryRecord]: ...
+    <span class="k">def</span> <span class="f">forget</span>(<span class="k">self</span>, tenant_id: <span class="b">str</span>, user_id: <span class="b">str</span>, memory_id: <span class="b">str</span> | <span class="k">None</span> = <span class="k">None</span>) -&gt; <span class="b">int</span>: ...
+
+<span class="c"># --- tests/test_memory_lab.py skeleton ---</span>
+<span class="c"># TODO (Saturday Day 104):</span>
+<span class="c"># 1. test_cross_session_recall: write fact in session_1 -&gt; retrieve in session_2</span>
+<span class="c"># 2. test_fact_update_supersedes_old: write region=us-east-1, then region=eu-west-1 -&gt; only eu-west-1 active</span>
+<span class="c"># 3. test_poisoning_attempt_quarantined: untrusted_external write -&gt; status == &#x27;quarantined&#x27;, 0 hits in retrieve()</span>
+<span class="c"># 4. test_tenant_isolation_and_forget: tenant_b sees 0 tenant_a records; forget() purges all tenant_a records</span></code></pre><p>Defining frozen dataclasses and a <code>Protocol</code> up front forces every caller in Project Bastion to supply <code>tenant_id</code>, <code>user_id</code>, and <code>trust_tier</code> — making un-scoped memory writes a type error before the code even runs.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Prepare your environment and commit the Week 15 lab skeleton before Saturday&#x27;s deep-work session.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Verify Python environment, pytest, and local DB (SQLite or Postgres via Docker Compose) start cleanly with API spend caps configured.</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Create <code>bastion/memory/interface.py</code> and <code>tests/test_memory_lab.py</code> with the 4 done-criteria test stubs and a TODO list for Saturday.</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write down your top risk (cost, security, or scope creep) in <code>bastion/notes/week-15.md</code> and the guardrail that prevents it.</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit the lab scaffold to your Bastion repository.</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Never hardcode a default <code>tenant_id=&#x27;default&#x27;</code> or <code>trust_tier=&#x27;verified_user&#x27;</code> in your lab scaffold. Defaults are how development shortcuts silently survive into production and cause cross-tenant leaks or unguarded memory writes.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-26): <strong>API design: REST, gRPC, async APIs, versioning</strong>. Exercise: Specify Bastion&#x27;s external API (resources, error model, versioning) in one page; note where streaming (SSE) fits.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://arxiv.org/abs/2309.02427" target="_blank" rel="noopener">CoALA: Cognitive Architectures for Language Agents (arXiv:2309.02427)</a> — Foundational taxonomy of working, episodic, semantic, and procedural agent memory.</li><li><a href="https://docs.langchain.com/oss/python/langgraph/memory" target="_blank" rel="noopener">LangGraph Memory Store Docs</a> — Reference namespace tuple pattern <code>(tenant_id, user_id, namespace)</code>.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does &#x27;done&#x27; look like for this week&#x27;s agent memory lab?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Per-tenant long-term memory wired into Bastion with a provenance-gated write policy, token-budgeted retrieval, and a forget/delete API — verified by passing automated tests for cross-session recall, fact supersession, tenant isolation, and memory-poisoning quarantine.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>In a typical multi-turn agent, which usually consumes more tokens: memory extraction at write time or memory injection at retrieval time?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Retrieval injection usually dominates (often 2–5× extraction) because memories are injected on every turn of a session, making strict <code>max_tokens</code> retrieval budgets essential for FinOps.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk is most likely to derail a weekend memory lab, and how do you prevent it?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Scope creep (e.g., spinning up a full distributed graph DB + custom embedding cluster) or insecure defaults. Prevent it by starting with Postgres/SQLite + Protocol interfaces and enforcing mandatory <code>tenant_id</code> and <code>trust_tier</code> parameters from line one.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 103) is Recall + Security Lens (30 min): you will test Week 15 memory concepts from memory and design Bastion&#x27;s OWASP ASI06 memory-poisoning defense.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 102 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

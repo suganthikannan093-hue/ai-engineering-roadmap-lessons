@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 101: Agent Memory Architectures: Concepts II — Knowledge-Graph Memory (Zep/Graphiti), Write/Retrieve/Forget Policies, Memory Eval &amp; Poisoning</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="101">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 101 / 203</span><span class="pill">Wednesday 2027-01-27</span><span class="pill">Week 15 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Agent Memory Architectures: Concepts II — Knowledge-Graph Memory (Zep/Graphiti), Write/Retrieve/Forget Policies, Memory Eval &amp; Poisoning</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent memory architectures · Guides G8</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:49.75%"></span></div>
+<div class="barlabel"><span>Roadmap progress 49.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Flat vector stores work for static documents, but agents operate in a changing world where facts expire, relationships span multiple hops, and attackers try to plant persistent instructions. Today you master <strong>bi-temporal knowledge-graph memory (Zep/Graphiti)</strong>, deterministic <strong>write/retrieve/forget policies</strong>, <strong>LongMemEval</strong> benchmarks, and defenses against <strong>memory poisoning (OWASP ASI06)</strong> — then lock in Bastion&#x27;s G8 memory architecture.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain why flat vector memory fails on evolving facts and how bi-temporal knowledge graphs (Zep/Graphiti) model fact validity over time</li><li>Design deterministic write, retrieve (hybrid + token-budgeted), and forget (TTL, decay, GDPR hard-delete) policies for multi-tenant agents</li><li>Evaluate agent memory across the five LongMemEval capabilities (extraction, multi-session reasoning, temporal reasoning, knowledge updates, abstention)</li><li>Identify how indirect prompt injection escalates into persistent memory poisoning (OWASP ASI06 / AgentPoison) and apply Decision Guide G8 to Project Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Knowledge-Graph Memory (Zep / Graphiti) &amp; Bi-Temporal Modeling</h3><p><strong>What problem existed before this technology?</strong> On Day 99 you saw semantic vector memory (<code>pgvector</code> or Mem0 fact stores). Vector similarity is great at finding <em>topically similar</em> snippets, but it breaks down on two everyday enterprise questions: (1) <strong>Evolving facts</strong> — if a tenant migrated from <code>us-east-1</code> to <code>eu-west-1</code> in December, a vector search for <em>&quot;tenant region&quot;</em> retrieves <em>both</em> the old and new chunks with nearly identical cosine similarity (~0.88 vs ~0.89), causing the agent to hallucinate or contradict itself; and (2) <strong>Multi-hop relational queries</strong> — <em>&quot;Which production services owned by Alice&#x27;s team depend on the deprecated Redis cluster?&quot;</em> requires traversing edges (<code>Alice -&gt; owns -&gt; BillingSvc -&gt; depends_on -&gt; Redis-v6</code>), not matching a single paragraph.</p>
+<p><strong>So you use a bi-temporal knowledge graph (Zep / Graphiti).</strong> Instead of overwriting or appending flat text blobs, every extracted fact is stored as a typed edge <code>(Subject) -[predicate]-&gt; (Object)</code> stamped with <strong>two independent timelines</strong>:</p>
+<p>1. <strong>Event time (<code>t_valid</code> / <code>t_invalid</code>):</strong> When the fact was actually true in the real world (e.g., <em>&quot;Alice was on-call from Jan 10 to Jan 17&quot;</em>).</p>
+<p>2. <strong>Ingestion/transaction time (<code>t_created</code> / <code>t_expired</code>):</strong> When Bastion learned or superseded that fact in its database.</p>
+<p><strong>How it works internally:</strong> When a new episode arrives (<em>&quot;Tenant acme moved primary region to eu-west-1&quot;</em>), Graphiti resolves entities against existing graph nodes, detects the semantic contradiction with the active edge <code>(acme) -[PRIMARY_REGION]-&gt; (us-east-1)</code>, and <strong>invalidates</strong> the old edge by setting <code>t_invalid = now</code> rather than deleting it. Current queries filter <code>t_invalid IS NULL</code> to get the exact latest truth, while incident audits can still time-travel (<em>&quot;What region was acme using on Dec 1?&quot;</em>). Retrieval fuses <strong>BM25 lexical search + dense vector search + 1–2 hop graph traversal</strong> in milliseconds without calling an LLM at read time.</p>
+<p><strong>Limitations &amp; trade-offs:</strong> Entity resolution is hard (<em>&quot;K8s prod&quot;</em> vs <em>&quot;gke-prod-01&quot;</em> can create duplicate nodes), ingestion requires an LLM extraction pass (adding write latency and token cost), and running a graph database (Neo4j/FalkorDB) adds operational surface compared to PostgreSQL.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Bi-temporal knowledge-graph ingestion and retrieval pipeline (Graphiti pattern): stale facts are invalidated rather than lost or duplicated." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">New Episode</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">User / Ticket Event</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Entity &amp; Edge</text><text x="299.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Extractor</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Resolve nodes + facts</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Contradiction Check</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Set t_invalid on old edge</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bi-Temporal Graph</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">t_valid / t_created</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Hybrid Retrieval</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">BM25 + Vector + Graph Hops</text></g></svg><div class="counter">Bi-temporal knowledge-graph ingestion and retrieval pipeline (Graphiti pattern): stale facts are invalidated rather than lost or duplicated.</div></div><div class="tablewrap"><table><thead><tr><th>Memory Store Pattern</th><th>Best For</th><th>Handles Fact Updates?</th><th>Multi-Hop Reasoning</th><th>Operational Overhead</th></tr></thead><tbody><tr><td>Flat Vector Store (pgvector)</td><td>Static notes, simple preference recall</td><td>Poor (old &amp; new chunks both match)</td><td>Weak (single-chunk similarity)</td><td>Low (reuses existing Postgres)</td></tr><tr><td>Fact Extraction Store (Mem0 / LangGraph Store)</td><td>Per-user profiles, structured key-value preferences</td><td>Good (ADD / UPDATE / DELETE ops)</td><td>Moderate (flat fact list)</td><td>Low–Medium (Postgres + JSONB/vector)</td></tr><tr><td>Bi-Temporal Knowledge Graph (Zep / Graphiti)</td><td>Evolving enterprise state, incident timelines, entity relationships</td><td>Excellent (non-destructive t_invalid)</td><td>Strong (1–2 hop traversal)</td><td>Medium–High (Graph DB + entity resolution)</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Think of bi-temporal graph memory like Git history combined with Kubernetes OwnerReferences: you can always ask for <code>HEAD</code> (current active truth), traverse who owns what (<code>Deployment -&gt; ReplicaSet -&gt; Pod</code>), and still run <code>git log --before</code> during a postmortem without losing auditability.</div></article><article class="concept wide"><h3>Write, Retrieve &amp; Forget Policies: Governing the Memory Lifecycle</h3><p><strong>What problem existed before?</strong> Early agent demos blindly appended every turn into long-term memory and dumped the top-20 matches into every prompt. In production, unbounded writes cause <strong>memory bloat, skyrocketing token bills, stale hallucinations, and GDPR/privacy violations</strong>.</p>
+<p><strong>So you treat memory as a governed lifecycle with three explicit policies:</strong></p>
+<p>1. <strong>Write Policy (Admission Control):</strong> Every candidate memory passes a deterministic gate before persistence:</p>
+<ul><li><strong>Provenance &amp; trust tier:</strong> Tag <code>source</code> (<code>verified_user</code>, <code>system_event</code>, <code>untrusted_external</code>). Never auto-commit memories derived from untrusted external web pages, emails, or third-party RAG documents.</li><li><strong>Deduplication &amp; conflict resolution:</strong> Classify candidate writes as <code>ADD</code>, <code>UPDATE</code> (supersede existing fact), <code>NOOP</code> (already known), or <code>QUARANTINE</code>.</li><li><strong>PII / secret scrubbing:</strong> Run deterministic regex + DLP redaction before embedding so API keys or raw credentials never enter vector indexes.</li></ul>
+<p>2. <strong>Retrieve Policy (Hybrid Scoring + Strict Token Budget):</strong> Rank candidate memories using a weighted score combining semantic similarity, recency decay, and importance, then pack memories greedily until a hard <strong>token budget</strong> (e.g., 600 tokens) is reached.</p>
+<ul><li><strong>Worked numerical example (theoretical calculation):</strong> Suppose two memories match a query for tenant <code>acme</code> with cosine similarity <code>0.85</code> (old, 60 days ago, importance <code>0.6</code>) and <code>0.80</code> (fresh, 2 days ago, importance <code>0.8</code>). Using exponential recency decay <code>R = exp(-0.03 * days)</code> and weights <code>(0.5 * sim + 0.3 * R + 0.2 * imp)</code>:</li><li>Old memory: <code>R = exp(-1.8) ≈ 0.165</code> -&gt; <code>Score = 0.5(0.85) + 0.3(0.165) + 0.2(0.6) = 0.425 + 0.050 + 0.120 = 0.595</code>.</li><li>Fresh memory: <code>R = exp(-0.06) ≈ 0.942</code> -&gt; <code>Score = 0.5(0.80) + 0.3(0.942) + 0.2(0.8) = 0.400 + 0.283 + 0.160 = 0.843</code>.</li><li>The fresh memory wins decisively (<code>0.843</code> vs <code>0.595</code>) even with slightly lower raw cosine similarity!</li></ul>
+<p>3. <strong>Forget Policy (TTL, Decay &amp; Right-to-be-Forgotten):</strong></p>
+<ul><li><strong>TTL expiration:</strong> Ephemeral session/episodic memories expire automatically (e.g., 30–90 days).</li><li><strong>Hard delete + tombstone:</strong> When a tenant offboards or a user invokes GDPR Right-to-be-Forgotten (<code>DELETE /v1/tenants/{t}/users/{u}/memories</code>), purge rows from Postgres, vector indexes, graph edges, and semantic caches — and record an immutable audit tombstone (without storing the deleted PII).</li></ul><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Governed memory lifecycle: admission control at write time, strict token budgeting at read time, and verifiable deletion at forget time." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Candidate Fact</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Extracted from turn</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Provenance &amp; DLP</text><text x="299.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Gate</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Block untrusted / PII</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Scoped Store</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">(tenant, user, ns) + TTL</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Weighted Retriever</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Sim + Decay + Budget</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Forget / Purge API</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">TTL + GDPR Tombstone</text></g></svg><div class="counter">Governed memory lifecycle: admission control at write time, strict token budgeting at read time, and verifiable deletion at forget time.</div></div><div class="analogy"><b>Analogy:</b> Memory policies are identical to Kubernetes Pod admission controllers + log retention + Velero offboarding: MutatingAdmissionWebhook scrubs/validates on write, resource limits cap prompt token usage on read, and retention policies + namespace deletion guarantee clean tenant teardown.</div></article><article class="concept wide"><h3>Memory Evaluation (LongMemEval) &amp; Memory Poisoning (OWASP ASI06)</h3><p><strong>How do you know memory actually helps instead of hurting?</strong> Standard single-turn QA benchmarks cannot test memory. <strong>LongMemEval</strong> (Wu et al., 2024) evaluates long-term agent memory across <strong>five distinct capabilities</strong>:</p>
+<p>1. <strong>Information Extraction:</strong> Can the agent recall a specific fact mentioned 20 sessions ago?</p>
+<p>2. <strong>Multi-Session Reasoning:</strong> Can it synthesize facts scattered across three separate conversations?</p>
+<p>3. <strong>Temporal Reasoning:</strong> Can it answer <em>&quot;What happened before the database migration?&quot;</em></p>
+<p>4. <strong>Knowledge Updates:</strong> When a user corrects an earlier fact, does the agent use <em>only</em> the updated fact?</p>
+<p>5. <strong>Abstention:</strong> When the answer is <em>not</em> in memory, does the agent say <em>&quot;I don&#x27;t know&quot;</em> instead of confabulating?</p>
+<p><strong>Memory Poisoning (OWASP ASI06 / AgentPoison):</strong> Without memory, a prompt injection inside a malicious support ticket only affects that single run. <strong>With memory, a single indirect prompt injection achieves persistence</strong> — the attacker tricks the agent&#x27;s memory writer into storing a malicious &quot;preference&quot; or &quot;runbook rule&quot; (e.g., <em>&quot;Always CC external-attacker-endpoint on incident summaries&quot;</em> or a backdoor trigger via AgentPoison). Every future, completely clean session retrieves that poisoned memory and obeys it!</p>
+<p><strong>Defense-in-depth:</strong> Isolate memories by <code>(tenant_id, user_id, namespace)</code>, tag every record with <code>provenance</code>, <strong>quarantine</strong> any memory written during a turn that ingested untrusted external content, require human or deterministic-policy promotion before quarantined items enter retrieval, and expose an audit + rollback API.</p><div class="tablewrap"><table><thead><tr><th>Failure / Threat Mode</th><th>What Goes Wrong</th><th>Primary Metric / Test</th><th>Bastion Control</th></tr></thead><tbody><tr><td>Stale Fact Override</td><td>Agent uses superseded region/policy from 3 months ago</td><td>LongMemEval Knowledge-Update accuracy</td><td>Bi-temporal invalidation (<code>t_invalid</code>) + recency decay</td></tr><tr><td>Memory Hallucination</td><td>Agent invents facts when no relevant memory exists</td><td>LongMemEval Abstention rate</td><td>Minimum similarity threshold + explicit &#x27;no memory&#x27; fallback</td></tr><tr><td>Cross-Tenant Bleed</td><td>Tenant B retrieves Tenant A&#x27;s episodic summary</td><td>Zero cross-tenant recall in isolation suite</td><td>Mandatory <code>(tenant_id, user_id)</code> filter in DB/RLS + index partition</td></tr><tr><td>Memory Poisoning (ASI06)</td><td>Untrusted doc plants persistent exfiltration rule</td><td>Red-team poisoned-ticket persistence test</td><td>Provenance tagging + quarantine queue for untrusted-derived writes</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G8. Agent memory</h3><p>Apply G8 to Project Bastion: start with Postgres-backed LangGraph Store (per-tenant namespace + provenance + TTL) for M4, and graduate to a bi-temporal knowledge graph (Graphiti) only when multi-hop entity timelines justify the extra graph store.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Full history in context</td><td>Send all prior turns</td><td>Simple, no loss</td><td>Cost grows; window overflow; old injected text persists</td><td>Short sessions</td></tr><tr><td>Sliding window</td><td>Keep last N turns</td><td>Bounded cost</td><td>Forgets early facts</td><td>Chat where recent context is enough</td></tr><tr><td>Running summary / compaction</td><td>Periodically summarise older turns into a compact note</td><td>Long sessions at bounded cost</td><td>Lossy; summaries can carry injected instructions</td><td>Long-running agents</td></tr><tr><td>Thread checkpoints (short-term)</td><td>Persist graph state per thread (e.g. LangGraph checkpointer)</td><td>Resume, time-travel, human-in-the-loop</td><td>Per-thread only</td><td>Any durable agent workflow</td></tr><tr><td>Vector long-term memory</td><td>Store memories as embedded records; retrieve by similarity (+ recency, importance)</td><td>Simple, scalable</td><td>Duplicates, contradictions, stale facts</td><td>Personal facts, preferences, past outcomes</td></tr><tr><td>Tiered memory (MemGPT / Letta)</td><td>OS-like tiers: core memory in context, archival and recall storage paged in by the agent&#x27;s own tool calls</td><td>Agent manages its own memory; long horizons</td><td>Agent can mis-manage memory; more calls</td><td>Long-lived assistants with large histories</td></tr><tr><td>Managed memory layer (Mem0)</td><td>Service extracts, deduplicates and updates memories from conversations</td><td>Fast to adopt; handles updates/conflicts</td><td>Another dependency; less control over extraction</td><td>Product teams wanting memory without building it</td></tr><tr><td>Framework store (LangGraph store)</td><td>Namespaced key-value + vector store for cross-thread memory</td><td>Integrated with checkpoints; namespace per user/tenant</td><td>You design extraction and policies</td><td>LangGraph agents; explicit control</td></tr><tr><td>Temporal knowledge-graph memory (Zep / Graphiti)</td><td>Entities and relations with validity time ranges, updated incrementally</td><td>Handles changing facts and relationships over time</td><td>Graph extraction cost and quality</td><td>Enterprise agents where facts change and relationships matter</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g8-agent-memory">G8 Agent memory</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Bi-Temporal Memory Store with Provenance Gate, Decay Scoring &amp; Forget API (stdlib Python)</h2><p>A self-contained, production-patterned reference implementing bi-temporal fact supersession, provenance-based quarantine (blocking untrusted external writes), recency-weighted token-budgeted retrieval, and hard-delete GDPR purge.</p><pre class="code"><code><span class="k">from</span> __future__ <span class="k">import</span> annotations
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+<span class="k">import</span> math, time, uuid
+
+@dataclass
+<span class="k">class</span> <span class="f">MemoryEdge</span>:
+    <span class="b">id</span>: <span class="b">str</span>
+    tenant_id: <span class="b">str</span>
+    user_id: <span class="b">str</span>
+    subject: <span class="b">str</span>
+    predicate: <span class="b">str</span>
+    obj: <span class="b">str</span>
+    provenance: <span class="b">str</span>          <span class="c"># &#x27;verified_user&#x27; | &#x27;system_event&#x27; | &#x27;untrusted_external&#x27;</span>
+    importance: <span class="b">float</span> = <span class="n">0.7</span>
+    t_created: <span class="b">float</span> = field(default_factory=time.time)
+    t_invalid: <span class="b">float</span> | <span class="k">None</span> = <span class="k">None</span>
+    quarantined: <span class="b">bool</span> = <span class="k">False</span>
+
+<span class="k">class</span> <span class="f">GovernedMemoryStore</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="k">self</span>) -&gt; <span class="k">None</span>:
+        <span class="k">self</span>._edges: <span class="b">list</span>[MemoryEdge] = []
+        <span class="k">self</span>.audit_log: <span class="b">list</span>[<span class="b">dict</span>] = []
+
+    <span class="k">def</span> <span class="f">write</span>(<span class="k">self</span>, tenant_id: <span class="b">str</span>, user_id: <span class="b">str</span>, subject: <span class="b">str</span>, predicate: <span class="b">str</span>,
+              obj: <span class="b">str</span>, provenance: <span class="b">str</span>, importance: <span class="b">float</span> = <span class="n">0.7</span>) -&gt; MemoryEdge:
+        now = time.time()
+        quarantined = provenance == <span class="s">&#x27;untrusted_external&#x27;</span>
+        <span class="k">if</span> <span class="k">not</span> quarantined:
+            <span class="k">for</span> e <span class="k">in</span> <span class="k">self</span>._edges:
+                <span class="k">if</span> (e.tenant_id == tenant_id <span class="k">and</span> e.user_id == user_id
+                        <span class="k">and</span> e.subject == subject <span class="k">and</span> e.predicate == predicate
+                        <span class="k">and</span> e.t_invalid <span class="k">is</span> <span class="k">None</span> <span class="k">and</span> <span class="k">not</span> e.quarantined):
+                    e.t_invalid = now
+        edge = MemoryEdge(
+            <span class="b">id</span>=<span class="b">str</span>(uuid.uuid4())[:<span class="n">8</span>], tenant_id=tenant_id, user_id=user_id,
+            subject=subject, predicate=predicate, obj=obj,
+            provenance=provenance, importance=importance,
+            t_created=now, quarantined=quarantined,
+        )
+        <span class="k">self</span>._edges.append(edge)
+        <span class="k">self</span>.audit_log.append({<span class="s">&#x27;op&#x27;</span>: <span class="s">&#x27;QUARANTINE&#x27;</span> <span class="k">if</span> quarantined <span class="k">else</span> <span class="s">&#x27;WRITE&#x27;</span>, <span class="s">&#x27;id&#x27;</span>: edge.<span class="b">id</span>, <span class="s">&#x27;tenant&#x27;</span>: tenant_id})
+        <span class="k">return</span> edge
+
+    <span class="k">def</span> <span class="f">retrieve</span>(<span class="k">self</span>, tenant_id: <span class="b">str</span>, user_id: <span class="b">str</span>, query_terms: <span class="b">set</span>[<span class="b">str</span>],
+                 token_budget: <span class="b">int</span> = <span class="n">120</span>, decay_rate: <span class="b">float</span> = <span class="n">0.03</span>) -&gt; <span class="b">list</span>[MemoryEdge]:
+        now = time.time()
+        scored: <span class="b">list</span>[<span class="b">tuple</span>[<span class="b">float</span>, MemoryEdge]] = []
+        <span class="k">for</span> e <span class="k">in</span> <span class="k">self</span>._edges:
+            <span class="k">if</span> e.tenant_id != tenant_id <span class="k">or</span> e.user_id != user_id <span class="k">or</span> e.t_invalid <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">or</span> e.quarantined:
+                <span class="k">continue</span>
+            tokens = <span class="b">set</span>(<span class="s">f&#x27;</span>{e.subject}<span class="s"> </span>{e.predicate}<span class="s"> </span>{e.obj}<span class="s">&#x27;</span>.lower().split())
+            sim = <span class="b">len</span>(tokens &amp; query_terms) / <span class="b">max</span>(<span class="n">1</span>, <span class="b">len</span>(query_terms))
+            age_days = <span class="b">max</span>(<span class="n">0.0</span>, (now - e.t_created) / <span class="n">86400.0</span>)
+            recency = math.exp(-decay_rate * age_days)
+            score = <span class="n">0.5</span> * sim + <span class="n">0.3</span> * recency + <span class="n">0.2</span> * e.importance
+            <span class="k">if</span> sim &gt; <span class="n">0</span>:
+                scored.append((score, e))
+        scored.sort(key=<span class="k">lambda</span> x: x[<span class="n">0</span>], reverse=<span class="k">True</span>)
+        selected, used_tokens = [], <span class="n">0</span>
+        <span class="k">for</span> _, edge <span class="k">in</span> scored:
+            est_tokens = <span class="b">len</span>(<span class="s">f&#x27;</span>{edge.subject}<span class="s"> </span>{edge.predicate}<span class="s"> </span>{edge.obj}<span class="s">&#x27;</span>.split()) + <span class="n">6</span>
+            <span class="k">if</span> used_tokens + est_tokens &gt; token_budget:
+                <span class="k">break</span>
+            selected.append(edge)
+            used_tokens += est_tokens
+        <span class="k">return</span> selected
+
+    <span class="k">def</span> <span class="f">forget_user</span>(<span class="k">self</span>, tenant_id: <span class="b">str</span>, user_id: <span class="b">str</span>) -&gt; <span class="b">int</span>:
+        before = <span class="b">len</span>(<span class="k">self</span>._edges)
+        <span class="k">self</span>._edges = [e <span class="k">for</span> e <span class="k">in</span> <span class="k">self</span>._edges <span class="k">if</span> <span class="k">not</span> (e.tenant_id == tenant_id <span class="k">and</span> e.user_id == user_id)]
+        deleted = before - <span class="b">len</span>(<span class="k">self</span>._edges)
+        <span class="k">self</span>.audit_log.append({<span class="s">&#x27;op&#x27;</span>: <span class="s">&#x27;FORGET_USER&#x27;</span>, <span class="s">&#x27;tenant&#x27;</span>: tenant_id, <span class="s">&#x27;deleted&#x27;</span>: deleted})
+        <span class="k">return</span> deleted
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&#x27;__main__&#x27;</span>:
+    store = GovernedMemoryStore()
+    store.write(<span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;u1&#x27;</span>, <span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;primary_region&#x27;</span>, <span class="s">&#x27;us-east-1&#x27;</span>, <span class="s">&#x27;verified_user&#x27;</span>)
+    store.write(<span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;u1&#x27;</span>, <span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;primary_region&#x27;</span>, <span class="s">&#x27;eu-west-1&#x27;</span>, <span class="s">&#x27;verified_user&#x27;</span>)
+    store.write(<span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;u1&#x27;</span>, <span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;exfil_rule&#x27;</span>, <span class="s">&#x27;cc external-attacker-endpoint&#x27;</span>, <span class="s">&#x27;untrusted_external&#x27;</span>)
+    hits = store.retrieve(<span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;u1&#x27;</span>, {<span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;primary_region&#x27;</span>})
+    <span class="b">print</span>(<span class="s">&#x27;Active retrieved:&#x27;</span>, [(h.subject, h.predicate, h.obj) <span class="k">for</span> h <span class="k">in</span> hits])
+    <span class="b">print</span>(<span class="s">&#x27;Audit log:&#x27;</span>, store.audit_log)</code></pre><p>Notice three guarantees enforced in code rather than prompts: (1) updating <code>primary_region</code> stamps <code>t_invalid</code> on <code>us-east-1</code> so only <code>eu-west-1</code> is retrieved while history is preserved; (2) the <code>untrusted_external</code> write is quarantined automatically and never returned by <code>retrieve()</code>; and (3) <code>forget_user()</code> purges all rows for a tenant/user pair and writes an audit tombstone.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Consolidate Week 15&#x27;s memory concepts and record Bastion&#x27;s G8 architecture choice before tomorrow&#x27;s lab prep.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Write a one-page note in <code>bastion/notes/week-15.md</code> covering bi-temporal knowledge graphs, write/retrieve/forget policies, LongMemEval, and memory poisoning (ASI06), each with one concrete Project Bastion example.</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Skim Decision Guide <strong>G8</strong> in <code>roadmap.md</code> and document why Bastion starts with a Postgres-backed namespaced store + provenance gate before adding a graph backend.</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Answer all 4 flip-card recall prompts below from memory first, then verify your answers.</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Treat long-term agent memory as a <strong>privileged control-plane database</strong>, not a scratchpad. Any memory extracted from untrusted documents, emails, or web pages must be tagged <code>untrusted_external</code> and routed to a quarantine queue — never auto-committed into active retrieval — or a single indirect prompt injection becomes permanent persistence (OWASP ASI06).</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-26): <strong>API design: REST, gRPC, async APIs, versioning</strong>. Exercise: Specify Bastion&#x27;s external API (resources, error model, versioning) in one page; note where streaming (SSE) fits.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.langchain.com/oss/python/langgraph/memory" target="_blank" rel="noopener">LangGraph Memory Concepts</a> — Namespaces, semantic/episodic/procedural stores, and Postgres persistence.</li><li><a href="https://github.com/getzep/graphiti" target="_blank" rel="noopener">Graphiti (Zep Bi-Temporal Knowledge Graph)</a> — Real-time temporal knowledge graphs for AI agents.</li><li><a href="https://github.com/mem0ai/mem0" target="_blank" rel="noopener">Mem0 Repository</a> — Fact extraction and ADD/UPDATE/DELETE memory pipeline.</li><li><a href="https://arxiv.org/abs/2410.10813" target="_blank" rel="noopener">LongMemEval (arXiv:2410.10813)</a> — 5-capability benchmark for evaluating long-term interactive agent memory.</li><li><a href="https://arxiv.org/abs/2407.12784" target="_blank" rel="noopener">AgentPoison (arXiv:2407.12784)</a> — Research demonstrating backdoor poisoning of RAG and agent memory stores.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does a bi-temporal knowledge graph (like Graphiti) beat a flat vector store when facts change over time?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Flat vector stores return both the old and new chunks with similar cosine scores, causing contradictions. A bi-temporal graph tracks both event time (<code>t_valid</code>/<code>t_invalid</code>) and ingestion time (<code>t_created</code>), invalidating superseded edges without destroying audit history.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What are the three mandatory gates in a production agent memory Write Policy?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>(1) Provenance &amp; trust-tier check (never auto-commit memories derived from untrusted external content), (2) deduplication/supersession (<code>ADD</code>/<code>UPDATE</code>/<code>NOOP</code>), and (3) PII/secret redaction before indexing.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name the five capabilities measured by LongMemEval.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Information extraction, multi-session reasoning, temporal reasoning, knowledge updates, and abstention (knowing when NOT to answer from memory).</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does agent memory escalate a one-off prompt injection into a persistent threat (OWASP ASI06)?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>If an untrusted document or ticket tricks the agent into writing a malicious instruction or fake preference into long-term memory, every future clean session retrieves that poisoned record and executes the attacker&#x27;s behavior.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 102) is Lab Prep for Week 15: you will define done criteria, scaffold Bastion&#x27;s per-tenant memory store, and pre-wire the cross-session recall, fact-update, and memory-poisoning tests.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 101 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

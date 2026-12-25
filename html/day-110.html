@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 110: Recall + Security Lens: Mapping Bastion M4 Controls to OWASP Agentic Top 10 (2026)</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="110">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 110 / 203</span><span class="pill">Friday 2027-02-05</span><span class="pill">Week 16 / 29</span><span class="pill">⏱ 30 min</span><span class="pill">review</span></div>
+<h1>Recall + Security Lens: Mapping Bastion M4 Controls to OWASP Agentic Top 10 (2026)</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · MCP, tool execution and agent security (M4)</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:54.19%"></span></div>
+<div class="barlabel"><span>Roadmap progress 54.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Thirty high-leverage minutes before tomorrow&#x27;s Milestone M4 build: test your Week 16 recall without notes, map every Project Bastion M4 defense to <strong>OWASP Agentic Top 10 (2026)</strong> (<code>ASI01</code>, <code>ASI02</code>, <code>ASI03</code>, <code>ASI05</code>, <code>ASI06</code>, <code>ASI09</code>), and verify <strong>zero token passthrough + strict OAuth audience validation</strong> across all MCP hops.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Actively recall Week 16 MCP, sandboxing, HITL, multi-tenancy, and injection-defense concepts without consulting notes</li><li>Map every Project Bastion Milestone M4 security control to its exact OWASP Agentic Top 10 (2026) ID (<code>ASI01</code>, <code>ASI02</code>, <code>ASI03</code>, <code>ASI05</code>, <code>ASI06</code>, <code>ASI09</code>)</li><li>Verify zero token passthrough and strict <code>aud</code> (audience) validation on every downstream MCP tool server call</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>OWASP Agentic Top 10 (2026) Control Matrix for Project Bastion M4</h3><p><strong>Why map controls to OWASP Agentic IDs before building M4?</strong> In enterprise AI security reviews and Principal-level architecture boards, saying <em>&quot;we added some guardrails&quot;</em> never passes scrutiny. Mapping every deterministic control to <strong>OWASP Top 10 for Agentic Applications (2026)</strong> gives Security, Compliance, and Engineering a shared threat checklist — and exposes blind spots <em>before</em> code ships.</p>
+<p><strong>Review every row below from memory first, then verify your M4 test plan covers all six IDs:</strong></p><div class="tablewrap"><table><thead><tr><th>OWASP Agentic ID</th><th>Threat Name</th><th>How It Attacks Bastion</th><th>Bastion M4 Deterministic Control</th><th>Automated Test Proof</th></tr></thead><tbody><tr><td><strong>ASI01</strong></td><td>Agent Goal Hijack</td><td>Indirect prompt injection in ticket/PDF redirects agent objective</td><td>Plan-then-Execute / Dual-LLM separation + data-boundary tags + step budget</td><td>Poisoned-doc test cannot invoke unapproved tool</td></tr><tr><td><strong>ASI02</strong></td><td>Tool Misuse &amp; Exploitation</td><td>Tool poisoning, rug-pull, or abusive parameters on legitimate tools</td><td>SHA-256 tool manifest lockfile + strict JSON schema (<code>additionalProperties: false</code>) + rate limits</td><td>Mutated tool description blocked with <code>RUG_PULL_DETECTED</code></td></tr><tr><td><strong>ASI03</strong></td><td>Identity &amp; Privilege Abuse</td><td>Confused deputy via token passthrough or overly broad service credentials</td><td>OAuth 2.1 RFC 8693 token exchange + strict <code>aud</code> validation + per-tenant tool allowlist</td><td>Outbound MCP token != inbound JWT &amp; has server-specific <code>aud</code></td></tr><tr><td><strong>ASI05</strong></td><td>Unexpected Code Execution</td><td>LLM-generated code escapes container or hits cloud metadata (<code>169.254.169.254</code>)</td><td>gVisor/Firecracker sandbox + <code>--network=none</code> / egress deny + read-only rootfs + 15 s timeout</td><td>Sandbox egress &amp; filesystem-write attempts fail</td></tr><tr><td><strong>ASI06</strong></td><td>Memory &amp; Context Poisoning</td><td>Untrusted doc plants persistent malicious rule in long-term memory</td><td>Turn-level taint tracking + quarantine queue + immutable procedural memory + <code>forget_user()</code></td><td>Untrusted write quarantined; 0 hits in subsequent clean session</td></tr><tr><td><strong>ASI09</strong></td><td>Human-Agent Trust Exploitation</td><td>Agent deceives human into rubber-stamping a dangerous action or mutates args post-approval</td><td>Non-bypassable HITL showing exact canonical args + HMAC-signed <code>args_sha256</code> token + single-use nonce</td><td>Tampered args or replayed token rejected by PolicyGateway</td></tr></tbody></table></div></article><article class="concept wide"><h3>Security Lens Deep Dive: Zero Token Passthrough &amp; Audience Validation (ASI03)</h3><p><strong>What problem does token passthrough create?</strong> Suppose Alice logs into Project Bastion with a broad OAuth access token (<code>aud: bastion-api</code>, <code>scope: read:all write:tickets admin:billing</code>). If Bastion&#x27;s MCP Client lazily forwards Alice&#x27;s exact <code>Authorization: Bearer &lt;alice_jwt&gt;</code> header to a downstream <code>mcp-tickets</code> server:</p>
+<p>1. <strong>Over-privileged blast radius:</strong> A compromised <code>mcp-tickets</code> server can replay Alice&#x27;s token directly against <code>billing-api</code> (even though <code>mcp-tickets</code> only needed <code>read:tickets</code>).</p>
+<p>2. <strong>Broken audience validation:</strong> If <code>mcp-tickets</code> accepts tokens whose <code>aud</code> is <code>bastion-api</code>, <em>any</em> token stolen from any other service talking to <code>bastion-api</code> becomes valid at <code>mcp-tickets</code>.</p>
+<p><strong>The fix (OAuth 2.0 Token Exchange, RFC 8693 + RFC 8707 Resource Indicators):</strong></p>
+<ul><li>Bastion validates Alice&#x27;s inbound token (<code>aud == &#x27;bastion-api&#x27;</code>).</li><li>Before calling <code>mcp-tickets</code>, Bastion exchanges it at the Identity Provider (IdP) for a <strong>new, short-lived, down-scoped token</strong> with <code>aud == &#x27;https://mcp-tickets.bastion.internal&#x27;</code>, <code>scope == &#x27;tickets:read&#x27;</code>, and <code>act</code> (actor) claim identifying the Bastion agent.</li><li><code>mcp-tickets</code> strictly rejects any token whose <code>aud</code> does not exactly match its own resource URI or whose <code>scope</code> lacks the specific tool permission.</li></ul><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Zero token passthrough: Bastion exchanges the inbound user token for an audience-bound, least-privilege token per MCP server." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">User JWT</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">aud=bastion-api (broad)</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bastion Auth</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verify + NEVER forward</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">IdP Token Exchange</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">RFC 8693 down-scope</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">MCP Scoped Token</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">aud=mcp-tickets, 5m TTL</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">MCP Server</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Strict aud + scope check</text></g></svg><div class="counter">Zero token passthrough: Bastion exchanges the inbound user token for an audience-bound, least-privilege token per MCP server.</div></div><div class="analogy"><b>Analogy:</b> Token passthrough is like handing a hotel valet your entire keyring (house, office, and safe keys) instead of the single valet-only car key that won&#x27;t even open the trunk.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G16. Security controls and red-team methods</h3><p>Use G16 to verify Bastion M4 combines deterministic architectural controls (ASI01–ASI09) with automated red-team regression tests in CI.</p><div class="tablewrap"><table><thead><tr><th>Risk family</th><th>Primary controls</th><th>Notes</th></tr></thead><tbody><tr><td>Prompt injection / goal hijack (LLM01, ASI01)</td><td>Separate trusted instructions from untrusted data; plan-then-execute; dual LLM; capability tokens (CaMeL-style); never let the model be the authorisation layer</td><td>Softeners (spotlighting, datamarking) help but are bypassable</td></tr><tr><td>Insecure output handling (LLM05)</td><td>Treat model output as untrusted; schema validation; no eval/shell interpolation</td><td>Classic XSS/SQLi via LLM</td></tr><tr><td>Excessive agency / tool misuse (LLM06, ASI02, ASI05)</td><td>Least-privilege tools, sandboxes (G10), HITL for writes, step/token budgets</td><td>Prefer deny-by-default tools</td></tr><tr><td>Sensitive disclosure / system prompt leak (LLM02, LLM07)</td><td>Minimise secrets in prompts; output filters; never put keys in context</td><td>Assume prompts can leak</td></tr><tr><td>Data / model / memory poisoning (LLM04, ASI06)</td><td>Provenance, signed models (<code>safetensors</code>), curated corpora, memory write policies (G8)</td><td>Includes indirect injection via RAG</td></tr><tr><td>Vector / embedding weaknesses (LLM08)</td><td>Access-controlled retrieval, tenant filters, embedding inversion awareness</td><td>See G4, G6</td></tr><tr><td>Misinformation (LLM09)</td><td>Grounding, citations, refusal when retrieval is weak (CRAG/Self-RAG)</td><td>Eval faithfulness</td></tr><tr><td>Unbounded consumption (LLM10)</td><td>Max tokens, timeouts, rate limits, spend caps, queue depth limits</td><td>DoS and denial-of-wallet</td></tr><tr><td>Supply chain (LLM03, ASI04)</td><td>Pin model revisions, scan models (ModelScan), pin MCP tool definition hashes, SBOMs/AIBOMs</td><td>MCP tool poisoning</td></tr><tr><td>Identity / privilege abuse (ASI03)</td><td>Per-tool credentials, no token passthrough, short-lived tokens</td><td>MCP auth best practices</td></tr><tr><td>Insecure agent communication (ASI07)</td><td>Authenticated agent-to-agent channels; treat A2A like any RPC</td><td></td></tr><tr><td>Human-agent trust exploitation (ASI09)</td><td>Show full tool args before approval; bind approvals to exact actions</td><td>Non-bypassable HITL</td></tr><tr><td>Cascading failures / rogue agents (ASI08, ASI10)</td><td>Circuit breakers, blast-radius limits (cells), kill switches, monitoring</td><td></td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> threat-model first, automate regression, keep a private held-out set, and pair every finding with a control and a CI test.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g16-security-controls-and-red-team-methods">G16 Security controls and red-team methods</a>.</p></section>
+<section><h2><span class="ico">🐍</span>OWASP ASI03 Audience &amp; No-Passthrough Validator + M4 Compliance Check (stdlib Python)</h2><p>Drop this validator into your MCP server and PolicyGateway tests to mathematically enforce zero token passthrough and strict audience matching.</p><pre class="code"><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass(frozen=<span class="k">True</span>)
+<span class="k">class</span> <span class="f">TokenClaims</span>:
+    raw_token: <span class="b">str</span>
+    sub: <span class="b">str</span>
+    tenant_id: <span class="b">str</span>
+    aud: <span class="b">str</span>
+    scopes: <span class="b">frozenset</span>[<span class="b">str</span>]
+    exp_sec_remaining: <span class="b">int</span>
+
+<span class="k">def</span> <span class="f">validate_mcp_downstream_token</span>(
+    inbound_user_token: <span class="b">str</span>,
+    downstream: TokenClaims,
+    expected_server_aud: <span class="b">str</span>,
+    required_scope: <span class="b">str</span>,
+) -&gt; <span class="b">tuple</span>[<span class="b">bool</span>, <span class="b">str</span>]:
+    <span class="c"># 1. Hard ban on token passthrough (MCP Security Best Practices / ASI03)</span>
+    <span class="k">if</span> downstream.raw_token == inbound_user_token:
+        <span class="k">return</span> <span class="k">False</span>, <span class="s">&#x27;FAIL [ASI03]: token passthrough detected (raw inbound token reused)&#x27;</span>
+    <span class="c"># 2. Strict audience binding (RFC 8707)</span>
+    <span class="k">if</span> downstream.aud != expected_server_aud:
+        <span class="k">return</span> <span class="k">False</span>, <span class="s">f&#x27;</span><span class="s">FAIL [ASI03]: audience mismatch (</span>{downstream.aud}<span class="s"> != </span>{expected_server_aud}<span class="s">)</span><span class="s">&#x27;</span>
+    <span class="c"># 3. Least-privilege scope check</span>
+    <span class="k">if</span> required_scope <span class="k">not</span> <span class="k">in</span> downstream.scopes:
+        <span class="k">return</span> <span class="k">False</span>, <span class="s">f&#x27;</span><span class="s">FAIL [ASI03]: missing required scope </span>{required_scope}<span class="s">&#x27;</span>
+    <span class="c"># 4. Short-lived token check (&lt;= 10 min)</span>
+    <span class="k">if</span> downstream.exp_sec_remaining &lt;= <span class="n">0</span> <span class="k">or</span> downstream.exp_sec_remaining &gt; <span class="n">600</span>:
+        <span class="k">return</span> <span class="k">False</span>, <span class="s">f&#x27;</span><span class="s">FAIL [ASI03]: invalid TTL (</span>{downstream.exp_sec_remaining}<span class="s">s)</span><span class="s">&#x27;</span>
+    <span class="k">return</span> <span class="k">True</span>, <span class="s">&#x27;PASS [ASI03]: audience-bound, down-scoped, short-lived MCP token verified&#x27;</span>
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&#x27;__main__&#x27;</span>:
+    user_jwt = <span class="s">&#x27;eyJ.user.broad.token&#x27;</span>
+    bad_passthrough = TokenClaims(user_jwt, <span class="s">&#x27;u1&#x27;</span>, <span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;https://mcp-tickets.internal&#x27;</span>, <span class="b">frozenset</span>({<span class="s">&#x27;tickets:read&#x27;</span>}), <span class="n">300</span>)
+    bad_aud = TokenClaims(<span class="s">&#x27;eyJ.exchanged.1&#x27;</span>, <span class="s">&#x27;u1&#x27;</span>, <span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;bastion-api&#x27;</span>, <span class="b">frozenset</span>({<span class="s">&#x27;tickets:read&#x27;</span>}), <span class="n">300</span>)
+    good = TokenClaims(<span class="s">&#x27;eyJ.exchanged.2&#x27;</span>, <span class="s">&#x27;u1&#x27;</span>, <span class="s">&#x27;acme&#x27;</span>, <span class="s">&#x27;https://mcp-tickets.internal&#x27;</span>, <span class="b">frozenset</span>({<span class="s">&#x27;tickets:read&#x27;</span>}), <span class="n">300</span>)
+    <span class="k">for</span> name, tok <span class="k">in</span> [(<span class="s">&#x27;passthrough&#x27;</span>, bad_passthrough), (<span class="s">&#x27;wrong_aud&#x27;</span>, bad_aud), (<span class="s">&#x27;exchanged_ok&#x27;</span>, good)]:
+        <span class="b">print</span>(name, <span class="s">&#x27;-&gt;&#x27;</span>, validate_mcp_downstream_token(user_jwt, tok, <span class="s">&#x27;https://mcp-tickets.internal&#x27;</span>, <span class="s">&#x27;tickets:read&#x27;</span>))</code></pre><p>Four crisp assertions enforce ASI03 at runtime and in CI: distinct token (no passthrough), exact <code>aud</code> match, required minimal scope, and short TTL (&lt;= 600 s).</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish your Week 16 active recall and lock down your OWASP Agentic control mapping before Saturday&#x27;s Milestone M4 build.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Answer all 4 recall prompts below from memory first, then note any gaps in <code>bastion/notes/week-16.md</code>.</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Copy the 6-row OWASP Agentic (<code>ASI01</code>, <code>ASI02</code>, <code>ASI03</code>, <code>ASI05</code>, <code>ASI06</code>, <code>ASI09</code>) table into <code>bastion/docs/security/m4-threat-model.md</code> with exact file paths for each control.</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Verify your M4 scaffold includes the <code>validate_mcp_downstream_token</code> check so zero token passthrough is tested automatically tomorrow.</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>In multi-hop agentic systems, <strong>never</strong> rely on <code>aud: &#x27;*&#x27;</code> or shared internal API keys across MCP servers. Every MCP server must verify its own exact <code>aud</code> URI and reject any token minted for a different service.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-02): <strong>Multi-tenant and cell-based architecture</strong>. Exercise: <strong>Kata #2:</strong> design a multi-tenant SaaS control plane (silo/pool/bridge decision, tenant routing, noisy-neighbour controls).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications (2026)</a> — Full definitions and mitigations for ASI01–ASI10.</li><li><a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener">MCP Security Best Practices</a> — Token passthrough prohibition and OAuth 2.1 Resource Indicator guidance.</li><li><a href="https://datatracker.ietf.org/doc/html/rfc8693" target="_blank" rel="noopener">RFC 8693: OAuth 2.0 Token Exchange</a> — Standard protocol for exchanging user tokens into audience-bound, down-scoped actor tokens.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Map each OWASP Agentic ID to its threat: ASI01, ASI02, ASI03, ASI05, ASI06, ASI09.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>ASI01 = Agent Goal Hijack; ASI02 = Tool Misuse &amp; Exploitation; ASI03 = Identity &amp; Privilege Abuse; ASI05 = Unexpected Code Execution; ASI06 = Memory &amp; Context Poisoning; ASI09 = Human-Agent Trust Exploitation.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does RFC 8693 Token Exchange + RFC 8707 <code>aud</code> validation prevent confused-deputy attacks across MCP servers?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Each downstream MCP server receives a distinct, short-lived token scoped strictly to its own <code>aud</code> URI and minimal permissions — so even a compromised MCP server cannot replay that token against other internal APIs.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which Bastion M4 control specifically mitigates ASI09 (Human-Agent Trust Exploitation)?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Non-bypassable HITL in the PolicyGateway that displays exact canonical arguments to the human and enforces an HMAC-signed, single-use <code>args_sha256</code> approval token.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>If an untrusted RAG document attempts both goal hijack (ASI01) and memory poisoning (ASI06), which two Bastion M4 layers stop it?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Plan-then-Execute / Dual-LLM + PolicyGateway allowlists stop unauthorized tool execution (ASI01), while turn-level taint tracking routes any derived memory writes into quarantine (ASI06).</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 111) is Deep Work: build <strong>Milestone M4 — Multi-tenant knowledge agent with controlled tools and memory</strong>, bringing all of Phase 4 together and passing all 5 adversarial security tests!</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 110 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

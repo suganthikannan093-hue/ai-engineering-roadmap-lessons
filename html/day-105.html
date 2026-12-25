@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 105: Ship Week 15: Finish Memory Lab, Security Lens, ADR-0015 &amp; Progress Tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="105">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 105 / 203</span><span class="pill">Sunday 2027-01-31</span><span class="pill">Week 15 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 15: Finish Memory Lab, Security Lens, ADR-0015 &amp; Progress Tracker</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · Agent memory architectures · Guides G8</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:51.72%"></span></div>
+<div class="barlabel"><span>Roadmap progress 51.7%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Sunday ship day (150 minutes): verify every Week 15 acceptance criterion, publish <strong>ADR-0015 (Per-Tenant Agent Memory &amp; ASI06 Poisoning Controls)</strong>, record your measured lab metrics in <code>docs/PROGRESS.md</code>, and capture one Principal-level brag-doc bullet before Week 16&#x27;s Milestone M4 sprint.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Verify all Week 15 memory lab tests (recall, supersession, tenant isolation, poisoning quarantine, forget API) pass cleanly from a fresh checkout</li><li>Write and commit <code>bastion/docs/adr/ADR-0015-agent-memory-architecture.md</code> documenting storage, lifecycle policies, and ASI06 controls</li><li>Update <code>docs/PROGRESS.md</code> (hours, outcome, G8 choice) and add one impact-framed entry to your career brag doc</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Week 15 Ship Gate &amp; ADR-0015 Architecture Decision Record</h3><p><strong>Why shipping requires an ADR, not just passing code:</strong> In a Staff/Principal platform role, code proves <em>you can build it</em>, while an <strong>Architecture Decision Record (ADR)</strong> proves <em>you can govern it across teams, audits, and compliance reviews</em>. Six months from now, when Security or Legal asks <em>&quot;How does Bastion guarantee Tenant A&#x27;s memory cannot leak to Tenant B, and how do we honor a 24-hour GDPR deletion request?&quot;</em>, ADR-0015 is the canonical answer.</p>
+<p><strong>What ADR-0015 must state explicitly:</strong></p>
+<p>1. <strong>Context:</strong> Why Bastion needs cross-session semantic/episodic memory while operating under strict multi-tenant confidentiality and OWASP ASI06 threat assumptions.</p>
+<p>2. <strong>Decision (G8):</strong> Namespaced relational store (<code>(tenant_id, user_id, key)</code>) with bi-temporal <code>valid_to</code> supersession, turn-level taint quarantine, 600-token retrieval cap, and <code>forget_user()</code> hard-delete API. Defer bi-temporal graph DB (Graphiti) until multi-hop entity queries exceed 20% of workloads.</p>
+<p>3. <strong>Consequences &amp; Trade-offs:</strong> Gains deterministic tenant isolation, zero-downtime Postgres operations, and verifiable RTBF deletion; trades away native multi-hop graph traversal until Phase 2.</p>
+<p>4. <strong>Verification Evidence:</strong> Exact pytest suite results and observed p95 retrieval latency + token usage.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Week 15 ship checklist: code, security proof, architectural record, and tracker update." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Pytest Suite</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">4/4 Gates Green</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Security Lens</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ASI06 Quarantine Verified</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">ADR-0015</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">G8 Choice + Trade-offs</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">PROGRESS.md</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Hours + Metrics</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Tag week-15</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Ready for Week 16 M4</text></g></svg><div class="counter">Week 15 ship checklist: code, security proof, architectural record, and tracker update.</div></div><div class="tablewrap"><table><thead><tr><th>Ship Gate</th><th>Pass Requirement</th><th>Evidence Location</th></tr></thead><tbody><tr><td>Functional &amp; Isolation Tests</td><td>100% pass on recall, update, cross-tenant isolation, forget purge</td><td><code>tests/test_memory_lab.py</code></td></tr><tr><td>OWASP ASI06 Security Lens</td><td>Untrusted external write quarantined; procedural memory immutable</td><td><code>bastion/memory/store.py</code> + test log</td></tr><tr><td>Architecture Decision Record</td><td>Context, G8 decision, trade-offs, and RTBF SLA documented</td><td><code>bastion/docs/adr/ADR-0015-agent-memory-architecture.md</code></td></tr><tr><td>Tracker &amp; Brag Doc</td><td>Hours, outcome, guides used, and 1 Principal-level bullet recorded</td><td><code>docs/PROGRESS.md</code> + personal brag doc</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G8. Agent memory</h3><p>Record your G8 selection and migration trigger (when to graduate from Postgres Store to Graphiti) directly inside ADR-0015.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Full history in context</td><td>Send all prior turns</td><td>Simple, no loss</td><td>Cost grows; window overflow; old injected text persists</td><td>Short sessions</td></tr><tr><td>Sliding window</td><td>Keep last N turns</td><td>Bounded cost</td><td>Forgets early facts</td><td>Chat where recent context is enough</td></tr><tr><td>Running summary / compaction</td><td>Periodically summarise older turns into a compact note</td><td>Long sessions at bounded cost</td><td>Lossy; summaries can carry injected instructions</td><td>Long-running agents</td></tr><tr><td>Thread checkpoints (short-term)</td><td>Persist graph state per thread (e.g. LangGraph checkpointer)</td><td>Resume, time-travel, human-in-the-loop</td><td>Per-thread only</td><td>Any durable agent workflow</td></tr><tr><td>Vector long-term memory</td><td>Store memories as embedded records; retrieve by similarity (+ recency, importance)</td><td>Simple, scalable</td><td>Duplicates, contradictions, stale facts</td><td>Personal facts, preferences, past outcomes</td></tr><tr><td>Tiered memory (MemGPT / Letta)</td><td>OS-like tiers: core memory in context, archival and recall storage paged in by the agent&#x27;s own tool calls</td><td>Agent manages its own memory; long horizons</td><td>Agent can mis-manage memory; more calls</td><td>Long-lived assistants with large histories</td></tr><tr><td>Managed memory layer (Mem0)</td><td>Service extracts, deduplicates and updates memories from conversations</td><td>Fast to adopt; handles updates/conflicts</td><td>Another dependency; less control over extraction</td><td>Product teams wanting memory without building it</td></tr><tr><td>Framework store (LangGraph store)</td><td>Namespaced key-value + vector store for cross-thread memory</td><td>Integrated with checkpoints; namespace per user/tenant</td><td>You design extraction and policies</td><td>LangGraph agents; explicit control</td></tr><tr><td>Temporal knowledge-graph memory (Zep / Graphiti)</td><td>Entities and relations with validity time ranges, updated incrementally</td><td>Handles changing facts and relationships over time</td><td>Graph extraction cost and quality</td><td>Enterprise agents where facts change and relationships matter</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g8-agent-memory">G8 Agent memory</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Week 15 Ship Gate Checker &amp; ADR-0015 Template Generator (stdlib Python)</h2><p>Run this helper to verify your Week 15 artifacts exist and scaffold ADR-0015 if you haven&#x27;t created it yet.</p><pre class="code"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> datetime <span class="k">import</span> date
+
+<span class="k">def</span> <span class="f">build_adr_0015</span>() -&gt; <span class="b">str</span>:
+    lines = [
+        <span class="s">&#x27;# ADR-0015: Per-Tenant Agent Memory Architecture &amp; OWASP ASI06 Controls&#x27;</span>,
+        <span class="s">f&#x27;</span><span class="s">- **Status:** Accepted | **Date:** </span>{date.today().isoformat()}<span class="s"> | **Guide:** G8</span><span class="s">&#x27;</span>,
+        <span class="s">&#x27;&#x27;</span>,
+        <span class="s">&#x27;## Context&#x27;</span>,
+        <span class="s">&#x27;Project Bastion requires cross-session memory while preventing cross-tenant leakage,&#x27;</span>,
+        <span class="s">&#x27;stale-fact contradictions, and persistent memory poisoning (OWASP ASI06).&#x27;</span>,
+        <span class="s">&#x27;&#x27;</span>,
+        <span class="s">&#x27;## Decision&#x27;</span>,
+        <span class="s">&#x27;1. Storage: Namespaced relational store keyed by (tenant_id, user_id, mkey) + 30d TTL.&#x27;</span>,
+        <span class="s">&#x27;2. Write Policy: Provenance gate quarantines untrusted_external/tainted writes; procedural memory is read-only.&#x27;</span>,
+        <span class="s">&#x27;3. Retrieve Policy: Recency-weighted scoring packed strictly within a 600-token budget.&#x27;</span>,
+        <span class="s">&#x27;4. Forget Policy: forget_user() hard-deletes rows and logs a PII-free audit tombstone.&#x27;</span>,
+        <span class="s">&#x27;&#x27;</span>,
+        <span class="s">&#x27;## Migration Trigger&#x27;</span>,
+        <span class="s">&#x27;Evaluate bi-temporal graph memory (Graphiti) when &gt;20% of queries need multi-hop entity timelines.&#x27;</span>,
+    ]
+    <span class="k">return</span> <span class="s">&#x27;\n&#x27;</span>.join(lines)
+
+<span class="k">def</span> <span class="f">check_ship_gates</span>(root: Path) -&gt; <span class="k">None</span>:
+    required = [
+        root / <span class="s">&#x27;bastion/memory/store.py&#x27;</span>,
+        root / <span class="s">&#x27;tests/test_memory_lab.py&#x27;</span>,
+        root / <span class="s">&#x27;bastion/docs/adr/ADR-0015-agent-memory-architecture.md&#x27;</span>,
+        root / <span class="s">&#x27;docs/PROGRESS.md&#x27;</span>,
+    ]
+    <span class="k">for</span> p <span class="k">in</span> required:
+        <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">[</span>{<span class="s">&#x27;OK&#x27;</span> <span class="k">if</span> p.exists() <span class="k">else</span> <span class="s">&#x27;MISSING&#x27;</span>}<span class="s">] </span>{p}<span class="s">&quot;</span>)
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&#x27;__main__&#x27;</span>:
+    <span class="b">print</span>(build_adr_0015())</code></pre><p>Standardizing ADR creation turns every completed week into a portfolio-ready architecture artifact you can cite directly in Staff/Principal system-design interviews.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Close out Week 15 cleanly so you enter Week 16 (Milestone M4: MCP, Tool Execution &amp; Agent Security) with zero carry-over debt.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Run your full Week 15 test suite and verify zero failures and clean <code>git status</code>.</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Commit <code>bastion/docs/adr/ADR-0015-agent-memory-architecture.md</code> documenting your G8 choice, quarantine rules, and RTBF forget guarantee.</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Update <code>docs/PROGRESS.md</code> with Week 15 hours, outcome, and decision guides used.</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Add one brag-doc bullet framing the work in platform/security terms (e.g., <em>&#x27;Designed and tested a multi-tenant agent memory subsystem with bi-temporal supersession, GDPR hard-delete, and OWASP ASI06 taint-quarantine controls&#x27;</em>).</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Before tagging <code>week-15</code>, double-check that no test fixture, <code>.env</code> file, or sample memory dump containing real credentials or personal data is staged in Git.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-01-26): <strong>API design: REST, gRPC, async APIs, versioning</strong>. Exercise: Specify Bastion&#x27;s external API (resources, error model, versioning) in one page; note where streaming (SSE) fits.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://adr.github.io/" target="_blank" rel="noopener">ADR GitHub Organization Templates</a> — Lightweight Architecture Decision Record conventions.</li><li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Agentic Top 10 (2026) — ASI06</a> — Final checklist for Memory &amp; Context Poisoning controls.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What four sections should every Project Bastion ADR contain to be useful in an enterprise architecture review?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Context (problem &amp; constraints), Decision (concrete architecture &amp; controls), Consequences/Trade-offs (what you gained and deferred, plus migration triggers), and Verification Evidence (tests/metrics).</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What clear migration trigger justifies moving Bastion from a relational memory store to a bi-temporal knowledge graph like Graphiti?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>When a meaningful share of production queries (e.g., &gt;20%) require multi-hop relational reasoning across evolving entities and timelines that flat key-value or vector lookups cannot answer accurately.</div><small>A2</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 106) opens Week 16 — Milestone M4: MCP, Tool Execution &amp; Agent Security! You start with MCP architecture, OAuth 2.1 auth, tool descriptions as an injection surface, and tool poisoning.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 105 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

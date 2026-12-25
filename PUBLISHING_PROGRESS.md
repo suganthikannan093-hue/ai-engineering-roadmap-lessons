@@ -3,9 +3,9 @@
 > **Note:** Publication progress is tracked here independently of personal study progress (`progress.json` and the original 29-week study dates remain untouched).
 
 - **Publishing window:** Dec 22, 2026 – Jan 6, 2027 (15 calendar days)
-- **Last updated:** 2026-12-24 (IST)
-- **Remaining time until deadline:** 13 calendar days (Dec 25, 2026 – Jan 6, 2027)
-- **Schedule status:** **Far ahead of schedule** — Days 1–100, all 15 INFRA modules, all 11 calculators, the Interactive Dashboard, and the full 3-path landing page are complete and verified! Only **Days 101–203 (103 original lessons)** remain.
+- **Last updated:** 2026-12-25 (IST)
+- **Remaining time until deadline:** 12 calendar days (Dec 26, 2026 – Jan 6, 2027)
+- **Schedule status:** **Far ahead of schedule** — Days 1–110, all 15 INFRA modules, all 11 calculators, the Interactive Dashboard, and the full 3-path landing page are complete and verified! Only **Days 111–203 (93 original lessons)** remain (~7.75 lessons/day needed; planned at 10/day to finish Jan 3, 2027 — 3 days early).
 
 ---
 
@@ -13,38 +13,44 @@
 
 | Deliverable | Completed | Target | Status |
 |---|---:|---:|---|
-| Original Markdown lessons (`lessons/day-NNN.md`) | 100 | 203 | In progress (103 remaining: Days 101–203) |
-| Original HTML lessons (`html/day-NNN.html`) | 100 | 203 | In progress (103 remaining: Days 101–203) |
+| Original Markdown lessons (`lessons/day-NNN.md`) | 110 | 203 | In progress (93 remaining: Days 111–203) |
+| Original HTML lessons (`html/day-NNN.html`) | 110 | 203 | In progress (93 remaining: Days 111–203) |
 | Supplemental Markdown lessons (`supplements/INFRA-001..015.md`) | 15 | 15 | **Complete** (`INFRA-001`–`INFRA-015` live) |
 | Supplemental HTML lessons (`supplements/html/INFRA-001..015.html`) | 15 | 15 | **Complete** (`INFRA-001`–`INFRA-015` live) |
-| Personalized 8-week accelerated track (`tracks/personalized-ai-platform-architect.md`) | 1 | 1 | **Complete & cross-linked** (Days 1–100, all 15 INFRA, all 11 Calculators, Dashboard) |
+| Personalized 8-week accelerated track (`tracks/personalized-ai-platform-architect.md`) | 1 | 1 | **Complete & cross-linked** (Days 1–110, all 15 INFRA, all 11 Calculators, Dashboard) |
 | Advanced AI Infrastructure track index (`tracks/advanced-ai-infrastructure.md`) | 1 | 1 | **Complete** (all 15 INFRA modules & 11 calculators linked) |
 | Interactive learning dashboard (`tracks/personalized-learning-dashboard.html`) | 1 | 1 | **Complete & verified** (localStorage, JSON export/import, confirmed reset, streak, time, notes, quiz scores) |
 | Interactive educational calculators (`calculators/`) | 11 | 11 | **Complete & verified** (Calculators 1–11 + `calculators/index.html`) |
-| 3-path landing page & navigation (`README.md`, `index.html`) | 1 | 1 | **Complete** (all 3 learning paths + plain-English selector guide) |
+| 3-path landing page & navigation (`README.md`, `index.html`) | 1 | 1 | **Complete** (all 3 learning paths + Days 1–110 index) |
 
 ---
 
-## Latest Completed Sprint & Next Resume Point
+## Latest Completed Batch & Next Resume Point
 
-- **Latest completed sprint (Dec 24, 2026):**
-  - Published **Original Lessons Days 84–100** (17 lessons, MD + HTML): Week 12 ship, full Week 13 Retrieval & RAG Patterns + lab + security lens, full Week 14 Stateful Agents & LangGraph + Lethal Trifecta + lab, Week 15 Agent Memory Concepts I, and Day 100 Architecture Track on API Design (REST, gRPC, Async, SSE, Versioning).
-  - Published **INFRA-005 through INFRA-015** (11 modules, MD + HTML), completing all **15 Advanced AI Infrastructure modules**.
-  - Published **Calculators 4–11** + updated **Calculator Hub** (`calculators/index.html`), completing all **11 interactive calculators** with inline empty/clamp validation feedback.
-  - Published **Interactive Learning Dashboard** (`tracks/personalized-learning-dashboard.html`).
-  - Upgraded **3-Path Landing Page** (`index.html` and `README.md`) and cross-links across tracks and supplements (0 broken links).
-- **Next scheduled batch (Resume cleanly from Day 101):**
-  - **Days 101–110** (10 original lessons, MD + HTML) — continuing ~10 lessons/day across the remaining 11–12 days to finish Day 203 comfortably before Jan 6, 2027.
+- **Latest completed batch — Next Batch A (Dec 25, 2026):**
+  - Published **Original Lessons Days 101–110** (10 lessons, MD + HTML):
+    - **Week 15 completion (Days 101–105):** Bi-temporal knowledge-graph memory (Zep/Graphiti), write/retrieve/forget policies, LongMemEval, OWASP ASI06 memory poisoning, lab prep, per-tenant SQLite/Postgres memory engine deep-work lab, and Week 15 ship + ADR-0015.
+    - **Week 16 Milestone M4 ramp-up (Days 106–110):** MCP architecture & OAuth 2.1 auth, tool poisoning/rug-pulls/shadowing, Architecture Track Kata #2 (Multi-Tenant Silo/Pool/Bridge & Cell-Based Architecture + shuffle-sharding math + TPM/RPM noisy-neighbour controls), sandboxed code execution (gVisor/Firecracker/WASM), non-bypassable HMAC-signed HITL, Plan-then-Execute/Dual-LLM/CaMeL, M4 lab prep, and OWASP Agentic Top 10 (2026) control mapping (`ASI01`, `ASI02`, `ASI03`, `ASI05`, `ASI06`, `ASI09`) with zero token passthrough.
+  - Updated `index.html` and `README.md` while preserving the full **3-path landing page & navigation**.
+  - Upgraded Week 6 references for Days 92–110 in `tracks/personalized-ai-platform-architect.md` to live relative links (keeping unpublished Days 111–112 as inline code).
+  - **Validation results (Dec 25, 2026):**
+    - Lesson completeness: **110/110** MD and **110/110** HTML lessons present and non-empty; **Days 1–52 100% untouched** (`git diff` verified); `progress.json` untouched.
+    - Runnable code verification: **10/10** Python reference scripts inside Days 101–110 executed with exit code `0`.
+    - Privacy scan (`privacy.py`): **0 violations** across all 24 new/modified files.
+    - Internal relative link check: **267 files scanned, 1,230 relative links checked, 0 broken links**.
+    - Headless browser render audit (Playwright + Chrome): **0 JS console/page errors, 0px horizontal overflow, interactive flip-cards & 3-path cards verified** in both **Desktop Light (1440×900)** and **Mobile Dark (390×844)** across `index.html` and Days 101, 104, 107, 108, 110.
+- **Next scheduled batch (Resume cleanly from Day 111):**
+  - **Next Batch B (Dec 26, 2026): Days 111–120** (10 original lessons, MD + HTML) — starting with Milestone M4 Deep Work Build (Day 111) and Week 16 Ship (Day 112), then Phase 5!
   - *Note for future `json_to_md.py --publish` runs:* Re-apply or preserve the 3-path top navigation block in `index.html` and `README.md` after regenerating lesson lists.
 
 ---
 
-## Remaining Original Lessons Schedule (Days 101–203)
+## Remaining Original Lessons Schedule (Days 111–203)
 
 | Planned Batch | Target Date | Original Lessons | Status |
 |---|---|---|---|
 | Completed (Batches 1–3 + Sprint) | 2026-12-22 – 2026-12-24 | Days 53–100 + All 15 INFRA + All 11 Calcs + Dashboard + 3-Path Landing Page | **Completed & verified** |
-| Next Batch A | 2026-12-25 | Days 101–110 (10 lessons) | Pending |
+| Next Batch A | 2026-12-25 | Days 101–110 (10 lessons) | **Completed & verified** |
 | Next Batch B | 2026-12-26 | Days 111–120 (10 lessons) | Pending |
 | Next Batch C | 2026-12-27 | Days 121–130 (10 lessons) | Pending |
 | Next Batch D | 2026-12-28 | Days 131–140 (10 lessons) | Pending |
@@ -59,6 +65,6 @@
 
 ## Known Limitations
 
-- All memory, VRAM, throughput, capacity, and FinOps calculator outputs and worked numerical examples are explicitly labeled as **theoretical estimates**, not measured hardware benchmarks.
-- References in tracks to unpublished Days 101–203 remain inline code (not hyperlinks) so broken-link count stays strictly at **0**; they will upgrade to live relative links as Days 101–203 publish.
+- All memory, VRAM, throughput, capacity, FinOps, and blast-radius numerical examples are explicitly labeled as **theoretical calculations/estimates**, not measured hardware benchmarks.
+- References in tracks to unpublished Days 111–203 remain inline code (not hyperlinks) so broken-link count stays strictly at **0**; they will upgrade to live relative links as Days 111–203 publish.
 - Calculators 1–3 (published in Batch 3) silently reset/clamp empty or out-of-range inputs; Calculators 4–11 display explicit inline feedback notices when a field is cleared or clamped.
