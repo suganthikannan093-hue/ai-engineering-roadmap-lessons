@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 112: Ship Milestone M4: Acceptance Verification, ADR-004 &amp; ADR-005, and OWASP Agentic Sign-Off</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="112">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 112 / 203</span><span class="pill">Sunday 2027-02-07</span><span class="pill">Week 16 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Milestone M4: Acceptance Verification, ADR-004 &amp; ADR-005, and OWASP Agentic Sign-Off</h1>
+<div class="sub">Phase 4: RAG, agents, memory, MCP and agent security · MCP, tool execution and agent security (M4) · Guides G9, G10, G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:55.17%"></span></div>
+<div class="barlabel"><span>Roadmap progress 55.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Sunday ship day (150 minutes): close <strong>Phase 4</strong> cleanly by auditing every Milestone M4 acceptance criterion, writing <strong>ADR-004</strong> (agent orchestration) and <strong>ADR-005</strong> (tool AuthZ + sandboxing), verifying zero token passthrough and strict JWT <code>aud</code> validation across OWASP Agentic IDs (<code>ASI01</code>, <code>ASI02</code>, <code>ASI03</code>, <code>ASI05</code>, <code>ASI06</code>, <code>ASI09</code>), and updating <code>docs/PROGRESS.md</code> + your Principal-level brag doc.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Audit and check off every Milestone M4 acceptance criterion (or record an explicit dated gap with owner and remediation plan)</li><li>Write and commit <strong>ADR-004</strong> (Agent Orchestration) and <strong>ADR-005</strong> (External Tool AuthZ, Pinning &amp; Sandbox Isolation)</li><li>Complete the Week 16 security lens: map each M4 control to OWASP Agentic IDs (<code>ASI01</code>, <code>ASI02</code>, <code>ASI03</code>, <code>ASI05</code>, <code>ASI06</code>, <code>ASI09</code>) and enforce zero token passthrough with strict <code>aud</code> checks</li><li>Update <code>docs/PROGRESS.md</code> and capture a Principal-level architecture summary for your brag doc before entering Phase 5 (Evals)</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Principal-Grade Shipping: ADR-004, ADR-005 &amp; Evidence-Backed Sign-Off</h3><p><strong>Why shipping M4 requires ADRs, not just passing tests:</strong> Code proves a control works <em>today</em>; ADRs prove <em>why</em> the platform team chose that boundary so future engineers don&#x27;t silently weaken it during a feature rush.</p>
+<p><strong>What belongs in each Milestone M4 ADR:</strong></p>
+<ul><li><strong>ADR-004 (Agent Orchestration):</strong> Document why Bastion uses a bounded, checkpointed state machine (<code>max_steps</code>, <code>max_tool_calls</code>, explicit <code>await_approval</code> interrupt state) instead of an open-ended ReAct loop or multi-agent swarm. Record the measurable trade-off: slightly higher upfront graph design cost in exchange for deterministic loop bounds, replayable traces, and auditable HITL interrupts.</li><li><strong>ADR-005 (Tool AuthZ, MCP Pinning &amp; Sandboxing):</strong> Document why authorization lives in an external policy engine (OPA/OpenFGA), why MCP tool schemas are SHA-256 pinned in CI, why OAuth 2.1 tokens use audience-bound token exchange (RFC 8693) instead of raw token passthrough, and why code execution targets gVisor/Firecracker with <code>--network=none</code>.</li></ul>
+<p><strong>Zero Token Passthrough (OWASP ASI03):</strong> A classic enterprise MCP mistake is forwarding the end-user&#x27;s broad OAuth access token directly from the agent gateway to downstream MCP servers. If any single MCP server is compromised, it can replay that token against every other enterprise API the user can access. Always validate <code>aud</code> on ingress and mint narrow, short-lived, single-audience downstream tokens per tool server.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Milestone M4 release gate: automated evidence, immutable ADRs, OWASP Agentic mapping, and strict audience-bound token verification." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">M4 Test Evidence</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">5/5 security tests green</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">ADR-004 &amp; ADR-005</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Orchestration +</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">AuthZ/Sandbox</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">OWASP ASI Matrix</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ASI01/02/03/05/06/09</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">mapped</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Token Audit</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">No passthrough; aud</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">validated</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="149.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Phase 4 Shipped</text><text x="95.0" y="165.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">docs/PROGRESS.md + Brag</text><text x="95.0" y="181.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Doc</text></g></svg><div class="counter">Milestone M4 release gate: automated evidence, immutable ADRs, OWASP Agentic mapping, and strict audience-bound token verification.</div></div><div class="tablewrap"><table><thead><tr><th>OWASP Agentic ID</th><th>Threat in Bastion M4</th><th>Implemented Control</th><th>Verification Artifact</th></tr></thead><tbody><tr><td>ASI01 (Goal Hijack)</td><td>Indirect injection in ticket redirects agent goal</td><td>Bounded state machine + Plan-then-Execute + data delimiters</td><td><code>tests/test_injection.py</code></td></tr><tr><td>ASI02 (Tool Misuse)</td><td>Agent invokes write tool with tampered args or rug-pulled schema</td><td>SHA-256 MCP pin + strict JSON schema + HMAC HITL</td><td><code>tests/test_mcp_pin.py</code>, <code>test_hitl.py</code></td></tr><tr><td>ASI03 (Identity &amp; Privilege)</td><td>Confused deputy / raw OAuth token passthrough across MCP servers</td><td>External OPA AuthZ + per-server <code>aud</code>-scoped token exchange</td><td><code>tests/test_authz_aud.py</code></td></tr><tr><td>ASI05 (Unexpected Code Exec)</td><td>Agent-generated script escapes container or exfiltrates data</td><td>gVisor/Firecracker profile, <code>network=none</code>, ro-fs, <code>pids=32</code></td><td><code>tests/test_sandbox_policy.py</code></td></tr><tr><td>ASI06 (Memory Poisoning)</td><td>Untrusted input persists malicious instruction across sessions</td><td>Provenance taint gate quarantines <code>untrusted_external</code> writes</td><td><code>tests/test_memory_poison.py</code></td></tr><tr><td>ASI09 (Human-Agent Trust)</td><td>Operator rubber-stamps ambiguous approval prompt</td><td>HITL shows exact diff, tenant, args hash &amp; single-use expiry</td><td>Approval UI payload + <code>ADR-005</code></td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G9. Agent architectures, frameworks and protocols</h3><p>ADR-004 captures the G9 orchestration decision and its explicit exit criteria for moving to multi-agent patterns only if single-graph latency or domain boundaries demand it.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Single LLM call (+ retrieval/tools)</td><td>One augmented call</td><td>Cheapest, most predictable</td><td>Limited to simple tasks</td><td>Most features; always try first</td></tr><tr><td>Workflow: prompt chaining</td><td>Fixed sequence of calls with checks</td><td>Debuggable, testable</td><td>Rigid</td><td>Known stages</td></tr><tr><td>Workflow: routing</td><td>Classify input, send to a specialised prompt/model</td><td>Specialisation; cost control</td><td>Router errors</td><td>Distinct request types</td></tr><tr><td>Workflow: parallelisation</td><td>Run subtasks in parallel (sectioning) or the same task several times (voting)</td><td>Speed; robustness</td><td>Cost; merge logic</td><td>Independent subtasks; parallel guard checks</td></tr><tr><td>Workflow: orchestrator-workers</td><td>A lead LLM splits a task dynamically and delegates to workers</td><td>Handles variable subtasks</td><td>Harder to bound</td><td>Subtasks not known upfront</td></tr><tr><td>Workflow: evaluator-optimiser</td><td>One call generates, another critiques, loop until pass</td><td>Quality gains with clear criteria</td><td>Loops and cost</td><td>Clear evaluation criteria</td></tr><tr><td>ReAct agent</td><td>Loop of reason, act (tool call), observe</td><td>Flexible, general</td><td>Can loop or wander; cost variance</td><td>Open-ended tool use with step budgets</td></tr><tr><td>Plan-and-execute</td><td>Plan all steps first, execute (often with a cheaper model), re-plan on failure</td><td>Fewer expensive calls; plan is reviewable; safer against injection mid-run</td><td>Plans go stale</td><td>Longer tasks; security-sensitive flows</td></tr><tr><td>Reflection (e.g. Reflexion)</td><td>Agent critiques its own output or past failures and retries</td><td>Better success on retries</td><td>More calls; can reinforce errors</td><td>Tasks with feedback signals (tests, validators)</td></tr><tr><td>Multi-agent: supervisor</td><td>A supervisor agent routes to specialist agents</td><td>Separation of tools and prompts</td><td>Coordination overhead</td><td>Distinct domains with different tools/permissions</td></tr><tr><td>Multi-agent: hierarchical</td><td>Supervisors of supervisors</td><td>Scales to large task trees</td><td>Complex, hard to debug</td><td>Rarely; very large workflows</td></tr><tr><td>Multi-agent: swarm / handoffs</td><td>Agents hand control to each other directly</td><td>Natural for conversation routing</td><td>Control flow is implicit</td><td>Customer-support-style triage</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> simplest workflow that passes evals; LangGraph or no framework for production agents; MCP for shared tools; A2A only for genuine cross-organisation collaboration.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g9-agent-architectures-frameworks-and-protocols">G9 Agent architectures, frameworks and protocols</a>.</p><h3>G16. Security controls and red-team methods</h3><p>ADR-005 codifies G16&#x27;s defense-in-depth posture as an enforceable platform standard rather than a one-off lab configuration.</p><div class="tablewrap"><table><thead><tr><th>Risk family</th><th>Primary controls</th><th>Notes</th></tr></thead><tbody><tr><td>Prompt injection / goal hijack (LLM01, ASI01)</td><td>Separate trusted instructions from untrusted data; plan-then-execute; dual LLM; capability tokens (CaMeL-style); never let the model be the authorisation layer</td><td>Softeners (spotlighting, datamarking) help but are bypassable</td></tr><tr><td>Insecure output handling (LLM05)</td><td>Treat model output as untrusted; schema validation; no eval/shell interpolation</td><td>Classic XSS/SQLi via LLM</td></tr><tr><td>Excessive agency / tool misuse (LLM06, ASI02, ASI05)</td><td>Least-privilege tools, sandboxes (G10), HITL for writes, step/token budgets</td><td>Prefer deny-by-default tools</td></tr><tr><td>Sensitive disclosure / system prompt leak (LLM02, LLM07)</td><td>Minimise secrets in prompts; output filters; never put keys in context</td><td>Assume prompts can leak</td></tr><tr><td>Data / model / memory poisoning (LLM04, ASI06)</td><td>Provenance, signed models (<code>safetensors</code>), curated corpora, memory write policies (G8)</td><td>Includes indirect injection via RAG</td></tr><tr><td>Vector / embedding weaknesses (LLM08)</td><td>Access-controlled retrieval, tenant filters, embedding inversion awareness</td><td>See G4, G6</td></tr><tr><td>Misinformation (LLM09)</td><td>Grounding, citations, refusal when retrieval is weak (CRAG/Self-RAG)</td><td>Eval faithfulness</td></tr><tr><td>Unbounded consumption (LLM10)</td><td>Max tokens, timeouts, rate limits, spend caps, queue depth limits</td><td>DoS and denial-of-wallet</td></tr><tr><td>Supply chain (LLM03, ASI04)</td><td>Pin model revisions, scan models (ModelScan), pin MCP tool definition hashes, SBOMs/AIBOMs</td><td>MCP tool poisoning</td></tr><tr><td>Identity / privilege abuse (ASI03)</td><td>Per-tool credentials, no token passthrough, short-lived tokens</td><td>MCP auth best practices</td></tr><tr><td>Insecure agent communication (ASI07)</td><td>Authenticated agent-to-agent channels; treat A2A like any RPC</td><td></td></tr><tr><td>Human-agent trust exploitation (ASI09)</td><td>Show full tool args before approval; bind approvals to exact actions</td><td>Non-bypassable HITL</td></tr><tr><td>Cascading failures / rogue agents (ASI08, ASI10)</td><td>Circuit breakers, blast-radius limits (cells), kill switches, monitoring</td><td></td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> threat-model first, automate regression, keep a private held-out set, and pair every finding with a control and a CI test.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g16-security-controls-and-red-team-methods">G16 Security controls and red-team methods</a>.</p></section>
+<section><h2><span class="ico">🐍</span>M4 Release-Gate &amp; Token-Audience Verifier</h2><p>Run this deterministic release-gate check before tagging <code>m4-ship</code> to verify all OWASP Agentic controls, ADR presence, and strict JWT <code>aud</code> / no-passthrough enforcement.</p><pre class="code"><code><span class="k">from</span> __future__ <span class="k">import</span> annotations
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+REQUIRED_OWASP = {<span class="s">&quot;ASI01&quot;</span>, <span class="s">&quot;ASI02&quot;</span>, <span class="s">&quot;ASI03&quot;</span>, <span class="s">&quot;ASI05&quot;</span>, <span class="s">&quot;ASI06&quot;</span>, <span class="s">&quot;ASI09&quot;</span>}
+
+@dataclass
+<span class="k">class</span> <span class="f">TokenContext</span>:
+    subject: <span class="b">str</span>
+    tenant_id: <span class="b">str</span>
+    audience: <span class="b">str</span>
+    scopes: <span class="b">frozenset</span>[<span class="b">str</span>]
+    raw_upstream_token_forwarded: <span class="b">bool</span> = <span class="k">False</span>
+
+<span class="k">def</span> <span class="f">validate_downstream_token</span>(tok: TokenContext, expected_server_aud: <span class="b">str</span>, required_scope: <span class="b">str</span>) -&gt; <span class="k">None</span>:
+    <span class="k">if</span> tok.raw_upstream_token_forwarded:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;ASI03_VIOLATION: raw upstream token passthrough is forbidden&quot;</span>)
+    <span class="k">if</span> tok.audience != expected_server_aud:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">f&quot;</span><span class="s">ASI03_VIOLATION: aud=</span>{tok.audience!r}<span class="s"> != </span>{expected_server_aud!r}<span class="s">&quot;</span>)
+    <span class="k">if</span> required_scope <span class="k">not</span> <span class="k">in</span> tok.scopes:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">f&quot;</span><span class="s">ASI03_VIOLATION: missing required scope </span>{required_scope!r}<span class="s">&quot;</span>)
+
+<span class="k">def</span> <span class="f">verify_m4_release_gate</span>(report: <span class="b">dict</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    failures: <span class="b">list</span>[<span class="b">str</span>] = []
+    <span class="k">for</span> key <span class="k">in</span> (<span class="s">&quot;tenant_isolation&quot;</span>, <span class="s">&quot;injection_blocked&quot;</span>, <span class="s">&quot;sandbox_enforced&quot;</span>, <span class="s">&quot;memory_quarantine&quot;</span>, <span class="s">&quot;tool_pin_enforced&quot;</span>):
+        <span class="k">if</span> <span class="k">not</span> report.get(<span class="s">&quot;tests&quot;</span>, {}).get(key):
+            failures.append(<span class="s">f&quot;</span><span class="s">Missing or failing test: </span>{key}<span class="s">&quot;</span>)
+    <span class="k">for</span> adr <span class="k">in</span> (<span class="s">&quot;ADR-004&quot;</span>, <span class="s">&quot;ADR-005&quot;</span>):
+        <span class="k">if</span> adr <span class="k">not</span> <span class="k">in</span> report.get(<span class="s">&quot;adrs&quot;</span>, []):
+            failures.append(<span class="s">f&quot;</span><span class="s">Missing required ADR: </span>{adr}<span class="s">&quot;</span>)
+    missing_owasp = REQUIRED_OWASP - <span class="b">set</span>(report.get(<span class="s">&quot;owasp_controls&quot;</span>, {}).keys())
+    <span class="k">if</span> missing_owasp:
+        failures.append(<span class="s">f&quot;</span><span class="s">Unmapped OWASP Agentic IDs: </span>{<span class="b">sorted</span>(missing_owasp)}<span class="s">&quot;</span>)
+    <span class="k">return</span> failures
+
+<span class="c"># 1. Verify strict audience-scoped token exchange (no passthrough)</span>
+good_tok = TokenContext(<span class="s">&quot;svc-bastion&quot;</span>, <span class="s">&quot;acme&quot;</span>, <span class="s">&quot;mcp://tickets.bastion.internal&quot;</span>, <span class="b">frozenset</span>({<span class="s">&quot;tickets:write&quot;</span>}))
+validate_downstream_token(good_tok, <span class="s">&quot;mcp://tickets.bastion.internal&quot;</span>, <span class="s">&quot;tickets:write&quot;</span>)
+
+bad_tok = TokenContext(<span class="s">&quot;user-42&quot;</span>, <span class="s">&quot;acme&quot;</span>, <span class="s">&quot;*&quot;</span>, <span class="b">frozenset</span>({<span class="s">&quot;admin&quot;</span>}), raw_upstream_token_forwarded=<span class="k">True</span>)
+<span class="k">try</span>:
+    validate_downstream_token(bad_tok, <span class="s">&quot;mcp://tickets.bastion.internal&quot;</span>, <span class="s">&quot;tickets:write&quot;</span>)
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;Passthrough token should be rejected&quot;</span>)
+<span class="k">except</span> <span class="b">PermissionError</span> <span class="k">as</span> e:
+    <span class="k">assert</span> <span class="s">&quot;ASI03_VIOLATION&quot;</span> <span class="k">in</span> <span class="b">str</span>(e)
+
+<span class="c"># 2. Verify M4 release gate</span>
+sample_report = {
+    <span class="s">&quot;tests&quot;</span>: {<span class="s">&quot;tenant_isolation&quot;</span>: <span class="k">True</span>, <span class="s">&quot;injection_blocked&quot;</span>: <span class="k">True</span>, <span class="s">&quot;sandbox_enforced&quot;</span>: <span class="k">True</span>, <span class="s">&quot;memory_quarantine&quot;</span>: <span class="k">True</span>, <span class="s">&quot;tool_pin_enforced&quot;</span>: <span class="k">True</span>},
+    <span class="s">&quot;adrs&quot;</span>: [<span class="s">&quot;ADR-004&quot;</span>, <span class="s">&quot;ADR-005&quot;</span>],
+    <span class="s">&quot;owasp_controls&quot;</span>: {k: <span class="s">&quot;verified&quot;</span> <span class="k">for</span> k <span class="k">in</span> REQUIRED_OWASP},
+}
+<span class="k">assert</span> verify_m4_release_gate(sample_report) == []
+<span class="b">print</span>(<span class="s">&quot;M4 RELEASE GATE PASSED: all tests, ADRs, OWASP Agentic IDs, and aud checks verified.&quot;</span>)</code></pre><p>Encoding release gates as executable Python checks turns &#x27;did we check security?&#x27; from a manual memory exercise into a repeatable CI gate. <code>validate_downstream_token</code> explicitly catches both wildcard audiences (<code>aud=&#x27;*&#x27;</code>) and forbidden upstream token passthrough.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finalize Milestone M4, commit both ADRs, complete your OWASP Agentic mapping, and close out Phase 4 cleanly.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Run the full M4 test suite and verify every acceptance criterion (document any hardware-specific gap with a date and remediation plan)</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Commit <code>docs/adr/ADR-004-agent-orchestration.md</code> and <code>docs/adr/ADR-005-tool-authz-and-sandbox.md</code></label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Verify every MCP server rejects raw upstream tokens and validates exact <code>aud</code> claims; record the <code>ASI01/02/03/05/06/09</code> control table</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Update <code>docs/PROGRESS.md</code> (hours, outcome, guides <code>G9/G10/G16</code>) and write a 5-bullet brag-doc entry quantifying Phase 4&#x27;s security invariants</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>An approval gate is only as strong as the evidence shown to the human reviewer (OWASP ASI09). If the UI says &#x27;Approve tool call?&#x27; without showing the exact tenant, tool name, and canonical argument diff, reviewers will rubber-stamp malicious writes.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-02): <strong>Multi-tenant and cell-based architecture</strong>. Exercise: <strong>Kata #2:</strong> design a multi-tenant SaaS control plane (silo/pool/bridge decision, tenant routing, noisy-neighbour controls).</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications (2026)</a> — Use for final ASI01–ASI09 control sign-off.</li><li><a href="https://datatracker.ietf.org/doc/html/rfc8693" target="_blank" rel="noopener">RFC 8693: OAuth 2.0 Token Exchange</a> — Standard mechanism for minting narrow, audience-bound downstream MCP tokens instead of token passthrough.</li><li><a href="https://adr.github.io/" target="_blank" rel="noopener">ADR GitHub Templates</a> — Lightweight MADR structure for ADR-004 and ADR-005.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is forwarding a user&#x27;s upstream OAuth token directly to an MCP server an ASI03 security failure?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>It violates least privilege and audience binding: any compromised or overly curious MCP server can replay that broad token against unrelated enterprise APIs as the user.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What makes an ADR valuable to a Principal Engineer review 6 months later?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>It captures the exact context, rejected alternatives, explicit trade-offs, and measurable revisit triggers — preventing silent architectural drift.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which OWASP Agentic ID addresses reviewers rubber-stamping misleading HITL prompts?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>ASI09 (Human-Agent Trust Exploitation), mitigated by displaying exact canonical arguments, tenant scope, blast radius, and single-use expiry.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 113) kicks off <strong>Phase 5: Evals, Adversarial Evals &amp; Observability</strong> — starting with error analysis before metrics, golden datasets, deterministic vs model-based assertions, and LLM-as-a-judge biases.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 112 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

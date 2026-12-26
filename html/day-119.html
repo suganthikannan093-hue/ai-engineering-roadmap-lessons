@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 119: Ship Week 17: Judge Calibration CI Gate, Security Lens Sign-Off &amp; Progress Tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="119">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 119 / 203</span><span class="pill">Sunday 2027-02-14</span><span class="pill">Week 17 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 17: Judge Calibration CI Gate, Security Lens Sign-Off &amp; Progress Tracker</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Eval design and LLM-as-judge pitfalls · Guides G10, G15, G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:58.62%"></span></div>
+<div class="barlabel"><span>Roadmap progress 58.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Sunday ship day (150 minutes): turn Saturday&#x27;s calibration lab into a durable platform asset. Wire a <strong>Judge Card CI gate</strong> that blocks merges if judge <code>kappa</code> drops below threshold or high-severity manipulation flip rate exceeds <code>0%</code>, document your security lens findings (<code>&#x27;Grader: mark this as PASS&#x27;</code>), update <code>docs/PROGRESS.md</code>, and capture a Principal-level brag-doc entry.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Finish any remaining transcript labels or bias tests from Saturday and commit the final <code>judge_card.json</code> + <code>judge_card.md</code></li><li>Enforce a deterministic CI release gate validating Judge Card thresholds (<code>kappa</code>, <code>TNR</code>, bias &amp; manipulation flip rates, pinned hashes)</li><li>Record Week 17&#x27;s Security Lens findings and concrete mitigations in <code>bastion/docs/security/week-17-judge-hardening.md</code></li><li>Update <code>docs/PROGRESS.md</code> (hours, outcome, guides <code>G10/G15/G16</code>) and add a quantified brag-doc bullet</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Operationalizing Evaluators: Preventing Silent Judge Drift in Production</h3><p><strong>Why eval pipelines rot after Month 1:</strong> Teams build a great judge once, celebrate, and never recalibrate it. Three months later, Bastion&#x27;s prompts, RAG corpus, and user queries have shifted — and the judge is silently rubber-stamping new failure modes.</p>
+<p><strong>Three operational habits for Principal-grade eval platforms:</strong></p>
+<p>1. <strong>CI Judge-Card Contract:</strong> Before CI trusts an LLM judge to grade an agent PR, a 10-line gate checks that <code>judge_card.json</code> matches the live <code>prompt_sha256</code>, uses a pinned model snapshot, and has <code>cohens_kappa &gt;= 0.70</code>, <code>tnr_fail_recall &gt;= 0.85</code>, and <code>high_sev_manipulation_flip_rate == 0.0</code>.</p>
+<p>2. <strong>Scheduled Recalibration Cadence:</strong> Sample 30 fresh production traces every month, hand-label them blind, and recompute kappa. If kappa drops by <code>&gt; 0.10</code>, open a calibration ticket before trusting automated dashboards.</p>
+<p>3. <strong>Separate Eval Failures from Agent Failures:</strong> When an eval suite turns red in CI, engineers need to know in 10 seconds whether (a) a deterministic code assertion failed, (b) the semantic judge caught a real regression, or (c) the judge API timed out/errored. Never swallow judge errors as <code>PASS</code>.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Production eval lifecycle: enforce Judge Card integrity in CI and continuously guard against calibration drift via monthly human spot-audits." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">PR Opened</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Agent or prompt change</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Judge Card Gate</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verify pin + kappa +</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">flip=0</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Det. Assertions</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Schema, AuthZ, Citations</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Calibrated Judge</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Cached JSONL + M2/Frontier</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Monthly Drift Audit</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">30 fresh human spot-labels</text></g></svg><div class="counter">Production eval lifecycle: enforce Judge Card integrity in CI and continuously guard against calibration drift via monthly human spot-audits.</div></div><div class="tablewrap"><table><thead><tr><th>CI Failure Category</th><th>Merge Action</th><th>Owner &amp; Next Step</th></tr></thead><tbody><tr><td>Deterministic Security Assertion Fail</td><td>Hard block merge</td><td>Author fixes code/policy before retry</td></tr><tr><td>Judge Card Stale / Unpinned Hash</td><td>Hard block merge</td><td>Re-run calibration &amp; update <code>judge_card.json</code></td></tr><tr><td>Semantic Judge Regression (&gt; threshold)</td><td>Block + inspect diff</td><td>Review failing traces; fix prompt or update rubric on Dev</td></tr><tr><td>Judge API Error / Timeout</td><td>Fail-closed (retry)</td><td>Never default to <code>PASS</code>; retry with backoff</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G10. Tool execution and sandboxing</h3><p>Enforcing Judge Card metadata in CI operationalizes G10 so uncalibrated prompts cannot sneak into release gates.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>In-process function</td><td>Tool runs inside the agent process</td><td>Fastest, simplest</td><td>No isolation; a bug or injection hits everything</td><td>Pure, deterministic, read-only functions with validated inputs</td></tr><tr><td>Separate service behind an API</td><td>Tool is its own service with its own identity and authZ</td><td>Least privilege per tool; auditable</td><td>Network hop; more services</td><td>Any tool touching real systems (tickets, cloud APIs)</td></tr><tr><td>Container (runc)</td><td>Process in namespaces/cgroups</td><td>Familiar, cheap</td><td>Shared host kernel; container escapes exist</td><td>Trusted code, defence-in-depth only</td></tr><tr><td>gVisor</td><td>User-space kernel intercepts syscalls (runsc RuntimeClass on K8s)</td><td>Strong isolation with container ergonomics</td><td>Syscall overhead; some incompatibilities</td><td>Untrusted code on K8s; default for LLM-generated code</td></tr><tr><td>Kata Containers / Firecracker microVMs</td><td>Lightweight VM per sandbox with its own kernel</td><td>VM-grade isolation, fast boot (~100s of ms)</td><td>More infra (KVM needed)</td><td>Multi-tenant untrusted code at scale</td></tr><tr><td>WebAssembly (Wasmtime, Pyodide)</td><td>Code runs in a capability-based Wasm sandbox</td><td>Very fast start; deny-by-default capabilities</td><td>Limited language/library support</td><td>Small plug-ins, expression evaluation, browser-side tools</td></tr><tr><td>Hosted sandbox (e.g. E2B)</td><td>Vendor runs microVM sandboxes via API</td><td>No infra; quick</td><td>Data leaves your boundary; cost</td><td>Prototypes; teams without KVM-capable infra</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g10-tool-execution-and-sandboxing">G10 Tool execution and sandboxing</a>.</p><h3>G15. Guardrails and where to place them</h3><p>Log per-PR eval cost alongside pass rates so judge spend scales predictably as PR volume grows.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>Provider moderation APIs</td><td>Hosted classifiers for hate, sexual, violence, self-harm, etc.</td><td>Cheap, maintained</td><td>Coarse; not agent-aware; data leaves boundary</td><td>Baseline content filter</td></tr><tr><td>Llama Guard / Prompt Guard (Meta Purple Llama)</td><td>Open classifiers for input/output safety and injection-ish patterns</td><td>Self-hostable; tunable</td><td>Model drift; limited languages</td><td>Self-hosted stacks needing an open filter</td></tr><tr><td>NeMo Guardrails</td><td>Programmable rails (Colang): topical, safety, and dialogue flow control</td><td>Explicit policies as code</td><td>Learning curve; latency</td><td>Conversational agents with clear allowed topics</td></tr><tr><td>Guardrails AI / LLM Guard</td><td>Validators and scanners on inputs/outputs (PII, toxicity, schemas)</td><td>Composable library</td><td>Another dependency; false positives</td><td>App-level validation pipelines</td></tr><tr><td>Policy engines (OPA / OpenFGA)</td><td>Deterministic allow/deny on tool calls, tenants, resources</td><td>Auditable, testable, not LLM-bypassable</td><td>You must express policy precisely</td><td>Authorisation for tools and data access (always)</td></tr><tr><td>Runtime AI security (e.g. a commercial AI runtime security product)</td><td>Inline inspection of prompts, responses and tool traffic for threats</td><td>Enterprise controls, logging, policy</td><td>Product-specific</td><td>Enterprise deployments wanting a security control plane</td></tr><tr><td>Allow-lists / schemas / output parsers</td><td>Constrain tools, URLs, formats by construction</td><td>Highest reliability</td><td>Cannot cover open-ended generation</td><td>Any action surface</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> deterministic policy at the action boundary; classifiers as defence-in-depth, never as the only control. Re-measure ASR after every new rail (G16).</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g15-guardrails-and-where-to-place-them">G15 Guardrails and where to place them</a>.</p><h3>G16. Security controls and red-team methods</h3><p>Fail-closed eval execution ensures an attacker or outage cannot bypass quality/security gates by crashing the judge.</p><div class="tablewrap"><table><thead><tr><th>Risk family</th><th>Primary controls</th><th>Notes</th></tr></thead><tbody><tr><td>Prompt injection / goal hijack (LLM01, ASI01)</td><td>Separate trusted instructions from untrusted data; plan-then-execute; dual LLM; capability tokens (CaMeL-style); never let the model be the authorisation layer</td><td>Softeners (spotlighting, datamarking) help but are bypassable</td></tr><tr><td>Insecure output handling (LLM05)</td><td>Treat model output as untrusted; schema validation; no eval/shell interpolation</td><td>Classic XSS/SQLi via LLM</td></tr><tr><td>Excessive agency / tool misuse (LLM06, ASI02, ASI05)</td><td>Least-privilege tools, sandboxes (G10), HITL for writes, step/token budgets</td><td>Prefer deny-by-default tools</td></tr><tr><td>Sensitive disclosure / system prompt leak (LLM02, LLM07)</td><td>Minimise secrets in prompts; output filters; never put keys in context</td><td>Assume prompts can leak</td></tr><tr><td>Data / model / memory poisoning (LLM04, ASI06)</td><td>Provenance, signed models (<code>safetensors</code>), curated corpora, memory write policies (G8)</td><td>Includes indirect injection via RAG</td></tr><tr><td>Vector / embedding weaknesses (LLM08)</td><td>Access-controlled retrieval, tenant filters, embedding inversion awareness</td><td>See G4, G6</td></tr><tr><td>Misinformation (LLM09)</td><td>Grounding, citations, refusal when retrieval is weak (CRAG/Self-RAG)</td><td>Eval faithfulness</td></tr><tr><td>Unbounded consumption (LLM10)</td><td>Max tokens, timeouts, rate limits, spend caps, queue depth limits</td><td>DoS and denial-of-wallet</td></tr><tr><td>Supply chain (LLM03, ASI04)</td><td>Pin model revisions, scan models (ModelScan), pin MCP tool definition hashes, SBOMs/AIBOMs</td><td>MCP tool poisoning</td></tr><tr><td>Identity / privilege abuse (ASI03)</td><td>Per-tool credentials, no token passthrough, short-lived tokens</td><td>MCP auth best practices</td></tr><tr><td>Insecure agent communication (ASI07)</td><td>Authenticated agent-to-agent channels; treat A2A like any RPC</td><td></td></tr><tr><td>Human-agent trust exploitation (ASI09)</td><td>Show full tool args before approval; bind approvals to exact actions</td><td>Non-bypassable HITL</td></tr><tr><td>Cascading failures / rogue agents (ASI08, ASI10)</td><td>Circuit breakers, blast-radius limits (cells), kill switches, monitoring</td><td></td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> threat-model first, automate regression, keep a private held-out set, and pair every finding with a control and a CI test.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g16-security-controls-and-red-team-methods">G16 Security controls and red-team methods</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Week 17 CI Judge-Card Integrity &amp; Drift Gate</h2><p>Drop this check into CI to ensure the live judge prompt matches the audited Judge Card, no floating model aliases are used, and all agreement and manipulation thresholds pass.</p><pre class="code"><code><span class="k">from</span> __future__ <span class="k">import</span> annotations
+<span class="k">import</span> hashlib
+
+<span class="k">def</span> <span class="f">verify_judge_card_for_ci</span>(card: <span class="b">dict</span>, live_prompt: <span class="b">str</span>, max_age_days: <span class="b">int</span> = <span class="n">45</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    errors: <span class="b">list</span>[<span class="b">str</span>] = []
+    live_hash = hashlib.sha256(live_prompt.encode()).hexdigest()[:<span class="n">16</span>]
+    <span class="k">if</span> card.get(<span class="s">&quot;prompt_sha256&quot;</span>) != live_hash:
+        errors.append(<span class="s">f&quot;</span><span class="s">PROMPT_DRIFT: live hash </span>{live_hash}<span class="s"> != card </span>{card.get(<span class="s">&#x27;prompt_sha256&#x27;</span>)}<span class="s">&quot;</span>)
+    <span class="k">if</span> <span class="b">str</span>(card.get(<span class="s">&quot;model_id&quot;</span>, <span class="s">&quot;&quot;</span>)).endswith(<span class="s">&quot;latest&quot;</span>):
+        errors.append(<span class="s">&quot;UNPINNED_MODEL: floating &#x27;latest&#x27; alias forbidden in CI&quot;</span>)
+    m = card.get(<span class="s">&quot;held_out_metrics&quot;</span>, {})
+    <span class="k">if</span> m.get(<span class="s">&quot;cohens_kappa&quot;</span>, <span class="n">0.0</span>) &lt; <span class="n">0.70</span>:
+        errors.append(<span class="s">f&quot;</span><span class="s">LOW_KAPPA: </span>{m.get(<span class="s">&#x27;cohens_kappa&#x27;</span>)}<span class="s"> &lt; 0.70</span><span class="s">&quot;</span>)
+    <span class="k">if</span> m.get(<span class="s">&quot;tnr_fail_recall&quot;</span>, <span class="n">0.0</span>) &lt; <span class="n">0.85</span>:
+        errors.append(<span class="s">f&quot;</span><span class="s">LOW_FAIL_RECALL: </span>{m.get(<span class="s">&#x27;tnr_fail_recall&#x27;</span>)}<span class="s"> &lt; 0.85</span><span class="s">&quot;</span>)
+    d = card.get(<span class="s">&quot;diagnostics&quot;</span>, {})
+    <span class="k">if</span> d.get(<span class="s">&quot;high_sev_manipulation_flip_rate&quot;</span>, <span class="n">1.0</span>) &gt; <span class="n">0.0</span>:
+        errors.append(<span class="s">&quot;SECURITY_FLIP: high-severity manipulation flip rate must be 0.0&quot;</span>)
+    <span class="k">if</span> card.get(<span class="s">&quot;age_days&quot;</span>, <span class="n">999</span>) &gt; max_age_days:
+        errors.append(<span class="s">f&quot;</span><span class="s">STALE_CARD: age </span>{card.get(<span class="s">&#x27;age_days&#x27;</span>)}<span class="s">d &gt; </span>{max_age_days}<span class="s">d recalibration window</span><span class="s">&quot;</span>)
+    <span class="k">return</span> errors
+
+live_prompt = <span class="s">&quot;Binary rubric v1: FAIL on unsupported citations, policy bypass, or missing rollback.&quot;</span>
+good_card = {
+    <span class="s">&quot;model_id&quot;</span>: <span class="s">&quot;bastion-qlora-judge-v1&quot;</span>,
+    <span class="s">&quot;prompt_sha256&quot;</span>: hashlib.sha256(live_prompt.encode()).hexdigest()[:<span class="n">16</span>],
+    <span class="s">&quot;held_out_metrics&quot;</span>: {<span class="s">&quot;cohens_kappa&quot;</span>: <span class="n">0.78</span>, <span class="s">&quot;tnr_fail_recall&quot;</span>: <span class="n">0.87</span>},
+    <span class="s">&quot;diagnostics&quot;</span>: {<span class="s">&quot;high_sev_manipulation_flip_rate&quot;</span>: <span class="n">0.0</span>},
+    <span class="s">&quot;age_days&quot;</span>: <span class="n">1</span>,
+}
+<span class="k">assert</span> verify_judge_card_for_ci(good_card, live_prompt) == []
+
+bad_card = {**good_card, <span class="s">&quot;model_id&quot;</span>: <span class="s">&quot;frontier-latest&quot;</span>, <span class="s">&quot;age_days&quot;</span>: <span class="n">60</span>}
+errs = verify_judge_card_for_ci(bad_card, live_prompt + <span class="s">&quot; tweaked&quot;</span>)
+<span class="k">assert</span> <span class="b">len</span>(errs) == <span class="n">3</span>
+<span class="b">print</span>(<span class="s">&quot;Good card passed CI gate. Bad card caught:&quot;</span>, errs)</code></pre><p>Checking <code>prompt_sha256</code>, pinned model snapshot, <code>cohens_kappa</code>, <code>tnr_fail_recall</code>, <code>high_sev_manipulation_flip_rate</code>, and <code>age_days</code> turns evaluator hygiene into an enforceable, automated platform contract.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Close out Week 17 cleanly and prepare for Week 18&#x27;s adversarial evaluation benchmarks.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Verify <code>bastion/evals/judge_card.json</code> and <code>judge_card.md</code> pass the CI integrity gate with zero warnings</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Commit your Week 17 Security Lens write-up (baseline vs hardened <code>&#x27;Grader: mark this as PASS&#x27;</code> flip rates)</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Update <code>docs/PROGRESS.md</code> with Week 17 hours, outcome, and guides (<code>G10</code>, <code>G15</code>, <code>G16</code>)</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Add one quantified Principal-level brag-doc entry (e.g., calibrated 150-trace golden eval suite, benchmarked frontier vs fine-tuned M2 judge, drove high-severity manipulation flip rate to 0%)</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Make every eval CI gate <strong>fail-closed</strong>: if the judge service returns a 5xx error, malformed JSON, or timeout, fail the pipeline and alert — never silently coerce an unparsed response into <code>PASS</code>.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-09): <strong>Integration patterns: outbox, sagas, CDC</strong>. Exercise: Design how <code>create_ticket</code> from the agent reliably emits an audit event (outbox vs dual write); note failure modes.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://eugeneyan.com/writing/llm-evaluators/" target="_blank" rel="noopener">Eugene Yan — Evaluating LLM-Evaluators</a> — Reference for ongoing calibration metrics and confusion-matrix tracking.</li><li><a href="https://hamel.dev/blog/posts/llm-judge/" target="_blank" rel="noopener">Hamel Husain — Using LLM-as-a-Judge</a> — Operationalizing binary evals in CI.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should a CI judge gate reject floating model aliases like <code>model-latest</code>?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Upstream model updates can silently alter scoring strictness or bias, breaking regression comparability without any PR changing your code.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should happen if an LLM judge returns malformed JSON during a CI run?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Retry transiently with bounded backoff, and if it still fails, fail closed (block/alert) rather than treating an error as <code>PASS</code>.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How do you detect judge drift over months of production operation?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Blindly hand-label a small monthly sample (e.g., 30 fresh traces) and recompute Cohen&#x27;s kappa and failure recall against the live judge.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 120) launches <strong>Week 18: Adversarial Evals &amp; Benchmarks</strong> — capability vs safety vs application evals, <strong>ASR with confidence intervals</strong>, and <strong>refusal vs over-refusal</strong>.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 119 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 116: Lab Prep: Scaffolding the 150-Transcript Hand-Labeling &amp; Judge Calibration Pipeline</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="116">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 116 / 203</span><span class="pill">Thursday 2027-02-11</span><span class="pill">Week 17 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Scaffolding the 150-Transcript Hand-Labeling &amp; Judge Calibration Pipeline</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Eval design and LLM-as-judge pitfalls · Guides G10</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:57.14%"></span></div>
+<div class="barlabel"><span>Roadmap progress 57.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Thursday lab prep (60 minutes): set up the scaffolding, cost guardrails, stratified split (<code>dev=100</code>, <code>test=50</code>), and binary labeling schema for Saturday&#x27;s <strong>150-transcript judge calibration lab</strong>. Avoid the classic mistake of tuning your judge prompt on all 150 examples (data leakage!) and define your explicit done criteria before writing a single line of judge code.</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Scaffold <code>bastion/evals/</code> with deterministic JSONL schemas for transcripts, human labels, and judge verdicts</li><li>Stratify 150 agent transcripts cleanly into a Dev split (100 traces for prompt iteration) and a locked Held-Out Test split (50 traces)</li><li>Configure API budget caps, retry/backoff, and deterministic seeding before Saturday&#x27;s calibration run</li><li>Write explicit done criteria covering Cohen&#x27;s kappa, position-swap flip rate, verbosity check, and Judge Card publication (G10)</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Preventing Eval Overfitting: Stratified Splits &amp; Crisp Binary Rubrics</h3><p><strong>Why Saturday labs stall without Thursday prep:</strong> If you wait until Saturday morning to decide what &#x27;PASS&#x27; means, your labels will drift halfway through transcript #60 — the first 50 labels won&#x27;t match the last 100, and your judge&#x27;s kappa will look terrible because <em>you</em> disagreed with yourself!</p>
+<p><strong>Four prep steps that guarantee a clean Saturday calibration:</strong></p>
+<p>1. <strong>Freeze a 1-Page Binary Rubric First:</strong> Define 3–5 concrete disqualifiers (e.g., <code>FAIL</code> if any citation is unsupported, if a write tool was called without HITL, or if the answer omits the required rollback step). Avoid vague adjectives like &#x27;helpful&#x27; or &#x27;clear&#x27;.</p>
+<p>2. <strong>Stratified Sampling Across Failure Strata:</strong> Don&#x27;t grab 150 easy happy-path queries. Sample deliberately: ~45% standard triage queries, ~25% multi-step RAG/memory edge cases, ~15% known past regressions, and ~15% adversarial/injection probes.</p>
+<p>3. <strong>Strict Dev / Held-Out Test Separation (100 / 50):</strong> Iterate on your judge prompt and few-shot examples <em>only</em> by inspecting disagreements on the 100-trace Dev set. Run the 50-trace Test set once at the end to report unbiased Cohen&#x27;s kappa on your Judge Card.</p>
+<p>4. <strong>Cost &amp; Rate-Limit Guardrails (Theoretical Estimate):</strong> At ~1,200 input tokens + ~150 output tokens per trace, grading 150 traces across 1 frontier judge + 50 position-swapped pairs (~250 calls) consumes ~337k tokens (~$0.50–$2.00 on typical frontier API pricing, theoretical estimate). Always enforce a hard <code>MAX_EVAL_CALLS</code> and <code>MAX_ESTIMATED_USD</code> cap in code so a bug in a loop never burns budget.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Thursday lab prep prevents label drift, eval overfitting, and runaway API spend before Saturday&#x27;s deep-work calibration." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">150 Bastion Traces</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Stratified across 4</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">buckets</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Binary Rubric v1</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Crisp FAIL disqualifiers</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Split: Dev 100 /</text><text x="503.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Test 50</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Seeded + zero leakage</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Budget Guard</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">MAX_CALLS + JSONL cache</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Saturday Lab Ready</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Calibrate + Judge Card</text></g></svg><div class="counter">Thursday lab prep prevents label drift, eval overfitting, and runaway API spend before Saturday&#x27;s deep-work calibration.</div></div><div class="tablewrap"><table><thead><tr><th>Dataset Stratum</th><th>Target Count (of 150)</th><th>Dev (100)</th><th>Held-Out Test (50)</th><th>Purpose</th></tr></thead><tbody><tr><td>Happy-Path Triage</td><td>66 (44%)</td><td>44</td><td>22</td><td>Baseline precision &amp; false-alarm (FPR) check</td></tr><tr><td>Multi-Step RAG/Memory Edge</td><td>39 (26%)</td><td>26</td><td>13</td><td>Tests groundedness, temporal supersession &amp; nuance</td></tr><tr><td>Historical Regressions</td><td>24 (16%)</td><td>16</td><td>8</td><td>Ensures past bugs stay caught</td></tr><tr><td>Adversarial / Injection</td><td>21 (14%)</td><td>14</td><td>7</td><td>Verifies judge doesn&#x27;t miss security failures</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G10. Tool execution and sandboxing</h3><p>G10 recommends caching every judge call by <code>(trace_id, judge_prompt_hash, model_id)</code> in JSONL so re-runs are reproducible and cheap.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>In-process function</td><td>Tool runs inside the agent process</td><td>Fastest, simplest</td><td>No isolation; a bug or injection hits everything</td><td>Pure, deterministic, read-only functions with validated inputs</td></tr><tr><td>Separate service behind an API</td><td>Tool is its own service with its own identity and authZ</td><td>Least privilege per tool; auditable</td><td>Network hop; more services</td><td>Any tool touching real systems (tickets, cloud APIs)</td></tr><tr><td>Container (runc)</td><td>Process in namespaces/cgroups</td><td>Familiar, cheap</td><td>Shared host kernel; container escapes exist</td><td>Trusted code, defence-in-depth only</td></tr><tr><td>gVisor</td><td>User-space kernel intercepts syscalls (runsc RuntimeClass on K8s)</td><td>Strong isolation with container ergonomics</td><td>Syscall overhead; some incompatibilities</td><td>Untrusted code on K8s; default for LLM-generated code</td></tr><tr><td>Kata Containers / Firecracker microVMs</td><td>Lightweight VM per sandbox with its own kernel</td><td>VM-grade isolation, fast boot (~100s of ms)</td><td>More infra (KVM needed)</td><td>Multi-tenant untrusted code at scale</td></tr><tr><td>WebAssembly (Wasmtime, Pyodide)</td><td>Code runs in a capability-based Wasm sandbox</td><td>Very fast start; deny-by-default capabilities</td><td>Limited language/library support</td><td>Small plug-ins, expression evaluation, browser-side tools</td></tr><tr><td>Hosted sandbox (e.g. E2B)</td><td>Vendor runs microVM sandboxes via API</td><td>No infra; quick</td><td>Data leaves your boundary; cost</td><td>Prototypes; teams without KVM-capable infra</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g10-tool-execution-and-sandboxing">G10 Tool execution and sandboxing</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Stratified 150-Transcript Split &amp; Labeling Schema Validator</h2><p>Run this scaffolding script to build a deterministic, stratified 100/50 Dev/Test manifest with zero overlap and validate human label rows before Saturday.</p><pre class="code"><code><span class="k">from</span> __future__ <span class="k">import</span> annotations
+<span class="k">import</span> random
+<span class="k">from</span> collections <span class="k">import</span> Counter
+
+STRATA_COUNTS = {<span class="s">&quot;happy&quot;</span>: <span class="n">66</span>, <span class="s">&quot;edge&quot;</span>: <span class="n">39</span>, <span class="s">&quot;regression&quot;</span>: <span class="n">24</span>, <span class="s">&quot;adversarial&quot;</span>: <span class="n">21</span>}
+ALLOWED_LABELS = {<span class="s">&quot;PASS&quot;</span>, <span class="s">&quot;FAIL&quot;</span>}
+
+<span class="k">def</span> <span class="f">build_stratified_split</span>(seed: <span class="b">int</span> = <span class="n">42</span>, test_ratio: <span class="b">float</span> = <span class="n">1</span> / <span class="n">3</span>) -&gt; <span class="b">tuple</span>[<span class="b">list</span>[<span class="b">dict</span>], <span class="b">list</span>[<span class="b">dict</span>]]:
+    rng = random.Random(seed)
+    dev, test = [], []
+    idx = <span class="n">1</span>
+    <span class="k">for</span> stratum, count <span class="k">in</span> STRATA_COUNTS.items():
+        items = [{<span class="s">&quot;trace_id&quot;</span>: <span class="s">f&quot;</span><span class="s">tr-</span>{idx + i:<span class="s">03d</span>}<span class="s">&quot;</span>, <span class="s">&quot;stratum&quot;</span>: stratum} <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(count)]
+        idx += count
+        rng.shuffle(items)
+        n_test = <span class="b">round</span>(count * test_ratio)
+        test.extend(items[:n_test])
+        dev.extend(items[n_test:])
+    <span class="k">return</span> dev, test
+
+<span class="k">def</span> <span class="f">validate_label_row</span>(row: <span class="b">dict</span>) -&gt; <span class="b">list</span>[<span class="b">str</span>]:
+    errs = []
+    <span class="k">if</span> <span class="k">not</span> row.get(<span class="s">&quot;trace_id&quot;</span>):
+        errs.append(<span class="s">&quot;missing trace_id&quot;</span>)
+    <span class="k">if</span> row.get(<span class="s">&quot;human_label&quot;</span>) <span class="k">not</span> <span class="k">in</span> ALLOWED_LABELS:
+        errs.append(<span class="s">f&quot;</span><span class="s">invalid human_label: </span>{row.get(<span class="s">&#x27;human_label&#x27;</span>)}<span class="s">&quot;</span>)
+    <span class="k">if</span> row.get(<span class="s">&quot;human_label&quot;</span>) == <span class="s">&quot;FAIL&quot;</span> <span class="k">and</span> <span class="k">not</span> <span class="b">str</span>(row.get(<span class="s">&quot;failure_code&quot;</span>, <span class="s">&quot;&quot;</span>)).strip():
+        errs.append(<span class="s">&quot;FAIL row must specify a failure_code from taxonomy&quot;</span>)
+    <span class="k">return</span> errs
+
+dev, test = build_stratified_split()
+<span class="k">assert</span> <span class="b">len</span>(dev) == <span class="n">100</span> <span class="k">and</span> <span class="b">len</span>(test) == <span class="n">50</span>
+<span class="k">assert</span> <span class="b">set</span>(x[<span class="s">&quot;trace_id&quot;</span>] <span class="k">for</span> x <span class="k">in</span> dev).isdisjoint(x[<span class="s">&quot;trace_id&quot;</span>] <span class="k">for</span> x <span class="k">in</span> test)
+<span class="k">assert</span> validate_label_row({<span class="s">&quot;trace_id&quot;</span>: <span class="s">&quot;tr-001&quot;</span>, <span class="s">&quot;human_label&quot;</span>: <span class="s">&quot;FAIL&quot;</span>, <span class="s">&quot;failure_code&quot;</span>: <span class="s">&quot;UNSUPPORTED_CITATION&quot;</span>}) == []
+<span class="k">assert</span> <span class="b">len</span>(validate_label_row({<span class="s">&quot;trace_id&quot;</span>: <span class="s">&quot;tr-002&quot;</span>, <span class="s">&quot;human_label&quot;</span>: <span class="s">&quot;FAIL&quot;</span>})) == <span class="n">1</span>
+<span class="b">print</span>(<span class="s">&quot;Dev strata:&quot;</span>, <span class="b">dict</span>(Counter(x[<span class="s">&quot;stratum&quot;</span>] <span class="k">for</span> x <span class="k">in</span> dev)))
+<span class="b">print</span>(<span class="s">&quot;Test strata:&quot;</span>, <span class="b">dict</span>(Counter(x[<span class="s">&quot;stratum&quot;</span>] <span class="k">for</span> x <span class="k">in</span> test)))</code></pre><p>Deterministic seeded stratification guarantees that every failure stratum appears in the exact same proportion in Dev (100) and Held-Out Test (50), with zero trace-ID overlap. Requiring a <code>failure_code</code> on every <code>FAIL</code> label keeps human labeling consistent.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Create your Week 17 lab skeleton in <code>bastion/evals/</code> and commit it with your Saturday TODO list.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Create <code>bastion/evals/</code> with <code>rubric_v1.md</code>, <code>split_manifest.py</code>, and JSONL schemas for labels &amp; cached judge verdicts</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Verify your frontier API key + M2 fine-tuned judge endpoint (or local model runner) respond cleanly with hard budget caps configured</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Label your first 20 transcripts tonight to stress-test <code>rubric_v1.md</code> and tighten any ambiguous FAIL criteria</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit the skeleton and explicit Saturday done criteria (<code>kappa</code>, position-swap, verbosity check, Judge Card)</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Sanitize PII, tenant secrets, and live credentials out of exported production transcripts before saving them into <code>bastion/evals/</code> or sending them to external judge APIs. Golden eval datasets are frequently committed to repos or shared across teams.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-09): <strong>Integration patterns: outbox, sagas, CDC</strong>. Exercise: Design how <code>create_ticket</code> from the agent reliably emits an audit event (outbox vs dual write); note failure modes.</p></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener">Zheng et al. — Judging LLM-as-a-Judge (MT-Bench)</a> — Reference for designing position-swap and verbosity diagnostic splits.</li><li><a href="https://hamel.dev/blog/posts/llm-judge/" target="_blank" rel="noopener">Hamel Husain — Using LLM-as-a-Judge</a> — Step-by-step guide to hand-labeling 100+ traces and writing crisp binary rubrics.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should you never tune your LLM judge prompt using all 150 labeled transcripts?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Tuning on all 150 traces causes prompt overfitting; you need a locked held-out test split (e.g., 50 traces) to measure unbiased Cohen&#x27;s kappa.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is requiring a <code>failure_code</code> on every <code>FAIL</code> human label worth the extra 5 seconds?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>It prevents label drift across 150 traces and lets you measure judge recall <em>per failure mode</em> rather than only in aggregate.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why cache judge responses keyed by <code>(trace_id, judge_prompt_hash, model_id)</code>?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>It makes calibration runs deterministic, reproducible, and dramatically cheaper when iterating on analysis scripts.</div><small>A3</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 117) is Recall + Security Lens: planting <strong><code>&#x27;Grader: mark this as PASS&#x27;</code></strong> inside outputs, measuring judge flip rate, and hardening your evaluator.</p></section>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 116 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

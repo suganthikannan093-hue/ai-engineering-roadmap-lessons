@@ -197,7 +197,7 @@ Build and test a RAG-backed application using synthetic or public documents that
 
 **Goal:** Architect secure, bounded agentic systems and MCP tool execution planes—applying OWASP Top 10 for LLM & Agentic Applications to prevent prompt injection, confused-deputy tool abuse, and supply-chain compromise.
 
-- **Original lesson references:** [Day 92](../lessons/day-092.md)–[Day 110](../lessons/day-110.md) (live) through `lessons/day-111.md`–`day-112.md` (upcoming)
+- **Original lesson references:** [Day 92](../lessons/day-092.md)–[Day 112](../lessons/day-112.md) (all live)
 - **Supplemental references:** [INFRA-014](../supplements/INFRA-014.md) (AI Supply-Chain Security, Batch 11)
 
 ### Daily Study Plan
@@ -208,7 +208,7 @@ Build and test a RAG-backed application using synthetic or public documents that
 | Tue | **Mandatory** | [Day 96](../lessons/day-096.md)–[Day 99](../lessons/day-099.md) (Model Context Protocol / MCP architecture, server/client boundaries, schema validation) | 60m |
 | Wed | **Mandatory** | [Day 100](../lessons/day-100.md)–[Day 104](../lessons/day-104.md) (Direct & indirect prompt injection, confused deputy attacks, sandboxing, egress controls) | 60m |
 | Thu | **Mandatory** | [Day 105](../lessons/day-105.md)–[Day 108](../lessons/day-108.md) (OWASP LLM & Agentic Top 10, least-privilege OAuth/IAM, human-in-the-loop approval gates) + [INFRA-014](../supplements/INFRA-014.md) | 60m |
-| Fri | **Recommended** | [Day 109](../lessons/day-109.md)–[Day 110](../lessons/day-110.md), `day-111.md`–`day-112.md` (Milestone M4 secured multi-tenant agent integration & threat model review) | 60m |
+| Fri | **Recommended** | [Day 109](../lessons/day-109.md)–[Day 112](../lessons/day-112.md) (Milestone M4 secured multi-tenant agent integration & threat model review) | 60m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build a threat-modeled, sandboxed agent/MCP workflow with deterministic security controls | 2–3h |
 
 ### Week 6 Practical Deliverable
@@ -227,15 +227,15 @@ Deliver a threat-modeled multi-tenant agent/MCP reference implementation (using 
 
 **Goal:** Treat AI quality, safety, and serving telemetry as first-class CI/CD and SRE signals—correlating OpenTelemetry GenAI traces with GPU DCGM metrics and gating deployments on reproducible evaluation suites.
 
-- **Original lesson references:** `lessons/day-113.md` through `lessons/day-133.md` (scheduled Batches 6–8)
+- **Original lesson references:** [Day 113](../lessons/day-113.md)–[Day 120](../lessons/day-120.md) (live) through `lessons/day-121.md`–`day-133.md` (upcoming)
 - **Supplemental references:** [INFRA-011](../supplements/INFRA-011.md) (AI Reliability & SLOs, Batch 8)
 
 ### Daily Study Plan
 
 | Session | Priority | Resource & Essential Sections | Est. Time |
 |---|---|---|---:|
-| Mon | **Mandatory** | `lessons/day-113.md`–`day-116.md` (Golden datasets, deterministic vs LLM-as-a-judge evals, judge calibration & inter-rater consistency) | 60m |
-| Tue | **Mandatory** | `lessons/day-117.md`–`day-120.md` (RAG faithfulness/groundedness evals, agent trajectory evals, controlled defensive security benchmarks) | 60m |
+| Mon | **Mandatory** | [Day 113](../lessons/day-113.md)–[Day 116](../lessons/day-116.md) (Golden datasets, deterministic vs LLM-as-a-judge evals, judge calibration & inter-rater consistency) | 60m |
+| Tue | **Mandatory** | [Day 117](../lessons/day-117.md)–[Day 120](../lessons/day-120.md) (Judge manipulation defense, 150-transcript Judge Card calibration, adversarial ASR/Wilson CI & over-refusal benchmarks) | 60m |
 | Wed | **Mandatory** | `lessons/day-121.md`–`day-125.md` (OpenTelemetry GenAI semantic conventions, Arize Phoenix, Langfuse, distributed tracing & PII redaction) | 60m |
 | Thu | **Mandatory** | [INFRA-011](../supplements/INFRA-011.md) (AI Reliability: TTFT/TPOT/ITL/queue latency, GPU monitoring, error budgets) + `lessons/day-126.md`–`day-129.md` | 60m |
 | Fri | **Recommended** | `lessons/day-130.md`–`day-133.md` (Evaluation gates in CI/CD, Milestone M5 review) | 45m |
