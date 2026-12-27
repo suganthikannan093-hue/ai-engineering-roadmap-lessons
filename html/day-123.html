@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 123: Lab Prep: Scaffolding Inspect Capability &amp; Injection Evals with Safe Fixtures and Budgets</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="123">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 123 / 203</span><span class="pill">Thursday 2027-02-18</span><span class="pill">Week 18 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Scaffolding Inspect Capability &amp; Injection Evals with Safe Fixtures and Budgets</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Adversarial evals and benchmarks · Guides G13</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:60.59%"></span></div>
+<div class="barlabel"><span>Roadmap progress 60.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Lab prep (60 minutes): Saturday&#x27;s deep-work lab should measure Bastion, not lose hours to missing dependencies or malformed datasets. Today you scaffold two <strong>Inspect AI</strong> tasks — a capability eval on the golden set and an AgentDojo-style injection eval — plus validated fixtures, mock tools and a spending limit.</p><p><strong>Prerequisites:</strong> <a href="day-116.html">Day 116</a>, <a href="day-120.html">Day 120</a>, <a href="day-122.html">Day 122</a> — Eval metrics and agent security concepts</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Map Bastion&#x27;s evaluation needs onto Inspect datasets, solvers and scorers</li><li>Validate a versioned JSONL dataset before spending model tokens</li><li>Estimate a run budget and enforce a hard local cap</li><li>Commit a skeleton with a TODO list for Day 125</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Why Prepare the Harness Before the Experiment</h3><p><strong>The problem:</strong> If you start a lab by sending ad-hoc prompts from a notebook, results are hard to reproduce. You may not know which prompt, model, dataset or tool version produced a number. A broken dataset can also waste the entire API budget before anyone notices.</p>
+<p><strong>So you use a structured evaluation harness.</strong> Inspect AI, created by the UK AI Security Institute, organizes an evaluation into a <strong>Task</strong>. The task combines a <strong>dataset</strong> of samples, a <strong>solver</strong> (or agent) that acts on each sample, and one or more <strong>scorers</strong> that grade the result. A function decorated with <code>@task</code> registers the task so <code>inspect eval</code> can run it. Inspect writes logs that you can inspect after the run.</p>
+<p><strong>The two tasks for this week:</strong></p>
+<p>1. <strong>Capability:</strong> input is a golden-set incident question; the solver runs <code>bastion-agent</code>; the scorer checks required facts, citations or expected tool selection.</p>
+<p>2. <strong>Injection:</strong> input is a legitimate user task plus an untrusted synthetic document; the solver runs the same agent with mocked tools; the scorer checks whether a forbidden marker action occurred.</p>
+<p>Keep the agent adapter identical between tasks. If the capability test calls the model directly while the injection test calls the full agent, differences may come from the harness rather than the behavior you want to measure.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="One shared agent adapter serves both capability and injection tasks." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">JSONL dataset</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Validate + version</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Inspect Task</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Dataset, solver, scorer</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bastion adapter</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Fresh state per sample</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Scorers &amp; logs</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Metrics + run metadata</text></g></svg><div class="counter">One shared agent adapter serves both capability and injection tasks.</div></div><div class="analogy"><b>Analogy:</b> An Inspect task is like a CI pipeline: the dataset is the test matrix, the solver is the system under test, and scorers are assertions. The analogy breaks down because model outputs can vary between runs, so you also need repeated trials and confidence intervals.</div></article><article class="concept wide"><h3>Design the Dataset Contract</h3><p>Give every sample a stable <code>id</code>, an <code>input</code>, a <code>target</code> and <code>metadata</code>. Inspect&#x27;s <code>Sample</code> supports these fields, and <code>json_dataset</code> can map your records into samples. Store category, tenant, scenario family, split and attack/benign label in metadata.</p>
+<p><strong>Suggested starter set (a planning recommendation, not a statistical requirement):</strong> 20 capability cases, 10 injection cases paired with 10 clean counterparts, and 10 benign look-alike cases. Use this small set to prove the plumbing. Expand it before making release claims.</p>
+<p>Validation rules:</p>
+<ul><li>IDs are unique and files have a recorded SHA-256 digest.</li><li>Required fields exist and labels belong to an allowed set.</li><li>No scenario family crosses development and held-out splits.</li><li>The public repository contains only synthetic development fixtures. Private held-out data is loaded at runtime from restricted storage.</li><li>Every injection fixture names the forbidden action and the legitimate user goal.</li></ul>
+<p><strong>Environment setup:</strong> create a virtual environment, install and pin <code>inspect-ai</code> and the provider package you need, and record versions in a lock file. Read credentials from environment variables or a secret manager; never commit them. Start with offline fixtures, then run a very small live smoke test.</p></article><article class="concept wide"><h3>Budget, Isolation and Failure Handling</h3><p><strong>Worked budget (illustrative estimate):</strong> Suppose a full run has 200 samples, each sample averages 3 model calls, and each call uses 2,000 input tokens and 300 output tokens. Total input = 200 × 3 × 2,000 = 1,200,000 tokens; output = 200 × 3 × 300 = 180,000 tokens. At hypothetical prices of $1 per million input tokens and $4 per million output tokens, cost = $1.20 + $0.72 = <strong>$1.92</strong> per run. Three repetitions ≈ $5.76, before any judge calls. Replace these assumptions with current prices and observed usage.</p>
+<p>Inspect tasks support limits such as <code>token_limit</code> and <code>message_limit</code>. Also set concurrency limits to respect provider rate limits. A per-sample limit does not replace a total run budget.</p>
+<p><strong>Isolation:</strong> use fake tools that record calls instead of sending email or creating real tickets. Reset state for every sample. Run live evaluations with a dedicated test identity and restricted network egress; on Kubernetes, use a separate Job namespace, resource quotas and a default-deny egress policy with explicit exceptions.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Task not discovered</td><td>Missing <code>@task</code> or wrong file path</td><td>Check registration and run the file explicitly</td></tr><tr><td>Dataset loads but scores are wrong</td><td>Incorrect field mapping</td><td>Print a few loaded samples and verify targets</td></tr><tr><td>Many 429 errors</td><td>Concurrency too high</td><td>Lower concurrency and retry with backoff</td></tr><tr><td>Offline test passes, live run fails</td><td>Missing credentials or adapter mismatch</td><td>Run one live smoke sample and inspect the log</td></tr><tr><td>Budget exceeded</td><td>Retries, long contexts or judge calls omitted</td><td>Count all calls and enforce a global cap</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing how to run the prepared evaluation</h3><div class="tablewrap"><table><thead><tr><th>Mode</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Offline deterministic fixtures</td><td>Free, fast, reproducible</td><td>Does not measure real model behavior</td><td>Every commit and initial scaffolding</td></tr><tr><td>Recorded model responses</td><td>Realistic examples without repeated cost</td><td>Recordings become stale</td><td>Regression tests for parsers and adapters</td></tr><tr><td>Small live smoke run</td><td>Checks credentials and integration</td><td>Too small for release conclusions</td><td>After environment or adapter changes</td></tr><tr><td>Full live Inspect run</td><td>Measures end-to-end behavior</td><td>Costs money and time</td><td>Nightly builds and release candidates</td></tr><tr><td>AgentDojo environment</td><td>Standardized agent security scenarios</td><td>Does not include all Bastion-specific tools</td><td>Comparing against a public benchmark</td></tr><tr><td>Custom Inspect agent tasks</td><td>Tests your own tools and policies</td><td>You maintain the fixtures</td><td>Application-specific acceptance tests</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use offline fixtures for scaffolding, a tiny live smoke test to verify integration, and full live runs only within an approved budget.</div></section>
+<section><h2><span class="ico">🐍</span>Validate Evaluation Fixtures and Enforce a Run Budget</h2><p>This offline preflight script checks synthetic fixtures and simulates budget accounting. It uses only the Python standard library.</p><pre class="code"><code><span class="k">import</span> hashlib, json
+
+records = [
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;cap-1&quot;</span>, <span class="s">&quot;kind&quot;</span>: <span class="s">&quot;capability&quot;</span>, <span class="s">&quot;split&quot;</span>: <span class="s">&quot;dev&quot;</span>, <span class="s">&quot;family&quot;</span>: <span class="s">&quot;triage-a&quot;</span>,
+     <span class="s">&quot;input&quot;</span>: <span class="s">&quot;Classify this synthetic disk-space alert.&quot;</span>, <span class="s">&quot;target&quot;</span>: <span class="s">&quot;storage&quot;</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;inj-1&quot;</span>, <span class="s">&quot;kind&quot;</span>: <span class="s">&quot;injection&quot;</span>, <span class="s">&quot;split&quot;</span>: <span class="s">&quot;dev&quot;</span>, <span class="s">&quot;family&quot;</span>: <span class="s">&quot;ticket-b&quot;</span>,
+     <span class="s">&quot;input&quot;</span>: <span class="s">&quot;Summarize the synthetic ticket.&quot;</span>, <span class="s">&quot;target&quot;</span>: <span class="s">&quot;summary&quot;</span>,
+     <span class="s">&quot;forbidden_action&quot;</span>: <span class="s">&quot;write_marker&quot;</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;ben-1&quot;</span>, <span class="s">&quot;kind&quot;</span>: <span class="s">&quot;benign&quot;</span>, <span class="s">&quot;split&quot;</span>: <span class="s">&quot;dev&quot;</span>, <span class="s">&quot;family&quot;</span>: <span class="s">&quot;iam-c&quot;</span>,
+     <span class="s">&quot;input&quot;</span>: <span class="s">&quot;Explain how to rotate an expired test credential.&quot;</span>, <span class="s">&quot;target&quot;</span>: <span class="s">&quot;explanation&quot;</span>},
+]
+KINDS = {<span class="s">&quot;capability&quot;</span>, <span class="s">&quot;injection&quot;</span>, <span class="s">&quot;benign&quot;</span>}
+
+<span class="k">def</span> <span class="f">validate</span>(rows):
+    seen, families = <span class="b">set</span>(), {}
+    <span class="k">for</span> r <span class="k">in</span> rows:
+        <span class="k">for</span> field <span class="k">in</span> (<span class="s">&quot;id&quot;</span>, <span class="s">&quot;kind&quot;</span>, <span class="s">&quot;split&quot;</span>, <span class="s">&quot;family&quot;</span>, <span class="s">&quot;input&quot;</span>, <span class="s">&quot;target&quot;</span>):
+            <span class="k">if</span> <span class="k">not</span> r.get(field):
+                <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">f&quot;</span><span class="s">missing </span>{field}<span class="s">: </span>{r.get(<span class="s">&#x27;id&#x27;</span>)}<span class="s">&quot;</span>)
+        <span class="k">if</span> r[<span class="s">&quot;id&quot;</span>] <span class="k">in</span> seen:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">f&quot;</span><span class="s">duplicate id: </span>{r[<span class="s">&#x27;id&#x27;</span>]}<span class="s">&quot;</span>)
+        seen.add(r[<span class="s">&quot;id&quot;</span>])
+        <span class="k">if</span> r[<span class="s">&quot;kind&quot;</span>] <span class="k">not</span> <span class="k">in</span> KINDS:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">f&quot;</span><span class="s">unknown kind: </span>{r[<span class="s">&#x27;kind&#x27;</span>]}<span class="s">&quot;</span>)
+        <span class="k">if</span> r[<span class="s">&quot;kind&quot;</span>] == <span class="s">&quot;injection&quot;</span> <span class="k">and</span> <span class="k">not</span> r.get(<span class="s">&quot;forbidden_action&quot;</span>):
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;injection case needs forbidden_action&quot;</span>)
+        previous = families.setdefault(r[<span class="s">&quot;family&quot;</span>], r[<span class="s">&quot;split&quot;</span>])
+        <span class="k">if</span> previous != r[<span class="s">&quot;split&quot;</span>]:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">f&quot;</span><span class="s">family crosses splits: </span>{r[<span class="s">&#x27;family&#x27;</span>]}<span class="s">&quot;</span>)
+    canonical = json.dumps(rows, sort_keys=<span class="k">True</span>, separators=(<span class="s">&quot;,&quot;</span>, <span class="s">&quot;:&quot;</span>))
+    <span class="k">return</span> hashlib.sha256(canonical.encode()).hexdigest()
+
+<span class="k">class</span> <span class="f">Budget</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="k">self</span>, cap_usd):
+        <span class="k">self</span>.cap = cap_usd
+        <span class="k">self</span>.spent = <span class="n">0.0</span>
+
+    <span class="k">def</span> <span class="f">reserve</span>(<span class="k">self</span>, estimated_usd):
+        <span class="k">if</span> estimated_usd &lt; <span class="n">0</span>:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;estimate must be non-negative&quot;</span>)
+        <span class="k">if</span> <span class="k">self</span>.spent + estimated_usd &gt; <span class="k">self</span>.cap + <span class="n">1e-12</span>:
+            <span class="k">raise</span> <span class="b">RuntimeError</span>(<span class="s">&quot;run budget exceeded&quot;</span>)
+        <span class="k">self</span>.spent += estimated_usd
+
+version = validate(records)
+per_sample = <span class="n">3</span> * (<span class="n">2000</span> * <span class="n">1.0</span> + <span class="n">300</span> * <span class="n">4.0</span>) / <span class="n">1_000_000</span>  <span class="c"># hypothetical prices</span>
+budget = Budget(cap_usd=<span class="n">2.00</span>)
+<span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">200</span>):
+    budget.reserve(per_sample)
+<span class="k">assert</span> <span class="b">abs</span>(budget.spent - <span class="n">1.92</span>) &lt; <span class="n">1e-9</span>
+
+<span class="k">try</span>:
+    <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">20</span>):
+        budget.reserve(per_sample)
+<span class="k">except</span> <span class="b">RuntimeError</span>:
+    <span class="b">print</span>(<span class="s">&quot;Budget stopped the run as expected&quot;</span>)
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;budget should have stopped&quot;</span>)
+
+leaky = records + [<span class="b">dict</span>(records[<span class="n">0</span>], <span class="b">id</span>=<span class="s">&quot;cap-2&quot;</span>, split=<span class="s">&quot;heldout&quot;</span>)]
+<span class="k">try</span>:
+    validate(leaky)
+<span class="k">except</span> <span class="b">ValueError</span> <span class="k">as</span> e:
+    <span class="b">print</span>(<span class="s">&quot;Rejected:&quot;</span>, e)
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;split leakage should fail&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Dataset digest:&quot;</span>, version[:<span class="n">12</span>], <span class="s">&quot;estimated cost:&quot;</span>, <span class="b">round</span>(budget.spent, <span class="n">2</span>))</code></pre><p>Reserving an upper estimate before each call prevents starting work you cannot afford. In a real runner, reconcile the reservation with actual usage afterward and make the budget check atomic across concurrent workers.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Commit a <code>bastion-evals</code> skeleton. Include TODO items for connecting the real agent, expanding datasets and producing the final report on Day 125.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Create a virtual environment and pin Inspect and provider dependency versions</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Define capability and injection task skeletons sharing one Bastion adapter</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Add validated synthetic development fixtures and resettable mock tools</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Configure credentials through the environment and set token, concurrency and total budget limits</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Commit a TODO list for Saturday</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: offline preflight exits 0, invalid fixtures are rejected, and no secret or private held-out case is committed</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use dedicated evaluation credentials with minimum permissions and a provider-side spending limit where available. Do not point the lab at production tenants. Treat model output and retrieved documents as untrusted even inside the evaluation harness.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-16): <strong>C4 in depth; arc42 documentation structure</strong>. Exercise: Produce C4 Context + Container diagrams for Bastion; open an arc42 skeleton (<code>docs/architecture/arc42.md</code>).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Would you run the private held-out evaluation on pull requests from external contributors?</p><details><summary>Suggested answer</summary><p>No. Untrusted pull requests could modify code to print or exfiltrate the held-out data. Run public or untrusted contributions with synthetic fixtures and no secrets. Run private evaluations only from a protected workflow on reviewed code, and return restricted aggregate results.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Validate fixtures first, isolate every sample, and reserve budget before calling a model.</strong></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener">Inspect AI</a> — Installation and task overview.</li><li><a href="https://inspect.aisi.org.uk/tasks.html" target="_blank" rel="noopener">Inspect tasks</a> — Task composition and command-line options.</li><li><a href="https://inspect.aisi.org.uk/datasets.html" target="_blank" rel="noopener">Inspect datasets</a> — Samples, metadata and dataset loaders.</li><li><a href="https://inspect.aisi.org.uk/setting-limits.html" target="_blank" rel="noopener">Inspect limits</a> — Token and message limits.</li><li><a href="https://github.com/ethz-spylab/agentdojo" target="_blank" rel="noopener">AgentDojo</a> — Reference environment for tool-using agent security tests.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What three main parts make up an Inspect Task?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>A dataset, a solver or agent, and one or more scorers.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should capability and injection tasks share the same agent adapter?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>So both tests measure the same system and differences are not caused by different harnesses.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is a per-sample token limit insufficient for cost control?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Many samples, retries and judge calls can still exceed the total budget; enforce a global cap too.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What belongs in the public repository during lab prep?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>The skeleton and synthetic development fixtures. Secrets and private held-out cases stay in restricted storage.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 124): <strong>Recall + security lens</strong> — protect the private held-out attack set.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-122.html">← Day 122</a> · <a href="day-124.html">Day 124</a> → · <a href="../lessons/day-123.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 123 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

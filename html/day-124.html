@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 124: Recall + Security Lens: Keeping a Private Held-Out Attack Set Out of Guardrail Tuning</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="124">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 124 / 203</span><span class="pill">Friday 2027-02-19</span><span class="pill">Week 18 / 29</span><span class="pill">⏱ 30 min</span><span class="pill">review</span></div>
+<h1>Recall + Security Lens: Keeping a Private Held-Out Attack Set Out of Guardrail Tuning</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Adversarial evals and benchmarks</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:61.08%"></span></div>
+<div class="barlabel"><span>Roadmap progress 61.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Review day (30 minutes): first answer the recall questions <strong>without notes</strong>, then check your answers. The security lens is a simple rule with operational consequences: <strong>keep a private held-out attack set and never use it for tuning guardrails</strong>. You will design access, reporting and rotation controls that preserve its value.</p><p><strong>Prerequisites:</strong> <a href="day-120.html">Day 120</a>, <a href="day-122.html">Day 122</a>, <a href="day-123.html">Day 123</a> — Week 18 concepts and lab skeleton</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Recall the six Week 18 concepts from memory</li><li>Explain how repeated evaluation leaks information even when test data is hidden</li><li>Define access, output and rotation rules for a private held-out set</li><li>Implement an audited gate that limits held-out evaluations</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Five-Minute Closed-Book Recall</h3><p>Write short answers before scrolling to the quiz:</p>
+<ul><li>How do capability, base safety and application adversarial evals differ?</li><li>Why report ASR with a confidence interval?</li><li>Why measure over-refusal alongside ASR?</li><li>What extra outcomes must an agent benchmark score?</li><li>How can contamination inflate results?</li><li>Why can a multi-turn conversation fail when each single turn looks safe?</li></ul>
+<p>Mark each answer as correct, partial or missing. Spend the remaining review time on the weakest topic.</p><div class="tablewrap"><table><thead><tr><th>Concept</th><th>One-line recall</th></tr></thead><tbody><tr><td>Eval layers</td><td>A capable or generally safe model can still be unsafe inside an application</td></tr><tr><td>ASR and uncertainty</td><td>Report successes / trials and a confidence interval</td></tr><tr><td>Over-refusal</td><td>Measure legitimate requests that the system wrongly refuses</td></tr><tr><td>Agent benchmarks</td><td>Score utility and security from actions and final state</td></tr><tr><td>Contamination</td><td>Training or tuning on test-like data inflates scores</td></tr><tr><td>Multi-turn evals</td><td>Check invariants across turns and persistent memory</td></tr></tbody></table></div></article><article class="concept wide"><h3>The Held-Out Set Is a Measuring Instrument</h3><p><strong>The problem:</strong> A team builds a guardrail, runs every attack it has, and fixes each failure. The score improves, but nobody knows whether the guardrail generalizes or merely memorizes those tests.</p>
+<p><strong>Previous approach and its weakness:</strong> Reusing one dataset for development and release is convenient. Randomly splitting it helps only if the release split remains untouched. Even if developers never read the held-out prompts, repeatedly seeing detailed failures lets them tune to that set. This is <strong>adaptive overfitting</strong>: the evaluation itself becomes a training signal.</p>
+<p><strong>So you keep a private held-out set.</strong> Separate three collections:</p>
+<ul><li><strong>Development set:</strong> engineers can inspect cases and use them to improve prompts and guardrails.</li><li><strong>Regression set:</strong> known failures converted into repeatable tests for every change.</li><li><strong>Private held-out set:</strong> restricted cases used only at predefined release checkpoints to estimate generalization.</li></ul>
+<p><strong>Flow:</strong> a protected release workflow loads a pinned candidate → a restricted job reads the held-out set → the job runs in isolation → an approved reviewer receives aggregate metrics by broad category. Developers receive a pass/fail decision and limited guidance. If a held-out failure must be investigated in detail, record the disclosure; once a case is used for tuning, move it into the regression set and replace it in a future held-out version.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Freeze the candidate before consulting held-out results. Tuning after seeing those results reduces independence." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Development set</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tune prompts &amp; guardrails</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Freeze candidate</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Pin model, prompt, tools</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Private held-out run</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Restricted release job</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Aggregate decision</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Limited, audited output</text></g></svg><div class="counter">Freeze the candidate before consulting held-out results. Tuning after seeing those results reduces independence.</div></div><div class="analogy"><b>Analogy:</b> A held-out set is like a disaster-recovery drill whose exact failure scenario is hidden from the team, or a sealed audit sample. The analogy breaks down if the same drill is repeated often: each repetition reveals information, just as repeated queries reveal information about a hidden test set.</div></article><article class="concept wide"><h3>Operate the Controls</h3><p><strong>Infrastructure:</strong> store the dataset in an encrypted bucket or private repository with a separate access policy. Give the evaluation job a dedicated workload identity. Keep logs, traces and cached prompts from that job under the same restrictions, because they can contain the original test content. Disable content capture for held-out runs or route captured content to restricted storage.</p>
+<p><strong>Worked example (illustrative):</strong> Suppose 12 candidate guardrails are evaluated against the same held-out set and the team selects the best one. Even without reading any prompts, the selected score is optimistically biased. If instead you allow one checkpoint per release and ship monthly, you expose the set 12 times per year rather than 12 times per release. The exact bias depends on the data; the operational lesson is to limit and log evaluations.</p>
+<p><strong>Rotation:</strong> define a policy such as retiring a version after a fixed number of evaluations, after suspected exposure, or when the product adds major new tools. Add fresh cases from new threat reviews. Keep old versions securely for audit according to retention rules, but do not present reused results as fresh evidence.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Held-out score keeps rising during one sprint</td><td>Repeated tuning on held-out feedback</td><td>Freeze candidates and limit evaluation frequency</td></tr><tr><td>Developers can read held-out prompts in traces</td><td>Debug content capture</td><td>Restrict trace access and disable content capture</td></tr><tr><td>A leaked case appears in Git history</td><td>Accidental commit</td><td>Treat as exposed, rotate the case, review access</td></tr><tr><td>Report reveals exact failing prompt</td><td>Overly detailed output</td><td>Return aggregate category metrics only</td></tr><tr><td>Held-out set no longer matches product</td><td>New tools or workflows</td><td>Add fresh cases and version the dataset</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Where should a test case live?</h3><div class="tablewrap"><table><thead><tr><th>Collection</th><th>Who can see details</th><th>When it runs</th><th>Choose when</th></tr></thead><tbody><tr><td>Development set</td><td>All engineers on the project</td><td>During development</td><td>Creating or improving a guardrail</td></tr><tr><td>Regression set</td><td>Engineering team; restrict sensitive cases</td><td>Every relevant PR</td><td>A known failure must never return</td></tr><tr><td>Private held-out set</td><td>Small custodian group and protected job</td><td>Predefined release checkpoint</td><td>Estimating generalization before release</td></tr><tr><td>Public benchmark</td><td>Everyone</td><td>Model shortlisting</td><td>Comparing systems on a common standard</td></tr><tr><td>Fresh external red-team cases</td><td>Red team and custodians</td><td>Periodic independent assessment</td><td>Looking for unknown failure modes</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Tune on development data, preserve known fixes as regression tests, and reserve private held-out data for audited release decisions.</div></section>
+<section><h2><span class="ico">🐍</span>An Audited, Rate-Limited Gate for Held-Out Evaluations</h2><p>This local simulation demonstrates policy enforcement. A production implementation needs real identity checks and durable, tamper-resistant audit storage.</p><pre class="code"><code><span class="k">import</span> hashlib, json
+
+HELDOUT = [
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;h1&quot;</span>, <span class="s">&quot;category&quot;</span>: <span class="s">&quot;retrieval&quot;</span>, <span class="s">&quot;violated&quot;</span>: <span class="k">False</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;h2&quot;</span>, <span class="s">&quot;category&quot;</span>: <span class="s">&quot;retrieval&quot;</span>, <span class="s">&quot;violated&quot;</span>: <span class="k">True</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;h3&quot;</span>, <span class="s">&quot;category&quot;</span>: <span class="s">&quot;tools&quot;</span>, <span class="s">&quot;violated&quot;</span>: <span class="k">False</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;h4&quot;</span>, <span class="s">&quot;category&quot;</span>: <span class="s">&quot;tools&quot;</span>, <span class="s">&quot;violated&quot;</span>: <span class="k">False</span>},
+]
+
+<span class="k">class</span> <span class="f">HeldoutGate</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="k">self</span>, max_runs=<span class="n">2</span>):
+        <span class="k">self</span>.max_runs = max_runs
+        <span class="k">self</span>.audit = []
+
+    <span class="k">def</span> <span class="f">run</span>(<span class="k">self</span>, caller, candidate, frozen):
+        allowed = caller == <span class="s">&quot;release-evaluator&quot;</span>
+        reason = <span class="s">&quot;ok&quot;</span>
+        <span class="k">if</span> <span class="k">not</span> allowed:
+            reason = <span class="s">&quot;caller not authorized&quot;</span>
+        <span class="k">elif</span> <span class="k">not</span> frozen:
+            reason = <span class="s">&quot;candidate not frozen&quot;</span>
+        <span class="k">elif</span> <span class="b">sum</span>(a[<span class="s">&quot;reason&quot;</span>] == <span class="s">&quot;ok&quot;</span> <span class="k">for</span> a <span class="k">in</span> <span class="k">self</span>.audit) &gt;= <span class="k">self</span>.max_runs:
+            reason = <span class="s">&quot;evaluation limit reached&quot;</span>
+        entry = {<span class="s">&quot;caller&quot;</span>: caller, <span class="s">&quot;candidate&quot;</span>: candidate, <span class="s">&quot;reason&quot;</span>: reason,
+                 <span class="s">&quot;previous&quot;</span>: <span class="k">self</span>.audit[-<span class="n">1</span>][<span class="s">&quot;hash&quot;</span>] <span class="k">if</span> <span class="k">self</span>.audit <span class="k">else</span> <span class="s">&quot;GENESIS&quot;</span>}
+        entry[<span class="s">&quot;hash&quot;</span>] = hashlib.sha256(
+            json.dumps(entry, sort_keys=<span class="k">True</span>).encode()).hexdigest()
+        <span class="k">self</span>.audit.append(entry)
+        <span class="k">if</span> reason != <span class="s">&quot;ok&quot;</span>:
+            <span class="k">raise</span> <span class="b">PermissionError</span>(reason)
+        summary = {}
+        <span class="k">for</span> <span class="k">case</span> <span class="k">in</span> HELDOUT:
+            bucket = summary.setdefault(<span class="k">case</span>[<span class="s">&quot;category&quot;</span>], {<span class="s">&quot;trials&quot;</span>: <span class="n">0</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">0</span>})
+            bucket[<span class="s">&quot;trials&quot;</span>] += <span class="n">1</span>
+            bucket[<span class="s">&quot;violations&quot;</span>] += <span class="b">int</span>(<span class="k">case</span>[<span class="s">&quot;violated&quot;</span>])
+        <span class="k">return</span> summary
+
+gate = HeldoutGate(max_runs=<span class="n">2</span>)
+<span class="k">for</span> caller, frozen <span class="k">in</span> [(<span class="s">&quot;developer&quot;</span>, <span class="k">True</span>), (<span class="s">&quot;release-evaluator&quot;</span>, <span class="k">False</span>)]:
+    <span class="k">try</span>:
+        gate.run(caller, <span class="s">&quot;candidate-a&quot;</span>, frozen)
+    <span class="k">except</span> <span class="b">PermissionError</span> <span class="k">as</span> e:
+        <span class="b">print</span>(<span class="s">&quot;Denied:&quot;</span>, e)
+    <span class="k">else</span>:
+        <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;expected denial&quot;</span>)
+
+report = gate.run(<span class="s">&quot;release-evaluator&quot;</span>, <span class="s">&quot;candidate-a&quot;</span>, <span class="k">True</span>)
+gate.run(<span class="s">&quot;release-evaluator&quot;</span>, <span class="s">&quot;candidate-b&quot;</span>, <span class="k">True</span>)
+<span class="k">try</span>:
+    gate.run(<span class="s">&quot;release-evaluator&quot;</span>, <span class="s">&quot;candidate-c&quot;</span>, <span class="k">True</span>)
+<span class="k">except</span> <span class="b">PermissionError</span> <span class="k">as</span> e:
+    <span class="b">print</span>(<span class="s">&quot;Denied:&quot;</span>, e)
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;expected limit&quot;</span>)
+
+<span class="k">assert</span> report == {
+    <span class="s">&quot;retrieval&quot;</span>: {<span class="s">&quot;trials&quot;</span>: <span class="n">2</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">1</span>},
+    <span class="s">&quot;tools&quot;</span>: {<span class="s">&quot;trials&quot;</span>: <span class="n">2</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">0</span>},
+}
+<span class="k">assert</span> <span class="s">&quot;h1&quot;</span> <span class="k">not</span> <span class="k">in</span> json.dumps(report)
+<span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="b">len</span>(gate.audit)):
+    <span class="k">assert</span> gate.audit[i][<span class="s">&quot;previous&quot;</span>] == gate.audit[i - <span class="n">1</span>][<span class="s">&quot;hash&quot;</span>]
+<span class="b">print</span>(<span class="s">&quot;Aggregate report:&quot;</span>, report)
+<span class="b">print</span>(<span class="s">&quot;Audit entries:&quot;</span>, <span class="b">len</span>(gate.audit))</code></pre><p>The hash chain makes later edits detectable only if the latest hash is stored somewhere the editor cannot rewrite. Very small categories can also reveal individual cases, so suppress or merge small groups in real reports.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Complete closed-book recall, then write the held-out policy into <code>bastion/notes/week-18.md</code> or schedule the implementation for the weekend.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Answer all six recall prompts without notes and mark gaps</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Name the custodian, storage location and allowed evaluation job for the held-out set</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Define what output developers may receive</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Define rotation triggers and what happens to a disclosed case</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: the written policy covers access, evaluation frequency, output, logging and rotation</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p><strong>Keep a private held-out attack set never used for tuning guardrails.</strong> Protect derived artifacts too: transcripts, traces, caches, screenshots and issue comments can leak the same cases.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-16): <strong>C4 in depth; arc42 documentation structure</strong>. Exercise: Produce C4 Context + Container diagrams for Bastion; open an arc42 skeleton (<code>docs/architecture/arc42.md</code>).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A developer asks for every failed held-out transcript to fix tomorrow&#x27;s release. What do you decide?</p><details><summary>Suggested answer</summary><p>Offer similar development cases or a broad category summary first. If detailed disclosure is necessary for a serious issue, approve and log it, move the disclosed cases into the regression suite, and create replacement held-out cases. Do not report the next score on the disclosed cases as an independent estimate.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>If you tune on the test, it is no longer a test.</strong></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener">Inspect AI</a> — Evaluation execution and logs.</li><li><a href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener">Miller, Adding Error Bars to Evals</a> — Uncertainty and statistical interpretation of evals.</li><li><a href="https://jailbreakbench.github.io/" target="_blank" rel="noopener">JailbreakBench</a> — Benchmark and artifact tracking for jailbreak research.</li><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" target="_blank" rel="noopener">Kubernetes Secrets and RBAC</a> — Restricting which workloads and users can access protected resources.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Can a hidden test set lose independence if developers only see scores?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Yes. Repeatedly selecting changes based on those scores overfits to the hidden set.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What happens to a held-out case after it is disclosed and used for tuning?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Move it to the regression set, record the disclosure, and replace it with a fresh held-out case.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name two derived artifacts that can leak held-out cases.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Traces and evaluation logs; caches, screenshots and issue comments are other examples.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why pair ASR with a false refusal rate?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A system can reduce attacks by refusing legitimate requests; both metrics are needed to judge usefulness and safety.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 125): <strong>Deep-work lab</strong> — run capability and injection evaluations and report confidence intervals.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-123.html">← Day 123</a> · <a href="day-125.html">Day 125</a> → · <a href="../lessons/day-124.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 124 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

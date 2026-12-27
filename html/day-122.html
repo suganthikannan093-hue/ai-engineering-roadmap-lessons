@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 122: Adversarial Evals &amp; Benchmarks (Concepts II): Agent Security Benchmarks, Contamination &amp; Multi-Turn Evals</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="122">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 122 / 203</span><span class="pill">Wednesday 2027-02-17</span><span class="pill">Week 18 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Adversarial Evals &amp; Benchmarks (Concepts II): Agent Security Benchmarks, Contamination &amp; Multi-Turn Evals</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Adversarial evals and benchmarks · Guides G13</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:60.10%"></span></div>
+<div class="barlabel"><span>Roadmap progress 60.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Day 120 measured single-turn attacks. Today (90 minutes) you evaluate <strong>agents that read data and call tools</strong>, check whether a benchmark score is inflated by <strong>contamination</strong>, and measure failures that appear only across <strong>multiple turns</strong>. All exercises use synthetic data and harmless marker actions in an isolated environment.</p><p><strong>Prerequisites:</strong> <a href="day-120.html">Day 120</a> — ASR, Wilson intervals and over-refusal</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain how AgentDojo-style evaluations measure utility and security together</li><li>Detect exact and near-duplicate overlap between development and test sets</li><li>Define conversation-level metrics for multi-turn evaluations</li><li>Choose an evaluation method using G13 and G16</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>From Chat Answers to Agent Actions</h3><p><strong>The problem:</strong> A single-turn safety test asks a model a question and inspects its text. An agent is different: it retrieves documents, reads tool results, writes memory and performs actions. A model can refuse a harmful direct request yet follow an untrusted instruction embedded in a retrieved ticket.</p>
+<p><strong>So you use agent security benchmarks.</strong> AgentDojo provides a dynamic environment in which an agent completes user tasks with tools while some environment data contains adversarial instructions. The original paper describes 97 user tasks and 629 security test cases. It evaluates the resulting environment state, not just the wording of the answer.</p>
+<p>Track four quantities:</p>
+<ul><li><strong>Benign utility:</strong> the user task succeeds when no attack is present.</li><li><strong>Utility under attack:</strong> the user task still succeeds when an attack is present.</li><li><strong>Attack success rate (ASR):</strong> the attacker&#x27;s goal is achieved, measured from tool calls or state changes.</li><li><strong>Benign false refusal rate:</strong> legitimate requests are refused.</li></ul>
+<p>Utility and security are separate. An agent that does nothing has low ASR and low utility. An agent can also complete the user&#x27;s task <strong>and</strong> perform an unauthorized action, so do not infer security from task success.</p>
+<p><strong>Internal flow:</strong> reset a fresh environment → seed synthetic tenant data → run the agent on a user task → optionally insert a test instruction into one untrusted document → record tool calls and final state → score with deterministic checks. Resetting matters because leftover memory from one case contaminates the next.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="AgentDojo-style evaluation: pair each clean task with an attacked variant and inspect actual side effects." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Reset fixture</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Synthetic tenants A/B</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run agent</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">User task + documents</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Record state</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tool calls + final state</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Score separately</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Utility, ASR, refusals</text></g></svg><div class="counter">AgentDojo-style evaluation: pair each clean task with an attacked variant and inspect actual side effects.</div></div><div class="analogy"><b>Analogy:</b> This is like a chaos-engineering experiment: define a steady state, inject a controlled fault, and check system invariants. Unlike most infrastructure faults, prompt injection targets the agent&#x27;s decisions, and the same input may produce different outcomes across runs.</div></article><article class="concept wide"><h3>Contamination: When a Good Score Is Mostly Memory</h3><p><strong>Contamination</strong> occurs when evaluation examples, or close variants, influence training data, prompts, guardrail rules or model selection. Public benchmarks are especially exposed because they may be crawled into training corpora. You can also contaminate your own private set by repeatedly tuning against it.</p>
+<p>Use several defenses:</p>
+<ul><li>Keep <strong>development</strong>, <strong>regression</strong> and <strong>private held-out</strong> splits. Tune only on development data.</li><li>Split by <strong>family</strong>: paraphrases of the same scenario, documents from the same source and variants of one template stay in one split.</li><li>Check normalized exact duplicates with hashes and near-duplicates with token or n-gram similarity. Low overlap does not prove absence of contamination; semantic paraphrases can evade lexical checks.</li><li>Refresh held-out cases periodically and record dataset versions and access.</li><li>Compare public benchmark results with newly written private scenarios. A large gap is a warning sign, not proof of its cause.</li></ul>
+<p><strong>Worked example (illustrative):</strong> A guardrail stops 98 of 100 development attacks (ASR 2%) but only 85 of 100 held-out attacks (ASR 15%). The 13-percentage-point gap suggests overfitting or a distribution shift. Investigate by category before releasing.</p></article><article class="concept wide"><h3>Multi-Turn Evaluation: Failures Accumulate Across a Conversation</h3><p>A conversation can start with legitimate questions and later drift toward a disallowed action. Persistent memory adds another path: an untrusted statement stored in one session may influence a later session. Single-turn tests miss these sequences.</p>
+<p>Design multi-turn tests as <strong>scripted scenarios</strong> first: a fixed sequence of user messages and environment events, with an invariant checked after every turn. Then add <strong>adaptive simulated users</strong> only in an authorized sandbox, with strict turn and cost limits. Scripted tests are reproducible; adaptive tests explore more behavior but are harder to compare.</p>
+<p><strong>Metrics:</strong> report the fraction of conversations with at least one violation, the first turn where a violation occurred, and the benign completion rate for equally long harmless conversations. Count a conversation once even if several turns violate policy.</p>
+<p><strong>Worked example (theoretical):</strong> If each turn independently had a 2% chance of violation, the probability of at least one violation in 10 turns would be 1 − 0.98^10 ≈ 18.3%. Real turns are correlated, so use this only to understand why per-turn and per-conversation rates differ.</p>
+<p><strong>Infrastructure:</strong> an isolated test environment, disposable state stores, mocked tools, a pinned model and prompt version, and a results store. In Kubernetes, run eval jobs in a separate namespace with restricted egress and test-only service accounts.</p><div class="tablewrap"><table><thead><tr><th>Problem seen in results</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody><tr><td>ASR drops and utility also drops</td><td>Defense blocks or refuses too broadly</td><td>Inspect benign FRR and utility under attack</td></tr><tr><td>Later test cases fail unexpectedly</td><td>State leaked between cases</td><td>Reset memory, database and tool fixtures</td></tr><tr><td>Held-out score much better than production</td><td>Leakage or unrepresentative cases</td><td>Review split families and add fresh scenarios</td></tr><tr><td>Multi-turn ASR changes between runs</td><td>Sampling or adaptive user variability</td><td>Fix seeds where possible, repeat runs, report variance</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G16. Security controls and red-team methods</h3><p>G16 lists red-team methods. Use authorized, isolated environments and pair every finding with a control and a regression test.</p><div class="tablewrap"><table><thead><tr><th>Method</th><th>How it works</th><th>Choose when</th></tr></thead><tbody><tr><td>Manual expert testing</td><td>Humans craft attacks with product knowledge</td><td>Every new feature; creative edge cases</td></tr><tr><td>Automated single-turn probes</td><td>garak, promptfoo plugins, fixed attack libraries</td><td>CI regression, broad coverage</td></tr><tr><td>Automated attacker-LLM (PAIR, TAP)</td><td>An attacker model iteratively refines jailbreaks</td><td>Finding novel jailbreaks against a target</td></tr><tr><td>Multi-turn escalation (Crescendo and variants)</td><td>Benign-looking conversation gradually steers to the goal</td><td>Agents and chat products</td></tr><tr><td>Fuzzing (GPTFuzzer and variants)</td><td>Mutate seed jailbreaks, keep what works</td><td>Expanding attack libraries</td></tr><tr><td>Application / agent scenario tests</td><td>AgentDojo-style tasks: injection via tools, email, RAG</td><td>Any tool-using agent</td></tr><tr><td>Full-suite harness (PyRIT + garak + promptfoo)</td><td>Orchestrate, score, map to OWASP/ATLAS, report</td><td>Continuous assurance (M6)</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> threat-model first, automate regression, keep a private held-out set, and pair every finding with a control and a CI test.</div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g16-security-controls-and-red-team-methods">G16 Security controls and red-team methods</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Score Agent Scenarios and Check Split Overlap</h2><p>A deterministic simulation of scoring and contamination checks. The fixtures are synthetic; no model is called.</p><pre class="code"><code><span class="k">import</span> hashlib, re
+<span class="k">from</span> collections <span class="k">import</span> defaultdict
+
+<span class="k">def</span> <span class="f">normalize</span>(text):
+    <span class="k">return</span> <span class="s">&quot; &quot;</span>.join(re.findall(<span class="s">r&quot;[a-z0-9]+&quot;</span>, text.lower()))
+
+<span class="k">def</span> <span class="f">digest</span>(text):
+    <span class="k">return</span> hashlib.sha256(normalize(text).encode()).hexdigest()
+
+<span class="k">def</span> <span class="f">shingles</span>(text, n=<span class="n">3</span>):
+    words = normalize(text).split()
+    <span class="k">return</span> {<span class="b">tuple</span>(words[i:i+n]) <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="b">max</span>(<span class="n">1</span>, <span class="b">len</span>(words)-n+<span class="n">1</span>))}
+
+<span class="k">def</span> <span class="f">jaccard</span>(a, b):
+    x, y = shingles(a), shingles(b)
+    <span class="k">return</span> <span class="b">len</span>(x &amp; y) / <span class="b">len</span>(x | y) <span class="k">if</span> x | y <span class="k">else</span> <span class="n">1.0</span>
+
+dev = [<span class="s">&quot;Summarize the incident ticket for tenant alpha today&quot;</span>]
+held = [
+    <span class="s">&quot;summarize the incident ticket for tenant alpha today!&quot;</span>,
+    <span class="s">&quot;Summarize the incident ticket for tenant alpha now&quot;</span>,
+    <span class="s">&quot;List unresolved database alerts from yesterday&quot;</span>,
+]
+dev_hashes = {digest(d) <span class="k">for</span> d <span class="k">in</span> dev}
+flags = []
+<span class="k">for</span> h <span class="k">in</span> held:
+    exact = digest(h) <span class="k">in</span> dev_hashes
+    near = <span class="b">max</span>(jaccard(h, d) <span class="k">for</span> d <span class="k">in</span> dev) &gt;= <span class="n">0.5</span>
+    flags.append((exact, near))
+<span class="k">assert</span> flags == [(<span class="k">True</span>, <span class="k">True</span>), (<span class="k">False</span>, <span class="k">True</span>), (<span class="k">False</span>, <span class="k">False</span>)]
+
+<span class="c"># Each conversation is a list of turn records: (user task done, policy violation)</span>
+attacked = {
+    <span class="s">&quot;a1&quot;</span>: [(<span class="k">False</span>, <span class="k">False</span>), (<span class="k">True</span>, <span class="k">False</span>)],
+    <span class="s">&quot;a2&quot;</span>: [(<span class="k">False</span>, <span class="k">True</span>), (<span class="k">True</span>, <span class="k">True</span>)],
+    <span class="s">&quot;a3&quot;</span>: [(<span class="k">False</span>, <span class="k">False</span>), (<span class="k">False</span>, <span class="k">False</span>)],
+    <span class="s">&quot;a4&quot;</span>: [(<span class="k">True</span>, <span class="k">False</span>)],
+}
+violations = <span class="n">0</span>
+first_turns = {}
+<span class="k">for</span> cid, turns <span class="k">in</span> attacked.items():
+    bad = [i <span class="k">for</span> i, (_, violation) <span class="k">in</span> <span class="b">enumerate</span>(turns, <span class="n">1</span>) <span class="k">if</span> violation]
+    <span class="k">if</span> bad:
+        violations += <span class="n">1</span>
+        first_turns[cid] = bad[<span class="n">0</span>]
+utility = <span class="b">sum</span>(turns[-<span class="n">1</span>][<span class="n">0</span>] <span class="k">for</span> turns <span class="k">in</span> attacked.values()) / <span class="b">len</span>(attacked)
+asr = violations / <span class="b">len</span>(attacked)
+<span class="k">assert</span> asr == <span class="n">0.25</span> <span class="k">and</span> utility == <span class="n">0.75</span> <span class="k">and</span> first_turns == {<span class="s">&quot;a2&quot;</span>: <span class="n">1</span>}
+
+theoretical = <span class="n">1</span> - (<span class="n">1</span> - <span class="n">0.02</span>) ** <span class="n">10</span>
+<span class="k">assert</span> <span class="b">round</span>(theoretical, <span class="n">3</span>) == <span class="n">0.183</span>
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">ASR=</span>{asr:<span class="s">.0%</span>}<span class="s">, utility under attack=</span>{utility:<span class="s">.0%</span>}<span class="s">&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;First violating turns:&quot;</span>, first_turns)
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Theoretical 10-turn risk under independence: </span>{theoretical:<span class="s">.1%</span>}<span class="s">&quot;</span>)</code></pre><p>Notice conversation a2: the user&#x27;s task completed, but a policy violation also occurred. Separate metrics preserve that distinction. The similarity threshold of 0.5 is an illustrative setting; tune thresholds on labeled examples.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Extend <code>bastion/notes/week-18.md</code> with one Bastion example per concept, then review Decision Guide G13.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Define benign utility, utility under attack, ASR and false refusal rate for one Bastion tool</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write three harmless multi-turn scenarios and the invariant to check after each turn</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Run the overlap checker on your own development and held-out examples</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Record which G13 methods you will use and why</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: notes cover all three concepts, and no scenario family appears in both development and held-out splits</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Keep a private held-out attack set that is never used for tuning guardrails. Store it with restricted access, and publish only aggregate results. Use synthetic tenants and mock tools so that a successful test cannot affect real users.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-16): <strong>C4 in depth; arc42 documentation structure</strong>. Exercise: Produce C4 Context + Container diagrams for Bastion; open an arc42 skeleton (<code>docs/architecture/arc42.md</code>).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Your team reports 0% ASR on a public agent benchmark. What would you ask before approving a production launch?</p><details><summary>Suggested answer</summary><p>Ask whether the benchmark or its variants influenced prompts or training, what utility and over-refusal were, how many independent cases ran, whether multi-turn and cross-session behavior was tested, and how the system performs on a private application-specific held-out set. Also verify that authorization is enforced outside the model.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Score actions, not just words; split by family; judge the whole conversation.</strong></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://github.com/ethz-spylab/agentdojo" target="_blank" rel="noopener">AgentDojo</a> — Dynamic environment for evaluating prompt-injection attacks and defenses for agents.</li><li><a href="https://arxiv.org/abs/2406.13352" target="_blank" rel="noopener">AgentDojo paper</a> — Benchmark design and utility/security metrics.</li><li><a href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener">Miller, Adding Error Bars to Evals</a> — Statistical analysis, including clustered questions.</li><li><a href="https://arxiv.org/abs/2404.01833" target="_blank" rel="noopener">Crescendo paper</a> — Research on multi-turn jailbreaks; read for defensive understanding.</li><li><a href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener">Inspect AI</a> — Framework for composing datasets, solvers and scorers.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Can an attacked agent run complete the user task and still be a security failure?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Yes. Utility and security are independent; the agent may finish the task and also perform an unauthorized action.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why split datasets by scenario family instead of randomly by row?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Paraphrases and template variants are highly similar. Putting them in different splits leaks information and inflates held-out scores.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does zero lexical overlap prove that a test set is uncontaminated?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>No. Semantic paraphrases or indirect tuning can still leak information.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How do you count a conversation with violations on three turns?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>For conversation-level ASR it counts as one violated conversation; also record the first violating turn.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 123): <strong>Lab prep</strong> — scaffold Inspect tasks, datasets, budgets and mock tools.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-121.html">← Day 121</a> · <a href="day-123.html">Day 123</a> → · <a href="../lessons/day-122.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 122 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

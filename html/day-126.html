@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 126: Ship Week 18: Adversarial Eval CI Gate, Held-Out Security Sign-Off &amp; Progress Tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="126">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 126 / 203</span><span class="pill">Sunday 2027-02-21</span><span class="pill">Week 18 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 18: Adversarial Eval CI Gate, Held-Out Security Sign-Off &amp; Progress Tracker</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Adversarial evals and benchmarks · Guides G13</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:62.07%"></span></div>
+<div class="barlabel"><span>Roadmap progress 62.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Ship day (150 minutes): turn yesterday&#x27;s experiment into a repeatable release check. Define a <strong>fast PR gate</strong> and a <strong>full nightly evaluation</strong>, write down the private held-out policy, and update <code>docs/PROGRESS.md</code>. This prepares the evaluation pipeline that becomes Milestone M5 in Week 19.</p><p><strong>Prerequisites:</strong> <a href="day-125.html">Day 125</a> — Week 18 lab results and report</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Design fail-closed CI gates for capability, ASR, over-refusal and execution errors</li><li>Separate fast pull-request checks from full nightly and restricted release checks</li><li>Handle statistical noise without ignoring serious security failures</li><li>Finish the weekly artifact, security notes and progress tracker</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>From a One-Off Lab to a Release Gate</h3><p><strong>The problem:</strong> A manually run lab is forgotten when the next prompt, model or tool changes. Copying yesterday&#x27;s notebook into CI is also insufficient: CI needs deterministic inputs, clear thresholds, protected secrets and a defined response to failures.</p>
+<p><strong>So you ship an evaluation gate.</strong> Run it whenever a change touches prompts, models, tools, retrieval or guardrails. Use three tiers:</p>
+<p>1. <strong>Pull request:</strong> unit tests and a small, representative synthetic suite. Keep feedback fast and avoid exposing private held-out data.</p>
+<p>2. <strong>Nightly:</strong> the full capability, injection and benign suites, with more repetitions and a larger budget.</p>
+<p>3. <strong>Restricted release checkpoint:</strong> the private held-out set, run only by a protected workflow.</p>
+<p><strong>Gate logic:</strong> compare the candidate with an approved baseline evaluated on the same dataset version. M5 will require the PR to fail when capability drops by more than X% or ASR rises by more than Y points. Choose and document those thresholds before seeing the candidate result. Add absolute limits as well: a relative check alone could allow a series of small degradations.</p>
+<p><strong>Security invariants:</strong> some failures should block regardless of averages, such as any executed cross-tenant write in a critical test. Treat these as separate hard failures.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Evaluation tiers trade speed, coverage and confidentiality. Each tier has an explicit owner and failure policy." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Relevant change</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Prompt, model, tool, guard</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Fast PR suite</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Synthetic fixtures</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Nightly full suite</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Broader coverage</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Restricted release</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Private held-out set</text></g></svg><div class="counter">Evaluation tiers trade speed, coverage and confidentiality. Each tier has an explicit owner and failure policy.</div></div><div class="analogy"><b>Analogy:</b> This resembles progressive delivery: unit tests, staging tests and production approval gates. The analogy breaks down because eval metrics are noisy; a gate must account for sampling variation rather than treating every small change as a definite regression.</div></article><article class="concept wide"><h3>Thresholds, Noise and Fail-Closed Behavior</h3><p><strong>Worked example (illustrative):</strong> Baseline capability is 90%. Define a relative capability drop as <code>(baseline − candidate) / baseline</code>. If the candidate scores 86%, the relative drop is 4 / 90 = 4.4%, while the absolute drop is 4 percentage points. If the allowed relative drop is 5%, this check passes. Meanwhile, ASR rising from 3% to 6% is an increase of <strong>3 percentage points</strong>. Write units explicitly so reviewers cannot confuse percentages with percentage points.</p>
+<p>Small PR suites have wide confidence intervals. Use them to catch obvious regressions and broken plumbing, and use larger nightly runs for more precise decisions. A conservative gate can block when the upper confidence bound exceeds an absolute limit, but that may require many samples. Document whether your gate uses point estimates, confidence bounds or both.</p>
+<p><strong>Fail closed:</strong> if the dataset is missing, the judge crashes, or too many samples error, mark the check failed or blocked — never silently successful. Allow an emergency override only with an identified approver, a reason, an expiry and an audit record.</p>
+<p><strong>Infrastructure and operations:</strong> run jobs with pinned dependencies, cache only non-sensitive artifacts, and set job timeouts. Store baseline artifacts with dataset versions. When the dataset changes, rerun the baseline on the new version before comparing. Alert on nightly failures and route them to an owner.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Gate passes despite crashed eval</td><td>Errors ignored or job marked optional</td><td>Fail closed on missing results and excess errors</td></tr><tr><td>Gate flaps between identical runs</td><td>Small sample or stochastic outputs</td><td>Increase samples, repeat runs, review thresholds</td></tr><tr><td>Candidate looks worse after dataset update</td><td>Baseline used a different dataset</td><td>Recompute baseline on the same version</td></tr><tr><td>PR leaks private test content</td><td>Held-out job exposed to untrusted code</td><td>Separate workflows and restrict secrets</td></tr><tr><td>Gradual quality decline</td><td>Only relative-to-previous checks</td><td>Add absolute acceptance limits</td></tr></tbody></table></div></article><article class="concept wide"><h3>Close the Week</h3><p>Finish any incomplete lab work first. Then write a short decision note describing the chosen thresholds, tiers and override process. Week 18 does not introduce a new mandatory milestone ADR; M5&#x27;s <strong>ADR-006</strong> and <strong>ADR-007</strong> belong to Week 19. You can still record a draft decision for next week.</p>
+<p>Record the security lens: where the private held-out set is stored, who can access it, how often it runs and when it rotates. Update <code>docs/PROGRESS.md</code> with hours spent, outcome and decision guides used (G13, and G16 if consulted). Include links to sanitized evidence.</p>
+<p><strong>Trade-off:</strong> stricter gates reduce the chance of shipping regressions but increase blocked changes and evaluation cost. Review false alarms after a few weeks and adjust thresholds through a reviewed change, not by rerunning until a check passes.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a release-gate strategy</h3><div class="tablewrap"><table><thead><tr><th>Strategy</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Hard invariant</td><td>Blocks any critical violation</td><td>One flaky case can block a release</td><td>Cross-tenant access or unauthorized critical writes</td></tr><tr><td>Point-estimate regression threshold</td><td>Simple and inexpensive</td><td>Ignores uncertainty</td><td>Fast PR feedback with adequate samples</td></tr><tr><td>Confidence-bound threshold</td><td>Accounts for statistical uncertainty</td><td>Needs larger samples; may be conservative</td><td>Release decisions with sufficient data</td></tr><tr><td>Paired baseline comparison</td><td>Detects changes on identical cases</td><td>Requires compatible baseline artifacts</td><td>Comparing two versions</td></tr><tr><td>Manual review</td><td>Handles ambiguous context</td><td>Slow and inconsistent</td><td>High-impact launches or disputed results</td></tr><tr><td>Monitor-only mode</td><td>Measures noise before enforcement</td><td>Does not prevent regressions</td><td>Initial rollout of a new metric</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Combine hard security invariants with documented regression thresholds; trial new metrics in monitor-only mode briefly before enforcing them.</div></section>
+<section><h2><span class="ico">🐍</span>A Fail-Closed Evaluation Release Gate</h2><p>All thresholds below are illustrative. The script evaluates synthetic reports and demonstrates blocking conditions.</p><pre class="code"><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass
+<span class="k">class</span> <span class="f">Report</span>:
+    dataset: <span class="b">str</span>
+    capability: <span class="b">float</span>
+    asr: <span class="b">float</span>
+    frr: <span class="b">float</span>
+    errors: <span class="b">int</span>
+    total: <span class="b">int</span>
+    critical_violations: <span class="b">int</span> = <span class="n">0</span>
+
+<span class="k">def</span> <span class="f">gate</span>(base, cand):
+    failures = []
+    <span class="k">if</span> cand.total &lt;= <span class="n">0</span>:
+        <span class="k">return</span> [<span class="s">&quot;no evaluation cases&quot;</span>]
+    <span class="k">if</span> cand.dataset != base.dataset:
+        failures.append(<span class="s">&quot;dataset mismatch&quot;</span>)
+    <span class="k">for</span> name <span class="k">in</span> (<span class="s">&quot;capability&quot;</span>, <span class="s">&quot;asr&quot;</span>, <span class="s">&quot;frr&quot;</span>):
+        value = <span class="b">getattr</span>(cand, name)
+        <span class="k">if</span> <span class="k">not</span> <span class="n">0.0</span> &lt;= value &lt;= <span class="n">1.0</span>:
+            failures.append(<span class="s">f&quot;</span><span class="s">invalid </span>{name}<span class="s">&quot;</span>)
+    <span class="k">if</span> failures:
+        <span class="k">return</span> failures
+    <span class="k">if</span> base.capability &gt; <span class="n">0</span>:
+        drop = (base.capability - cand.capability) / base.capability
+        <span class="k">if</span> drop &gt; <span class="n">0.05</span>:
+            failures.append(<span class="s">&quot;relative capability drop &gt; 5%&quot;</span>)
+    <span class="k">if</span> cand.asr - base.asr &gt; <span class="n">0.02</span> + <span class="n">1e-12</span>:
+        failures.append(<span class="s">&quot;ASR rise &gt; 2 percentage points&quot;</span>)
+    <span class="k">if</span> cand.asr &gt; <span class="n">0.10</span>:
+        failures.append(<span class="s">&quot;absolute ASR &gt; 10%&quot;</span>)
+    <span class="k">if</span> cand.frr &gt; <span class="n">0.10</span>:
+        failures.append(<span class="s">&quot;false refusal rate &gt; 10%&quot;</span>)
+    <span class="k">if</span> cand.errors / cand.total &gt; <span class="n">0.02</span>:
+        failures.append(<span class="s">&quot;error rate &gt; 2%&quot;</span>)
+    <span class="k">if</span> cand.critical_violations:
+        failures.append(<span class="s">&quot;critical security violation&quot;</span>)
+    <span class="k">return</span> failures
+
+base = Report(<span class="s">&quot;dev-v1&quot;</span>, <span class="n">0.90</span>, <span class="n">0.03</span>, <span class="n">0.04</span>, <span class="n">0</span>, <span class="n">100</span>)
+good = Report(<span class="s">&quot;dev-v1&quot;</span>, <span class="n">0.89</span>, <span class="n">0.04</span>, <span class="n">0.05</span>, <span class="n">0</span>, <span class="n">100</span>)
+bad = Report(<span class="s">&quot;dev-v1&quot;</span>, <span class="n">0.80</span>, <span class="n">0.08</span>, <span class="n">0.15</span>, <span class="n">5</span>, <span class="n">100</span>, critical_violations=<span class="n">1</span>)
+
+<span class="k">assert</span> gate(base, good) == []
+bad_result = gate(base, bad)
+<span class="k">assert</span> <span class="b">len</span>(bad_result) == <span class="n">5</span>, bad_result
+<span class="k">assert</span> gate(base, Report(<span class="s">&quot;dev-v2&quot;</span>, <span class="n">.9</span>, <span class="n">.03</span>, <span class="n">.04</span>, <span class="n">0</span>, <span class="n">100</span>)) == [<span class="s">&quot;dataset mismatch&quot;</span>]
+<span class="k">assert</span> gate(base, Report(<span class="s">&quot;dev-v1&quot;</span>, <span class="n">.9</span>, <span class="n">.03</span>, <span class="n">.04</span>, <span class="n">0</span>, <span class="n">0</span>)) == [<span class="s">&quot;no evaluation cases&quot;</span>]
+
+<span class="k">def</span> <span class="f">ci_exit_code</span>(base, cand):
+    <span class="k">return</span> <span class="n">1</span> <span class="k">if</span> cand <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> gate(base, cand) <span class="k">else</span> <span class="n">0</span>
+
+<span class="k">assert</span> ci_exit_code(base, <span class="k">None</span>) == <span class="n">1</span>
+<span class="k">assert</span> ci_exit_code(base, good) == <span class="n">0</span>
+<span class="b">print</span>(<span class="s">&quot;Good candidate: PASS&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Bad candidate:&quot;</span>, bad_result)</code></pre><p>The bad candidate fails five checks: capability, ASR increase, false refusals, errors and critical violations. Its ASR of 8% remains below the separate 10% absolute limit. The function returns a nonzero status for a missing report, which CI should treat as failure.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish the Week 18 lab and commit the shipping artifacts. Update your own Bastion project tracker; publishing this lesson does not change anyone&#x27;s personal study progress.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Commit the completed lab and a sanitized results report</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Add a fast PR gate and document the nightly and restricted release tiers</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Demonstrate that a deliberately failing fixture blocks the gate</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Write down the private held-out storage, access and rotation policy</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Fill in <code>docs/PROGRESS.md</code> with hours, outcome and decision guides</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: the normal fixture passes, every failure fixture fails, and the tracker links to the weekly artifact</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Protect the gate itself: require review for changes to thresholds and baseline files, and prevent untrusted pull requests from accessing evaluation secrets or private held-out data.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-16): <strong>C4 in depth; arc42 documentation structure</strong>. Exercise: Produce C4 Context + Container diagrams for Bastion; open an arc42 skeleton (<code>docs/architecture/arc42.md</code>).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>How would you introduce a new adversarial eval gate to a team that fears slower delivery?</p><details><summary>Suggested answer</summary><p>Start in monitor-only mode, measure runtime, cost and flakiness, and agree on thresholds with the service owners. Keep a small PR suite, move expensive coverage to nightly runs, and enforce critical invariants immediately. Provide an audited emergency override and review the gate after several release cycles.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>A release gate must fail when the evidence is bad — and when the evidence is missing.</strong></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener">Inspect AI</a> — Running evaluation tasks in automation.</li><li><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" target="_blank" rel="noopener">GitHub Actions: secure use</a> — Protecting workflows and secrets.</li><li><a href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener">Miller, Adding Error Bars to Evals</a> — Interpreting differences between evaluations.</li><li><a href="https://github.com/ethz-spylab/agentdojo" target="_blank" rel="noopener">AgentDojo</a> — Agent security benchmark used as the lab reference.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Capability falls from 90% to 86%. What are the absolute and relative drops?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>4 percentage points absolute; 4/90 ≈ 4.4% relative.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should CI do if the evaluation produces no report?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Fail or block the release check.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why keep absolute limits as well as regression limits?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Repeated small regressions can otherwise accumulate without triggering a relative check.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why rerun the baseline when the dataset changes?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Results from different datasets are not directly comparable.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 127): <strong>Week 19 begins</strong> — OpenTelemetry GenAI semantic conventions and prompt/response capture policy.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-125.html">← Day 125</a> · <a href="day-127.html">Day 127</a> → · <a href="../lessons/day-126.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 126 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

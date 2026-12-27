@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 121: Architecture Track: C4 Model in Depth &amp; arc42 Documentation for Project Bastion</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="121">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 121 / 203</span><span class="pill">Tuesday 2027-02-16</span><span class="pill">Week 18 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture Track: C4 Model in Depth &amp; arc42 Documentation for Project Bastion</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Adversarial evals and benchmarks</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:59.61%"></span></div>
+<div class="barlabel"><span>Roadmap progress 59.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Architecture Track (120 minutes): a security reviewer asks where an untrusted document can travel inside Bastion, and three engineers draw three different pictures. Use the <strong>C4 model</strong> to draw the system at consistent zoom levels and <strong>arc42</strong> to organize the written explanation. Today you produce C4 Context and Container diagrams and open <code>bastion/docs/architecture/arc42.md</code>, preparing for Checkpoint A2 on Day 128.</p><p><strong>Prerequisites:</strong> <a href="day-112.html">Day 112</a>, <a href="day-114.html">Day 114</a>, <a href="day-120.html">Day 120</a> — Bastion M4 agent architecture and ADRs</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Choose the right C4 view: Context, Container, Component, Code, Dynamic or Deployment</li><li>Draw Bastion Context and Container diagrams with labeled protocols and trust boundaries</li><li>Map C4 views into the twelve sections of arc42</li><li>Write a small architecture fitness check that catches undocumented or forbidden data flows</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Why Ad-Hoc Diagrams Fail — and How C4 Fixes the Zoom Level</h3><p><strong>The problem:</strong> Before a shared notation exists, teams explain systems with whiteboard photos, Kubernetes manifests and chat threads. A single diagram often mixes users, databases, Python classes and cloud regions. Manifests are precise but describe deployment objects, not why they exist or which data crosses a trust boundary.</p>
+<p><strong>So you use C4.</strong> Simon Brown&#x27;s C4 model is a notation-independent and tool-independent hierarchy of abstractions. Start far away and zoom in only where the reader needs detail:</p>
+<p>1. <strong>System Context:</strong> Bastion as one box, with people (security analyst, approver) and external systems (identity provider, hosted model API, ticketing system).</p>
+<p>2. <strong>Container:</strong> the separately runnable applications and data stores inside Bastion. A C4 container is <strong>not necessarily a Docker container</strong>.</p>
+<p>3. <strong>Component:</strong> cohesive groups of related functionality inside one container, such as the agent&#x27;s planner, retrieval client, policy client and memory adapter.</p>
+<p>4. <strong>Code:</strong> optional detail such as classes; usually generated on demand because it changes quickly.</p>
+<p>Supplementary diagrams cover a <strong>system landscape</strong>, <strong>dynamic</strong> runtime interactions and <strong>deployment</strong> onto infrastructure. Every element should have a name, type and short description; every relationship should say what happens and, where useful, the protocol. Add a legend.</p>
+<p><strong>Bastion Context:</strong> Analyst → Bastion (submits incident questions over HTTPS). Approver → Bastion (approves sensitive actions). Bastion → Identity Provider (authenticates users), Model Provider (sends prompts), Ticketing System (creates tickets).</p>
+<p><strong>Bastion Container view:</strong> Web UI → Agent API → Knowledge Store (PostgreSQL/vector index), LLM Gateway → external Model Provider, and Tool Gateway → Ticketing System. Agent API writes audit events through the transactional outbox from Day 114. If your Bastion is still a modular monolith, draw one Agent API container and show its modules in a Component diagram; do not invent microservices just to fill a picture.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="C4 zoom levels: each step answers a more detailed question. Most teams need Context and Container diagrams first." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">System Context</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">People + external systems</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Container</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Deployable apps + data</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">stores</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Component</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Modules inside one</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">container</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Code</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Optional class-level</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">detail</text></g></svg><div class="counter">C4 zoom levels: each step answers a more detailed question. Most teams need Context and Container diagrams first.</div></div><div class="analogy"><b>Analogy:</b> C4 is like moving from a cloud account overview, to a cluster, to a namespace workload, to a single process. The analogy breaks down because C4 describes logical software responsibilities, while Kubernetes objects describe where and how software runs.</div></article><article class="concept wide"><h3>arc42: Give the Whole Architecture Document a Predictable Shape</h3><p>C4 tells you how to draw; it does not tell you where to record constraints, quality scenarios or risks. <strong>arc42</strong> is a free, tailorable template with twelve sections. You do not have to fill every section on day one: write the ones stakeholders need and mark the rest as planned.</p><div class="tablewrap"><table><thead><tr><th>arc42 section</th><th>Bastion content</th></tr></thead><tbody><tr><td>1. Introduction and goals</td><td>Triage incidents; quality goals: tenant isolation, traceability, latency</td></tr><tr><td>2. Constraints</td><td>Kubernetes deployment, data residency, team size</td></tr><tr><td>3. Context and scope</td><td>C4 Context diagram and external interfaces</td></tr><tr><td>4. Solution strategy</td><td>Modular monolith, external authorization, human approval</td></tr><tr><td>5. Building block view</td><td>C4 Container and agent Component diagrams</td></tr><tr><td>6. Runtime view</td><td>Triage request, approval flow, audit outbox</td></tr><tr><td>7. Deployment view</td><td>Namespaces, network policies, managed databases</td></tr><tr><td>8. Cross-cutting concepts</td><td>Authentication, tenant isolation, telemetry, redaction</td></tr><tr><td>9. Architecture decisions</td><td>Links to ADR-001 through ADR-005</td></tr><tr><td>10. Quality requirements</td><td>Measurable scenarios and acceptance tests</td></tr><tr><td>11. Risks and technical debt</td><td>Single-region database, prompt-injection residual risk</td></tr><tr><td>12. Glossary</td><td>Tenant, tool, guardrail, ASR, HITL</td></tr></tbody></table></div></article><article class="concept wide"><h3>Follow One Request Across the Diagrams</h3><p><strong>Runtime flow to document:</strong> The analyst authenticates → Agent API derives the tenant from the verified identity → retrieval returns only that tenant&#x27;s documents → the LLM Gateway calls a model → the Tool Gateway checks policy before any write → the outbox publishes the audit event. Mark the boundaries where untrusted content enters (retrieved documents, tool results) and where data leaves your control (model provider).</p>
+<p><strong>Infrastructure needed:</strong> a Git repository, a text-based diagram format and a renderer in your documentation site or code review tool. No new runtime service is required.</p>
+<p><strong>Worked sizing example (illustrative estimate):</strong> If 6 engineers each spend 30 minutes per week asking where components live, that is 3 hours weekly. Creating the docs takes 2 hours and maintenance takes 15 minutes weekly, so the first four weeks cost 2 + 4×0.25 = 3 hours. If the docs remove half of those questions, you save 6 hours in four weeks. These are planning assumptions, not measured results.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="A simplified runtime path. Document the full branching flows, including retrieval and audit, in arc42 section 6." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Analyst</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verified identity</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agent API</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tenant-scoped</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">orchestration</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Tool Gateway</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Policy + approval</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">External systems</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Model API / ticketing</text></g></svg><div class="counter">A simplified runtime path. Document the full branching flows, including retrieval and audit, in arc42 section 6.</div></div></article><article class="concept wide"><h3>Keep Documentation Alive in GitOps</h3><p>Store diagrams as text (Mermaid, PlantUML, or Structurizr DSL) beside the code. Require a documentation check in pull requests that add a service, data store or external integration. An architecture fitness function can compare declared connections with an allowlist, but it only checks the model you give it; compare that model periodically with Helm charts, NetworkPolicies and observed service traffic.</p>
+<p><strong>Trade-off:</strong> More detail helps audits and onboarding, yet detailed diagrams become stale faster. Keep Context and Container views current for everyone, and create Component views only for complex or high-risk containers such as the agent.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Reviewers disagree about a box</td><td>Mixed abstraction levels</td><td>Split Context, Container and Component views</td></tr><tr><td>Every module is drawn as a service</td><td>C4 container confused with a module</td><td>Group co-deployed modules into one container</td></tr><tr><td>Diagram differs from production</td><td>Docs not part of change review</td><td>Add an owner and PR checklist; compare with manifests</td></tr><tr><td>Document repeats itself</td><td>Same decision copied into many sections</td><td>Keep decisions in ADRs and link to them</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a documentation approach</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>C4 + arc42</td><td>Consistent zoom levels plus a complete document structure</td><td>Needs ongoing maintenance</td><td>Default for Bastion and multi-team reviews</td></tr><tr><td>C4 diagrams only</td><td>Fast visual communication</td><td>Weak record of constraints, quality goals and risks</td><td>Small service or early design discussion</td></tr><tr><td>arc42 canvas</td><td>One-page summary</td><td>Less room for detailed views</td><td>Short proposal or workshop</td></tr><tr><td>UML / sequence diagrams</td><td>Precise interactions and types</td><td>Can become heavy for high-level audiences</td><td>Detailed runtime or protocol behavior</td></tr><tr><td>4+1 views</td><td>Logical, process, development, physical and scenario views</td><td>Requires more tailoring</td><td>Organizations already standardized on 4+1</td></tr><tr><td>ADRs only</td><td>Captures why decisions were made</td><td>No single picture of the current system</td><td>Supplement to any of the above, never the only map</td></tr><tr><td>Live service maps</td><td>Reflect observed runtime traffic</td><td>Miss intended design and inactive paths</td><td>Operational verification alongside static docs</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Maintain C4 Context and Container diagrams inside arc42, link ADRs, and use live traffic maps to detect drift.</div></section>
+<section><h2><span class="ico">🐍</span>Validate a Bastion Architecture Model and Its Trust Boundaries</h2><p>This standard-library script models a Container view as data, checks that relationships reference known elements, and flags flows that cross into external systems without an approved control.</p><pre class="code"><code>elements = {
+    <span class="s">&quot;analyst&quot;</span>: {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;person&quot;</span>, <span class="s">&quot;zone&quot;</span>: <span class="s">&quot;user&quot;</span>},
+    <span class="s">&quot;web&quot;</span>: {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;container&quot;</span>, <span class="s">&quot;zone&quot;</span>: <span class="s">&quot;bastion&quot;</span>},
+    <span class="s">&quot;agent&quot;</span>: {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;container&quot;</span>, <span class="s">&quot;zone&quot;</span>: <span class="s">&quot;bastion&quot;</span>},
+    <span class="s">&quot;db&quot;</span>: {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;data store&quot;</span>, <span class="s">&quot;zone&quot;</span>: <span class="s">&quot;bastion&quot;</span>},
+    <span class="s">&quot;llm_gateway&quot;</span>: {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;container&quot;</span>, <span class="s">&quot;zone&quot;</span>: <span class="s">&quot;bastion&quot;</span>},
+    <span class="s">&quot;model&quot;</span>: {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;external&quot;</span>, <span class="s">&quot;zone&quot;</span>: <span class="s">&quot;external&quot;</span>},
+}
+<span class="c"># source, destination, description, protocol, control</span>
+flows = [
+    (<span class="s">&quot;analyst&quot;</span>, <span class="s">&quot;web&quot;</span>, <span class="s">&quot;Submits incident question&quot;</span>, <span class="s">&quot;HTTPS&quot;</span>, <span class="s">&quot;OIDC&quot;</span>),
+    (<span class="s">&quot;web&quot;</span>, <span class="s">&quot;agent&quot;</span>, <span class="s">&quot;Requests triage&quot;</span>, <span class="s">&quot;HTTPS&quot;</span>, <span class="s">&quot;OIDC&quot;</span>),
+    (<span class="s">&quot;agent&quot;</span>, <span class="s">&quot;db&quot;</span>, <span class="s">&quot;Reads tenant documents&quot;</span>, <span class="s">&quot;SQL/TLS&quot;</span>, <span class="s">&quot;tenant filter&quot;</span>),
+    (<span class="s">&quot;agent&quot;</span>, <span class="s">&quot;llm_gateway&quot;</span>, <span class="s">&quot;Requests completion&quot;</span>, <span class="s">&quot;HTTPS&quot;</span>, <span class="s">&quot;workload identity&quot;</span>),
+    (<span class="s">&quot;llm_gateway&quot;</span>, <span class="s">&quot;model&quot;</span>, <span class="s">&quot;Sends minimized prompt&quot;</span>, <span class="s">&quot;HTTPS&quot;</span>, <span class="s">&quot;egress policy&quot;</span>),
+]
+
+<span class="k">def</span> <span class="f">validate</span>(elements, flows):
+    errors = []
+    <span class="k">for</span> src, dst, desc, proto, control <span class="k">in</span> flows:
+        <span class="k">if</span> src <span class="k">not</span> <span class="k">in</span> elements <span class="k">or</span> dst <span class="k">not</span> <span class="k">in</span> elements:
+            errors.append(<span class="s">f&quot;</span><span class="s">unknown element: </span>{src}<span class="s"> -&gt; </span>{dst}<span class="s">&quot;</span>)
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="k">not</span> desc <span class="k">or</span> <span class="k">not</span> proto:
+            errors.append(<span class="s">f&quot;</span><span class="s">unlabeled flow: </span>{src}<span class="s"> -&gt; </span>{dst}<span class="s">&quot;</span>)
+        crosses = elements[src][<span class="s">&quot;zone&quot;</span>] != elements[dst][<span class="s">&quot;zone&quot;</span>]
+        <span class="k">if</span> crosses <span class="k">and</span> <span class="k">not</span> control:
+            errors.append(<span class="s">f&quot;</span><span class="s">uncontrolled boundary: </span>{src}<span class="s"> -&gt; </span>{dst}<span class="s">&quot;</span>)
+        <span class="k">if</span> dst == <span class="s">&quot;model&quot;</span> <span class="k">and</span> src != <span class="s">&quot;llm_gateway&quot;</span>:
+            errors.append(<span class="s">f&quot;</span><span class="s">model gateway bypass: </span>{src}<span class="s"> -&gt; </span>{dst}<span class="s">&quot;</span>)
+    <span class="k">return</span> errors
+
+<span class="k">assert</span> validate(elements, flows) == []
+bad = flows + [(<span class="s">&quot;agent&quot;</span>, <span class="s">&quot;model&quot;</span>, <span class="s">&quot;Direct call&quot;</span>, <span class="s">&quot;HTTPS&quot;</span>, <span class="s">&quot;&quot;</span>)]
+<span class="k">assert</span> <span class="b">len</span>(validate(elements, bad)) == <span class="n">2</span>
+<span class="k">assert</span> validate(elements, [(<span class="s">&quot;agent&quot;</span>, <span class="s">&quot;missing&quot;</span>, <span class="s">&quot;Reads&quot;</span>, <span class="s">&quot;SQL&quot;</span>, <span class="s">&quot;x&quot;</span>)])
+
+arc42 = [
+    <span class="s">&quot;Introduction and goals&quot;</span>, <span class="s">&quot;Constraints&quot;</span>, <span class="s">&quot;Context and scope&quot;</span>,
+    <span class="s">&quot;Solution strategy&quot;</span>, <span class="s">&quot;Building block view&quot;</span>, <span class="s">&quot;Runtime view&quot;</span>,
+    <span class="s">&quot;Deployment view&quot;</span>, <span class="s">&quot;Cross-cutting concepts&quot;</span>, <span class="s">&quot;Architecture decisions&quot;</span>,
+    <span class="s">&quot;Quality requirements&quot;</span>, <span class="s">&quot;Risks and technical debt&quot;</span>, <span class="s">&quot;Glossary&quot;</span>,
+]
+skeleton = <span class="s">&quot;# Bastion architecture\n\n&quot;</span> + <span class="s">&quot;\n\n&quot;</span>.join(
+    <span class="s">f&quot;</span><span class="s">## </span>{i}<span class="s">. </span>{name}<span class="s">\n\nTODO</span><span class="s">&quot;</span> <span class="k">for</span> i, name <span class="k">in</span> <span class="b">enumerate</span>(arc42, <span class="n">1</span>))
+<span class="k">assert</span> skeleton.count(<span class="s">&quot;## &quot;</span>) == <span class="n">12</span>
+<span class="b">print</span>(<span class="s">f&quot;</span>{<span class="b">len</span>(elements)}<span class="s"> elements, </span>{<span class="b">len</span>(flows)}<span class="s"> valid flows</span><span class="s">&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Detected:&quot;</span>, validate(elements, bad))</code></pre><p>The checker is a small fitness function over a declared model. Extend it by loading your real diagram data; it does not inspect a running cluster.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Create <code>bastion/docs/architecture/arc42.md</code> and the two required diagrams. The original exercise asks for a write-up of at most one page plus one explicit trade-off.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Draw the C4 Context diagram with all users and external systems</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Draw the C4 Container diagram with technologies, labeled relationships and protocols</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Mark trust boundaries where untrusted content enters or tenant data leaves</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Create the twelve-section arc42 skeleton and fill context, building blocks and one runtime flow</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Link existing ADRs and record one documentation trade-off</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: every arrow has a description, every container has a responsibility, and another reader can trace a triage request end to end</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Architecture documents reveal trust boundaries and weaknesses. Keep detailed deployment information in an appropriately restricted repository, and never include credentials, internal secrets or real tenant data in diagrams. Show where authorization is enforced rather than implying that the model enforces it.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>Today&#x27;s exercise: <strong>Produce C4 Context + Container diagrams for Bastion; open an arc42 skeleton (<code>docs/architecture/arc42.md</code>)</strong>. On Day 128, Checkpoint A2 adds the agent Component diagram and a Well-Architected review.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A reviewer says the Container diagram should show every Kubernetes Deployment, Service and ConfigMap. How do you respond?</p><details><summary>Suggested answer</summary><p>Keep the Container diagram focused on applications and data stores. Put Kubernetes Deployments, namespaces, nodes and network boundaries in a separate C4 Deployment diagram (arc42 section 7). This preserves readability and gives operators the infrastructure detail they need.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Zoom with C4, organize with arc42, explain why with ADRs.</strong></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://c4model.com/" target="_blank" rel="noopener">C4 model</a> — Abstractions, core diagrams and supplementary diagrams.</li><li><a href="https://arc42.org/overview/" target="_blank" rel="noopener">arc42 overview</a> — The twelve sections of the arc42 template.</li><li><a href="https://docs.arc42.org/home/" target="_blank" rel="noopener">arc42 documentation</a> — Detailed guidance for each section.</li><li><a href="https://structurizr.com/" target="_blank" rel="noopener">Structurizr</a> — Tooling for C4 models as code.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Is a C4 container the same thing as a Docker container?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>No. A C4 container is a separately runnable application or data store. It may run as a process, serverless function, managed database or Docker container.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which arc42 section holds Kubernetes namespaces and infrastructure placement?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Section 7, Deployment view.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Where would you document the planner and memory adapter inside the Bastion agent?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>In a C4 Component diagram of the agent container, linked from arc42 section 5, Building block view.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should every relationship in a C4 diagram communicate?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>What the interaction does and, where relevant, the protocol or technology used.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 122): <strong>Adversarial evals II</strong> — agent security benchmarks, benchmark contamination and multi-turn evaluation.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-120.html">← Day 120</a> · <a href="day-122.html">Day 122</a> → · <a href="../lessons/day-121.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 121 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
