@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 127: Observability &amp; Cost Attribution (M5, Concepts I): OpenTelemetry GenAI Semantic Conventions &amp; Capture Policy</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="127">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 127 / 203</span><span class="pill">Monday 2027-02-22</span><span class="pill">Week 19 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Observability &amp; Cost Attribution (M5, Concepts I): OpenTelemetry GenAI Semantic Conventions &amp; Capture Policy</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Observability and cost attribution (M5) · Guides G13</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:62.56%"></span></div>
+<div class="barlabel"><span>Roadmap progress 62.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Week 19 kickoff (45 minutes): Bastion is slow for one tenant and unexpectedly expensive for another, but ordinary HTTP logs cannot show which retrieval, model call or tool caused it. Use <strong>OpenTelemetry traces</strong> with <strong>GenAI semantic conventions</strong> to describe each step consistently, and keep <strong>prompt and response capture off by default</strong>.</p><p><strong>Prerequisites:</strong> <a href="day-121.html">Day 121</a>, <a href="day-126.html">Day 126</a> — Bastion agent architecture and evaluation basics</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Describe a Bastion request as a trace of agent, retrieval, model and tool spans</li><li>Use common <code>gen_ai.*</code> attributes and explain why conventions must be version-pinned</li><li>Propagate trace context across services with W3C Trace Context</li><li>Apply a default-off, opt-in policy for sensitive content</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Why Generic Logs Are Not Enough</h3><p><strong>The problem:</strong> A single Bastion question may trigger authentication, vector retrieval, two model calls and a tool call. An HTTP access log shows one duration and one status code. Vendor-specific LLM logs may show prompts, but each library names fields differently, making dashboards and migrations painful.</p>
+<p><strong>So you use OpenTelemetry (OTel).</strong> OpenTelemetry is a vendor-neutral framework for <strong>traces, metrics and logs</strong>. A trace groups spans belonging to one request. Each span has a trace ID, its own span ID, usually a parent span ID, a name, start and end times, attributes, events and a status. A <strong>resource</strong> describes the emitting service, for example <code>service.name</code>.</p>
+<p><strong>Semantic conventions</strong> standardize names. The GenAI conventions are still marked <strong>Development</strong> and now live in a dedicated OpenTelemetry repository, so pin the convention and instrumentation versions and review changes. Common attributes include:</p>
+<ul><li><code>gen_ai.operation.name</code>: operation such as <code>chat</code>, <code>invoke_agent</code>, <code>execute_tool</code> or <code>retrieval</code>.</li><li><code>gen_ai.provider.name</code>, <code>gen_ai.request.model</code> and <code>gen_ai.response.model</code>.</li><li><code>gen_ai.usage.input_tokens</code> and <code>gen_ai.usage.output_tokens</code>.</li><li><code>gen_ai.tool.name</code> for tool execution, and <code>error.type</code> for failures.</li></ul>
+<p>Older instrumentation may emit <code>gen_ai.system</code> instead of <code>gen_ai.provider.name</code>. Check what your installed libraries actually produce before building dashboards.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="A simplified sequence. In a real trace, retrieval, model and tool spans are children of the agent span; the agent may call the model several times." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">HTTP request</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Server span</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">invoke_agent</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Agent span</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">retrieval / chat</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Child operation spans</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">execute_tool</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tool span</text></g></svg><div class="counter">A simplified sequence. In a real trace, retrieval, model and tool spans are children of the agent span; the agent may call the model several times.</div></div><div class="analogy"><b>Analogy:</b> A trace is like following one request through Kubernetes services with a correlation ID, but each step also records timing and parent-child structure. The analogy breaks down if you expect traces to be a complete billing ledger: traces are often sampled.</div></article><article class="concept wide"><h3>How Context Flows Through Bastion</h3><p>The API extracts or creates trace context and starts a server span. The agent starts an <code>invoke_agent</code> span, then child spans for retrieval, inference and tools. Across HTTP services, the SDK injects a <strong>W3C <code>traceparent</code></strong> header; the receiving service extracts it and continues the trace. For queues, inject context into message headers.</p>
+<p><strong>Example span tree (illustrative timings):</strong></p>
+<ul><li><code>POST /triage</code> — 1,800 ms</li><li><code>invoke_agent bastion</code> — 1,750 ms</li><li><code>retrieval</code> — 150 ms</li><li><code>chat model-a</code> — 700 ms</li><li><code>execute_tool search_tickets</code> — 200 ms</li><li><code>chat model-a</code> — 650 ms</li></ul>
+<p>The parent duration includes children and overhead; <strong>do not add parent and child durations together</strong>. Likewise, do not sum token usage across all spans: agent spans and inference spans can report the same tokens. Count one consistent layer.</p>
+<p>Use low-cardinality span names such as <code>execute_tool search_tickets</code>. Never put user IDs, full prompts or conversation text into span names. Record tenant identity as a controlled attribute derived from verified authentication.</p>
+<p><strong>Infrastructure:</strong> instrument the application with the OTel API and SDK, export through OTLP to an OpenTelemetry Collector, and send traces to Langfuse or Phoenix and metrics to Prometheus/Grafana. Use batch export so telemetry does not block requests.</p></article><article class="concept wide"><h3>Prompt and Response Capture Policy</h3><p>Content is useful for debugging and evaluation, but prompts, retrieved documents, tool arguments and outputs may contain personal data, credentials or another tenant&#x27;s information. OpenTelemetry says instrumentations should not capture this content by default and should provide an opt-in.</p>
+<p>The current GenAI conventions define content attributes including <code>gen_ai.input.messages</code>, <code>gen_ai.output.messages</code> and <code>gen_ai.system_instructions</code>. Where the standard environment variable is used, <code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT</code> supports <code>NO_CONTENT</code> (default), <code>SPAN_ONLY</code>, <code>EVENT_ONLY</code> and <code>SPAN_AND_EVENT</code>. Older instrumentation may use different settings. For production, storing approved content in a separate access-controlled store and keeping only a reference on the span can separate permissions and retention.</p>
+<p><strong>Bastion policy recommendation:</strong> default to metadata only. Enable content capture per tenant only with approval, redact before export, restrict access, set a short retention period and audit reads. Never forward untrusted baggage as authorization data.</p>
+<p><strong>Worked storage estimate:</strong> 100,000 requests/day × 6 spans × 1 KB = 600 MB/day of metadata. Adding 8 KB of content per request adds 800 MB/day. Over 7 days that is 4.2 GB versus 9.8 GB total (decimal units, before compression and replication). These are illustrative estimates.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Tool call appears as a separate trace</td><td>Context not propagated</td><td>Inject and extract context across HTTP or queues</td></tr><tr><td>Token totals are doubled</td><td>Parent and child usage both counted</td><td>Aggregate one instrumentation layer</td></tr><tr><td>Dashboard misses model field</td><td>Instrumentation uses older attribute names</td><td>Pin versions and normalize during migration</td></tr><tr><td>Prompt text appears in backend</td><td>Auto-instrumentation enabled content capture</td><td>Disable capture and enforce Collector allowlist</td></tr><tr><td>Traces missing under load</td><td>Sampling or exporter queue overflow</td><td>Check sampling, queue metrics and dropped spans</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G14. Observability stacks</h3><p>Use OpenTelemetry as the instrumentation foundation, then choose a backend based on workflow, hosting and access-control needs.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Choose when</th></tr></thead><tbody><tr><td>OpenTelemetry GenAI conventions + your stack</td><td>Standard <code>gen_ai.*</code> attributes on spans/metrics into any OTel backend</td><td>Vendor-neutral; one instrumentation path</td><td>You assemble dashboards and retention</td><td>Default foundation for any stack</td></tr><tr><td>Langfuse</td><td>Open-source LLM observability: traces, prompts, datasets, scores; self-hostable</td><td>Full LLM workflow; free self-host</td><td>Another service to run (or SaaS)</td><td>Most teams wanting LLM-native UI</td></tr><tr><td>Arize Phoenix</td><td>Open-source tracing and evals, notebook-friendly</td><td>Strong for eval experimentation</td><td>Less of an ops control plane</td><td>Data-science-heavy teams</td></tr><tr><td>LangSmith</td><td>Tracing, datasets, evals, prompt hub, tightly tied to LangChain/LangGraph</td><td>Best DX if you use LangChain</td><td>SaaS-centric; vendor lock-in concerns</td><td>LangChain/LangGraph shops</td></tr><tr><td>OpenLLMetry</td><td>Drop-in OTel instrumentation for common LLM SDKs</td><td>Fast to instrument</td><td>Still need a backend</td><td>Adding OTel to existing apps quickly</td></tr><tr><td>Datadog / Grafana Cloud LLM Observability</td><td>Vendor APM products with GenAI views</td><td>Fits existing APM contracts</td><td>Cost; less LLM-specialised than Langfuse</td><td>Orgs already all-in on that vendor</td></tr><tr><td>Helicone / Weave</td><td>Lightweight LLM observability / experiment tracking</td><td>Fast start</td><td>Narrower than full stacks</td><td>Small teams and research experiments</td></tr></tbody></table></div><p class="counter">Full guide: roadmap Section 9, <a href="../roadmap.html#g14-observability-stacks">G14 Observability stacks</a>.</p></section>
+<section><h2><span class="ico">🐍</span>Build a Metadata-First Trace with an Explicit Capture Policy</h2><p>A standard-library simulation of span creation and capture policy. It illustrates the data contract; it does not replace the OpenTelemetry SDK.</p><pre class="code"><code><span class="k">import</span> json, secrets
+
+<span class="k">def</span> <span class="f">new_id</span>(nbytes):
+    <span class="k">return</span> secrets.token_hex(nbytes)
+
+<span class="k">class</span> <span class="f">Trace</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="k">self</span>):
+        <span class="k">self</span>.trace_id = new_id(<span class="n">16</span>)
+        <span class="k">self</span>.spans = []
+
+    <span class="k">def</span> <span class="f">span</span>(<span class="k">self</span>, name, parent=<span class="k">None</span>, **attrs):
+        s = {<span class="s">&quot;trace_id&quot;</span>: <span class="k">self</span>.trace_id, <span class="s">&quot;span_id&quot;</span>: new_id(<span class="n">8</span>),
+             <span class="s">&quot;parent&quot;</span>: parent[<span class="s">&quot;span_id&quot;</span>] <span class="k">if</span> parent <span class="k">else</span> <span class="k">None</span>,
+             <span class="s">&quot;name&quot;</span>: name, <span class="s">&quot;attributes&quot;</span>: attrs}
+        <span class="k">self</span>.spans.append(s)
+        <span class="k">return</span> s
+
+<span class="k">def</span> <span class="f">model_attrs</span>(prompt, answer, tenant_opt_in=<span class="k">False</span>):
+    attrs = {
+        <span class="s">&quot;gen_ai.operation.name&quot;</span>: <span class="s">&quot;chat&quot;</span>,
+        <span class="s">&quot;gen_ai.provider.name&quot;</span>: <span class="s">&quot;example-provider&quot;</span>,
+        <span class="s">&quot;gen_ai.request.model&quot;</span>: <span class="s">&quot;example-model&quot;</span>,
+        <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>: <span class="n">120</span>,
+        <span class="s">&quot;gen_ai.usage.output_tokens&quot;</span>: <span class="n">30</span>,
+    }
+    <span class="k">if</span> tenant_opt_in:
+        <span class="c"># Real systems must also redact and restrict stored content.</span>
+        attrs[<span class="s">&quot;gen_ai.input.messages&quot;</span>] = [{<span class="s">&quot;role&quot;</span>: <span class="s">&quot;user&quot;</span>, <span class="s">&quot;content&quot;</span>: prompt}]
+        attrs[<span class="s">&quot;gen_ai.output.messages&quot;</span>] = [{<span class="s">&quot;role&quot;</span>: <span class="s">&quot;assistant&quot;</span>, <span class="s">&quot;content&quot;</span>: answer}]
+    <span class="k">return</span> attrs
+
+<span class="k">def</span> <span class="f">build</span>(opt_in=<span class="k">False</span>):
+    t = Trace()
+    root = t.span(<span class="s">&quot;invoke_agent bastion&quot;</span>, **{
+        <span class="s">&quot;gen_ai.operation.name&quot;</span>: <span class="s">&quot;invoke_agent&quot;</span>,
+        <span class="s">&quot;gen_ai.agent.name&quot;</span>: <span class="s">&quot;bastion&quot;</span>,
+        <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>: <span class="n">120</span>,
+    })
+    child = t.span(<span class="s">&quot;chat example-model&quot;</span>, root,
+                   **model_attrs(<span class="s">&quot;synthetic question&quot;</span>, <span class="s">&quot;synthetic answer&quot;</span>, opt_in))
+    t.span(<span class="s">&quot;execute_tool search_tickets&quot;</span>, root, **{
+        <span class="s">&quot;gen_ai.operation.name&quot;</span>: <span class="s">&quot;execute_tool&quot;</span>,
+        <span class="s">&quot;gen_ai.tool.name&quot;</span>: <span class="s">&quot;search_tickets&quot;</span>,
+    })
+    <span class="k">return</span> t, child
+
+<span class="k">def</span> <span class="f">parse_traceparent</span>(value):
+    parts = value.split(<span class="s">&quot;-&quot;</span>)
+    <span class="k">if</span> <span class="b">len</span>(parts) != <span class="n">4</span> <span class="k">or</span> parts[<span class="n">0</span>] != <span class="s">&quot;00&quot;</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;unsupported traceparent&quot;</span>)
+    _, trace_id, span_id, flags = parts
+    <span class="k">for</span> part, size <span class="k">in</span> ((trace_id, <span class="n">32</span>), (span_id, <span class="n">16</span>), (flags, <span class="n">2</span>)):
+        <span class="k">if</span> <span class="b">len</span>(part) != size <span class="k">or</span> <span class="b">any</span>(c <span class="k">not</span> <span class="k">in</span> <span class="s">&quot;0123456789abcdef&quot;</span> <span class="k">for</span> c <span class="k">in</span> part):
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;invalid traceparent&quot;</span>)
+    <span class="k">if</span> <span class="b">int</span>(trace_id, <span class="n">16</span>) == <span class="n">0</span> <span class="k">or</span> <span class="b">int</span>(span_id, <span class="n">16</span>) == <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;zero identifier&quot;</span>)
+    <span class="k">return</span> trace_id, span_id
+
+t, child = build()
+header = <span class="s">f&quot;</span><span class="s">00-</span>{t.trace_id}<span class="s">-</span>{child[<span class="s">&#x27;span_id&#x27;</span>]}<span class="s">-01</span><span class="s">&quot;</span>
+<span class="k">assert</span> parse_traceparent(header) == (t.trace_id, child[<span class="s">&quot;span_id&quot;</span>])
+<span class="k">assert</span> <span class="s">&quot;synthetic question&quot;</span> <span class="k">not</span> <span class="k">in</span> json.dumps(t.spans)
+opted, _ = build(opt_in=<span class="k">True</span>)
+<span class="k">assert</span> <span class="s">&quot;synthetic question&quot;</span> <span class="k">in</span> json.dumps(opted.spans)
+
+tokens = <span class="b">sum</span>(s[<span class="s">&quot;attributes&quot;</span>].get(<span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>, <span class="n">0</span>)
+             <span class="k">for</span> s <span class="k">in</span> t.spans
+             <span class="k">if</span> s[<span class="s">&quot;attributes&quot;</span>].get(<span class="s">&quot;gen_ai.operation.name&quot;</span>) == <span class="s">&quot;chat&quot;</span>)
+<span class="k">assert</span> tokens == <span class="n">120</span>
+<span class="b">print</span>(<span class="s">f&quot;</span>{<span class="b">len</span>(t.spans)}<span class="s"> spans; input tokens counted once: </span>{tokens}<span class="s">&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Default trace contains no prompt content.&quot;</span>)</code></pre><p>The parser accepts only version 00 of W3C traceparent for simplicity. The example provider and content are synthetic. Opt-in capture in this demo still omits the redaction step, which you will add in Day 130.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Start <code>bastion/notes/week-19.md</code>. Sketch one Bastion trace and write the capture policy.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Draw the span tree for a triage request with retrieval, two model calls and one tool</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">List the standard attributes and custom Bastion attributes for each span</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Record the instrumentation and semantic-convention versions you will use</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Write a capture policy covering default behavior, opt-in, redaction, access and retention</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: the default trace contains no prompt or response content, and token totals are computed from a single layer</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Treat telemetry as a secondary copy of sensitive data. Capture metadata by default, and keep secrets, raw prompts and tool payloads out of traces unless an approved, tenant-specific policy allows it.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-23): <strong>Cloud Well-Architected pillars (AWS, GCP, Azure)</strong>. Exercise: <strong>Checkpoint A2:</strong> map Bastion to one Well-Architected framework (5-7 findings); finish C4 + arc42 draft.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A product team wants to store every prompt and response forever to improve debugging. What architecture do you propose?</p><details><summary>Suggested answer</summary><p>Keep standard metadata in broadly accessible operational traces. Store content only for approved tenants or sampled cases in a separate encrypted store with tenant-aware access, redaction, audit logs and short retention. Link that content by reference, and use synthetic or approved datasets for most debugging.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Trace every step with standard names; capture content only by deliberate choice.</strong></div>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">OpenTelemetry GenAI semantic conventions</a> — Current dedicated specification; status Development when checked on 27 Dec 2026.</li><li><a href="https://opentelemetry.io/docs/concepts/signals/traces/" target="_blank" rel="noopener">OpenTelemetry traces</a> — Trace and span fundamentals.</li><li><a href="https://www.w3.org/TR/trace-context/" target="_blank" rel="noopener">W3C Trace Context</a> — The traceparent propagation standard.</li><li><a href="https://langfuse.com/docs" target="_blank" rel="noopener">Langfuse documentation</a> — LLM tracing and evaluation backend.</li><li><a href="https://github.com/traceloop/openllmetry" target="_blank" rel="noopener">OpenLLMetry</a> — OpenTelemetry-based instrumentation for LLM applications.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the default content-capture behavior recommended for GenAI instrumentation?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Do not capture prompts, instructions or outputs unless the user explicitly opts in.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why can summing token attributes over every span be wrong?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Agent spans and child inference spans may record the same token usage, causing double counting.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does trace context usually cross an HTTP service boundary?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Through the W3C traceparent header, injected by the caller and extracted by the receiver.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why pin GenAI semantic-convention versions?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>The conventions are still in development, and attribute names or structures can change.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 128): <strong>Architecture Track</strong> — Cloud Well-Architected reviews and Checkpoint A2.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-126.html">← Day 126</a> · <a href="day-128.html">Day 128</a> → · <a href="../lessons/day-127.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 127 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
