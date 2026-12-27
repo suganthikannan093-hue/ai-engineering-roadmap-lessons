@@ -227,7 +227,7 @@ Deliver a threat-modeled multi-tenant agent/MCP reference implementation (using 
 
 **Goal:** Treat AI quality, safety, and serving telemetry as first-class CI/CD and SRE signals—correlating OpenTelemetry GenAI traces with GPU DCGM metrics and gating deployments on reproducible evaluation suites.
 
-- **Original lesson references:** [Day 113](../lessons/day-113.md)–[Day 120](../lessons/day-120.md) (live) through `lessons/day-121.md`–`day-133.md` (upcoming)
+- **Original lesson references:** [Day 113](../lessons/day-113.md)–[Day 130](../lessons/day-130.md) (live) through `lessons/day-131.md`–`day-133.md` (upcoming)
 - **Supplemental references:** [INFRA-011](../supplements/INFRA-011.md) (AI Reliability & SLOs, Batch 8)
 
 ### Daily Study Plan
@@ -236,9 +236,9 @@ Deliver a threat-modeled multi-tenant agent/MCP reference implementation (using 
 |---|---|---|---:|
 | Mon | **Mandatory** | [Day 113](../lessons/day-113.md)–[Day 116](../lessons/day-116.md) (Golden datasets, deterministic vs LLM-as-a-judge evals, judge calibration & inter-rater consistency) | 60m |
 | Tue | **Mandatory** | [Day 117](../lessons/day-117.md)–[Day 120](../lessons/day-120.md) (Judge manipulation defense, 150-transcript Judge Card calibration, adversarial ASR/Wilson CI & over-refusal benchmarks) | 60m |
-| Wed | **Mandatory** | `lessons/day-121.md`–`day-125.md` (OpenTelemetry GenAI semantic conventions, Arize Phoenix, Langfuse, distributed tracing & PII redaction) | 60m |
-| Thu | **Mandatory** | [INFRA-011](../supplements/INFRA-011.md) (AI Reliability: TTFT/TPOT/ITL/queue latency, GPU monitoring, error budgets) + `lessons/day-126.md`–`day-129.md` | 60m |
-| Fri | **Recommended** | `lessons/day-130.md`–`day-133.md` (Evaluation gates in CI/CD, Milestone M5 review) | 45m |
+| Wed | **Mandatory** | [Day 121](../lessons/day-121.md)–[Day 125](../lessons/day-125.md) (C4/arc42 architecture, agent security benchmarks, contamination, private held-out sets & adversarial eval lab) | 60m |
+| Thu | **Mandatory** | [INFRA-011](../supplements/INFRA-011.md) (AI Reliability: TTFT/TPOT/ITL/queue latency, GPU monitoring, error budgets) + [Day 126](../lessons/day-126.md)–[Day 129](../lessons/day-129.md) | 60m |
+| Fri | **Recommended** | [Day 130](../lessons/day-130.md), `lessons/day-131.md`–`day-133.md` (Evaluation gates in CI/CD, Milestone M5 review) | 45m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build a quality and reliability dashboard using controlled evaluation data | 2–3h |
 
 ### Week 7 Practical Deliverable
