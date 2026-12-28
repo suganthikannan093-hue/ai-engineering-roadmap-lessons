@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 133: Ship Milestone M5: Verify Acceptance Criteria, Reconcile Costs &amp; Write ADR-006 and ADR-007</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="133">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 133 / 203</span><span class="pill">Sunday 2027-02-28</span><span class="pill">Week 19 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Milestone M5: Verify Acceptance Criteria, Reconcile Costs &amp; Write ADR-006 and ADR-007</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Observability and cost attribution (M5) · Guides G13</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:65.52%"></span></div>
+<div class="barlabel"><span>Roadmap progress 65.5%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Ship day (150 minutes): decide whether <strong>Milestone M5</strong> is ready by collecting evidence for every acceptance criterion. Reconcile recorded costs with bills, review telemetry privacy, write two decision records and update your progress notes.</p><p><strong>Prerequisites:</strong> <a href="day-128.html">Day 128</a>, <a href="day-131.html">Day 131</a>, <a href="day-132.html">Day 132</a> — The M5 pipeline built on Day 132</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Separate verified milestone criteria from unfinished or simulated work</li><li>Reconcile tenant costs against comparable billing data</li><li>Write ADR-006 and ADR-007 with alternatives and trade-offs</li><li>Prepare a safe rollout, rollback plan and progress record</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Shipping Means Showing Evidence</h3><p><strong>Start here:</strong> Finishing a program is different from proving that it meets its requirements. Today you review Bastion, the practice AI platform in this course, and decide whether <strong>Milestone M5</strong> can be released. M5 is the pipeline that tests AI changes and records diagnostic traces and costs.</p>
+<p><strong>The problem:</strong> A checklist filled in from memory can hide missing work. For example, an offline test may show that cost arithmetic is correct, while no dashboard has ever received real data.</p>
+<p><strong>So you create an evidence table.</strong> <strong>Evidence</strong> is something another person can inspect, such as a test report, a sanitized screenshot or a version-controlled configuration. Mark each criterion <strong>verified</strong>, <strong>failed</strong> or <strong>not yet verified</strong>. If something is unfinished, record a dated gap, an owner and the next action.</p>
+<div class="tablewrap"><table><thead><tr><th>M5 acceptance criterion</th><th>Evidence to collect</th></tr></thead><tbody><tr><td>PR fails on capability drop &gt; X% or ASR rise &gt; Y points</td><td>CI runs showing a passing candidate and a blocked regression</td></tr><tr><td>Traces use <code>gen_ai.*</code></td><td>Sanitized exported spans and the pinned convention version</td></tr><tr><td>Grafana shows p50/p95, tokens, errors, cost/tenant/day</td><td>Dashboard definition and a view populated by the integrated system</td></tr><tr><td>Cost per tenant per day within ±5% of bills</td><td>Reconciliation report for the same period, tenants and services</td></tr><tr><td>Redaction test</td><td>Test showing sensitive markers are absent and required metadata remains</td></tr><tr><td>ADR-006 and ADR-007</td><td>Two committed decision records</td></tr></tbody></table></div>
+<p><strong>Terms:</strong> a <strong>pull request (PR)</strong> proposes a code change; <strong>continuous integration (CI)</strong> automatically tests it. <strong>Attack success rate (ASR)</strong> is the fraction of security tests in which unwanted behavior occurs. <strong>p50</strong> and <strong>p95</strong> are latency values within which about 50% and 95% of requests finish. A <strong>tenant</strong> is a customer sharing the platform. <strong>Redaction</strong> removes or hides sensitive information.</p>
+<p><strong>Partial completion:</strong> the daily plan allows you to note a dated gap. That keeps your work honest, but a milestone with an unverified requirement should still be described as partially complete.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Release only after required evidence is reviewed; otherwise hold or explicitly record the gap." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Collect evidence</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tests, traces, bills</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Compare criteria</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verified or gap</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Review decisions</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ADR-006 &amp; ADR-007</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Release or hold</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Roll out gradually</text></g></svg><div class="counter">Release only after required evidence is reviewed; otherwise hold or explicitly record the gap.</div></div><div class="analogy"><b>Analogy:</b> Everyday: an aircraft checklist requires the crew to confirm each item rather than assume it was done. DevOps: a deployment promotion requires passing CI checks and approved artifacts. The analogy breaks down because some M5 evidence, such as agreement with a monthly bill, may arrive later than the code itself.</div></article><article class="concept wide"><h3>Reconcile Costs with Bills</h3><p><strong>The problem:</strong> Your dashboard estimates spending from usage. The provider&#x27;s bill is the amount actually charged. If the two differ, teams may be charged unfairly or spending problems may go unnoticed.</p>
+<p><strong>So you reconcile them.</strong> <strong>Reconciliation</strong> means comparing two records and explaining their differences.</p>
+<p><strong>Steps:</strong></p>
+<p>1. Choose the same time period. Use <strong>Coordinated Universal Time (UTC)</strong>, the global reference time, for day boundaries, or convert both sources to the same time zone.</p>
+<p>2. Compare the same tenants, models and services. Separate taxes, discounts, credits and fixed infrastructure charges, and document how each is handled.</p>
+<p>3. Remove duplicate usage events and investigate missing usage.</p>
+<p>4. Calculate the difference for each tenant and day, not only for the overall total.</p>
+<p><strong>Worked example (hypothetical amounts):</strong></p>
+<ul><li>Tenant A: ledger $10.40, bill $10.00. Difference = $10.40 − $10.00 = $0.40. Relative difference = $0.40 / $10.00 = <strong>+4%</strong>. This is within ±5%.</li><li>Tenant B: ledger $9.20, bill $10.00. Difference = $9.20 − $10.00 = −$0.80. Relative difference = −$0.80 / $10.00 = <strong>−8%</strong>. This fails.</li><li>Combined: ledger $19.60, bill $20.00. Combined difference = −$0.40 / $20.00 = <strong>−2%</strong>. The combined result looks acceptable and hides Tenant B&#x27;s problem.</li></ul>
+<p><strong>Zero bills:</strong> if a bill is zero, dividing by it is undefined. Accept zero ledger cost against a zero bill; otherwise flag the nonzero estimate for investigation.</p>
+<p>If you only have synthetic billing data, label the result as a <strong>simulated reconciliation</strong>. It verifies the calculation, not agreement with a real provider. Self-hosted models need a documented allocation of infrastructure cost, because a cloud infrastructure bill may not identify individual tenants.</p><div class="analogy"><b>Analogy:</b> Everyday: you compare your bank statement with your own list of purchases. DevOps: reconciliation resembles comparing a desired Kubernetes configuration with the actual cluster state. The analogy breaks down because cost differences are not always errors: provider discounts or delayed usage reports can create legitimate differences that still need explanation.</div></article><article class="concept wide"><h3>Write the Two Decision Records</h3><p><strong>The problem:</strong> Months later, someone asks why Bastion blocks certain releases or stores certain telemetry. Without a written reason, they may undo an important safety decision.</p>
+<p><strong>So you write an architecture decision record (ADR),</strong> a short document containing the context, decision, alternatives, consequences and conditions for revisiting the decision.</p>
+<p>The original M5 specification requires <strong>ADR-006</strong> and <strong>ADR-007</strong> but does not assign their subjects. The following split is a <strong>suggested assignment</strong>; if your own Bastion repository already assigned these numbers, keep your existing assignments.</p>
+<ul><li><strong>ADR-006:</strong> evaluation tiers, release-gate thresholds and override rules.</li><li><strong>ADR-007:</strong> telemetry backend, content capture, redaction, retention and cost accounting.</li></ul>
+<p><strong>For each ADR, answer:</strong></p>
+<ul><li>What business problem are we solving, and which measurable outcome matters?</li><li>What alternatives exist, which one do we recommend, and why?</li><li>What are the costs and risks?</li><li>How does the design scale, and who operates it?</li><li>How will reliability and security be measured?</li><li>What would cause us to revisit the decision?</li></ul>
+<p><strong>Example ADR-006 summary:</strong> Bastion needs to prevent harmful changes without making every PR slow. Use fast PR checks, full nightly checks and a restricted release checkpoint. Define capability loss as a relative percentage and ASR increase in percentage points. Fail closed when required data is missing. Allow emergency overrides only with a named approver, reason, expiry and audit record. Revisit if false alarms or evaluation costs become too high.</p>
+<p><strong>Example ADR-007 summary:</strong> Bastion needs useful diagnostics while limiting exposure of customer data. Use OpenTelemetry with pinned conventions, a Collector allowlist, metadata-only capture by default and an unsampled cost ledger. Choose Langfuse or Phoenix based on the workflow you need. Revisit if tenant isolation requirements, storage costs or backend capabilities change.</p>
+<p><strong>Conflicting requirements:</strong> product teams want fast releases, security wants strict checks, and finance wants lower evaluation costs. A reasonable compromise is inexpensive deterministic checks on every PR, a bounded live suite for relevant changes, and broader nightly tests. State who accepts the remaining risk.</p></article><article class="concept wide"><h3>Roll Out, Roll Back and Close the Week</h3><p><strong>Rollout:</strong> introduce the new pipeline gradually. You can first run a new gate in <strong>observation mode</strong>, where it reports decisions without blocking, but label that period clearly and do not claim enforcement. Then make the required checks mandatory.</p>
+<p><strong>Rollback:</strong> keep the previous Collector configuration, dashboard definitions and gate configuration in version control. If a change leaks data, disable the affected export immediately. Rolling back software does not erase data already exported; remove or restrict that data separately.</p>
+<p><strong>Operations:</strong> assign an owner for CI failures, nightly evaluation failures, telemetry export errors and cost discrepancies. Monitor evaluation spending and Collector queues. Review access permissions and retention jobs regularly.</p>
+<p><strong>Security lens write-up:</strong> record where redaction happens, who can enable content capture, how long each type of data remains, and how tenant access was tested. Include backups and evaluation explanations.</p>
+<p><strong>Close the week:</strong> commit the lab artifact and update <code>docs/PROGRESS.md</code> with hours spent, outcome, decision guides used and links to sanitized evidence. Add a short achievement note describing only what you verified.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Total cost matches but one tenant differs</td><td>Errors cancel across tenants</td><td>Reconcile per tenant and per day</td></tr><tr><td>Daily costs shifted</td><td>Different time zones</td><td>Normalize both sources to UTC</td></tr><tr><td>Dashboard exists but is empty</td><td>No integrated data or wrong query</td><td>Send a controlled test event and inspect each pipeline stage</td></tr><tr><td>ADR lists only the chosen solution</td><td>Alternatives were not considered</td><td>Add rejected options and reasons</td></tr><tr><td>Release marked complete after offline tests</td><td>Simulation confused with deployment</td><td>Mark live criteria as not yet verified</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a release and reconciliation approach</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Hold release</td><td>Prevents unmet requirements reaching users</td><td>Delays delivery</td><td>Any critical security or correctness criterion fails</td></tr><tr><td>Observation-mode gate</td><td>Shows likely impact before enforcement</td><td>Does not protect users yet</td><td>Tuning a new gate before mandatory enforcement</td></tr><tr><td>Canary release</td><td>Limits exposure to a small share of traffic</td><td>Needs monitoring and rollback automation</td><td>Introducing a verified change to production</td></tr><tr><td>Full release</td><td>Fast and simple</td><td>Wider impact if something was missed</td><td>Low-risk changes with complete evidence</td></tr><tr><td>Aggregate cost reconciliation</td><td>Quick overview</td><td>Can hide offsetting errors</td><td>Only as a first summary</td></tr><tr><td>Per-tenant daily reconciliation</td><td>Finds localized discrepancies</td><td>Needs detailed billing data</td><td>M5 acceptance and ongoing cost reviews</td></tr><tr><td>Synthetic reconciliation</td><td>Available before real bills</td><td>Cannot prove real billing accuracy</td><td>Offline lab verification, clearly labeled</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Require complete evidence for a full M5 release; otherwise publish an honest partial status with dated gaps.</div></section>
+<section><h2><span class="ico">🐍</span>Check M5 Release Evidence and Reconcile Synthetic Costs</h2><p>Run with Python 3. The evidence below is synthetic and demonstrates the release-checking logic; replace it with references to your own verified artifacts.</p><pre class="code"><code><span class="k">from</span> decimal <span class="k">import</span> Decimal
+
+<span class="k">def</span> <span class="f">reconcile</span>(estimated, billed, tolerance=Decimal(<span class="s">&quot;0.05&quot;</span>)):
+    rows = []
+    <span class="k">for</span> key <span class="k">in</span> <span class="b">sorted</span>(<span class="b">set</span>(estimated) | <span class="b">set</span>(billed)):
+        <span class="k">if</span> key <span class="k">not</span> <span class="k">in</span> estimated <span class="k">or</span> key <span class="k">not</span> <span class="k">in</span> billed:
+            rows.append((key, <span class="s">&quot;missing&quot;</span>, <span class="k">None</span>))
+            <span class="k">continue</span>
+        e, b = Decimal(estimated[key]), Decimal(billed[key])
+        <span class="k">if</span> b == <span class="n">0</span>:
+            status = <span class="s">&quot;pass&quot;</span> <span class="k">if</span> e == <span class="n">0</span> <span class="k">else</span> <span class="s">&quot;fail&quot;</span>
+            rows.append((key, status, <span class="k">None</span>))
+            <span class="k">continue</span>
+        <span class="k">if</span> b &lt; <span class="n">0</span> <span class="k">or</span> e &lt; <span class="n">0</span>:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;this lab expects non-negative costs&quot;</span>)
+        diff = (e - b) / b
+        rows.append((key, <span class="s">&quot;pass&quot;</span> <span class="k">if</span> <span class="b">abs</span>(diff) &lt;= tolerance <span class="k">else</span> <span class="s">&quot;fail&quot;</span>, diff))
+    <span class="k">return</span> rows
+
+required = [
+    <span class="s">&quot;ci_gate&quot;</span>, <span class="s">&quot;genai_traces&quot;</span>, <span class="s">&quot;grafana_dashboard&quot;</span>,
+    <span class="s">&quot;cost_reconciliation&quot;</span>, <span class="s">&quot;redaction_test&quot;</span>, <span class="s">&quot;ADR-006&quot;</span>, <span class="s">&quot;ADR-007&quot;</span>,
+]
+
+<span class="k">def</span> <span class="f">release_status</span>(evidence):
+    missing = [
+        name <span class="k">for</span> name <span class="k">in</span> required
+        <span class="k">if</span> evidence.get(name, {}).get(<span class="s">&quot;status&quot;</span>) != <span class="s">&quot;verified&quot;</span>
+        <span class="k">or</span> <span class="k">not</span> evidence.get(name, {}).get(<span class="s">&quot;artifact&quot;</span>)
+    ]
+    <span class="k">return</span> (<span class="s">&quot;ready&quot;</span> <span class="k">if</span> <span class="k">not</span> missing <span class="k">else</span> <span class="s">&quot;hold&quot;</span>, missing)
+
+day = <span class="s">&quot;2027-02-28&quot;</span>
+estimated = {
+    (<span class="s">&quot;tenant-a&quot;</span>, day): <span class="s">&quot;10.40&quot;</span>,
+    (<span class="s">&quot;tenant-b&quot;</span>, day): <span class="s">&quot;9.20&quot;</span>,
+}
+billed = {
+    (<span class="s">&quot;tenant-a&quot;</span>, day): <span class="s">&quot;10.00&quot;</span>,
+    (<span class="s">&quot;tenant-b&quot;</span>, day): <span class="s">&quot;10.00&quot;</span>,
+}
+rows = reconcile(estimated, billed)
+<span class="k">assert</span> [r[<span class="n">1</span>] <span class="k">for</span> r <span class="k">in</span> rows] == [<span class="s">&quot;pass&quot;</span>, <span class="s">&quot;fail&quot;</span>]
+
+fixed = <span class="b">dict</span>(estimated)
+fixed[(<span class="s">&quot;tenant-b&quot;</span>, day)] = <span class="s">&quot;9.80&quot;</span>
+<span class="k">assert</span> <span class="b">all</span>(r[<span class="n">1</span>] == <span class="s">&quot;pass&quot;</span> <span class="k">for</span> r <span class="k">in</span> reconcile(fixed, billed))
+<span class="k">assert</span> reconcile({(<span class="s">&quot;z&quot;</span>, day): <span class="s">&quot;0&quot;</span>}, {(<span class="s">&quot;z&quot;</span>, day): <span class="s">&quot;0&quot;</span>})[<span class="n">0</span>][<span class="n">1</span>] == <span class="s">&quot;pass&quot;</span>
+<span class="k">assert</span> reconcile({(<span class="s">&quot;z&quot;</span>, day): <span class="s">&quot;1&quot;</span>}, {(<span class="s">&quot;z&quot;</span>, day): <span class="s">&quot;0&quot;</span>})[<span class="n">0</span>][<span class="n">1</span>] == <span class="s">&quot;fail&quot;</span>
+<span class="k">assert</span> reconcile({}, {(<span class="s">&quot;z&quot;</span>, day): <span class="s">&quot;1&quot;</span>})[<span class="n">0</span>][<span class="n">1</span>] == <span class="s">&quot;missing&quot;</span>
+<span class="k">assert</span> reconcile({(<span class="s">&quot;z&quot;</span>, day): <span class="s">&quot;10.50&quot;</span>}, {(<span class="s">&quot;z&quot;</span>, day): <span class="s">&quot;10&quot;</span>})[<span class="n">0</span>][<span class="n">1</span>] == <span class="s">&quot;pass&quot;</span>
+
+evidence = {
+    name: {<span class="s">&quot;status&quot;</span>: <span class="s">&quot;verified&quot;</span>, <span class="s">&quot;artifact&quot;</span>: <span class="s">f&quot;</span><span class="s">synthetic-report/</span>{name}<span class="s">&quot;</span>}
+    <span class="k">for</span> name <span class="k">in</span> required
+}
+<span class="k">assert</span> release_status(evidence) == (<span class="s">&quot;ready&quot;</span>, [])
+evidence[<span class="s">&quot;grafana_dashboard&quot;</span>] = {<span class="s">&quot;status&quot;</span>: <span class="s">&quot;not yet verified&quot;</span>, <span class="s">&quot;artifact&quot;</span>: <span class="s">&quot;&quot;</span>}
+<span class="k">assert</span> release_status(evidence) == (<span class="s">&quot;hold&quot;</span>, [<span class="s">&quot;grafana_dashboard&quot;</span>])
+
+<span class="k">for</span> key, status, diff <span class="k">in</span> rows:
+    <span class="b">print</span>(key, status, <span class="s">&quot;n/a&quot;</span> <span class="k">if</span> diff <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> <span class="s">f&quot;</span>{diff:<span class="s">+.0%</span>}<span class="s">&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Release decision:&quot;</span>, release_status(evidence))</code></pre><p>The ±5% boundary is inclusive here: exactly 5% passes. A missing record is treated as a problem rather than silently assumed to be zero. The script cannot verify that an artifact is truthful; the reviewer must inspect the actual evidence.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish the M5 lab, verify each acceptance criterion, write the ADRs and update your Bastion progress tracker.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Complete or document remaining work from Day 132</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Create an evidence table covering every M5 acceptance criterion</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Reconcile costs per tenant per day and label real versus simulated data</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit ADR-006 and ADR-007</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Write down the telemetry security review and rollback procedure</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Update docs/PROGRESS.md with hours, outcome and decision guides</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Acceptance: every criterion is verified with evidence or has a dated gap; declare M5 fully complete only if all criteria are verified</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Traces are an exfiltration and privacy risk. Before shipping, confirm Collector redaction, opt-in content capture, retention limits and per-tenant access. Do not commit private traces or customer data as release evidence.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-23): <strong>Cloud Well-Architected pillars (AWS, GCP, Azure)</strong>. Exercise: <strong>Checkpoint A2:</strong> map Bastion to one Well-Architected framework (5-7 findings); finish C4 + arc42 draft.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>The overall monthly cost differs from the bill by only 1%, but one tenant differs by 12%. Would you ship M5?</p><details><summary>Suggested answer</summary><p>Do not mark the cost criterion fully verified. M5 asks for cost per tenant per day within ±5%. Investigate the affected tenant for missing events, incorrect attribution, pricing or time-zone differences. If the cause is understood and requires a documented adjustment, correct it and repeat the comparison. Record any temporary exception with an owner and expiry.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>A milestone is shipped when the evidence says so, not when the code merely runs.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Evidence</td><td>Inspectable proof that a requirement is satisfied.</td></tr><tr><td>Reconciliation</td><td>Comparing two sets of records and explaining differences.</td></tr><tr><td>UTC</td><td>Coordinated Universal Time, a common reference for timestamps.</td></tr><tr><td>ADR</td><td>Architecture decision record.</td></tr><tr><td>Canary release</td><td>A release initially exposed to a small portion of traffic.</td></tr><tr><td>Rollback</td><td>Returning to a previous known configuration or version.</td></tr><tr><td>Observation mode</td><td>Running a check and reporting results without enforcing them.</td></tr><tr><td>Tenant</td><td>A customer or group sharing a platform with isolated data.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://opentelemetry.io/docs/collector/" target="_blank" rel="noopener">OpenTelemetry Collector</a> — Collector deployment and operation.</li><li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener">OpenTelemetry GenAI conventions</a> — Trace attributes required by M5.</li><li><a href="https://grafana.com/docs/grafana/latest/dashboards/" target="_blank" rel="noopener">Grafana dashboards</a> — Dashboard verification and provisioning.</li><li><a href="https://adr.github.io/" target="_blank" rel="noopener">Architecture Decision Records</a> — ADR templates and background.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why can an aggregate cost check hide a problem?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Overestimates for one tenant can cancel underestimates for another. Check each tenant and day.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does a synthetic reconciliation prove M5 cost accuracy against real bills?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>No. It proves only that the reconciliation logic works on the test data.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should an ADR contain?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Context, decision, alternatives, consequences, operational and security considerations, and conditions for revisiting it.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What do you do with an unfinished acceptance criterion?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Mark it unverified, record a dated gap with an owner and next step, and avoid declaring the milestone fully complete.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 134): <strong>Week 20 begins</strong> — the AI threat landscape, OWASP lists and MITRE ATLAS.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-132.html">← Day 132</a> · <a href="day-134.html">Day 134</a> → · <a href="../lessons/day-133.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 133 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

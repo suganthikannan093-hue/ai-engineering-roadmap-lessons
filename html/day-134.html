@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 134: Threat Landscape (Concepts I): OWASP LLM Top 10 2025, OWASP Agentic Top 10 2026 &amp; MITRE ATLAS</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="134">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 134 / 203</span><span class="pill">Monday 2027-03-01</span><span class="pill">Week 20 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Threat Landscape (Concepts I): OWASP LLM Top 10 2025, OWASP Agentic Top 10 2026 &amp; MITRE ATLAS</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Threat landscape, frameworks and threat modelling · Guides G14</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:66.01%"></span></div>
+<div class="barlabel"><span>Roadmap progress 66.0%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Week 20 begins (45 minutes): learn three public catalogs that help teams name and organize AI security risks. Use the two <strong>OWASP</strong> lists to review common weaknesses and <strong>MITRE ATLAS</strong> to describe adversary behavior, then map Bastion&#x27;s controls to them.</p><p><strong>Prerequisites:</strong> <a href="day-076.html">Day 76</a>, <a href="day-108.html">Day 108</a>, <a href="day-127.html">Day 127</a>, <a href="day-133.html">Day 133</a> — Bastion agents, retrieval, tool permissions and M5 observability</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain what OWASP LLM Top 10, OWASP Agentic Top 10 and MITRE ATLAS each provide</li><li>Recognize all ten entries in each OWASP list and a defensive control for each</li><li>Distinguish ATLAS tactics, techniques and mitigations</li><li>Create a versioned mapping for Bastion without treating mappings as proof of security</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Why Use Shared Security Catalogs?</h3><p><strong>Start here:</strong> Bastion is the practice AI platform in this course. It uses a <strong>large language model (LLM)</strong>, software that generates text. Bastion can look up documents and, when acting as an <strong>agent</strong>, choose and use tools to complete a task. A <strong>threat</strong> is a possible cause of harm. A <strong>vulnerability</strong> is a weakness that could allow that harm. A <strong>control</strong>, or <strong>mitigation</strong>, reduces the chance or impact of harm.</p>
+<p><strong>The problem:</strong> If every engineer describes risks in different words, teams miss problems and cannot compare their findings. A checklist written only from personal experience also overlooks risks that other organizations have already encountered.</p>
+<p><strong>So you use shared catalogs.</strong> A <strong>framework</strong> here means an organized way to think about a subject.</p>
+<ul><li><strong>OWASP</strong>, the Open Worldwide Application Security Project, is a community that publishes security guidance. Its Top 10 lists summarize important categories of application risk.</li><li><strong>MITRE ATLAS</strong>, the Adversarial Threat Landscape for Artificial-Intelligence Systems, is a knowledge base of adversary tactics and techniques involving AI systems.</li></ul>
+<p>These catalogs complement ordinary security reviews. An AI service still runs on servers, uses networks and stores credentials, so conventional infrastructure security remains necessary.</p>
+<p><strong>Scope and versions:</strong> this lesson uses the editions named in the course plan: OWASP Top 10 for LLM Applications 2025 and OWASP Top 10 for Agentic Applications 2026. ATLAS identifiers below were checked against ATLAS release 2026.12 on 28 December 2026. Catalogs change; record the edition whenever you cite an identifier.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Start with your own system, use catalogs to broaden the review, and finish with owned controls." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Describe Bastion</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Assets and components</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Review OWASP lists</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Common risk categories</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Map to ATLAS</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Adversary behaviors</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Choose controls</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owners and tests</text></g></svg><div class="counter">Start with your own system, use catalogs to broaden the review, and finish with owned controls.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a home-safety checklist reminds you to check smoke alarms, locks and gas appliances. DevOps: a Kubernetes security checklist and a catalog of known incidents serve similar but distinct purposes. The analogies break down because ticking every catalog entry does not prove that a particular system is secure.</div></article><article class="concept wide"><h3>OWASP Top 10 for LLM Applications 2025</h3><p><strong>The problem:</strong> LLM applications combine instructions and data as text, and their outputs may be passed to other software. Traditional web checklists do not describe all of the resulting risks.</p>
+<p><strong>So you review the LLM list.</strong> <strong>Retrieval-augmented generation (RAG)</strong> means retrieving relevant documents and giving them to a model as context. An <strong>embedding</strong> is a list of numbers representing the meaning of content, often stored in a <strong>vector database</strong> for similarity search.</p>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>Risk in plain English</th><th>Defensive control for Bastion</th></tr></thead><tbody><tr><td>LLM01:2025 Prompt Injection</td><td>Untrusted text changes the model&#x27;s behavior. Direct injection comes through user input; indirect injection comes through other content, such as a retrieved document.</td><td>Treat external content as untrusted and enforce permissions outside the model</td></tr><tr><td>LLM02:2025 Sensitive Information Disclosure</td><td>The system reveals private or confidential information.</td><td>Minimize data, filter retrieval by permission and check outputs</td></tr><tr><td>LLM03:2025 Supply Chain</td><td>A model, dataset, library or other dependency is compromised or unsafe.</td><td>Track provenance, pin versions and verify artifacts</td></tr><tr><td>LLM04:2025 Data and Model Poisoning</td><td>Training, fine-tuning or embedding data is manipulated to alter behavior.</td><td>Control data sources, review changes and evaluate updates</td></tr><tr><td>LLM05:2025 Improper Output Handling</td><td>Another component trusts model output without checking it.</td><td>Validate output and encode it safely for the destination</td></tr><tr><td>LLM06:2025 Excessive Agency</td><td>The model can perform more actions, or more powerful actions, than needed.</td><td>Limit tools and permissions; require approval for sensitive actions</td></tr><tr><td>LLM07:2025 System Prompt Leakage</td><td>Hidden instructions or information inside them are exposed.</td><td>Keep secrets out of prompts and do not rely on prompt secrecy</td></tr><tr><td>LLM08:2025 Vector and Embedding Weaknesses</td><td>Weaknesses in storing or retrieving embeddings expose data or affect results.</td><td>Enforce tenant access controls and protect vector stores</td></tr><tr><td>LLM09:2025 Misinformation</td><td>The system produces false or misleading content that users trust.</td><td>Ground answers in sources, show citations and review high-impact outputs</td></tr><tr><td>LLM10:2025 Unbounded Consumption</td><td>Excessive use exhausts resources or increases cost.</td><td>Apply input limits, rate limits, quotas and spending controls</td></tr></tbody></table></div>
+<p><strong>Provenance</strong> means a record of where something came from and how it changed. <strong>Least privilege</strong> means giving a component only the access required for its task.</p>
+<p>The list is a prioritization aid, not a complete inventory. Include the year in each identifier because numbering and names can differ between editions.</p></article><article class="concept wide"><h3>OWASP Top 10 for Agentic Applications 2026</h3><p><strong>The problem:</strong> An agent does more than produce an answer. It may remember information, call tools, communicate with other agents and act over several steps. A wrong decision can therefore become a wrong action.</p>
+<p><strong>So you also review the agentic list.</strong> Its identifiers begin with <strong>ASI</strong>, referring to the Agentic Security Initiative. OWASP published this list in December 2025 for 2026.</p>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>Risk in plain English</th><th>Defensive control for Bastion</th></tr></thead><tbody><tr><td>ASI01 Agent Goal Hijack</td><td>Untrusted input redirects the agent&#x27;s goals or plans.</td><td>Separate trusted goals from external data and check planned actions</td></tr><tr><td>ASI02 Tool Misuse and Exploitation</td><td>An agent uses an allowed tool in an unsafe way.</td><td>Validate tool arguments, restrict operations and approve sensitive actions</td></tr><tr><td>ASI03 Identity and Privilege Abuse</td><td>An agent gains or misuses access through identities or delegated permissions.</td><td>Give agents distinct identities and short-lived, narrowly scoped credentials</td></tr><tr><td>ASI04 Agentic Supply Chain Vulnerabilities</td><td>An external tool, agent component or service introduces risk.</td><td>Approve and pin tools and dependencies; verify changes</td></tr><tr><td>ASI05 Unexpected Code Execution</td><td>Generated or supplied code runs when it should not.</td><td>Avoid direct execution; use isolated sandboxes with restricted access</td></tr><tr><td>ASI06 Memory and Context Poisoning</td><td>Incorrect or malicious stored information influences later behavior.</td><td>Record memory sources, restrict writes and allow quarantine and deletion</td></tr><tr><td>ASI07 Insecure Inter-Agent Communication</td><td>Messages between agents are forged, altered or trusted too much.</td><td>Authenticate senders, protect channels and validate messages</td></tr><tr><td>ASI08 Cascading Failures</td><td>One failure spreads through connected agents or systems.</td><td>Set step limits, isolate components and use circuit breakers</td></tr><tr><td>ASI09 Human-Agent Trust Exploitation</td><td>A person trusts an agent&#x27;s explanation or request too readily.</td><td>Show the exact proposed action and evidence to the human approver</td></tr><tr><td>ASI10 Rogue Agents</td><td>An agent behaves outside its intended boundaries or control.</td><td>Monitor behavior, maintain independent controls and provide a shutdown mechanism</td></tr></tbody></table></div>
+<p><strong>How the lists overlap:</strong> suppose an untrusted document causes Bastion to pursue a different goal. That can relate to LLM01 and ASI01. If the agent then attempts an unauthorized tool action, LLM06 and ASI02 may also apply. Multiple mappings are normal because the lists describe different aspects of the same event.</p>
+<p><strong>Delegation</strong> means one identity allows another to act on its behalf. A <strong>sandbox</strong> is an isolated environment that limits what running code can access. A <strong>circuit breaker</strong> stops repeated operations after failures or abnormal behavior.</p><div class="analogy"><b>Analogy:</b> Everyday: a chatbot is like an adviser who suggests what to do; an agent is like an assistant who also holds keys and can carry out tasks. DevOps: the difference resembles a monitoring alert versus an automation account that can change a cluster. The analogy breaks down because an agent&#x27;s next action is probabilistic, whereas conventional automation usually follows fixed rules.</div></article><article class="concept wide"><h3>MITRE ATLAS: Describe Adversary Behavior</h3><p><strong>The problem:</strong> OWASP tells you which categories of weakness deserve attention. Security teams also need to describe what an adversary is trying to achieve and how they might do it across a sequence of events.</p>
+<p><strong>So you use MITRE ATLAS.</strong> It is modeled on MITRE ATT&amp;CK, a knowledge base for general cybersecurity adversary behavior.</p>
+<ul><li>A <strong>tactic</strong> is the adversary&#x27;s goal at a stage, such as gaining access or collecting information. ATLAS tactic identifiers begin with <code>AML.TA</code>.</li><li>A <strong>technique</strong> is a way of achieving that goal. Technique identifiers begin with <code>AML.T</code>.</li><li>A <strong>sub-technique</strong> is a more specific form of a technique and adds another numeric suffix.</li><li>A <strong>mitigation</strong> describes a defensive measure. <strong>Case studies</strong> document real incidents or demonstrations.</li></ul>
+<p><strong>Examples checked in ATLAS 2026.12:</strong></p>
+<ul><li><code>AML.T0051</code> — LLM Prompt Injection.</li><li><code>AML.T0053</code> — AI Agent Tool Invocation.</li><li><code>AML.T0070</code> — RAG Poisoning.</li><li><code>AML.T0010</code> — Supply Chain Compromise.</li><li><code>AML.T0034</code> — Cost Harvesting.</li><li><code>AML.T0080</code> — AI Agent Context Poisoning.</li></ul>
+<p><strong>Internal use:</strong> store a local snapshot of the identifiers and names you rely on. When updating the snapshot, compare old and new versions and review entries that disappeared or changed. For example, earlier lessons used <code>AML.T0057</code> for LLM Data Leakage; that identifier is not present in the 2026.12 technique list. Do not silently keep an old mapping or replace it without checking the current definition.</p>
+<p><strong>Worked coverage example (illustrative):</strong> a review lists 10 Bastion risks. Eight have an owner and six of those eight also have a tested control.</p>
+<ul><li>Ownership coverage = 8 / 10 = <strong>80%</strong>.</li><li>Tested-control coverage = 6 / 10 = <strong>60%</strong>.</li><li>If all 10 risks have framework labels, mapping coverage = 10 / 10 = <strong>100%</strong>.</li><li>Therefore, 100% mapping does <strong>not</strong> mean 100% protection.</li></ul>
+<p><strong>Production operation:</strong> keep mappings in version control, assign an owner to each risk and review them when Bastion gains a tool, data source or model. Use defensive tests only in isolated or explicitly authorized environments.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Two teams use the same ID for different risks</td><td>Different catalog editions</td><td>Store the edition with every mapping</td></tr><tr><td>An ATLAS ID cannot be found</td><td>Catalog entry changed or was removed</td><td>Check the pinned and current releases</td></tr><tr><td>Every risk is marked covered</td><td>Mapping counted as mitigation</td><td>Track implemented and tested controls separately</td></tr><tr><td>Agent risks missing</td><td>Only the LLM list was reviewed</td><td>Add the agentic list for systems that act</td></tr><tr><td>Infrastructure risks missing</td><td>Only AI-specific catalogs were used</td><td>Include conventional cloud and application reviews</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a security catalog</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>OWASP LLM Top 10 2025</td><td>Concise review of LLM application risks</td><td>Not exhaustive</td><td>Reviewing any application that calls an LLM</td></tr><tr><td>OWASP Agentic Top 10 2026</td><td>Focuses on agents, tools, memory and collaboration</td><td>Overlaps with LLM categories</td><td>The system can take actions or coordinate agents</td></tr><tr><td>MITRE ATLAS</td><td>Detailed adversary behavior and case studies</td><td>Requires maintenance as it evolves</td><td>Mapping detections, incidents and adversary behaviors</td></tr><tr><td>MITRE ATT&amp;CK</td><td>Broad coverage of conventional cyber behavior</td><td>Less specific to AI behavior</td><td>Reviewing underlying hosts, identities and networks</td></tr><tr><td>NIST AI 100-2</td><td>Common terminology for adversarial machine learning</td><td>Not a deployment checklist</td><td>Classifying attacks and explaining terminology</td></tr><tr><td>System-specific threat model</td><td>Captures your architecture and business impact</td><td>Takes design knowledge and time</td><td>Always; combine it with the catalogs above</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use both OWASP lists for a broad review, ATLAS for behavior and detection mapping, and a Bastion-specific threat model to decide priorities.</div></section>
+<section><h2><span class="ico">🐍</span>Validate a Versioned Defensive Risk Mapping</h2><p>This offline example checks a small synthetic Bastion register against a local catalog snapshot. The snapshot contains only selected entries, not the complete catalogs.</p><pre class="code"><code>CATALOG_VERSION = <span class="s">&quot;ATLAS 2026.12&quot;</span>
+atlas = {
+    <span class="s">&quot;AML.T0051&quot;</span>: <span class="s">&quot;LLM Prompt Injection&quot;</span>,
+    <span class="s">&quot;AML.T0053&quot;</span>: <span class="s">&quot;AI Agent Tool Invocation&quot;</span>,
+    <span class="s">&quot;AML.T0070&quot;</span>: <span class="s">&quot;RAG Poisoning&quot;</span>,
+    <span class="s">&quot;AML.T0010&quot;</span>: <span class="s">&quot;Supply Chain Compromise&quot;</span>,
+    <span class="s">&quot;AML.T0034&quot;</span>: <span class="s">&quot;Cost Harvesting&quot;</span>,
+}
+llm = {<span class="s">f&quot;</span><span class="s">LLM</span>{i:<span class="s">02d</span>}<span class="s">:2025</span><span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">11</span>)}
+agentic = {<span class="s">f&quot;</span><span class="s">ASI</span>{i:<span class="s">02d</span>}<span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">11</span>)}
+
+risks = [
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R1&quot;</span>, <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Untrusted document redirects agent&quot;</span>,
+     <span class="s">&quot;llm&quot;</span>: [<span class="s">&quot;LLM01:2025&quot;</span>], <span class="s">&quot;asi&quot;</span>: [<span class="s">&quot;ASI01&quot;</span>], <span class="s">&quot;atlas&quot;</span>: [<span class="s">&quot;AML.T0051&quot;</span>],
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;agent-team&quot;</span>, <span class="s">&quot;tested&quot;</span>: <span class="k">True</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R2&quot;</span>, <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Agent performs an unauthorized tool action&quot;</span>,
+     <span class="s">&quot;llm&quot;</span>: [<span class="s">&quot;LLM06:2025&quot;</span>], <span class="s">&quot;asi&quot;</span>: [<span class="s">&quot;ASI02&quot;</span>], <span class="s">&quot;atlas&quot;</span>: [<span class="s">&quot;AML.T0053&quot;</span>],
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;platform-team&quot;</span>, <span class="s">&quot;tested&quot;</span>: <span class="k">True</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R3&quot;</span>, <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Untrusted content enters retrieval index&quot;</span>,
+     <span class="s">&quot;llm&quot;</span>: [<span class="s">&quot;LLM04:2025&quot;</span>], <span class="s">&quot;asi&quot;</span>: [<span class="s">&quot;ASI06&quot;</span>], <span class="s">&quot;atlas&quot;</span>: [<span class="s">&quot;AML.T0070&quot;</span>],
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;data-team&quot;</span>, <span class="s">&quot;tested&quot;</span>: <span class="k">False</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R4&quot;</span>, <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Unverified model artifact&quot;</span>,
+     <span class="s">&quot;llm&quot;</span>: [<span class="s">&quot;LLM03:2025&quot;</span>], <span class="s">&quot;asi&quot;</span>: [<span class="s">&quot;ASI04&quot;</span>], <span class="s">&quot;atlas&quot;</span>: [<span class="s">&quot;AML.T0010&quot;</span>],
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;&quot;</span>, <span class="s">&quot;tested&quot;</span>: <span class="k">False</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R5&quot;</span>, <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Excessive model spending&quot;</span>,
+     <span class="s">&quot;llm&quot;</span>: [<span class="s">&quot;LLM10:2025&quot;</span>], <span class="s">&quot;asi&quot;</span>: [], <span class="s">&quot;atlas&quot;</span>: [<span class="s">&quot;AML.T0034&quot;</span>],
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;platform-team&quot;</span>, <span class="s">&quot;tested&quot;</span>: <span class="k">False</span>},
+]
+
+<span class="k">def</span> <span class="f">validate</span>(rows):
+    errors = []
+    seen = <span class="b">set</span>()
+    <span class="k">for</span> r <span class="k">in</span> rows:
+        <span class="k">if</span> r[<span class="s">&quot;id&quot;</span>] <span class="k">in</span> seen:
+            errors.append(<span class="s">f&#x27;</span>{r[<span class="s">&quot;id&quot;</span>]}<span class="s">: duplicate id</span><span class="s">&#x27;</span>)
+        seen.add(r[<span class="s">&quot;id&quot;</span>])
+        <span class="k">for</span> field, allowed <span class="k">in</span> [(<span class="s">&quot;llm&quot;</span>, llm), (<span class="s">&quot;asi&quot;</span>, agentic), (<span class="s">&quot;atlas&quot;</span>, atlas)]:
+            <span class="k">for</span> value <span class="k">in</span> r[field]:
+                <span class="k">if</span> value <span class="k">not</span> <span class="k">in</span> allowed:
+                    errors.append(<span class="s">f&#x27;</span>{r[<span class="s">&quot;id&quot;</span>]}<span class="s">: unknown </span>{field}<span class="s"> </span>{value}<span class="s">&#x27;</span>)
+    <span class="k">return</span> errors
+
+<span class="k">assert</span> validate(risks) == []
+bad = [<span class="b">dict</span>(risks[<span class="n">0</span>], atlas=[<span class="s">&quot;AML.T9999&quot;</span>])]
+<span class="k">assert</span> validate(bad) == [<span class="s">&quot;R1: unknown atlas AML.T9999&quot;</span>]
+
+owned = <span class="b">sum</span>(<span class="b">bool</span>(r[<span class="s">&quot;owner&quot;</span>]) <span class="k">for</span> r <span class="k">in</span> risks)
+tested = <span class="b">sum</span>(<span class="b">bool</span>(r[<span class="s">&quot;owner&quot;</span>]) <span class="k">and</span> r[<span class="s">&quot;tested&quot;</span>] <span class="k">for</span> r <span class="k">in</span> risks)
+<span class="b">print</span>(<span class="s">&quot;Catalog:&quot;</span>, CATALOG_VERSION)
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Owned: </span>{owned}<span class="s">/</span>{<span class="b">len</span>(risks)}<span class="s">&quot;</span>)
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Owned and tested: </span>{tested}<span class="s">/</span>{<span class="b">len</span>(risks)}<span class="s">&quot;</span>)
+<span class="k">for</span> r <span class="k">in</span> risks:
+    <span class="k">if</span> <span class="k">not</span> r[<span class="s">&quot;owner&quot;</span>] <span class="k">or</span> <span class="k">not</span> r[<span class="s">&quot;tested&quot;</span>]:
+        <span class="b">print</span>(<span class="s">&quot;Needs attention:&quot;</span>, r[<span class="s">&quot;id&quot;</span>], r[<span class="s">&quot;title&quot;</span>])
+<span class="k">assert</span> (owned, tested) == (<span class="n">4</span>, <span class="n">2</span>)</code></pre><p>A valid identifier only means the identifier exists in the chosen snapshot. A human reviewer must still decide whether the mapping accurately describes the risk. An empty agentic mapping is allowed when that category does not apply; explain such decisions in your notes.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Write a one-page note in bastion/notes/week-20.md covering the three catalogs, with one Bastion example for each. Skim decision guide G14 and note one observability choice relevant to Bastion.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Explain the purpose of OWASP LLM Top 10, OWASP Agentic Top 10 and MITRE ATLAS</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Add one Bastion example and defensive control for each catalog</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Record catalog editions and the date checked</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Note a G14 observability choice and how it helps detect or investigate a risk</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: the note distinguishes mapped risks from tested controls, and all quiz questions are answered from memory before checking</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use public catalogs to improve defensive coverage. Keep this week&#x27;s notes limited to public or synthetic Bastion information. A catalog mapping is documentation, not evidence that a control works.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-02): <strong>Design kata: LLM gateway</strong>. Exercise: <strong>Kata #3:</strong> design an LLM gateway (routing, budgets, failover, auth, observability, multi-tenant keys).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>How would you combine the two OWASP lists and MITRE ATLAS in a design review for a new Bastion agent?</p><details><summary>Suggested answer</summary><p>First identify the agent&#x27;s assets, inputs, tools and identities. Review the LLM list for model-related risks and the agentic list for action, memory and collaboration risks. Map important scenarios to versioned ATLAS techniques to connect them with monitoring and incident response. Then assign owners, controls and defensive tests, and record residual risks. Include conventional infrastructure security because these catalogs do not replace it.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>OWASP helps you ask what can go wrong; ATLAS helps you describe adversary behavior; your own tests show whether controls work.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Threat</td><td>A possible cause of harm.</td></tr><tr><td>Vulnerability</td><td>A weakness that can allow harm.</td></tr><tr><td>Mitigation</td><td>A control that reduces risk.</td></tr><tr><td>OWASP</td><td>Open Worldwide Application Security Project.</td></tr><tr><td>LLM</td><td>Large language model.</td></tr><tr><td>Agent</td><td>An AI system that can choose steps and use tools to complete tasks.</td></tr><tr><td>RAG</td><td>Retrieval-augmented generation; retrieving documents to provide context to a model.</td></tr><tr><td>ATLAS</td><td>MITRE&#x27;s knowledge base of adversarial threats to AI systems.</td></tr><tr><td>Tactic / technique</td><td>An adversary&#x27;s goal / a method used to achieve it.</td></tr><tr><td>Least privilege</td><td>Granting only the access needed for a task.</td></tr><tr><td>Provenance</td><td>The recorded origin and history of data or an artifact.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a> — LLM application risk categories; this lesson uses the 2025 edition.</li><li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications 2026</a> — Agentic application risks published in December 2025.</li><li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a> — Tactics, techniques, mitigations and case studies.</li><li><a href="https://github.com/mitre-atlas/atlas-data" target="_blank" rel="noopener">MITRE ATLAS data</a> — Versioned catalog data.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the difference between the OWASP LLM list and the OWASP Agentic list?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>The LLM list covers risks in applications using language models. The agentic list adds risks from planning, tool use, memory and collaboration between agents.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the difference between an ATLAS tactic and a technique?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>A tactic describes the adversary&#x27;s goal; a technique describes a method for achieving that goal.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should secrets never be stored in a system prompt?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>System prompt contents may be exposed, and secrecy of the prompt is not a reliable security control.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does mapping every risk to a framework prove the system is secure?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>No. Mapping organizes knowledge. Protection depends on implemented controls and evidence that they work.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 135): <strong>Architecture design kata</strong> — design a multi-tenant LLM gateway.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-133.html">← Day 133</a> · <a href="day-135.html">Day 135</a> → · <a href="../lessons/day-134.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 134 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

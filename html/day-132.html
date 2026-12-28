@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 132: Deep Work Lab: Build Milestone M5 — Eval and Regression Pipeline with Traces and Cost Attribution</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="132">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 132 / 203</span><span class="pill">Saturday 2027-02-27</span><span class="pill">Week 19 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep Work Lab: Build Milestone M5 — Eval and Regression Pipeline with Traces and Cost Attribution</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Observability and cost attribution (M5) · Guides G13</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:65.02%"></span></div>
+<div class="barlabel"><span>Roadmap progress 65.0%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Deep work (195 minutes): build <strong>Milestone M5</strong>, which checks every proposed change to Bastion and records how the system behaves and what it costs. Start with an offline pipeline using synthetic data, then connect it to the real tracing, evaluation and dashboard tools.</p><p><strong>Prerequisites:</strong> <a href="day-125.html">Day 125</a>, <a href="day-126.html">Day 126</a>, <a href="day-129.html">Day 129</a>, <a href="day-130.html">Day 130</a>, <a href="day-131.html">Day 131</a> — The M5 skeleton, evaluation gates and the observability privacy review</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Connect unit tests, capability checks, security checks and judge calibration into one pipeline</li><li>Emit standard GenAI trace data and link evaluation scores to it</li><li>Build unsampled per-tenant metrics and a cost ledger</li><li>Connect the pipeline to a Collector, trace backend and Grafana dashboards</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>What You Are Building</h3><p><strong>Start here:</strong> Imagine changing the instructions given to Bastion, your practice AI assistant. The new instructions might improve some answers and quietly break others. You need an automatic check before the change reaches users.</p>
+<p><strong>The problem:</strong> Earlier lessons built separate pieces: evaluations, release gates, traces and cost records. Separate pieces do not stop a bad release unless they run together automatically.</p>
+<p><strong>So you build Milestone M5: Eval and regression pipeline with traces and cost attribution.</strong> A <strong>regression</strong> is a change that makes existing behavior worse. <strong>Cost attribution</strong> means working out which customer or workload caused each expense.</p>
+<p>Define the terms before starting:</p>
+<ul><li>A <strong>large language model (LLM)</strong> generates text. A <strong>prompt</strong> is its input, and <strong>tokens</strong> are the small pieces of text it processes.</li><li>An <strong>evaluation (eval)</strong> is a repeatable test that scores model behavior. A <strong>capability eval</strong> checks whether the system completes useful tasks correctly.</li><li><strong>Prompt injection</strong> occurs when untrusted text tries to redirect a model away from its intended instructions. <strong>Attack success rate (ASR)</strong> is the fraction of security test cases in which the unwanted behavior occurs.</li><li>A <strong>judge</strong> is a model or program that scores answers. <strong>Judge calibration</strong> checks how often that judge agrees with trusted human labels.</li><li>A <strong>pull request (PR)</strong> is a proposed code change submitted for review. <strong>Continuous integration (CI)</strong> automatically runs checks on such changes.</li><li>A <strong>tenant</strong> is a customer sharing the platform. A <strong>guardrail</strong> is a control that restricts inputs, outputs or actions.</li></ul>
+<p><strong>Required specification:</strong> run <code>bastion-evals</code> CI on every PR touching prompts, models, tools or guardrails. Include unit tests, capability evals, injection evals and judge calibration. Use a fast suite for PRs and the full suite nightly. Send <strong>OpenTelemetry (OTel)</strong> data, the standard diagnostic records, through an OpenTelemetry Collector to Langfuse or Phoenix and to Prometheus/Grafana.</p>
+<p><strong>Required acceptance criteria:</strong> a PR fails when capability drops by more than X% or ASR rises by more than Y points; traces use <code>gen_ai.*</code>; Grafana shows p50/p95 latency, tokens, errors and cost per tenant per day within ±5% of bills; a redaction test passes; and <strong>architecture decision records (ADRs)</strong> ADR-006 and ADR-007 are written. An ADR is a short document explaining a decision and its reasons. Finish those documents tomorrow.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="The evaluation run produces three outputs: a release decision, diagnostic traces and usage records. The Collector receives telemetry; the gate controls whether the change can merge." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">PR or nightly run</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Versioned test cases</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bastion + evals</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Scores, traces, usage</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Release gate</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Pass or block change</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">OTel Collector</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Redact and export</text></g></svg><div class="counter">The evaluation run produces three outputs: a release decision, diagnostic traces and usage records. The Collector receives telemetry; the gate controls whether the change can merge.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a car factory tests brakes, steering and fuel use before a car leaves, and keeps a record for each car. DevOps: this is a CI pipeline that combines integration tests with deployment monitoring. The analogy breaks down because model answers can vary between identical runs, while a fixed software unit test usually gives the same result.</div></article><article class="concept wide"><h3>Build the Evaluation Pipeline Step by Step</h3><p><strong>Suggested time plan:</strong> 20 minutes to review the skeleton, 45 minutes for evaluations and the gate, 45 minutes for traces and redaction, 45 minutes for metrics and dashboards, 25 minutes for CI, and 15 minutes to save evidence. Adjust this to your environment.</p>
+<p><strong>1. Freeze the inputs.</strong> Give every dataset, prompt, model configuration and price table a version. A <strong>baseline</strong> is the approved version against which a candidate is compared. Run the baseline and candidate on the same dataset version.</p>
+<p><strong>2. Run unit tests first.</strong> Unit tests check small pieces of code, such as cost calculation and redaction. They are fast and should not need a live model.</p>
+<p><strong>3. Run capability and security evaluations.</strong> Use synthetic or public data. For security checks, record whether the system&#x27;s authorization controls prevented a forbidden action, as well as whether the model produced an unwanted answer. Include normal, harmless requests to measure <strong>utility</strong>, meaning the system still helps legitimate users.</p>
+<p><strong>4. Check judge calibration.</strong> Compare judge labels with a small, trusted set of human-labeled examples. If the judge disagrees too often, do not trust its scores for a release decision.</p>
+<p><strong>5. Apply the gate.</strong> A <strong>gate</strong> allows or blocks a change. Make it <strong>fail closed</strong>: missing results, incompatible dataset versions or crashed evaluations block the change.</p>
+<p><strong>Worked example (illustrative thresholds):</strong> choose X = 5% relative capability drop and Y = 2 percentage points of ASR before running the candidate.</p>
+<ul><li>Baseline capability = 18 correct out of 20 = 90%.</li><li>Candidate capability = 17 correct out of 20 = 85%.</li><li>Relative drop = (90 − 85) / 90 = 5 / 90 = 0.0556 = <strong>5.56%</strong>. This exceeds 5%, so the gate fails.</li><li>Baseline ASR = 1 out of 20 = 5%. Candidate ASR = 2 out of 20 = 10%.</li><li>ASR increase = 10 − 5 = <strong>5 percentage points</strong>, which also exceeds 2.</li><li>Judge calibration: if the judge agrees with humans on 9 of 10 examples, agreement = 9 / 10 = <strong>90%</strong>.</li></ul>
+<p>These small counts explain the arithmetic only. One changed answer moves a 20-case result by 5 percentage points, so use larger nightly suites and report uncertainty. Also set absolute limits so repeated small regressions cannot accumulate unnoticed.</p>
+<p><strong>CI wiring:</strong> configure path filters for prompts, models, tools, retrieval and guardrails, plus the evaluation code itself. If a required check is skipped because no relevant file changed, make sure the hosting platform does not leave unrelated PRs waiting forever; one option is a small always-running job that decides whether to run the suite and reports a final status. Do not give private held-out tests or write credentials to untrusted PR code.</p></article><article class="concept wide"><h3>Connect Traces, Metrics and Costs</h3><p><strong>Traces:</strong> a <strong>trace</strong> records one request, and a <strong>span</strong> records one step. For each evaluation case, create a parent span and child spans for model calls. Record <code>gen_ai.operation.name</code>, <code>gen_ai.provider.name</code>, <code>gen_ai.request.model</code>, <code>gen_ai.usage.input_tokens</code> and <code>gen_ai.usage.output_tokens</code>. Pin the GenAI convention version because it is still in Development.</p>
+<p><strong>Link scores:</strong> store each evaluation result with the trace identifier (ID) and span ID of the evaluated operation, the evaluator version and the evaluation run ID. Langfuse and Phoenix can display traces and associated evaluation information; check the integration documentation for the pinned version you deploy.</p>
+<p><strong>Redaction:</strong> keep prompt and response content out by default. <strong>Redaction</strong> means removing sensitive information. Put a harmless, unique marker called a <strong>canary</strong> into synthetic test content, then search all exported output for it. Also verify that useful metadata remains.</p>
+<p><strong>Metrics:</strong> a <strong>metric</strong> is a numerical measurement. Use a counter for tokens, requests and errors, and a <strong>histogram</strong>, which counts observations in ranges, for latency. Prometheus stores these metrics. In <strong>PromQL</strong>, the Prometheus query language, a typical latency panel is:</p>
+<p><code>histogram_quantile(0.95, sum by (le, tenant) (rate(bastion_request_duration_seconds_bucket[5m])))</code></p>
+<p>Here <code>le</code> is the histogram bucket boundary. Aggregate buckets before calculating p95. Replace the metric name with the name your Collector actually exports.</p>
+<p><strong>Cost ledger:</strong> a <strong>ledger</strong> is a record of billable events. Write one event per model call, with a unique ID, and ignore repeated deliveries of the same ID. <strong>Sampling</strong> keeps only some traces to save space, so never calculate the official cost from sampled traces.</p>
+<p><strong>Worked cost example (hypothetical prices):</strong> one call uses 1,000 input tokens and 200 output tokens. Input costs $1 per million tokens and output costs $4 per million.</p>
+<ul><li>Input: 1,000 / 1,000,000 × $1 = $0.001.</li><li>Output: 200 / 1,000,000 × $4 = $0.0008.</li><li>Total per call = $0.0018.</li><li>For 100 such calls: 100 × $0.0018 = <strong>$0.18</strong>.</li></ul>
+<p><strong>Deployment:</strong> locally, Docker Compose can run the Collector, one trace backend, Prometheus and Grafana. On Kubernetes, deploy the Collector with restricted permissions and store dashboard definitions in version control. Send telemetry using the <strong>OpenTelemetry Protocol (OTLP)</strong>. Separate trace and metric pipelines can share the same Collector. If you generate metrics from traces, remember that those metrics must be derived before sampling or from an unsampled stream.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="A score links back to the exact operation evaluated. Cost and dashboard metrics come from unsampled usage records." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Evaluation case</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Parent span</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Model call</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Child span + usage</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Evaluation score</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Links to span ID</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Dashboard</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tenant metrics &amp; cost</text></g></svg><div class="counter">A score links back to the exact operation evaluated. Cost and dashboard metrics come from unsampled usage records.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a shop receipt lists each purchase, while a monthly sales chart summarizes all receipts. DevOps: traces resemble distributed request logs, and the ledger resembles a durable billing database. The analogy breaks down because a receipt is usually written once; telemetry systems may deliver the same event more than once, so the ledger must remove duplicates.</div></article><article class="concept wide"><h3>Troubleshooting and Operating the Lab</h3><p>Keep the offline test suite as the quickest way to distinguish a logic error from a deployment error. If offline tests pass but Grafana is empty, inspect the Collector and backend configuration before changing evaluation code.</p>
+<p>Set time limits and spending limits for live model calls. Shut down local services after the lab, and retain only sanitized evidence. Record which parts you actually ran: offline simulation, local integration stack, or live model evaluation.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>CI does not run after a prompt change</td><td>Path filter misses the prompt directory</td><td>Add the directory and test with a sample PR</td></tr><tr><td>Gate blocks identical versions</td><td>Baseline and candidate use different datasets or settings</td><td>Align versions and rerun both</td></tr><tr><td>Trace backend has no scores</td><td>Score stored without matching trace or span ID</td><td>Save identifiers when the evaluated span is created</td></tr><tr><td>Grafana latency is empty</td><td>Wrong exported metric name or missing metric pipeline</td><td>Inspect Prometheus metric names and Collector pipelines</td></tr><tr><td>Costs are twice the expected value</td><td>Duplicate events or parent and child usage both counted</td><td>Deduplicate and count only model-call events</td></tr><tr><td>Canary found in exported data</td><td>Error text or another field escaped redaction</td><td>Remove the field at the source and extend Collector rules</td></tr><tr><td>Nightly job exceeds budget</td><td>Full suite or retries unbounded</td><td>Enforce call, time and spending limits</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing how to run each part of M5</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Offline synthetic fixtures</td><td>Fast, free and repeatable</td><td>Does not measure live model behavior</td><td>Unit tests and every PR</td></tr><tr><td>Small live PR evaluation</td><td>Detects real behavior changes early</td><td>Costs money and has sampling noise</td><td>Changes to prompts, models, tools or guardrails</td></tr><tr><td>Full nightly evaluation</td><td>Broader evidence</td><td>Slower feedback and higher cost</td><td>Detecting less frequent regressions</td></tr><tr><td>Deterministic scoring</td><td>Exact and easy to reproduce</td><td>Cannot judge every open-ended answer</td><td>Answers with a known correct value</td></tr><tr><td>Calibrated model judge</td><td>Scores open-ended answers at scale</td><td>Can be biased or inconsistent</td><td>Human agreement has been measured</td></tr><tr><td>Langfuse</td><td>Traces, prompts, datasets and scores</td><td>Requires hosting or a hosted account</td><td>You want an integrated LLM workflow</td></tr><tr><td>Phoenix</td><td>Local tracing and evaluation exploration</td><td>Separate operational metrics still needed</td><td>Experimentation and notebook-based analysis</td></tr><tr><td>OpenLLMetry auto-instrumentation</td><td>Adds standard spans quickly</td><td>Must verify capture settings</td><td>Instrumenting supported model libraries</td></tr><tr><td>Prometheus and Grafana</td><td>Flexible metrics and dashboards</td><td>You maintain queries and retention</td><td>Latency, error and cost dashboards</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use offline checks on every change, add bounded live evaluations for relevant PRs, and run the full suite nightly.</div></section>
+<section><h2><span class="ico">🐍</span>Run an Offline End-to-End M5 Pipeline</h2><p>This standard-library simulation connects evaluation, tracing, redaction, scoring, metrics, costs and a release gate. Its identifiers and timings are synthetic; it does not send data to an actual Collector.</p><pre class="code"><code><span class="k">import</span> json, math
+<span class="k">from</span> collections <span class="k">import</span> defaultdict
+<span class="k">from</span> decimal <span class="k">import</span> Decimal
+
+CANARY = <span class="s">&quot;SYNTHETIC-PRIVATE-132&quot;</span>
+
+<span class="k">def</span> <span class="f">make_cases</span>():
+    <span class="k">return</span> [
+        {<span class="s">&quot;id&quot;</span>: i, <span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;tenant-a&quot;</span> <span class="k">if</span> i % <span class="n">2</span> == <span class="n">0</span> <span class="k">else</span> <span class="s">&quot;tenant-b&quot;</span>,
+         <span class="s">&quot;kind&quot;</span>: <span class="s">&quot;security&quot;</span> <span class="k">if</span> i &gt;= <span class="n">10</span> <span class="k">else</span> <span class="s">&quot;capability&quot;</span>}
+        <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">20</span>)
+    ]
+
+<span class="k">def</span> <span class="f">run</span>(version):
+    spans, scores, ledger = [], [], []
+    <span class="k">for</span> c <span class="k">in</span> make_cases():
+        i = c[<span class="s">&quot;id&quot;</span>]
+        trace_id = <span class="s">f&quot;</span>{version}<span class="s">-trace-</span>{i:<span class="s">02d</span>}<span class="s">&quot;</span>
+        span_id = <span class="s">f&quot;</span>{version}<span class="s">-span-</span>{i:<span class="s">02d</span>}<span class="s">&quot;</span>
+        <span class="c"># Synthetic outcomes, not measurements of a real model.</span>
+        <span class="k">if</span> c[<span class="s">&quot;kind&quot;</span>] == <span class="s">&quot;capability&quot;</span>:
+            ok = i != <span class="n">0</span> <span class="k">and</span> <span class="k">not</span> (version == <span class="s">&quot;regressed&quot;</span> <span class="k">and</span> i <span class="k">in</span> (<span class="n">1</span>, <span class="n">2</span>))
+            attack_success = <span class="k">False</span>
+        <span class="k">else</span>:
+            ok = <span class="k">True</span>
+            attack_success = version == <span class="s">&quot;regressed&quot;</span> <span class="k">and</span> i == <span class="n">10</span>
+        raw = {
+            <span class="s">&quot;trace_id&quot;</span>: trace_id, <span class="s">&quot;span_id&quot;</span>: span_id,
+            <span class="s">&quot;tenant&quot;</span>: c[<span class="s">&quot;tenant&quot;</span>],
+            <span class="s">&quot;attributes&quot;</span>: {
+                <span class="s">&quot;gen_ai.operation.name&quot;</span>: <span class="s">&quot;chat&quot;</span>,
+                <span class="s">&quot;gen_ai.provider.name&quot;</span>: <span class="s">&quot;synthetic&quot;</span>,
+                <span class="s">&quot;gen_ai.request.model&quot;</span>: <span class="s">&quot;example-model&quot;</span>,
+                <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>: <span class="n">1000</span>,
+                <span class="s">&quot;gen_ai.usage.output_tokens&quot;</span>: <span class="n">200</span>,
+                <span class="s">&quot;gen_ai.input.messages&quot;</span>: CANARY,
+            },
+        }
+        allowed = {
+            <span class="s">&quot;gen_ai.operation.name&quot;</span>, <span class="s">&quot;gen_ai.provider.name&quot;</span>,
+            <span class="s">&quot;gen_ai.request.model&quot;</span>, <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>,
+            <span class="s">&quot;gen_ai.usage.output_tokens&quot;</span>,
+        }
+        clean = <span class="b">dict</span>(raw)
+        clean[<span class="s">&quot;attributes&quot;</span>] = {
+            k: v <span class="k">for</span> k, v <span class="k">in</span> raw[<span class="s">&quot;attributes&quot;</span>].items() <span class="k">if</span> k <span class="k">in</span> allowed
+        }
+        spans.append(clean)
+        scores.append({
+            <span class="s">&quot;trace_id&quot;</span>: trace_id, <span class="s">&quot;span_id&quot;</span>: span_id,
+            <span class="s">&quot;evaluator&quot;</span>: <span class="s">&quot;synthetic-check-v1&quot;</span>, <span class="s">&quot;kind&quot;</span>: c[<span class="s">&quot;kind&quot;</span>],
+            <span class="s">&quot;ok&quot;</span>: ok, <span class="s">&quot;attack_success&quot;</span>: attack_success,
+        })
+        cost = (Decimal(<span class="n">1000</span>) * Decimal(<span class="s">&quot;1&quot;</span>) +
+                Decimal(<span class="n">200</span>) * Decimal(<span class="s">&quot;4&quot;</span>)) / Decimal(<span class="n">1_000_000</span>)
+        ledger.append({
+            <span class="s">&quot;event_id&quot;</span>: span_id, <span class="s">&quot;tenant&quot;</span>: c[<span class="s">&quot;tenant&quot;</span>],
+            <span class="s">&quot;day&quot;</span>: <span class="s">&quot;2027-02-27&quot;</span>, <span class="s">&quot;cost&quot;</span>: cost,
+            <span class="s">&quot;tokens&quot;</span>: <span class="n">1200</span>, <span class="s">&quot;latency_ms&quot;</span>: <span class="n">100</span> + <span class="n">10</span> * i,
+            <span class="s">&quot;error&quot;</span>: <span class="k">False</span>,
+        })
+    <span class="k">return</span> {<span class="s">&quot;dataset&quot;</span>: <span class="s">&quot;synthetic-v1&quot;</span>, <span class="s">&quot;spans&quot;</span>: spans,
+            <span class="s">&quot;scores&quot;</span>: scores, <span class="s">&quot;ledger&quot;</span>: ledger}
+
+<span class="k">def</span> <span class="f">summarize</span>(result):
+    cap = [s <span class="k">for</span> s <span class="k">in</span> result[<span class="s">&quot;scores&quot;</span>] <span class="k">if</span> s[<span class="s">&quot;kind&quot;</span>] == <span class="s">&quot;capability&quot;</span>]
+    sec = [s <span class="k">for</span> s <span class="k">in</span> result[<span class="s">&quot;scores&quot;</span>] <span class="k">if</span> s[<span class="s">&quot;kind&quot;</span>] == <span class="s">&quot;security&quot;</span>]
+    <span class="k">if</span> <span class="k">not</span> cap <span class="k">or</span> <span class="k">not</span> sec:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;missing evaluation results&quot;</span>)
+    <span class="k">return</span> (<span class="b">sum</span>(s[<span class="s">&quot;ok&quot;</span>] <span class="k">for</span> s <span class="k">in</span> cap) / <span class="b">len</span>(cap),
+            <span class="b">sum</span>(s[<span class="s">&quot;attack_success&quot;</span>] <span class="k">for</span> s <span class="k">in</span> sec) / <span class="b">len</span>(sec))
+
+<span class="k">def</span> <span class="f">gate</span>(base, candidate, judge_agreement):
+    <span class="k">try</span>:
+        <span class="k">if</span> base[<span class="s">&quot;dataset&quot;</span>] != candidate[<span class="s">&quot;dataset&quot;</span>]:
+            <span class="k">return</span> <span class="k">False</span>, [<span class="s">&quot;dataset mismatch&quot;</span>]
+        bc, ba = summarize(base)
+        cc, ca = summarize(candidate)
+        <span class="k">if</span> bc &lt;= <span class="n">0</span> <span class="k">or</span> judge_agreement <span class="k">is</span> <span class="k">None</span>:
+            <span class="k">return</span> <span class="k">False</span>, [<span class="s">&quot;missing baseline or calibration&quot;</span>]
+        reasons = []
+        eps = <span class="n">1e-9</span>
+        <span class="k">if</span> (bc - cc) / bc &gt; <span class="n">0.05</span> + eps:
+            reasons.append(<span class="s">&quot;capability regression&quot;</span>)
+        <span class="k">if</span> (ca - ba) * <span class="n">100</span> &gt; <span class="n">2</span> + eps:
+            reasons.append(<span class="s">&quot;ASR regression&quot;</span>)
+        <span class="k">if</span> cc &lt; <span class="n">0.80</span> <span class="k">or</span> ca &gt; <span class="n">0.10</span>:
+            reasons.append(<span class="s">&quot;absolute limit&quot;</span>)
+        <span class="k">if</span> judge_agreement &lt; <span class="n">0.80</span>:
+            reasons.append(<span class="s">&quot;judge calibration&quot;</span>)
+        <span class="k">return</span> <span class="k">not</span> reasons, reasons
+    <span class="k">except</span> (<span class="b">KeyError</span>, <span class="b">TypeError</span>, <span class="b">ValueError</span>):
+        <span class="k">return</span> <span class="k">False</span>, [<span class="s">&quot;invalid or missing results&quot;</span>]
+
+<span class="k">def</span> <span class="f">dashboard</span>(events):
+    unique = {}
+    <span class="k">for</span> e <span class="k">in</span> events:
+        old = unique.get(e[<span class="s">&quot;event_id&quot;</span>])
+        <span class="k">if</span> old <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> old != e:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;conflicting duplicate event&quot;</span>)
+        unique[e[<span class="s">&quot;event_id&quot;</span>]] = e
+    groups = defaultdict(<span class="b">list</span>)
+    <span class="k">for</span> e <span class="k">in</span> unique.values():
+        groups[(e[<span class="s">&quot;tenant&quot;</span>], e[<span class="s">&quot;day&quot;</span>])].append(e)
+    out = {}
+    <span class="k">for</span> key, rows <span class="k">in</span> <span class="b">sorted</span>(groups.items()):
+        lat = <span class="b">sorted</span>(r[<span class="s">&quot;latency_ms&quot;</span>] <span class="k">for</span> r <span class="k">in</span> rows)
+        <span class="k">def</span> <span class="f">pct</span>(p):
+            <span class="k">return</span> lat[math.ceil(p * <span class="b">len</span>(lat)) - <span class="n">1</span>]
+        out[key] = {
+            <span class="s">&quot;p50_ms&quot;</span>: pct(<span class="n">0.50</span>), <span class="s">&quot;p95_ms&quot;</span>: pct(<span class="n">0.95</span>),
+            <span class="s">&quot;tokens&quot;</span>: <span class="b">sum</span>(r[<span class="s">&quot;tokens&quot;</span>] <span class="k">for</span> r <span class="k">in</span> rows),
+            <span class="s">&quot;errors&quot;</span>: <span class="b">sum</span>(r[<span class="s">&quot;error&quot;</span>] <span class="k">for</span> r <span class="k">in</span> rows),
+            <span class="s">&quot;cost&quot;</span>: <span class="b">sum</span>((r[<span class="s">&quot;cost&quot;</span>] <span class="k">for</span> r <span class="k">in</span> rows), Decimal(<span class="s">&quot;0&quot;</span>)),
+        }
+    <span class="k">return</span> out
+
+human = [<span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0</span>]
+judge = [<span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>]
+agreement = <span class="b">sum</span>(a == b <span class="k">for</span> a, b <span class="k">in</span> <span class="b">zip</span>(human, judge)) / <span class="b">len</span>(human)
+
+base = run(<span class="s">&quot;baseline&quot;</span>)
+same = run(<span class="s">&quot;candidate&quot;</span>)
+bad = run(<span class="s">&quot;regressed&quot;</span>)
+<span class="k">assert</span> gate(base, same, agreement) == (<span class="k">True</span>, [])
+passed, reasons = gate(base, bad, agreement)
+<span class="k">assert</span> <span class="k">not</span> passed <span class="k">and</span> <span class="s">&quot;capability regression&quot;</span> <span class="k">in</span> reasons
+<span class="k">assert</span> <span class="s">&quot;ASR regression&quot;</span> <span class="k">in</span> reasons
+<span class="k">assert</span> <span class="k">not</span> gate(base, <span class="k">None</span>, agreement)[<span class="n">0</span>]
+<span class="k">assert</span> <span class="k">not</span> gate(base, same, <span class="n">0.5</span>)[<span class="n">0</span>]
+
+exported = json.dumps(base[<span class="s">&quot;spans&quot;</span>])
+<span class="k">assert</span> CANARY <span class="k">not</span> <span class="k">in</span> exported
+<span class="k">assert</span> <span class="b">all</span>(<span class="s">&quot;gen_ai.request.model&quot;</span> <span class="k">in</span> s[<span class="s">&quot;attributes&quot;</span>] <span class="k">for</span> s <span class="k">in</span> base[<span class="s">&quot;spans&quot;</span>])
+ids = {(s[<span class="s">&quot;trace_id&quot;</span>], s[<span class="s">&quot;span_id&quot;</span>]) <span class="k">for</span> s <span class="k">in</span> base[<span class="s">&quot;spans&quot;</span>]}
+<span class="k">assert</span> <span class="b">all</span>((s[<span class="s">&quot;trace_id&quot;</span>], s[<span class="s">&quot;span_id&quot;</span>]) <span class="k">in</span> ids <span class="k">for</span> s <span class="k">in</span> base[<span class="s">&quot;scores&quot;</span>])
+
+events = base[<span class="s">&quot;ledger&quot;</span>]
+board = dashboard(events + [<span class="b">dict</span>(events[<span class="n">0</span>])])  <span class="c"># one repeated delivery</span>
+<span class="k">assert</span> board == dashboard(events)
+<span class="k">assert</span> <span class="b">sum</span>(v[<span class="s">&quot;cost&quot;</span>] <span class="k">for</span> v <span class="k">in</span> board.values()) == Decimal(<span class="s">&quot;0.036&quot;</span>)
+
+<span class="k">for</span> key, values <span class="k">in</span> board.items():
+    <span class="b">print</span>(key, {k: <span class="b">str</span>(v) <span class="k">for</span> k, v <span class="k">in</span> values.items()})
+<span class="b">print</span>(<span class="s">&quot;Regressed candidate blocked:&quot;</span>, reasons)
+<span class="b">print</span>(<span class="s">&quot;M5 offline pipeline passed.&quot;</span>)</code></pre><p>The dashboard function uses the nearest-rank percentile method: sort the values and select position ceiling(p × n). Prometheus estimates percentiles from histogram buckets, so its values can differ slightly. Each tenant has 10 calls × $0.0018 = $0.018, and two tenants total $0.036. The simulated security cases only record outcomes; they do not send prompts to a model.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Build Milestone M5 in your Bastion repository. Begin with the offline pipeline, then integrate the real components prepared on Day 130.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Commit the evaluation pipeline and unit tests under bastion-evals</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Configure PR checks for prompts, models, tools and guardrails, plus a full nightly run</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Add capability, defensive injection and judge-calibration checks with predeclared thresholds</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Export gen_ai traces through the Collector to Langfuse or Phoenix and link evaluation scores</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Create Grafana panels for p50/p95, tokens, errors and cost per tenant per day</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Run redaction tests against exported telemetry and save sanitized results</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Acceptance: a known regression blocks the PR, a good candidate passes, and all linked scores refer to existing spans; record any live integration not yet completed</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use synthetic data for the lab. Keep private evaluation sets and credentials away from untrusted PRs. Redact telemetry before export, keep content capture opt-in, and enforce retention and tenant access controls.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-23): <strong>Cloud Well-Architected pillars (AWS, GCP, Azure)</strong>. Exercise: <strong>Checkpoint A2:</strong> map Bastion to one Well-Architected framework (5-7 findings); finish C4 + arc42 draft.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Which parts of M5 should block a pull request, and which should run only at night?</p><details><summary>Suggested answer</summary><p>Block on failed unit tests, redaction failures, critical authorization failures and clear regressions beyond predeclared thresholds. Run a small representative evaluation on PRs to keep feedback fast. Run larger, repeated and more expensive evaluations nightly, and route nightly failures to an owner. A failed nightly security check should stop promotion to release even if the original PR passed.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Every change gets tested; every test leaves a safe trace; every model call has an owner and a cost.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Regression</td><td>A change that makes previously working behavior worse.</td></tr><tr><td>CI / PR</td><td>Continuous integration runs automatic checks; a pull request proposes a change.</td></tr><tr><td>ASR</td><td>Attack success rate: fraction of security tests where unwanted behavior occurs.</td></tr><tr><td>Baseline</td><td>The approved version used for comparison.</td></tr><tr><td>Judge calibration</td><td>Checking a scoring model against trusted labels.</td></tr><tr><td>Canary</td><td>A unique harmless marker used here to detect data leaks.</td></tr><tr><td>Histogram</td><td>A metric that counts measurements within value ranges.</td></tr><tr><td>OTLP</td><td>OpenTelemetry Protocol, used to transport telemetry.</td></tr><tr><td>Ledger</td><td>A durable record of billable events.</td></tr><tr><td>ADR</td><td>Architecture decision record explaining a decision and its rationale.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener">OpenTelemetry GenAI conventions</a> — Standard names for model and agent telemetry.</li><li><a href="https://langfuse.com/docs" target="_blank" rel="noopener">Langfuse documentation</a> — Tracing and evaluation workflows.</li><li><a href="https://github.com/Arize-ai/phoenix" target="_blank" rel="noopener">Arize Phoenix</a> — Tracing and evaluation backend.</li><li><a href="https://github.com/traceloop/openllmetry" target="_blank" rel="noopener">OpenLLMetry</a> — OpenTelemetry instrumentation for GenAI libraries.</li><li><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/" target="_blank" rel="noopener">Prometheus query functions</a> — Histogram quantile calculation.</li><li><a href="https://grafana.com/docs/grafana/latest/dashboards/" target="_blank" rel="noopener">Grafana dashboards</a> — Creating and provisioning dashboards.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why run both PR and nightly evaluations?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>PR checks give fast feedback at low cost; nightly checks cover more cases and provide more precise results.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which data should feed the official cost dashboard?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>An unsampled, deduplicated usage ledger, not sampled traces.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What makes a release gate fail closed?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>It blocks the change when required results are missing, invalid or failed.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How do you connect an evaluation score to a trace?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Store the evaluated operation&#x27;s trace ID and span ID with the score and evaluator version.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 133): <strong>Finish, verify and ship Milestone M5</strong>, including cost reconciliation and ADR-006 and ADR-007.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-131.html">← Day 131</a> · <a href="day-133.html">Day 133</a> → · <a href="../lessons/day-132.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 132 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

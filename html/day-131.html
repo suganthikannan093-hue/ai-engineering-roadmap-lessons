@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 131: Recall + Security Lens: Protecting Observability Data — Redaction, Opt-In Capture, Retention &amp; Tenant Access</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="131">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 131 / 203</span><span class="pill">Friday 2027-02-26</span><span class="pill">Week 19 / 29</span><span class="pill">⏱ 30 min</span><span class="pill">review</span></div>
+<h1>Recall + Security Lens: Protecting Observability Data — Redaction, Opt-In Capture, Retention &amp; Tenant Access</h1>
+<div class="sub">Phase 5: Evals, adversarial evals and observability · Observability and cost attribution (M5)</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:64.53%"></span></div>
+<div class="barlabel"><span>Roadmap progress 64.5%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Review (30 minutes): recall Week 19 from memory, then check whether the records Bastion keeps about its own work could expose private information. You will test a privacy policy that removes unnecessary content, allows temporary approved capture, deletes old records and restricts each customer to its own data.</p><p><strong>Prerequisites:</strong> <a href="day-127.html">Day 127</a>, <a href="day-129.html">Day 129</a>, <a href="day-130.html">Day 130</a> — GenAI tracing, per-tenant dashboards and the M5 Collector setup</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Recall the four main Week 19 concepts without notes</li><li>Explain why diagnostic records can leak private information</li><li>Design layered controls for redaction, opt-in capture, retention and tenant access</li><li>Test a synthetic privacy policy and record gaps before the M5 build</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Recall Week 19: What Bastion Records and Why</h3><p><strong>Start here:</strong> Project Bastion is the practice AI platform you are building throughout this course. It answers questions using a <strong>large language model (LLM)</strong>, a program that generates text from an input. An LLM reads and writes small pieces of text called <strong>tokens</strong>. When something goes wrong, engineers need to see what happened inside the system. That ability is called <strong>observability</strong>.</p>
+<p>Before reading further, spend about five minutes writing answers to the first four recall questions in today&#x27;s quiz.</p>
+<p><strong>The problem:</strong> Bastion runs across several services. Each service could write its own diary in its own format, making it hard to follow one question from start to finish.</p>
+<p><strong>So you use OpenTelemetry (OTel),</strong> an open, vendor-neutral set of tools for collecting diagnostic data. Diagnostic data sent out by software is called <strong>telemetry</strong>. A <strong>trace</strong> follows one request; each step inside it is a <strong>span</strong>. <strong>Metrics</strong> are numerical measurements, such as the number of tokens used. <strong>Logs</strong> are individual recorded events. <strong>Semantic conventions</strong> are agreed names for recorded fields. For <strong>generative AI (GenAI)</strong>, meaning AI that creates content, those names usually begin with <code>gen_ai.</code>. These conventions are still in Development, so record and pin the version you use.</p>
+<p><strong>Recall in four points:</strong></p>
+<ul><li><strong>Common names:</strong> Bastion records <code>gen_ai.operation.name</code>, <code>gen_ai.request.model</code>, <code>gen_ai.usage.input_tokens</code> and <code>gen_ai.usage.output_tokens</code>, so different tools understand the same trace.</li><li><strong>Capture policy:</strong> A <strong>prompt</strong> is the text sent to a model, and a <strong>response</strong> is the text it returns. Bastion records metadata, meaning information about the request, by default. It records actual content only when explicitly allowed.</li><li><strong>Dashboards:</strong> A <strong>tenant</strong> is one customer or group sharing the platform whose data must stay separate from others. Dashboards show each tenant&#x27;s <strong>latency</strong> (waiting time), tokens, errors and cost. <strong>p50</strong> is the median: about half of requests finish within that time. <strong>p95</strong> means about 95% of requests finish within that time.</li><li><strong>Evaluation links:</strong> An <strong>evaluation (eval)</strong> scores whether an answer was good. Store the trace identifier and span identifier with the score so you can move from a poor score to the recorded steps.</li></ul>
+<p><strong>Flow:</strong> Bastion&#x27;s <strong>software development kit (SDK)</strong>, the library inside the application, creates telemetry. It sends telemetry to an <strong>OpenTelemetry Collector</strong>, a separate service that receives, processes and forwards it. The Collector forwards traces to Langfuse or Phoenix and metrics to Prometheus, which Grafana displays.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Privacy is enforced at every stage, not only when a person opens a dashboard." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bastion SDK</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Metadata by default</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">OTel Collector</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Enforce privacy rules</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Restricted storage</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Encrypt and expire</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Authorized reader</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Only permitted tenant</text></g></svg><div class="counter">Privacy is enforced at every stage, not only when a person opens a dashboard.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a parcel-tracking page shows where a package is without showing the contents of the box. DevOps: metadata resembles a Kubernetes access log with status codes, while full content resembles saving the entire request body. Both analogies break down because metadata itself, such as a tenant name, a tool name or an unusual time of day, can still reveal sensitive behavior.</div></article><article class="concept wide"><h3>Why Traces Become a Privacy Risk</h3><p><strong>The problem:</strong> A developer turns on detailed recording to fix one bug and forgets to turn it off. The trace now contains a user&#x27;s question, retrieved documents and tool results. Many engineers can read the monitoring system, even if they cannot read the original customer database.</p>
+<p><strong>So you treat telemetry as sensitive data.</strong> <strong>Personally identifiable information (PII)</strong> is information that can identify a person, such as a name or phone number. <strong>Exfiltration</strong> means getting data out of a system without permission. A trace store that combines records from many customers is an attractive place to copy data from.</p>
+<p>Previous approaches, such as asking every developer to remember not to log secrets, are not reliable. Automatic instrumentation libraries can add fields that the developer never wrote.</p>
+<p><strong>Look beyond the main attributes.</strong> Content can appear in:</p>
+<ul><li>Span attributes, span names and <strong>resource</strong> fields that describe the service.</li><li>Span events, including exception messages and stack traces.</li><li><strong>Baggage</strong>, which is extra key-value information carried between services along with trace context.</li><li>Evaluation explanations written by a model that judged an answer.</li><li>Collector queues on disk, debug logs, backups and exported dashboard snapshots.</li></ul>
+<p><strong>Redaction</strong> means removing or hiding sensitive information. An <strong>allowlist</strong> keeps only approved fields and drops everything else. A <strong>denylist</strong> removes known bad fields and keeps the rest. Allowlists are safer for sensitive telemetry because a newly added field is dropped automatically.</p>
+<p><strong>Internal order:</strong> minimize data in the application first, then apply the Collector&#x27;s redaction processor before any exporter. The redaction processor is part of the Collector <strong>Contrib</strong> distribution, which contains additional components. Check your pinned version for exactly which parts of a record it cleans. If the Collector cannot apply the required privacy rules, do not forward the unsanitized record. This is called <strong>failing closed</strong>.</p>
+<p><strong>Hashing is not the same as anonymizing.</strong> A <strong>hash</strong> is a fixed-length value calculated from data. If the possible inputs are small, such as phone numbers, someone can hash every possible phone number and compare results. A keyed hash, such as a <strong>hash-based message authentication code (HMAC)</strong>, makes that harder when the key is protected, but the result is still linkable data and should be protected.</p><div class="analogy"><b>Analogy:</b> Everyday: a hospital publishes a report with patient names blacked out. DevOps: a network policy allows only listed connections. Both analogies break down because an allowed telemetry field can still carry private text inside its value; validate values as well as field names.</div></article><article class="concept wide"><h3>Opt-In Capture, Retention and Per-Tenant Access</h3><p><strong>Opt-in capture</strong> means a feature stays off until someone deliberately enables it. OpenTelemetry&#x27;s GenAI conventions say instrumentations should not capture message content by default. If debugging requires content, approve a specific tenant, purpose, time window and reader group. Store that content separately with stricter access, and put only a reference in the normal trace.</p>
+<p><strong>Retention</strong> is how long data is kept before deletion. Deleting a record from the main database does not necessarily delete it from backups, caches or exports. Write down the deletion schedule for each copy.</p>
+<p><strong>Worked storage example (theoretical estimate):</strong> Bastion receives 20,000 requests per day. Each request produces 2 KB of metadata, where 1 KB = 1,000 bytes.</p>
+<ul><li>Metadata per day = 20,000 × 2 KB = 40,000 KB = 40 MB.</li><li>Keep metadata for 14 days: 40 × 14 = 560 MB.</li><li>Suppose approved content capture applies to 5% of requests: 20,000 × 0.05 = 1,000 requests.</li><li>At 8 KB of content each: 1,000 × 8 KB = 8,000 KB = 8 MB per day.</li><li>Keep that content for 2 days: 8 × 2 = 16 MB.</li><li>Total = 560 + 16 = <strong>576 MB</strong>, before compression and replication.</li><li>If all content were captured and kept for 14 days: 20,000 × 8 KB = 160 MB per day; 160 × 14 = 2,240 MB. Adding 560 MB gives <strong>2,800 MB</strong>.</li></ul>
+<p><strong>Access control</strong> decides who may read data. <strong>Authentication</strong> checks who someone is; <strong>authorization</strong> checks what they may do. Derive the reader&#x27;s tenant from verified authentication, not from a filter value supplied by the browser. Apply the same rule to dashboards, direct trace lookups, search, exports and evaluation scores. A dashboard filter alone is not a security boundary.</p>
+<p><strong>Infrastructure:</strong> use <strong>Transport Layer Security (TLS)</strong> to encrypt data in transit, encrypt stored data, and use Kubernetes <strong>role-based access control (RBAC)</strong> to limit who can change Collector settings. Use Kubernetes NetworkPolicies so applications send telemetry through the approved Collector. Record an <strong>audit log</strong>, a separate record of who accessed sensitive data, without copying the sensitive content into it.</p>
+<p><strong>If a leak happens:</strong> stop the capture, restrict access to affected stores, revoke any exposed credentials, identify all copies, delete or expire the data according to policy, and add a regression test. A <strong>regression test</strong> checks that a previously fixed problem does not return.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Content appears after an upgrade</td><td>Instrumentation changed defaults or added fields</td><td>Disable capture, pin versions and rerun the full-record redaction test</td></tr><tr><td>Tenant A sees tenant B&#x27;s trace</td><td>Dashboard filter used instead of server-side authorization</td><td>Enforce tenant checks on every read and export path</td></tr><tr><td>Old traces remain searchable</td><td>Retention differs between backend, exports and backups</td><td>Inventory every copy and configure each retention period</td></tr><tr><td>Debug capture never turns off</td><td>Approval has no expiry</td><td>Require an expiry and check it on every request</td></tr><tr><td>Cost totals fall after reducing traces</td><td>Costs calculated from sampled traces</td><td>Use a separate unsampled usage ledger</td></tr><tr><td>Collector backend is unavailable</td><td>Export failure or full queue</td><td>Keep bounded queues; never bypass redaction to restore delivery</td></tr></tbody></table></div></article><article class="concept wide"><h3>Production Operation and Today&#x27;s Review</h3><p>In production, review privacy settings whenever instrumentation, Collector configuration or a backend changes. Monitor the number of dropped or rejected records, retention-job failures and access denials. Alert on these signals without including the rejected content in the alert.</p>
+<p><strong>Trade-off:</strong> collecting less content reduces privacy exposure and storage cost, but makes some quality problems harder to investigate. Temporary, approved capture preserves a controlled way to debug.</p>
+<p><strong>Today&#x27;s time plan:</strong> 5 minutes for recall, 10 minutes to review the concepts, 10 minutes to run and inspect the code, and 5 minutes to write down gaps for tomorrow&#x27;s Milestone M5 build. If you need more time, schedule a specific follow-up rather than leaving a vague note.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing privacy controls for telemetry</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Metadata only</td><td>Least exposure</td><td>Harder to explain some wrong answers</td><td>Default for all tenants</td></tr><tr><td>Allowlist redaction in Collector</td><td>Central rule drops unexpected fields</td><td>Allowed values still need validation</td><td>Always as a second layer</td></tr><tr><td>Pattern-based detection and masking</td><td>Finds recognizable sensitive formats</td><td>Misses some data and flags harmless data</td><td>Additional protection for approved content</td></tr><tr><td>Keyed pseudonymization</td><td>Allows correlation without raw identifiers</td><td>Still linkable; requires key management</td><td>Investigations need to connect related events</td></tr><tr><td>Temporary opt-in content store</td><td>Supports detailed debugging</td><td>Adds storage and approval workflow</td><td>Approved, time-limited investigation</td></tr><tr><td>Shared backend with tenant authorization</td><td>Efficient to operate</td><td>One policy error can affect many tenants</td><td>Most multi-tenant platforms with tested isolation</td></tr><tr><td>Separate backend per tenant</td><td>Strong isolation</td><td>Higher cost and operational effort</td><td>Strict regulatory or contractual isolation</td></tr><tr><td>Manual deletion only</td><td>Simple to start</td><td>Easy to forget</td><td>Never as the only retention control</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use metadata by default, Collector allowlists, automatic expiry and server-side tenant authorization; enable content only temporarily.</div></section>
+<section><h2><span class="ico">🐍</span>Test Telemetry Privacy, Expiry and Tenant Isolation</h2><p>Save this as a Python file and run it with Python 3. It uses only the standard library and made-up data. An <code>assert</code> is a check that stops the program if the expected condition is false.</p><pre class="code"><code><span class="k">import</span> json
+
+<span class="k">def</span> <span class="f">process</span>(record, now, approval=<span class="k">None</span>):
+    attrs = record[<span class="s">&quot;attributes&quot;</span>]
+    out = {
+        <span class="s">&quot;tenant&quot;</span>: record[<span class="s">&quot;tenant&quot;</span>],
+        <span class="s">&quot;created&quot;</span>: record[<span class="s">&quot;created&quot;</span>],
+        <span class="s">&quot;attributes&quot;</span>: {},
+        <span class="s">&quot;content&quot;</span>: <span class="k">None</span>,
+    }
+    model = attrs.get(<span class="s">&quot;gen_ai.request.model&quot;</span>)
+    <span class="k">if</span> model <span class="k">in</span> {<span class="s">&quot;example-model&quot;</span>}:
+        out[<span class="s">&quot;attributes&quot;</span>][<span class="s">&quot;gen_ai.request.model&quot;</span>] = model
+    tokens = attrs.get(<span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>)
+    <span class="k">if</span> <span class="b">type</span>(tokens) <span class="k">is</span> <span class="b">int</span> <span class="k">and</span> tokens &gt;= <span class="n">0</span>:
+        out[<span class="s">&quot;attributes&quot;</span>][<span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>] = tokens
+
+    <span class="k">if</span> (approval <span class="k">and</span> approval[<span class="s">&quot;tenant&quot;</span>] == record[<span class="s">&quot;tenant&quot;</span>]
+            <span class="k">and</span> approval[<span class="s">&quot;starts&quot;</span>] &lt;= now &lt; approval[<span class="s">&quot;expires&quot;</span>]):
+        <span class="c"># Approved content is still reduced to a separate, restricted field.</span>
+        content = record.get(<span class="s">&quot;content&quot;</span>, <span class="s">&quot;&quot;</span>)
+        out[<span class="s">&quot;content&quot;</span>] = content.replace(<span class="s">&quot;SYNTHETIC-PRIVATE&quot;</span>, <span class="s">&quot;[REDACTED]&quot;</span>)
+    <span class="k">return</span> out
+
+<span class="k">def</span> <span class="f">expire</span>(records, now):
+    kept = []
+    <span class="k">for</span> r <span class="k">in</span> records:
+        r = <span class="b">dict</span>(r)
+        age = now - r[<span class="s">&quot;created&quot;</span>]
+        <span class="k">if</span> age &gt;= <span class="n">2</span>:
+            r[<span class="s">&quot;content&quot;</span>] = <span class="k">None</span>
+        <span class="k">if</span> age &lt; <span class="n">14</span>:
+            kept.append(r)
+    <span class="k">return</span> kept
+
+<span class="k">def</span> <span class="f">read</span>(records, verified_tenant, audit):
+    <span class="k">if</span> verified_tenant <span class="k">not</span> <span class="k">in</span> {<span class="s">&quot;tenant-a&quot;</span>, <span class="s">&quot;tenant-b&quot;</span>}:
+        audit.append({<span class="s">&quot;reader&quot;</span>: <span class="s">&quot;unknown&quot;</span>, <span class="s">&quot;result&quot;</span>: <span class="s">&quot;denied&quot;</span>})
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;denied&quot;</span>)
+    audit.append({<span class="s">&quot;reader&quot;</span>: verified_tenant, <span class="s">&quot;result&quot;</span>: <span class="s">&quot;allowed&quot;</span>})
+    <span class="k">return</span> [r <span class="k">for</span> r <span class="k">in</span> records <span class="k">if</span> r[<span class="s">&quot;tenant&quot;</span>] == verified_tenant]
+
+raw = {
+    <span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;tenant-a&quot;</span>, <span class="s">&quot;created&quot;</span>: <span class="n">0</span>,
+    <span class="s">&quot;attributes&quot;</span>: {
+        <span class="s">&quot;gen_ai.request.model&quot;</span>: <span class="s">&quot;example-model&quot;</span>,
+        <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>: <span class="n">30</span>,
+        <span class="s">&quot;new.library.field&quot;</span>: <span class="s">&quot;SYNTHETIC-PRIVATE&quot;</span>,
+    },
+    <span class="s">&quot;content&quot;</span>: <span class="s">&quot;Question about SYNTHETIC-PRIVATE&quot;</span>,
+}
+approval = {<span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;tenant-a&quot;</span>, <span class="s">&quot;starts&quot;</span>: <span class="n">0</span>, <span class="s">&quot;expires&quot;</span>: <span class="n">1</span>}
+
+default = process(raw, now=<span class="n">0</span>)
+<span class="k">assert</span> <span class="s">&quot;SYNTHETIC-PRIVATE&quot;</span> <span class="k">not</span> <span class="k">in</span> json.dumps(default)
+<span class="k">assert</span> default[<span class="s">&quot;content&quot;</span>] <span class="k">is</span> <span class="k">None</span>
+<span class="k">assert</span> default[<span class="s">&quot;attributes&quot;</span>][<span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>] == <span class="n">30</span>
+
+approved = process(raw, now=<span class="n">0</span>, approval=approval)
+<span class="k">assert</span> approved[<span class="s">&quot;content&quot;</span>] == <span class="s">&quot;Question about [REDACTED]&quot;</span>
+<span class="k">assert</span> process(raw, now=<span class="n">1</span>, approval=approval)[<span class="s">&quot;content&quot;</span>] <span class="k">is</span> <span class="k">None</span>
+other = <span class="b">dict</span>(raw, tenant=<span class="s">&quot;tenant-b&quot;</span>)
+<span class="k">assert</span> process(other, now=<span class="n">0</span>, approval=approval)[<span class="s">&quot;content&quot;</span>] <span class="k">is</span> <span class="k">None</span>
+
+bad = <span class="b">dict</span>(raw, attributes={<span class="s">&quot;gen_ai.request.model&quot;</span>: <span class="s">&quot;SYNTHETIC-PRIVATE&quot;</span>})
+<span class="k">assert</span> <span class="s">&quot;SYNTHETIC-PRIVATE&quot;</span> <span class="k">not</span> <span class="k">in</span> json.dumps(process(bad, now=<span class="n">0</span>))
+
+records = [approved, process(other, now=<span class="n">0</span>)]
+audit = []
+<span class="k">assert</span> <span class="b">all</span>(r[<span class="s">&quot;tenant&quot;</span>] == <span class="s">&quot;tenant-b&quot;</span> <span class="k">for</span> r <span class="k">in</span> read(records, <span class="s">&quot;tenant-b&quot;</span>, audit))
+<span class="k">try</span>:
+    read(records, <span class="s">&quot;intruder&quot;</span>, audit)
+<span class="k">except</span> <span class="b">PermissionError</span>:
+    <span class="k">pass</span>
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;unknown reader was allowed&quot;</span>)
+
+<span class="k">assert</span> expire(records, now=<span class="n">2</span>)[<span class="n">0</span>][<span class="s">&quot;content&quot;</span>] <span class="k">is</span> <span class="k">None</span>
+<span class="k">assert</span> <span class="b">len</span>(expire(records, now=<span class="n">13</span>)) == <span class="n">2</span>
+<span class="k">assert</span> expire(records, now=<span class="n">14</span>) == []
+<span class="b">print</span>(<span class="s">&quot;Default record:&quot;</span>, json.dumps(default, sort_keys=<span class="k">True</span>))
+<span class="b">print</span>(<span class="s">&quot;Audit entries:&quot;</span>, <span class="b">len</span>(audit))
+<span class="b">print</span>(<span class="s">&quot;Privacy review checks passed.&quot;</span>)</code></pre><p>Time is measured in days in this simulation. The fixed replacement only demonstrates the idea of masking; it is not a general detector for private information. In a real deployment, the verified tenant must come from the authentication system.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Write your recall answers before checking the quiz. Then complete the security review or schedule one concrete follow-up for the M5 lab.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Answer all four Week 19 recall questions without notes and list any gaps</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Inventory where M5 telemetry, content, evaluation explanations and backups are stored</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Run the synthetic privacy test and add one more case</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Write the retention period and allowed readers for metadata and optional content</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: every stored telemetry type has an owner, a retention period and an access rule; any unfinished item has a dated action</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Traces are an exfiltration and privacy risk. Redact in the OTel Collector, keep content capture opt-in, enforce retention limits and restrict access per tenant. Include evaluation explanations, queues and backups in the review.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-02-23): <strong>Cloud Well-Architected pillars (AWS, GCP, Azure)</strong>. Exercise: <strong>Checkpoint A2:</strong> map Bastion to one Well-Architected framework (5-7 findings); finish C4 + arc42 draft.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A support engineer needs to inspect a customer&#x27;s prompt to explain a bad answer. How would you allow this without permanently collecting all prompts?</p><details><summary>Suggested answer</summary><p>Keep default telemetry metadata-only. For future requests, grant a time-limited, approved capture for that tenant, store redacted content in a separate encrypted store, and give the support engineer audited access. Delete the content after a short period. If the earlier prompt was never stored, explain that it cannot be recovered from metadata; reproduce the issue with synthetic data where possible.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Record the minimum, keep it briefly, and show it only to the right tenant.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>LLM</td><td>Large language model; AI that generates text.</td></tr><tr><td>Token</td><td>A small piece of text processed by a model.</td></tr><tr><td>Telemetry</td><td>Diagnostic information emitted by software.</td></tr><tr><td>Trace / span</td><td>A trace follows one request; a span is one step in it.</td></tr><tr><td>OTel</td><td>OpenTelemetry, a vendor-neutral observability framework.</td></tr><tr><td>Tenant</td><td>A customer or group whose data is kept separate.</td></tr><tr><td>PII</td><td>Personally identifiable information.</td></tr><tr><td>Redaction</td><td>Removing or hiding sensitive information.</td></tr><tr><td>Allowlist</td><td>A list of the only items permitted.</td></tr><tr><td>Retention</td><td>The length of time data is stored.</td></tr><tr><td>RBAC</td><td>Role-based access control; permissions based on a person&#x27;s role.</td></tr><tr><td>Fail closed</td><td>Refuse the unsafe action when a control cannot work.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener">OpenTelemetry GenAI conventions</a> — Standard telemetry names and content-capture guidance.</li><li><a href="https://opentelemetry.io/docs/security/handling-sensitive-data/" target="_blank" rel="noopener">OpenTelemetry handling of sensitive data</a> — Reducing sensitive information in telemetry.</li><li><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor" target="_blank" rel="noopener">Collector redaction processor</a> — Allowlists, masking and hashing.</li><li><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/" target="_blank" rel="noopener">Kubernetes Network Policies</a> — Restricting network paths between workloads.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain OTel GenAI semantic conventions and how they appear in Bastion.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>They are shared names for AI telemetry fields. Bastion uses fields such as gen_ai.request.model and gen_ai.usage.input_tokens.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain prompt/response capture policy and how it appears in Bastion.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>It defines whether actual model inputs and outputs are recorded. Bastion stores metadata by default and captures content only with temporary approval.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain per-tenant dashboards and how they appear in Bastion.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>They show latency, tokens, errors and cost separately for each customer. Bastion builds them from unsampled metrics and a usage ledger, with tenant-restricted access.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain linking traces to eval scores and how it appears in Bastion.</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>An evaluation result stores the trace and span identifiers of the operation it judged. Bastion uses those identifiers to investigate low-scoring answers.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is hashing a phone number insufficient to make it anonymous?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>There are relatively few possible phone numbers, so an attacker can compare hashes of likely values.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 132): <strong>Deep work</strong> — build Milestone M5, the evaluation and regression pipeline with traces and cost attribution.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-130.html">← Day 130</a> · <a href="day-132.html">Day 132</a> → · <a href="../lessons/day-131.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 131 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
