@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 136: Threat Landscape (Concepts II): NIST AI 100-2 &amp; Data-Flow Threat Modelling with Trust Boundaries</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="136">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 136 / 203</span><span class="pill">Wednesday 2027-03-03</span><span class="pill">Week 20 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Threat Landscape (Concepts II): NIST AI 100-2 &amp; Data-Flow Threat Modelling with Trust Boundaries</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Threat landscape, frameworks and threat modelling · Guides G14, G18</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:67.00%"></span></div>
+<div class="barlabel"><span>Roadmap progress 67.0%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Concepts II (90 minutes): learn the shared vocabulary of <strong>NIST AI 100-2e2025</strong>, then draw how data moves through Bastion and identify where trust changes. Use that diagram to list threats, choose controls and decide which risks remain.</p><p><strong>Prerequisites:</strong> <a href="day-121.html">Day 121</a>, <a href="day-134.html">Day 134</a>, <a href="day-135.html">Day 135</a> — OWASP and MITRE ATLAS catalogs and the LLM gateway design</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Classify AI threats using NIST terminology, lifecycle stage and attacker knowledge</li><li>Draw a data-flow diagram with external entities, processes, data stores and trust boundaries</li><li>Apply STRIDE systematically to Bastion&#x27;s components and flows</li><li>Choose observability and data-protection controls using G14 and G18</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>NIST AI 100-2: A Shared Language for AI Attacks</h3><p><strong>Start here:</strong> Before protecting a system, people need to agree on what kinds of harm they are discussing. <strong>Machine learning (ML)</strong> is a way of building software that learns patterns from data. <strong>Adversarial machine learning (AML)</strong> studies attempts to manipulate or abuse ML systems and ways to defend them.</p>
+<p><strong>The problem:</strong> Different teams use words such as &quot;attack&quot;, &quot;poisoning&quot; or &quot;leakage&quot; to mean different things. This makes reports difficult to compare.</p>
+<p><strong>So you use NIST AI 100-2e2025.</strong> <strong>NIST</strong> is the United States National Institute of Standards and Technology. The report, published in March 2025, is titled <em>Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations</em>. A <strong>taxonomy</strong> is an organized classification system.</p>
+<p>NIST separates <strong>predictive AI (PredAI)</strong>, which makes predictions or classifications, from <strong>generative AI (GenAI)</strong>, which creates content. It classifies attacks by lifecycle stage and by the attacker&#x27;s goals, objectives, capabilities and knowledge.</p>
+<p><strong>Common categories:</strong></p>
+<ul><li><strong>Evasion:</strong> causing a deployed model to make an incorrect prediction by manipulating an input.</li><li><strong>Poisoning:</strong> corrupting training data or the model so that learned behavior changes. A <strong>backdoor</strong> causes unwanted behavior under particular conditions.</li><li><strong>Privacy attacks:</strong> learning protected information about data or the model. Examples include <strong>membership inference</strong>, determining whether a record was used in training, and <strong>data reconstruction</strong>, recovering information from the system.</li><li><strong>Abuse or misuse:</strong> using a generative system in ways that violate its intended restrictions. NIST also discusses supply-chain attacks, direct prompting attacks, indirect prompt injection and agent security for generative AI.</li></ul>
+<p><strong>Security properties:</strong> <strong>confidentiality</strong> means only authorized parties can read information; <strong>integrity</strong> means information and behavior remain correct; <strong>availability</strong> means the system remains usable when needed.</p>
+<p><strong>Attacker knowledge:</strong> in a <strong>white-box</strong> setting, the attacker knows the model&#x27;s details. In a <strong>black-box</strong> setting, the attacker has limited knowledge and may only query the system. <strong>Gray-box</strong> lies between these extremes.</p>
+<p><strong>Lifecycle matters:</strong> a problem introduced during training needs different controls from a problem introduced when a deployed agent reads a document. <strong>Retrieval-augmented generation (RAG)</strong> retrieves documents and supplies them to a model; poisoning those documents can affect answers without changing model weights.</p>
+<p>NIST is a vocabulary and analysis aid. It does not replace a system-specific review, and it is distinct from the broader NIST AI Risk Management Framework.</p><div class="analogy"><b>Analogy:</b> Everyday: doctors use standard names for symptoms and diseases so different hospitals understand the same case. DevOps: standard error categories help separate a network failure from an application failure. The analogy breaks down because one AI incident can fit several categories, and classification alone does not prescribe a complete fix.</div></article><article class="concept wide"><h3>Draw a Data-Flow Diagram</h3><p><strong>The problem:</strong> A list of generic threats does not show where Bastion receives untrusted information or where one customer&#x27;s data could reach another.</p>
+<p><strong>So you draw a data-flow diagram (DFD).</strong> A DFD is a picture of how information moves through a system. <strong>Threat modelling</strong> is the structured process of identifying what could go wrong and deciding what to do about it.</p>
+<p>The Threat Modeling Manifesto and Adam Shostack&#x27;s widely used approach organize the work around four questions:</p>
+<p>1. <strong>What are we working on?</strong></p>
+<p>2. <strong>What can go wrong?</strong></p>
+<p>3. <strong>What are we going to do about it?</strong></p>
+<p>4. <strong>Did we do a good enough job?</strong></p>
+<p><strong>Four DFD element types:</strong></p>
+<ul><li><strong>External entity:</strong> a person or outside system that interacts with your system, such as a user or model provider.</li><li><strong>Process:</strong> a component that does something with data, such as the gateway or agent.</li><li><strong>Data store:</strong> a place where data remains, such as a document index, memory database or trace store.</li><li><strong>Data flow:</strong> an arrow showing data moving between elements. Label it with the data being transferred.</li></ul>
+<p><strong>Trust boundary:</strong> a line where the level of trust, identity or control changes. Examples include the internet to Bastion&#x27;s gateway, one tenant to another, Bastion to an external model provider, and the agent to a tool that can change data. A boundary can exist inside the same Kubernetes cluster; being in one cluster does not make every service equally trusted.</p>
+<p><strong>Bastion request flow:</strong></p>
+<p>1. A user sends a question to the gateway. The gateway verifies identity and derives the tenant.</p>
+<p>2. The agent retrieves documents from a tenant-filtered index and reads the user&#x27;s permitted memory.</p>
+<p>3. The agent sends context through the model gateway to an approved model.</p>
+<p>4. The model may propose a tool action. A separate policy component checks whether that action is allowed.</p>
+<p>5. The agent returns an answer. Diagnostic records go through a redacting Collector to monitoring storage.</p>
+<p><strong>Include less obvious flows:</strong> document ingestion, model and dependency updates, administrator access, telemetry, backups and deletion. Draw return flows separately when they carry different data or cross a boundary in the opposite direction.</p>
+<p>Start with a <strong>context diagram</strong> showing the whole system and outside parties. Then create a more detailed diagram of internal components. Too much detail in the first workshop can hide the important boundaries.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="A simplified request path. A complete DFD also includes retrieval, memory, model providers, telemetry and return flows." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">User</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">External entity</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Gateway</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Identity boundary</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bastion agent</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Reads untrusted context</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Tool policy</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Authorization boundary</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">External tool</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Acts on data</text></g></svg><div class="counter">A simplified request path. A complete DFD also includes retrieval, memory, model providers, telemetry and return flows.</div></div><div class="analogy"><b>Analogy:</b> Everyday: an airport map shows passengers moving from public areas through security checks to restricted gates. DevOps: a DFD resembles a network diagram, while trust boundaries resemble points where identity and authorization must be checked. The analogy breaks down because a network connection can be encrypted and still carry untrusted content; encryption does not make a document&#x27;s instructions trustworthy.</div></article><article class="concept wide"><h3>Use STRIDE to Find Threats</h3><p><strong>The problem:</strong> Looking at a diagram and asking &quot;is this secure?&quot; is too vague. People tend to notice familiar issues and overlook others.</p>
+<p><strong>So you use STRIDE,</strong> a checklist of six threat categories:</p>
+<ul><li><strong>S — Spoofing:</strong> pretending to be another identity.</li><li><strong>T — Tampering:</strong> changing data or behavior without permission.</li><li><strong>R — Repudiation:</strong> being able to deny an action because reliable records are missing.</li><li><strong>I — Information disclosure:</strong> exposing information to someone not allowed to see it.</li><li><strong>D — Denial of service:</strong> making a system unavailable or exhausting its resources.</li><li><strong>E — Elevation of privilege:</strong> gaining permissions beyond those granted.</li></ul>
+<p><strong>STRIDE per element</strong> reduces unnecessary work by applying relevant categories to each element type:</p>
+<ul><li>External entities: spoofing and repudiation.</li><li>Processes: all six categories.</li><li>Data stores: tampering, repudiation, information disclosure and denial of service.</li><li>Data flows: tampering, information disclosure and denial of service.</li></ul>
+<p>These are starting rules, not limits. Add another category if the specific design makes it relevant.</p>
+<p><strong>Worked example (theoretical count):</strong> suppose a simplified diagram has 2 external entities, 3 processes, 3 data stores and 6 data flows.</p>
+<ul><li>External entities: 2 × 2 = 4.</li><li>Processes: 3 × 6 = 18.</li><li>Data stores: 3 × 4 = 12.</li><li>Data flows: 6 × 3 = 18.</li><li>Total candidate checks = 4 + 18 + 12 + 18 = <strong>52</strong>.</li><li>If you instead applied all six categories to all 14 elements, you would have 14 × 6 = <strong>84</strong> checks.</li><li>The difference is 84 − 52 = <strong>32</strong> fewer initial checks. Each candidate still needs human judgment.</li></ul>
+<p><strong>Prioritize:</strong> one simple method is to rate likelihood and impact from 1 to 5 and multiply them. A likelihood of 4 and impact of 5 give <strong>20</strong>; likelihood of 2 and impact of 3 give <strong>6</strong>. These scores are ordinal judgments, meaning they help sort items; they are not measured probabilities. Record the reasoning and do not let a low estimate hide a severe cross-tenant issue.</p>
+<p><strong>Choose a response:</strong> <strong>mitigate</strong> by adding controls, <strong>avoid</strong> by removing the risky feature, <strong>transfer</strong> some consequences through a contract or insurance, or <strong>accept</strong> the remaining risk with an accountable owner. <strong>Residual risk</strong> is the risk left after controls.</p></article><article class="concept wide"><h3>Connect Threats to Observability and Data Protection</h3><p><strong>Decision guide G14</strong> compares observability stacks. Use OpenTelemetry as the common instrumentation layer. Choose Langfuse for an integrated LLM tracing and evaluation workflow, Phoenix for tracing and evaluation exploration, or an existing monitoring platform when integration matters most. Monitoring helps detect threats and investigate incidents, but monitoring data itself needs protection.</p>
+<p><strong>Decision guide G18</strong> compares data-protection methods. Prefer <strong>data minimization</strong>, which means not collecting or sending unnecessary data. Other options include detecting and redacting sensitive information, replacing sensitive values with reversible tokens stored in a vault, and restricting retention and location. Use inventories such as model cards, dataset documentation and software or AI <strong>bills of materials (BOMs)</strong>, which list components and their origins.</p>
+<p><strong>Production operation:</strong> store the DFD and threat register with the architecture documentation. Review them when adding tools, tenants, data sources, providers or deployment regions. Turn important controls into repeatable defensive tests. Assign each unresolved risk to an owner.</p>
+<p><strong>Infrastructure controls:</strong> on Kubernetes, use separate service accounts, restricted network policies and secret management. In Google Cloud or another cloud, use workload identity and least-privilege <strong>identity and access management (IAM)</strong>, the system that grants permissions to identities.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Diagram shows only user input</td><td>Retrieved documents and memory omitted</td><td>Add ingestion, retrieval, memory and tool-output flows</td></tr><tr><td>All internal services treated as trusted</td><td>Boundaries drawn only around the internet</td><td>Mark identity, tenant and privilege boundaries</td></tr><tr><td>Threat says only &quot;AI attack&quot;</td><td>Description lacks asset and impact</td><td>Name the affected element, event and consequence</td></tr><tr><td>Control says &quot;tell the model to be safe&quot;</td><td>Enforcement relies on model behavior</td><td>Add independent authorization or validation</td></tr><tr><td>Old diagram misses a new tool</td><td>Threat model not updated with changes</td><td>Include threat-model review in change reviews</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a threat-modelling method</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>STRIDE per element</td><td>Systematic coverage of a DFD</td><td>Can generate many candidate threats</td><td>Default for detailed technical reviews</td></tr><tr><td>Four-question workshop</td><td>Simple and accessible</td><td>Depends on facilitator discipline</td><td>Starting a review with a mixed team</td></tr><tr><td>Attack trees</td><td>Break one unwanted outcome into contributing events</td><td>Focus on selected goals</td><td>Analyzing a high-impact scenario in depth</td></tr><tr><td>PASTA</td><td>Risk-centric process linking business impact and technical analysis</td><td>More involved</td><td>Larger assessments needing business alignment</td></tr><tr><td>LINDDUN</td><td>Focuses on privacy threats</td><td>Does not cover every security threat</td><td>Systems processing sensitive personal data</td></tr><tr><td>OWASP or ATLAS checklist</td><td>Quickly recalls known AI risks</td><td>Can miss system-specific threats</td><td>Supplementing a DFD review</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Begin with the four questions, draw a DFD, apply STRIDE per element, and use AI catalogs to fill gaps. PASTA stands for Process for Attack Simulation and Threat Analysis; LINDDUN names privacy threat categories: linking, identifying, non-repudiation, detecting, data disclosure, unawareness and non-compliance.</div></section>
+<section><h2><span class="ico">🐍</span>Generate a Defensive STRIDE Review from a Synthetic Data-Flow Diagram</h2><p>Run this Python 3 script to validate a small diagram and generate candidate review items. Generated items are questions for a reviewer, not confirmed vulnerabilities.</p><pre class="code"><code>STRIDE = {
+    <span class="s">&quot;external&quot;</span>: [<span class="s">&quot;Spoofing&quot;</span>, <span class="s">&quot;Repudiation&quot;</span>],
+    <span class="s">&quot;process&quot;</span>: [<span class="s">&quot;Spoofing&quot;</span>, <span class="s">&quot;Tampering&quot;</span>, <span class="s">&quot;Repudiation&quot;</span>,
+                <span class="s">&quot;Information disclosure&quot;</span>, <span class="s">&quot;Denial of service&quot;</span>,
+                <span class="s">&quot;Elevation of privilege&quot;</span>],
+    <span class="s">&quot;store&quot;</span>: [<span class="s">&quot;Tampering&quot;</span>, <span class="s">&quot;Repudiation&quot;</span>,
+              <span class="s">&quot;Information disclosure&quot;</span>, <span class="s">&quot;Denial of service&quot;</span>],
+    <span class="s">&quot;flow&quot;</span>: [<span class="s">&quot;Tampering&quot;</span>, <span class="s">&quot;Information disclosure&quot;</span>, <span class="s">&quot;Denial of service&quot;</span>],
+}
+
+elements = {
+    <span class="s">&quot;user&quot;</span>: (<span class="s">&quot;external&quot;</span>, <span class="s">&quot;internet&quot;</span>),
+    <span class="s">&quot;gateway&quot;</span>: (<span class="s">&quot;process&quot;</span>, <span class="s">&quot;platform&quot;</span>),
+    <span class="s">&quot;agent&quot;</span>: (<span class="s">&quot;process&quot;</span>, <span class="s">&quot;platform&quot;</span>),
+    <span class="s">&quot;documents&quot;</span>: (<span class="s">&quot;store&quot;</span>, <span class="s">&quot;data&quot;</span>),
+    <span class="s">&quot;provider&quot;</span>: (<span class="s">&quot;external&quot;</span>, <span class="s">&quot;third-party&quot;</span>),
+}
+flows = [
+    (<span class="s">&quot;user&quot;</span>, <span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;question&quot;</span>),
+    (<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;agent&quot;</span>, <span class="s">&quot;authenticated request&quot;</span>),
+    (<span class="s">&quot;documents&quot;</span>, <span class="s">&quot;agent&quot;</span>, <span class="s">&quot;tenant documents&quot;</span>),
+    (<span class="s">&quot;agent&quot;</span>, <span class="s">&quot;provider&quot;</span>, <span class="s">&quot;model context&quot;</span>),
+    (<span class="s">&quot;provider&quot;</span>, <span class="s">&quot;agent&quot;</span>, <span class="s">&quot;model response&quot;</span>),
+]
+
+<span class="k">def</span> <span class="f">review</span>(elements, flows):
+    items = []
+    <span class="k">for</span> name, (kind, zone) <span class="k">in</span> elements.items():
+        <span class="k">if</span> kind <span class="k">not</span> <span class="k">in</span> {<span class="s">&quot;external&quot;</span>, <span class="s">&quot;process&quot;</span>, <span class="s">&quot;store&quot;</span>}:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">f&quot;</span><span class="s">invalid element type: </span>{kind}<span class="s">&quot;</span>)
+        <span class="k">for</span> threat <span class="k">in</span> STRIDE[kind]:
+            items.append((name, threat))
+
+    crossings = []
+    <span class="k">for</span> source, target, label <span class="k">in</span> flows:
+        <span class="k">if</span> source <span class="k">not</span> <span class="k">in</span> elements <span class="k">or</span> target <span class="k">not</span> <span class="k">in</span> elements:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">f&quot;</span><span class="s">unknown endpoint: </span>{source}<span class="s"> -&gt; </span>{target}<span class="s">&quot;</span>)
+        name = <span class="s">f&quot;</span>{source}<span class="s"> -&gt; </span>{target}<span class="s">&quot;</span>
+        <span class="k">for</span> threat <span class="k">in</span> STRIDE[<span class="s">&quot;flow&quot;</span>]:
+            items.append((name, threat))
+        <span class="k">if</span> elements[source][<span class="n">1</span>] != elements[target][<span class="n">1</span>]:
+            crossings.append((source, target, label))
+    <span class="k">return</span> items, crossings
+
+items, crossings = review(elements, flows)
+<span class="c"># 2 external * 2 + 2 processes * 6 + 1 store * 4 + 5 flows * 3</span>
+<span class="k">assert</span> <span class="b">len</span>(items) == <span class="n">4</span> + <span class="n">12</span> + <span class="n">4</span> + <span class="n">15</span> == <span class="n">35</span>
+<span class="k">assert</span> <span class="b">len</span>(crossings) == <span class="n">4</span>
+
+<span class="k">try</span>:
+    review(elements, flows + [(<span class="s">&quot;agent&quot;</span>, <span class="s">&quot;missing&quot;</span>, <span class="s">&quot;unknown&quot;</span>)])
+<span class="k">except</span> <span class="b">ValueError</span> <span class="k">as</span> e:
+    <span class="b">print</span>(<span class="s">&quot;Detected:&quot;</span>, e)
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;missing endpoint accepted&quot;</span>)
+
+<span class="b">print</span>(<span class="s">&quot;Candidate review items:&quot;</span>, <span class="b">len</span>(items))
+<span class="k">for</span> source, target, label <span class="k">in</span> crossings:
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Boundary: </span>{source}<span class="s"> -&gt; </span>{target}<span class="s">: </span>{label}<span class="s">&quot;</span>)</code></pre><p>Four of the five flows in this simplified diagram cross a zone boundary; the gateway-to-agent flow stays within the platform zone. Communication between two components in the same zone may still need protection, especially if they serve different tenants. The script does not automatically discover missing components.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Extend bastion/notes/week-20.md with a section on NIST AI 100-2 and a section on DFD threat modelling. Skim G14 and G18 and record one choice from each.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Classify four synthetic Bastion scenarios using NIST categories and affected security properties</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Draw a Bastion DFD with external entities, processes, stores, labeled flows and trust boundaries</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Apply STRIDE to at least one element of each type</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Record one G14 and one G18 decision with its reason</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: every boundary-crossing flow has a named protection, and each high-priority threat has an owner</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Mark trust boundaries wherever identity, tenant, privilege or control changes. Treat retrieved documents, memory and model output as untrusted input to downstream components.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-02): <strong>Design kata: LLM gateway</strong>. Exercise: <strong>Kata #3:</strong> design an LLM gateway (routing, budgets, failover, auth, observability, multi-tenant keys).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Two services are inside the same private Kubernetes cluster. Why might you still draw a trust boundary between them?</p><details><summary>Suggested answer</summary><p>Network location alone does not establish trust. The services may have different identities, permissions or tenants, and one may process untrusted content. Draw a boundary if compromising or misusing one service would give it access to data or actions it should not control. Enforce authentication, authorization and transport protection across that boundary.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Draw where data goes, mark where trust changes, and check every crossing.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>NIST</td><td>United States National Institute of Standards and Technology.</td></tr><tr><td>AML</td><td>Adversarial machine learning.</td></tr><tr><td>Taxonomy</td><td>An organized system for classifying things.</td></tr><tr><td>Evasion</td><td>Manipulating input to cause an incorrect model result.</td></tr><tr><td>Poisoning</td><td>Corrupting data or a model to alter behavior.</td></tr><tr><td>DFD</td><td>Data-flow diagram.</td></tr><tr><td>Trust boundary</td><td>A point where trust, identity or control changes.</td></tr><tr><td>STRIDE</td><td>Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.</td></tr><tr><td>Residual risk</td><td>Risk remaining after controls are applied.</td></tr><tr><td>Data minimization</td><td>Collecting and using only the data necessary for a purpose.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener">NIST AI 100-2e2025</a> — Adversarial machine learning taxonomy, March 2025.</li><li><a href="https://www.threatmodelingmanifesto.org/" target="_blank" rel="noopener">Threat Modeling Manifesto</a> — Principles and values of threat modelling.</li><li><a href="https://owasp.org/www-community/Threat_Modeling" target="_blank" rel="noopener">OWASP Threat Modeling</a> — Threat modelling process and STRIDE.</li><li><a href="https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats" target="_blank" rel="noopener">Microsoft threat modeling: STRIDE</a> — Definitions of STRIDE categories.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does NIST AI 100-2e2025 provide?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>A taxonomy and common terminology for adversarial machine learning attacks and mitigations.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What are the four elements of a data-flow diagram?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>External entities, processes, data stores and data flows.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is a trust boundary?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>A point where trust, identity, privilege or control changes and checks are required.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which STRIDE category describes pretending to be another user?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Spoofing.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is residual risk?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>The risk that remains after existing or planned controls are taken into account.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 137): <strong>Lab prep</strong> — scaffold the end-to-end Bastion agent threat model.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-135.html">← Day 135</a> · <a href="day-137.html">Day 137</a> → · <a href="../lessons/day-136.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 136 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

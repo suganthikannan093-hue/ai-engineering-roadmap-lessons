@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 140: Ship Week 20: Review, Maintain and Sign Off the Bastion Threat Model</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="140">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 140 / 203</span><span class="pill">Sunday 2027-03-07</span><span class="pill">Week 20 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 20: Review, Maintain and Sign Off the Bastion Threat Model</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Threat landscape, frameworks and threat modelling · Guides G14, G18</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:68.97%"></span></div>
+<div class="barlabel"><span>Roadmap progress 69.0%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Ship day (150 minutes): turn yesterday&#x27;s threat model into a maintained project record. Resolve review findings, document the comparison with other reports, define when to review again and update your progress tracker.</p><p><strong>Prerequisites:</strong> <a href="day-135.html">Day 135</a>, <a href="day-138.html">Day 138</a>, <a href="day-139.html">Day 139</a> — The end-to-end Bastion threat model from Day 139</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Review the threat model against the current Bastion design</li><li>Track remediation, risk acceptance and overdue reviews</li><li>Define change-based triggers for maintaining the threat model</li><li>Commit the weekly artifact, security comparison and progress record</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>From a Lab Document to a Maintained Security Record</h3><p><strong>Start here:</strong> Yesterday you created a <strong>threat model</strong>, a document describing what could harm Bastion and how to reduce that harm. Today you check whether another person could understand it, verify its claims and keep it up to date.</p>
+<p><strong>The problem:</strong> A threat model can become outdated as soon as the system changes. If it is stored once and never reviewed, teams may rely on assumptions that are no longer true.</p>
+<p><strong>So you establish a review and maintenance process.</strong> Compare the <strong>data-flow diagram (DFD)</strong>, which shows how information moves, with the current Bastion design and implementation. Check every <strong>trust boundary</strong>, meaning a place where identity, privilege or control changes.</p>
+<p><strong>Review checklist:</strong></p>
+<ul><li>Scope, assumptions and exclusions are explicit.</li><li>The diagram includes ingestion, user requests, retrieval, model providers, memory, tools, responses, telemetry and administrative updates.</li><li>Each risk identifies an affected asset and component.</li><li>Catalog mappings include versions.</li><li>Controls are marked planned or implemented, with evidence for implemented controls.</li><li>Each open risk has an owner and a due date.</li><li>The gateway design from Day 135 is consistent with the threat model.</li></ul>
+<p><strong>Terms used in the register:</strong> <strong>residual risk</strong> is the risk remaining after controls. <strong>Remediation</strong> means fixing or reducing a risk. <strong>Risk acceptance</strong> is a documented decision by an authorized person to live with a remaining risk. <strong>Evidence</strong> is inspectable proof, such as a test result or reviewed configuration.</p>
+<p>Week 20 does not name a mandatory new <strong>architecture decision record (ADR)</strong>, a short record of an architecture decision. If the review changes an important design choice, write or update an ADR and link it to the affected risks.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Signing off records a decision at a point in time. Changes to the system trigger another review." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Review design</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Match current system</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Resolve findings</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Fix, accept or defer</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Record sign-off</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owner and date</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Watch for changes</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Trigger next review</text></g></svg><div class="counter">Signing off records a decision at a point in time. Changes to the system trigger another review.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a building inspection certificate describes the building at the time of inspection; later renovations require another check. DevOps: a deployment review applies to a specific release, and a new release needs its own checks. The analogy breaks down because a threat model also considers possible future misuse, not only whether the current system meets a fixed specification.</div></article><article class="concept wide"><h3>Track Decisions and Risk Acceptance</h3><p><strong>The problem:</strong> Leaving every finding as &quot;open&quot; does not show who will act. Marking everything &quot;closed&quot; hides unfinished work.</p>
+<p><strong>So you define clear states:</strong></p>
+<ul><li><strong>Open:</strong> identified, awaiting analysis or action.</li><li><strong>In progress:</strong> remediation is underway.</li><li><strong>Mitigated:</strong> a control has been implemented and verified.</li><li><strong>Accepted:</strong> an authorized owner accepts the remaining risk until a stated expiry date.</li><li><strong>Closed as not applicable:</strong> evidence shows the risk does not apply.</li></ul>
+<p><strong>Acceptance rules:</strong> require the accepting person&#x27;s role, the reason, any compensating controls and an expiry date. A <strong>compensating control</strong> is an alternative measure that reduces risk when the preferred control is unavailable. Expired acceptance should return the item to review.</p>
+<p><strong>Worked example (synthetic register):</strong> the register contains 12 risks.</p>
+<ul><li>5 are mitigated.</li><li>3 are in progress.</li><li>2 are open.</li><li>2 are accepted.</li><li>Check the total: 5 + 3 + 2 + 2 = <strong>12</strong>.</li><li>Mitigated share = 5 / 12 = 0.4167 ≈ <strong>41.7%</strong>.</li><li>Unresolved active work = 3 + 2 = <strong>5</strong> risks.</li><li>If 1 of the 2 acceptances has expired, <strong>1</strong> accepted risk must be reopened for review.</li><li>After reopening it, active work = 5 + 1 = <strong>6</strong>, and valid accepted risks = <strong>1</strong>.</li></ul>
+<p>These counts describe workflow status. They do not mean that 41.7% of the system is secure.</p>
+<p><strong>Prioritization:</strong> consider severity and exposure together. A critical unresolved issue should normally block release. If leadership proposes an exception, record the decision explicitly rather than changing the score to make the report look better.</p></article><article class="concept wide"><h3>Complete the Security Lens and Set Review Triggers</h3><p><strong>The problem:</strong> Your register and another security report may identify different issues. If the comparison from Day 138 remains only as rough notes, useful findings can be lost.</p>
+<p><strong>So you write a final comparison note.</strong> Compare your register with mappings produced by your team&#x27;s product reports, using only authorized and appropriately sanitized information. If no such report is available, use a clearly labeled synthetic report.</p>
+<p>For each difference, record:</p>
+<ul><li>The source and catalog version.</li><li>The underlying issue and affected component.</li><li>Whether the issue was missing, duplicated, mapped differently or out of scope.</li><li>The decision, owner and resulting change to the register.</li></ul>
+<p><strong>Review triggers:</strong> update the threat model when Bastion adds a tool, connects to a new model provider, stores a new type of data, changes tenant isolation, adds communication between agents, or experiences a security incident. Also schedule periodic reviews, for example every quarter. The quarterly interval is a suggested policy, not a universal requirement.</p>
+<p><strong>Automation:</strong> run register validation in <strong>continuous integration (CI)</strong>, the automated checks that run when changes are proposed. Use repository ownership rules to request review from the responsible maintainer. Automation can detect missing fields and overdue dates; people must still assess whether the threats and controls are accurate.</p>
+<p><strong>Operations and trade-offs:</strong> frequent reviews catch changes sooner but consume engineering time. Use small reviews for small changes and broader reviews for architectural changes. Keep public learning artifacts synthetic, and restrict access to threat models of real deployments.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Threat model differs from deployment</td><td>System changed without review</td><td>Update the diagram and reassess affected flows</td></tr><tr><td>Accepted risk remains indefinitely</td><td>No expiry recorded</td><td>Require expiry and reopen expired acceptances</td></tr><tr><td>Risk closed without evidence</td><td>Status changed manually</td><td>Require verification before marking mitigated</td></tr><tr><td>Many overdue actions</td><td>No clear owner or unrealistic dates</td><td>Reassign owners and review priorities</td></tr><tr><td>Report comparison contains confidential data</td><td>Internal report copied directly</td><td>Remove it from shared artifacts and follow incident procedures</td></tr><tr><td>CI passes but review finds missing threats</td><td>Automated checks only validate structure</td><td>Retain human review and improve the model</td></tr></tbody></table></div></article><article class="concept wide"><h3>Write the Weekly Progress Record</h3><p>Commit the final threat model, structured register and sanitized verification results to your Bastion repository. Update <code>docs/PROGRESS.md</code> with hours spent, outcome and decision guides used, especially <strong>G14</strong> for observability stacks and <strong>G18</strong> for data protection and governance.</p>
+<p><strong>Suggested time plan:</strong> 40 minutes to finish remaining lab work, 35 minutes for design review, 30 minutes for the security comparison, 25 minutes for maintenance checks and 20 minutes for documentation. Total: 40 + 35 = 75; 75 + 30 = 105; 105 + 25 = 130; 130 + 20 = <strong>150 minutes</strong>.</p>
+<p><strong>Example progress entry (illustrative only):</strong></p>
+<ul><li>Week: 20.</li><li>Hours: record your actual time.</li><li>Outcome: threat model committed; list any remaining gaps.</li><li>Guides: G14 and G18; G17 if the gateway design was revisited.</li><li>Next review: name the date or triggering change.</li></ul>
+<p>Write a short achievement statement based on evidence, such as: &quot;Documented Bastion&#x27;s end-to-end data flows and created a versioned risk register with owned controls.&quot; Do not claim a reduction in real incidents unless you have measured it.</p>
+<p><strong>Prepare for Week 21:</strong> the next week studies prompt injection, information leakage and guardrails in more depth. Carry forward the relevant risk identifiers so future defensive tests can be linked to this register.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing when and how to review a threat model</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Change-triggered review</td><td>Connects review to actual system changes</td><td>Depends on detecting relevant changes</td><td>Every significant architecture or data change</td></tr><tr><td>Periodic review</td><td>Catches gradual drift</td><td>May occur long after a change</td><td>As a scheduled backstop</td></tr><tr><td>Incident-triggered review</td><td>Uses lessons from real events</td><td>Happens after harm or disruption</td><td>After security incidents or serious near misses</td></tr><tr><td>Automated structural checks</td><td>Fast and repeatable</td><td>Cannot judge completeness of reasoning</td><td>Every change to the register</td></tr><tr><td>Peer review</td><td>Adds another perspective</td><td>Requires reviewer time</td><td>Before signing off important changes</td></tr><tr><td>Independent security review</td><td>Greater independence</td><td>More time and cost</td><td>High-impact systems or major releases</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Combine automated checks, change-triggered reviews and a periodic backstop; require human sign-off for significant residual risks.</div></section>
+<section><h2><span class="ico">🐍</span>Check Threat-Model Review Status and Expired Risk Acceptances</h2><p>Run this Python 3 script with synthetic records. Dates are fixed so the result is repeatable.</p><pre class="code"><code><span class="k">from</span> datetime <span class="k">import</span> date
+
+today = date(<span class="n">2027</span>, <span class="n">3</span>, <span class="n">7</span>)
+risks = [
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R1&quot;</span>, <span class="s">&quot;severity&quot;</span>: <span class="s">&quot;high&quot;</span>, <span class="s">&quot;status&quot;</span>: <span class="s">&quot;mitigated&quot;</span>,
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;agent-team&quot;</span>, <span class="s">&quot;evidence&quot;</span>: <span class="s">&quot;test-R1&quot;</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R2&quot;</span>, <span class="s">&quot;severity&quot;</span>: <span class="s">&quot;critical&quot;</span>, <span class="s">&quot;status&quot;</span>: <span class="s">&quot;open&quot;</span>,
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;data-team&quot;</span>, <span class="s">&quot;due&quot;</span>: <span class="s">&quot;2027-03-10&quot;</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R3&quot;</span>, <span class="s">&quot;severity&quot;</span>: <span class="s">&quot;medium&quot;</span>, <span class="s">&quot;status&quot;</span>: <span class="s">&quot;accepted&quot;</span>,
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;platform-team&quot;</span>, <span class="s">&quot;approved_by&quot;</span>: <span class="s">&quot;service-owner&quot;</span>,
+     <span class="s">&quot;expires&quot;</span>: <span class="s">&quot;2027-03-06&quot;</span>, <span class="s">&quot;reason&quot;</span>: <span class="s">&quot;Temporary limited deployment&quot;</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R4&quot;</span>, <span class="s">&quot;severity&quot;</span>: <span class="s">&quot;medium&quot;</span>, <span class="s">&quot;status&quot;</span>: <span class="s">&quot;accepted&quot;</span>,
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;platform-team&quot;</span>, <span class="s">&quot;approved_by&quot;</span>: <span class="s">&quot;service-owner&quot;</span>,
+     <span class="s">&quot;expires&quot;</span>: <span class="s">&quot;2027-03-31&quot;</span>, <span class="s">&quot;reason&quot;</span>: <span class="s">&quot;Compensating monitoring in place&quot;</span>},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;R5&quot;</span>, <span class="s">&quot;severity&quot;</span>: <span class="s">&quot;low&quot;</span>, <span class="s">&quot;status&quot;</span>: <span class="s">&quot;mitigated&quot;</span>,
+     <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;agent-team&quot;</span>, <span class="s">&quot;evidence&quot;</span>: <span class="s">&quot;&quot;</span>},
+]
+
+<span class="k">def</span> <span class="f">review</span>(rows, today):
+    issues = []
+    <span class="k">for</span> r <span class="k">in</span> rows:
+        rid = r[<span class="s">&quot;id&quot;</span>]
+        status = r[<span class="s">&quot;status&quot;</span>]
+        <span class="k">if</span> <span class="k">not</span> r.get(<span class="s">&quot;owner&quot;</span>):
+            issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: missing owner</span><span class="s">&quot;</span>)
+        <span class="k">if</span> status == <span class="s">&quot;mitigated&quot;</span>:
+            <span class="k">if</span> <span class="k">not</span> r.get(<span class="s">&quot;evidence&quot;</span>):
+                issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: mitigation lacks evidence</span><span class="s">&quot;</span>)
+        <span class="k">elif</span> status == <span class="s">&quot;accepted&quot;</span>:
+            required = (<span class="s">&quot;approved_by&quot;</span>, <span class="s">&quot;expires&quot;</span>, <span class="s">&quot;reason&quot;</span>)
+            <span class="k">if</span> <span class="k">not</span> <span class="b">all</span>(r.get(k) <span class="k">for</span> k <span class="k">in</span> required):
+                issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: incomplete acceptance</span><span class="s">&quot;</span>)
+            <span class="k">elif</span> date.fromisoformat(r[<span class="s">&quot;expires&quot;</span>]) &lt;= today:
+                issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: acceptance expired</span><span class="s">&quot;</span>)
+        <span class="k">elif</span> status <span class="k">in</span> {<span class="s">&quot;open&quot;</span>, <span class="s">&quot;in progress&quot;</span>}:
+            <span class="k">if</span> <span class="k">not</span> r.get(<span class="s">&quot;due&quot;</span>):
+                issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: missing due date</span><span class="s">&quot;</span>)
+            <span class="k">elif</span> date.fromisoformat(r[<span class="s">&quot;due&quot;</span>]) &lt; today:
+                issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: action overdue</span><span class="s">&quot;</span>)
+            <span class="k">if</span> r[<span class="s">&quot;severity&quot;</span>] <span class="k">in</span> {<span class="s">&quot;high&quot;</span>, <span class="s">&quot;critical&quot;</span>}:
+                issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: unresolved </span>{r[<span class="s">&#x27;severity&#x27;</span>]}<span class="s"> risk</span><span class="s">&quot;</span>)
+        <span class="k">elif</span> status != <span class="s">&quot;not applicable&quot;</span>:
+            issues.append(<span class="s">f&quot;</span>{rid}<span class="s">: unknown status</span><span class="s">&quot;</span>)
+    <span class="k">return</span> issues
+
+<span class="k">def</span> <span class="f">needs_review</span>(changes, last_review, today, interval_days=<span class="n">90</span>):
+    triggers = {<span class="s">&quot;new tool&quot;</span>, <span class="s">&quot;new provider&quot;</span>, <span class="s">&quot;new data type&quot;</span>,
+                <span class="s">&quot;tenant isolation&quot;</span>, <span class="s">&quot;security incident&quot;</span>}
+    <span class="k">return</span> <span class="b">bool</span>(triggers.intersection(changes)) <span class="k">or</span> (
+        today - last_review
+    ).days &gt;= interval_days
+
+issues = review(risks, today)
+<span class="k">assert</span> issues == [
+    <span class="s">&quot;R2: unresolved critical risk&quot;</span>,
+    <span class="s">&quot;R3: acceptance expired&quot;</span>,
+    <span class="s">&quot;R5: mitigation lacks evidence&quot;</span>,
+]
+<span class="k">assert</span> needs_review({<span class="s">&quot;new tool&quot;</span>}, today, today)
+<span class="k">assert</span> <span class="k">not</span> needs_review({<span class="s">&quot;documentation typo&quot;</span>}, today, today)
+<span class="k">assert</span> needs_review(<span class="b">set</span>(), date(<span class="n">2026</span>, <span class="n">12</span>, <span class="n">7</span>), today)
+
+fixed = [<span class="b">dict</span>(r) <span class="k">for</span> r <span class="k">in</span> risks]
+fixed[<span class="n">1</span>].update(status=<span class="s">&quot;mitigated&quot;</span>, evidence=<span class="s">&quot;test-R2&quot;</span>)
+fixed[<span class="n">2</span>].update(status=<span class="s">&quot;mitigated&quot;</span>, evidence=<span class="s">&quot;test-R3&quot;</span>)
+fixed[<span class="n">4</span>][<span class="s">&quot;evidence&quot;</span>] = <span class="s">&quot;test-R5&quot;</span>
+<span class="k">assert</span> review(fixed, today) == []
+
+<span class="k">for</span> issue <span class="k">in</span> issues:
+    <span class="b">print</span>(issue)
+<span class="b">print</span>(<span class="s">&quot;Initial review: hold&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Revised synthetic review: ready&quot;</span>)</code></pre><p>Acceptance expires on the recorded expiry date, so the item needs review on that day. The revised records demonstrate how validation changes after issues are resolved; they are not evidence that real controls were implemented.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish and commit the Week 20 threat model, write down the security comparison and update your progress tracker.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Finish remaining Day 139 work and compare the diagram with the current Bastion design</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Resolve review findings or assign owners and due dates</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write the comparison with another authorized or synthetic report and record gaps</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Define review triggers and record the next review date</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Commit threat-model/bastion.md and supporting validation</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Update docs/PROGRESS.md with actual hours, outcome and decision guides</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Acceptance: all required artifact checks pass, no expired acceptance remains unnoticed, and any unresolved release blocker is documented</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Compare your register with mappings your team&#x27;s product reports produce; note gaps. Record the resolution of each gap without publishing confidential report contents.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-02): <strong>Design kata: LLM gateway</strong>. Exercise: <strong>Kata #3:</strong> design an LLM gateway (routing, budgets, failover, auth, observability, multi-tenant keys).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A product team wants to launch with one high-severity unresolved threat. What would you recommend?</p><details><summary>Suggested answer</summary><p>Explain the affected asset, likelihood, impact and available mitigations in business terms. Prefer fixing or disabling the risky feature before launch. If an authorized owner accepts the risk, document the rationale, compensating controls, monitoring and expiry. Do not silently lower the severity, and make sure the decision is visible to the people responsible for operating the system.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>A threat model stays useful only when its decisions have owners and its reviews follow system changes.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Threat model</td><td>A structured record of threats, controls and remaining risks.</td></tr><tr><td>Residual risk</td><td>Risk remaining after controls.</td></tr><tr><td>Remediation</td><td>Action taken to fix or reduce a risk.</td></tr><tr><td>Risk acceptance</td><td>An authorized decision to accept a remaining risk.</td></tr><tr><td>Compensating control</td><td>An alternative measure that reduces risk.</td></tr><tr><td>Review trigger</td><td>An event that requires the threat model to be reassessed.</td></tr><tr><td>CI</td><td>Continuous integration; automated checks on code changes.</td></tr><tr><td>ADR</td><td>Architecture decision record.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.threatmodelingmanifesto.org/" target="_blank" rel="noopener">Threat Modeling Manifesto</a> — Principles for maintaining useful threat models.</li><li><a href="https://owasp.org/www-community/Threat_Modeling" target="_blank" rel="noopener">OWASP Threat Modeling</a> — Threat modelling guidance.</li><li><a href="https://owasp.org/www-project-threat-dragon/" target="_blank" rel="noopener">OWASP Threat Dragon</a> — Maintaining visual threat models.</li><li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">NIST AI Risk Management Framework</a> — Managing and monitoring AI risks.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is required for a documented risk acceptance?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>An authorized approver, a reason, any compensating controls and an expiry date.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name three changes that should trigger a threat-model review.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Examples include adding a tool, changing model providers, storing new sensitive data, changing tenant isolation or experiencing an incident.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does a passing structural validation prove the threat model is complete?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>No. It checks required structure and consistency; human review is needed to assess coverage and correctness.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should the weekly progress record contain?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Actual hours, verified outcome, decision guides used, links to artifacts and any remaining gaps.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 141): <strong>Week 21 begins</strong> — jailbreaks, direct and indirect prompt injection, information leakage and defensive guardrails.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-139.html">← Day 139</a> · Day 141 → · <a href="../lessons/day-140.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 140 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

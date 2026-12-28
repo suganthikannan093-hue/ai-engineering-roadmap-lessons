@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 138: Recall + Security Lens: Comparing Threat Registers and Finding Mapping Gaps</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="138">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 138 / 203</span><span class="pill">Friday 2027-03-05</span><span class="pill">Week 20 / 29</span><span class="pill">⏱ 30 min</span><span class="pill">review</span></div>
+<h1>Recall + Security Lens: Comparing Threat Registers and Finding Mapping Gaps</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Threat landscape, frameworks and threat modelling</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:67.98%"></span></div>
+<div class="barlabel"><span>Roadmap progress 68.0%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Review (30 minutes): recall the five Week 20 concepts, then compare your Bastion risk register with a second, independent report. Find missing, conflicting and overly broad mappings, and decide which gaps to address in Saturday&#x27;s lab.</p><p><strong>Prerequisites:</strong> <a href="day-134.html">Day 134</a>, <a href="day-136.html">Day 136</a>, <a href="day-137.html">Day 137</a> — Week 20 concepts and the threat-model skeleton</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Recall OWASP LLM, OWASP Agentic, MITRE ATLAS, NIST AI 100-2 and data-flow threat modelling</li><li>Normalize two reports before comparing their mappings</li><li>Distinguish missing coverage from differences in terminology</li><li>Record comparison gaps and assign follow-up actions</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Active Recall of Week 20</h3><p><strong>Start here:</strong> <strong>Active recall</strong> means trying to remember an idea before looking at your notes. It helps reveal what you understand and what you only recognize when reading. Spend five minutes answering the first five quiz questions without notes.</p>
+<p><strong>The problem:</strong> Week 20 introduced several catalogs and methods. If you remember only their names, it is difficult to choose the right one during a design review.</p>
+<p><strong>So you connect each method to the question it answers.</strong> Bastion is the practice AI platform in this course.</p>
+<ul><li><strong>OWASP LLM Top 10 2025:</strong> the Open Worldwide Application Security Project (OWASP) lists important risks for applications using a <strong>large language model (LLM)</strong>, a model that generates text. Use it to ask which common LLM application risks affect Bastion.</li><li><strong>OWASP Agentic Top 10 2026:</strong> focuses on <strong>agents</strong>, AI systems that plan and use tools. Use it to review goals, tools, identities, memory and interactions between agents.</li><li><strong>MITRE ATLAS:</strong> a knowledge base of adversary tactics and techniques involving AI. Use it to describe adversary behavior and connect risks to detection and response.</li><li><strong>NIST AI 100-2e2025:</strong> the National Institute of Standards and Technology (NIST) publication defining terminology for <strong>adversarial machine learning</strong>, the study of attacks on machine learning and defenses against them.</li><li><strong>Data-flow diagram (DFD) threat modelling:</strong> draws how information moves between people, processes and storage. A <strong>trust boundary</strong> marks where trust or control changes. Use it to find threats specific to Bastion&#x27;s design.</li></ul>
+<p><strong>Why earlier approaches were insufficient:</strong> relying on memory or a single checklist misses threats. Combining a system diagram with several catalogs gives broader coverage, although it still cannot guarantee that every threat has been found.</p><div class="analogy"><b>Analogy:</b> Everyday: a city map, a weather report and a building inspection describe different aspects of the same place. DevOps: architecture diagrams, monitoring alerts and security advisories similarly complement one another. The analogy breaks down because these security catalogs overlap, so counting entries across catalogs can count the same underlying risk more than once.</div></article><article class="concept wide"><h3>Compare Your Register with Another Report</h3><p><strong>The problem:</strong> Your own <strong>risk register</strong>, the list of recorded risks and controls, reflects what you noticed. Another team&#x27;s security product or review process may classify the same system differently.</p>
+<p><strong>So you compare the two.</strong> This week&#x27;s security lens is to compare your register with mappings produced by your team&#x27;s product reports and note the gaps. For this public exercise, use a synthetic report or a report you are authorized to share. Do not copy confidential reports into a public repository.</p>
+<p><strong>Normalize first.</strong> <strong>Normalization</strong> means converting records into a consistent form before comparing them.</p>
+<p>1. Record the source and version of each catalog.</p>
+<p>2. Convert identifiers into a consistent format, such as <code>LLM01:2025</code>.</p>
+<p>3. Match findings by the affected component and the underlying problem, not only by identical wording.</p>
+<p>4. Separate findings that describe several risks into individual entries where appropriate.</p>
+<p>5. Keep the original identifiers so another reviewer can trace your changes.</p>
+<p><strong>Types of gaps:</strong></p>
+<ul><li><strong>Missing from your register:</strong> the other report identifies a relevant risk you did not record.</li><li><strong>Missing from the other report:</strong> your design review identifies a risk the report did not detect, such as a manual approval weakness.</li><li><strong>Conflicting mapping:</strong> both describe the same issue but assign different categories.</li><li><strong>Version mismatch:</strong> identifiers refer to different editions.</li><li><strong>Unsupported or overly broad mapping:</strong> a label is attached without enough explanation.</li><li><strong>Control gap:</strong> both identify the risk, but neither shows a tested mitigation.</li></ul>
+<p>A <strong>false positive</strong> is a reported problem that is not actually present. A <strong>false negative</strong> is a real problem that was not reported. Do not assume either source is always correct.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Bring both sources into a consistent format while preserving their original identifiers. The second report enters at the normalization step." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Your register</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Design-based risks</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Normalize</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Align IDs &amp; versions</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Compare reports</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Match underlying risks</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Review gaps</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Assign actions</text></g></svg><div class="counter">Bring both sources into a consistent format while preserving their original identifiers. The second report enters at the normalization step.</div></div><div class="analogy"><b>Analogy:</b> Everyday: compare two shopping lists before a trip and check whether &#x27;spring onions&#x27; and &#x27;scallions&#x27; mean the same item. DevOps: compare alerts from two monitoring systems after normalizing service names and severity labels. The analogy breaks down because security findings may overlap only partially; one broad finding can correspond to several specific risks.</div></article><article class="concept wide"><h3>Calculate and Interpret Comparison Results</h3><p><strong>Worked example (synthetic data):</strong> your register contains risk keys A, B, C and D. Another report contains C, D, E and F.</p>
+<ul><li><strong>Intersection</strong>, meaning items in both: C and D = <strong>2</strong>.</li><li><strong>Only in your register:</strong> A and B = <strong>2</strong>.</li><li><strong>Only in the other report:</strong> E and F = <strong>2</strong>.</li><li><strong>Union</strong>, meaning all distinct items: A, B, C, D, E and F = <strong>6</strong>.</li><li><strong>Jaccard similarity</strong> = intersection size / union size = 2 / 6 = <strong>0.333</strong>, or about <strong>33.3%</strong>.</li></ul>
+<p>Jaccard similarity summarizes overlap between sets. It does not tell you which report is better. If the two reports use different levels of detail, a low score may reflect inconsistent naming rather than missing security coverage.</p>
+<p><strong>Prioritize the review:</strong> first examine gaps affecting sensitive data, privileged actions or multiple tenants. Then check whether each gap needs a new risk, a corrected mapping, a new control or an explanation that it is out of scope.</p>
+<p><strong>Production operation:</strong> repeat comparisons when catalogs change or when a new report source is introduced. Keep a dated record of decisions. If reports are generated automatically, retain the report version and avoid automatically closing a human-identified risk just because the latest automated report does not mention it.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Many apparent mismatches</td><td>Different identifier formats or editions</td><td>Normalize formats and record versions</td></tr><tr><td>Same issue counted twice</td><td>Duplicate findings from different sources</td><td>Link duplicates to one underlying risk</td></tr><tr><td>Automated report misses approval risk</td><td>Report focuses on technical scanning</td><td>Keep design-review findings</td></tr><tr><td>Your register misses a reported issue</td><td>Incomplete component or threat review</td><td>Add and assess the issue</td></tr><tr><td>High overlap gives false confidence</td><td>Both sources use the same incomplete checklist</td><td>Review against the DFD and independent evidence</td></tr></tbody></table></div></article><article class="concept wide"><h3>Finish Today&#x27;s Review</h3><p>Use the remaining time to write a short comparison note. Include the sources compared, the number of matched and unmatched findings, the most important gaps and the action planned for each.</p>
+<p><strong>Time plan:</strong> 5 minutes for recall, 10 minutes to review concepts, 10 minutes to run the comparison and 5 minutes to record actions. If you cannot access an authorized team report, use the synthetic example and schedule any workplace comparison separately.</p>
+<p><strong>Trade-off:</strong> comparing more sources can reveal more gaps, but also creates duplicate findings and review work. Prefer sources that examine the system in different ways.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing how to resolve a comparison gap</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Add a new risk</td><td>Captures previously missed exposure</td><td>May duplicate an existing entry</td><td>The issue is relevant and genuinely absent</td></tr><tr><td>Correct a mapping</td><td>Improves consistency</td><td>Requires checking catalog definitions</td><td>The same risk was classified incorrectly</td></tr><tr><td>Merge duplicate findings</td><td>Reduces review noise</td><td>Can lose detail if merged carelessly</td><td>Several findings describe the same underlying issue</td></tr><tr><td>Split a broad finding</td><td>Makes ownership and controls clearer</td><td>Creates more records</td><td>One entry covers distinct components or impacts</td></tr><tr><td>Mark out of scope</td><td>Keeps scope explicit</td><td>Could hide risk if unjustified</td><td>The finding does not apply to the reviewed system</td></tr><tr><td>Mark false positive</td><td>Removes incorrect findings from active work</td><td>Requires evidence and review</td><td>Investigation shows the reported issue is absent</td></tr><tr><td>Defer with an owner and date</td><td>Keeps work moving</td><td>Risk remains until resolved</td><td>More investigation is needed</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Preserve evidence from both sources and document why each difference was resolved.</div></section>
+<section><h2><span class="ico">🐍</span>Compare Two Synthetic Threat Reports</h2><p>Run with Python 3. Each finding already has a normalized scenario key. In a real review, a person should verify that matching keys describe the same issue.</p><pre class="code"><code><span class="k">import</span> re
+
+<span class="k">def</span> <span class="f">normalize_llm</span>(value):
+    value = value.strip().upper()
+    <span class="k">if</span> <span class="k">not</span> re.fullmatch(<span class="s">r&quot;LLM(0[1-9]|10):2025&quot;</span>, value):
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">f&quot;</span><span class="s">unsupported or unversioned identifier: </span>{value}<span class="s">&quot;</span>)
+    <span class="k">return</span> value
+
+mine = {
+    <span class="s">&quot;A&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Untrusted documents redirect agent&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM01:2025&quot;</span>},
+    <span class="s">&quot;B&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Approval screen hides action details&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM09:2025&quot;</span>},
+    <span class="s">&quot;C&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Cross-tenant retrieval&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM02:2025&quot;</span>},
+    <span class="s">&quot;D&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Excessive model usage&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM10:2025&quot;</span>},
+}
+other = {
+    <span class="s">&quot;C&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Retrieval exposes another tenant&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot; llm02:2025 &quot;</span>},
+    <span class="s">&quot;D&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Usage limits missing&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM10:2025&quot;</span>},
+    <span class="s">&quot;E&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Unverified model artifact&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM03:2025&quot;</span>},
+    <span class="s">&quot;F&quot;</span>: {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Retrieval data exposes information&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM08:2025&quot;</span>},
+}
+
+<span class="k">def</span> <span class="f">compare</span>(left, right):
+    a, b = <span class="b">set</span>(left), <span class="b">set</span>(right)
+    union = a | b
+    conflicts = []
+    <span class="k">for</span> key <span class="k">in</span> <span class="b">sorted</span>(a &amp; b):
+        x = normalize_llm(left[key][<span class="s">&quot;llm&quot;</span>])
+        y = normalize_llm(right[key][<span class="s">&quot;llm&quot;</span>])
+        <span class="k">if</span> x != y:
+            conflicts.append((key, x, y))
+    <span class="k">for</span> row <span class="k">in</span> <span class="b">list</span>(left.values()) + <span class="b">list</span>(right.values()):
+        normalize_llm(row[<span class="s">&quot;llm&quot;</span>])
+    <span class="k">return</span> {
+        <span class="s">&quot;both&quot;</span>: <span class="b">sorted</span>(a &amp; b),
+        <span class="s">&quot;only_mine&quot;</span>: <span class="b">sorted</span>(a - b),
+        <span class="s">&quot;only_other&quot;</span>: <span class="b">sorted</span>(b - a),
+        <span class="s">&quot;conflicts&quot;</span>: conflicts,
+        <span class="s">&quot;similarity&quot;</span>: <span class="b">len</span>(a &amp; b) / <span class="b">len</span>(union) <span class="k">if</span> union <span class="k">else</span> <span class="n">1.0</span>,
+    }
+
+result = compare(mine, other)
+<span class="k">assert</span> result[<span class="s">&quot;both&quot;</span>] == [<span class="s">&quot;C&quot;</span>, <span class="s">&quot;D&quot;</span>]
+<span class="k">assert</span> result[<span class="s">&quot;only_mine&quot;</span>] == [<span class="s">&quot;A&quot;</span>, <span class="s">&quot;B&quot;</span>]
+<span class="k">assert</span> result[<span class="s">&quot;only_other&quot;</span>] == [<span class="s">&quot;E&quot;</span>, <span class="s">&quot;F&quot;</span>]
+<span class="k">assert</span> result[<span class="s">&quot;conflicts&quot;</span>] == []
+<span class="k">assert</span> <span class="b">abs</span>(result[<span class="s">&quot;similarity&quot;</span>] - <span class="n">1</span> / <span class="n">3</span>) &lt; <span class="n">1e-9</span>
+
+changed = <span class="b">dict</span>(other)
+changed[<span class="s">&quot;C&quot;</span>] = {<span class="s">&quot;title&quot;</span>: <span class="s">&quot;Retrieval issue&quot;</span>, <span class="s">&quot;llm&quot;</span>: <span class="s">&quot;LLM08:2025&quot;</span>}
+<span class="k">assert</span> compare(mine, changed)[<span class="s">&quot;conflicts&quot;</span>] == [
+    (<span class="s">&quot;C&quot;</span>, <span class="s">&quot;LLM02:2025&quot;</span>, <span class="s">&quot;LLM08:2025&quot;</span>)
+]
+<span class="k">assert</span> compare({}, {})[<span class="s">&quot;similarity&quot;</span>] == <span class="n">1.0</span>
+
+<span class="k">for</span> key, value <span class="k">in</span> result.items():
+    <span class="b">print</span>(key, <span class="s">&quot;:&quot;</span>, value)</code></pre><p>The empty-input convention returns similarity 1.0 because neither set differs; it should not be interpreted as evidence of a complete review. The comparison also rejects unsupported catalog versions instead of silently translating them.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Answer the recall questions first. Then compare your register with an authorized report or the synthetic report and record the gaps.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Write answers to the five Week 20 recall questions and note knowledge gaps</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Compare your register with a second report after aligning catalog versions</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Classify differences as missing, conflicting, duplicate or out of scope</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Assign each important gap an action for Day 139</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: the comparison note lists sources, at least the observed differences, and an owner or planned action for every relevant gap</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Compare your register with mappings produced by your team&#x27;s product reports and note gaps. Use sanitized or synthetic data for shared notes; keep confidential product reports out of public repositories.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-02): <strong>Design kata: LLM gateway</strong>. Exercise: <strong>Kata #3:</strong> design an LLM gateway (routing, budgets, failover, auth, observability, multi-tenant keys).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>An automated security report and your manual threat model disagree. Which one do you trust?</p><details><summary>Suggested answer</summary><p>Neither automatically. Check scope, catalog versions and evidence for each finding. Automated reports may detect known technical issues consistently, while manual reviews can identify business logic, human approval and architectural issues. Resolve differences by investigating the underlying system, and retain valid findings from both.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Different views reveal different gaps; compare them before deciding what is covered.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Active recall</td><td>Remembering information before checking notes.</td></tr><tr><td>Risk register</td><td>A record of risks and their treatment.</td></tr><tr><td>Normalization</td><td>Converting data into a consistent form.</td></tr><tr><td>Intersection</td><td>Items present in both sets.</td></tr><tr><td>Union</td><td>All distinct items present in either set.</td></tr><tr><td>Jaccard similarity</td><td>Intersection size divided by union size.</td></tr><tr><td>False positive</td><td>A reported issue that is not actually present.</td></tr><tr><td>False negative</td><td>An actual issue that was not reported.</td></tr><tr><td>DFD</td><td>Data-flow diagram.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a> — LLM risk categories.</li><li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications 2026</a> — Agentic risk categories.</li><li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a> — AI adversary tactics and techniques.</li><li><a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener">NIST AI 100-2e2025</a> — Adversarial machine learning terminology.</li><li><a href="https://www.threatmodelingmanifesto.org/" target="_blank" rel="noopener">Threat Modeling Manifesto</a> — Threat modelling principles.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does the OWASP LLM Top 10 2025 describe?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Ten important categories of security risk in applications that use large language models.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does the OWASP Agentic Top 10 2026 add?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Risks specific to agents that plan, use tools, retain memory and communicate with other agents.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is MITRE ATLAS used for?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Describing adversary tactics and techniques involving AI systems and relating them to defenses.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does NIST AI 100-2e2025 provide?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A taxonomy and terminology for adversarial machine learning attacks and mitigations.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why draw trust boundaries on a DFD?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>To identify where data or requests cross between different levels of trust and need security checks.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does a Jaccard similarity of 1 mean?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>The two sets contain exactly the same items; it does not by itself prove that either review is complete.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 139): <strong>Deep work</strong> — complete the end-to-end Bastion agent threat model.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-137.html">← Day 137</a> · <a href="day-139.html">Day 139</a> → · <a href="../lessons/day-138.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 138 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

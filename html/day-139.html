@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 139: Deep Work Lab: Threat-Model Bastion Agent End to End with a Mapped Risk Register</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="139">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 139 / 203</span><span class="pill">Saturday 2027-03-06</span><span class="pill">Week 20 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep Work Lab: Threat-Model Bastion Agent End to End with a Mapped Risk Register</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Threat landscape, frameworks and threat modelling · Guides G14, G18</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:68.47%"></span></div>
+<div class="barlabel"><span>Roadmap progress 68.5%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Deep work (195 minutes): create an end-to-end threat model for <strong>bastion-agent</strong>. Draw its data flows and trust boundaries, build a risk register mapped to OWASP and MITRE ATLAS, and generate <strong>threat-model/bastion.md</strong> with automated consistency checks.</p><p><strong>Prerequisites:</strong> <a href="day-134.html">Day 134</a>, <a href="day-136.html">Day 136</a>, <a href="day-137.html">Day 137</a>, <a href="day-138.html">Day 138</a> — The Day 137 skeleton, Week 20 concepts and the Day 138 comparison</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Trace Bastion from document ingestion through user response and telemetry</li><li>Identify trust boundaries and derive threats for each major component</li><li>Build and validate a prioritized, multi-framework risk register</li><li>Produce a reviewable threat-model document with defensive verification steps</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Build the End-to-End Diagram</h3><p><strong>Start here:</strong> Bastion is the practice AI platform in this course. <strong>bastion-agent</strong> is its <strong>agent</strong>, an AI component that can retrieve information and use tools to complete a task. Today you will document how the whole system could be harmed and which protections reduce that harm.</p>
+<p><strong>The problem:</strong> Reviewing each component separately can miss threats that arise when data passes between components. For example, a document may enter through an ingestion service, remain in storage for weeks and later influence an agent&#x27;s tool action.</p>
+<p><strong>So you create one end-to-end data-flow diagram (DFD),</strong> a diagram showing external entities, processes, data stores and the movement of data. A <strong>trust boundary</strong> is where identity, privilege or control changes.</p>
+<p><strong>Suggested time plan:</strong> 30 minutes to confirm scope, 40 minutes to draw the DFD, 65 minutes to identify and map threats, 35 minutes to prioritize and validate, and 25 minutes to review and save the result.</p>
+<p><strong>Walk through these flows:</strong></p>
+<p>1. <strong>Ingestion:</strong> a document contributor submits a document. The ingestion service checks its source and tenant, records <strong>provenance</strong> (where it came from), and stores it in the retrieval index.</p>
+<p>2. <strong>Request:</strong> a user sends a question to the gateway. The gateway authenticates the user and derives the <strong>tenant</strong>, the customer whose data must be isolated.</p>
+<p>3. <strong>Retrieval and memory:</strong> the agent reads only documents and saved memory allowed for that user and tenant.</p>
+<p>4. <strong>Model call:</strong> the agent sends approved context through the model gateway to a model provider and receives generated output.</p>
+<p>5. <strong>Tool action:</strong> the agent proposes an action. A policy service checks permissions and obtains human approval when required before the tool acts.</p>
+<p>6. <strong>Response:</strong> the application validates and safely renders the answer for the user.</p>
+<p>7. <strong>Telemetry:</strong> diagnostic data passes through a redacting Collector into monitoring storage.</p>
+<p>8. <strong>Updates and administration:</strong> maintainers deploy approved models, tools and configuration through a controlled release process.</p>
+<p><strong>Model Context Protocol (MCP)</strong> is a standard protocol through which AI applications can connect to tools and data sources. If Bastion uses MCP, include each MCP server as a separate component or external entity and mark the boundary.</p>
+<p>Draw the diagram in Mermaid, a text-based diagram format, or OWASP Threat Dragon, a visual threat-modelling tool. Use labeled groups for trust zones: users and contributors, Bastion platform, data storage, external providers, tool systems and administration.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="The main request path. Extend your lab diagram with document ingestion, memory writes, telemetry, administrative updates and return flows." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">User → gateway</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verify identity</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agent ↔ data</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tenant-filtered retrieval</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agent ↔ model</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Approved provider</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agent → tools</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Policy and approval</text></g></svg><div class="counter">The main request path. Extend your lab diagram with document ingestion, memory writes, telemetry, administrative updates and return flows.</div></div><div class="analogy"><b>Analogy:</b> Everyday: follow a meal from food delivery to storage, cooking and serving to find where contamination could occur. DevOps: trace a software release from source code through build, artifact storage and deployment. The analogy breaks down because an AI agent can also act on stored content later, and the same content may influence several different flows.</div></article><article class="concept wide"><h3>Derive and Map the Risk Register</h3><p><strong>The problem:</strong> A diagram alone does not say what could go wrong. Conversely, copying every entry from a catalog produces a long list disconnected from the design.</p>
+<p><strong>So you inspect each element and flow with STRIDE.</strong> <strong>STRIDE</strong> means Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation of privilege. Then map relevant findings to public catalogs.</p>
+<p><strong>OWASP</strong> is the Open Worldwide Application Security Project. Its <strong>LLM</strong> list covers large language model application risks, and its <strong>ASI</strong> identifiers refer to the 2026 agentic application risks. <strong>MITRE ATLAS</strong> catalogs adversary behavior involving AI. The ATLAS identifiers below refer to release <strong>2026.12</strong>.</p>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>Bastion threat</th><th>OWASP LLM 2025</th><th>Agentic 2026</th><th>ATLAS</th><th>Defensive control</th></tr></thead><tbody><tr><td>R1</td><td>Untrusted document redirects the agent</td><td>LLM01</td><td>ASI01</td><td>AML.T0051</td><td>Treat documents as untrusted; enforce actions outside the model</td></tr><tr><td>R2</td><td>Retrieval returns another tenant&#x27;s documents</td><td>LLM02, LLM08</td><td>ASI03</td><td>AML.T0085.000</td><td>Apply tenant and user authorization during retrieval</td></tr><tr><td>R3</td><td>Unverified model or tool enters the system</td><td>LLM03</td><td>ASI04</td><td>AML.T0010</td><td>Pin and verify approved artifacts</td></tr><tr><td>R4</td><td>Poisoned document changes stored knowledge</td><td>LLM04</td><td>ASI06</td><td>AML.T0070</td><td>Restrict ingestion, record provenance and quarantine bad data</td></tr><tr><td>R5</td><td>Unsafe model output is rendered by the interface</td><td>LLM05</td><td>ASI09</td><td>AML.T0077</td><td>Encode output and restrict external content</td></tr><tr><td>R6</td><td>Agent performs an unauthorized tool action</td><td>LLM06</td><td>ASI02</td><td>AML.T0053</td><td>Least-privilege tools and approval for sensitive actions</td></tr><tr><td>R7</td><td>Internal instructions expose sensitive configuration</td><td>LLM07</td><td>—</td><td>AML.T0069.002</td><td>Keep secrets out of prompts</td></tr><tr><td>R8</td><td>Agent memory retains malicious or incorrect content</td><td>LLM04</td><td>ASI06</td><td>AML.T0080</td><td>Validate memory writes and support deletion</td></tr><tr><td>R9</td><td>User relies on an incorrect answer</td><td>LLM09</td><td>ASI09</td><td>AML.T0062</td><td>Provide citations and human review for important decisions</td></tr><tr><td>R10</td><td>Excessive requests consume resources or money</td><td>LLM10</td><td>ASI08</td><td>AML.T0034</td><td>Enforce quotas, step limits and budgets</td></tr><tr><td>R11</td><td>Telemetry exposes private content</td><td>LLM02</td><td>—</td><td>AML.T0085</td><td>Redact telemetry and restrict access</td></tr><tr><td>R12</td><td>Agent or administrator actions cannot be investigated</td><td>—</td><td>ASI10</td><td>AML.T0154</td><td>Keep protected audit records and monitor changes</td></tr></tbody></table></div>
+<p><strong>Interpret mappings carefully.</strong> These are illustrative analyst judgments, not official one-to-one equivalences. For example, ATLAS <code>AML.T0062</code> describes discovering model hallucinations; it covers only part of the broader misinformation risk. A dash means no direct mapping was selected for this example. Record a reason for missing mappings and allow several identifiers when several apply.</p>
+<p>R9 also illustrates that ordinary model errors can cause harm even without an attacker. Include accidental failures when they affect the same assets.</p></article><article class="concept wide"><h3>Score Risks and Verify Controls</h3><p><strong>The problem:</strong> A team cannot fix every issue at once. Without a consistent priority method, easy or recently discussed issues may receive attention before more serious ones.</p>
+<p><strong>So you score and prioritize.</strong> Use the following <strong>illustrative local rubric</strong>:</p>
+<ul><li><strong>Likelihood:</strong> 1 = rare, 2 = unlikely, 3 = possible, 4 = likely, 5 = very likely.</li><li><strong>Impact:</strong> 1 = negligible, 2 = limited, 3 = moderate, 4 = serious, 5 = severe.</li><li><strong>Score:</strong> likelihood × impact.</li><li><strong>Priority:</strong> 1–4 low, 5–9 medium, 10–16 high, 17–25 critical.</li></ul>
+<p><strong>Worked example:</strong> R2, cross-tenant retrieval, has initial likelihood 4 and impact 5.</p>
+<ul><li>Initial score = 4 × 5 = <strong>20</strong>, critical.</li><li>After adding tenant-filtered retrieval and testing it, the team estimates residual likelihood 1 and impact 5.</li><li>Residual score = 1 × 5 = <strong>5</strong>, medium.</li><li>The impact remains 5 because a failure would still expose another tenant&#x27;s data. The control mainly reduces likelihood.</li></ul>
+<p><strong>Residual risk</strong> is the risk remaining after controls. Do not reduce a score merely because a control is planned. Keep planned and implemented controls separate, and lower the recorded residual estimate only when evidence supports it.</p>
+<p><strong>Defensive verification examples:</strong></p>
+<ul><li>Give two synthetic tenants different documents and verify that each tenant retrieves only its own.</li><li>Confirm that an unapproved tool action is denied by the policy service.</li><li>Send a synthetic sensitive marker through telemetry and verify that exported records do not contain it.</li><li>Confirm that a request exceeding a synthetic quota is rejected.</li><li>Verify that an unapproved artifact is rejected by the deployment check.</li></ul>
+<p>These tests check expected safe behavior in an isolated environment.</p>
+<p><strong>Generate the document:</strong> keep structured risk data as the source of truth and generate the register table in <code>threat-model/bastion.md</code>. This avoids maintaining two conflicting copies. Add the diagram, assumptions, review notes and decisions to the same document.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Separate the initial risk from the remaining risk, and base reductions on verified controls." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Identify threat</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Element + asset</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Score initial risk</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Likelihood × impact</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Check controls</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Implemented evidence</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Record residual</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owner + decision</text></g></svg><div class="counter">Separate the initial risk from the remaining risk, and base reductions on verified controls.</div></div></article><article class="concept wide"><h3>Review, Troubleshoot and Operate</h3><p>At the end of the lab, review the document from three perspectives: a user trying to protect their data, an operator maintaining availability, and a maintainer changing the system. Check that every major data flow has been considered.</p>
+<p><strong>Trade-offs:</strong> stronger isolation can increase cost and reduce convenience. Human approval can prevent harmful actions but may slow work and become ineffective if reviewers approve requests automatically. Record these trade-offs and the owner who accepts each remaining risk.</p>
+<p><strong>Production operation:</strong> commit the threat model alongside architecture changes. Run structural validation in <strong>continuous integration (CI)</strong>, the automated checks for code changes. Require human review for new trust boundaries. Keep sensitive details of real systems in restricted storage.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>A component has no associated threats</td><td>Component omitted from review</td><td>Walk through each element and its flows again</td></tr><tr><td>Register refers to unknown element</td><td>Diagram and register diverged</td><td>Use one shared element inventory</td></tr><tr><td>Residual risk lower without evidence</td><td>Planned control counted as implemented</td><td>Restore score until control is verified</td></tr><tr><td>Too many critical risks</td><td>Impact or likelihood rubric applied inconsistently</td><td>Review scoring definitions with the team</td></tr><tr><td>Mapping forced into every column</td><td>Catalog treated as mandatory checklist</td><td>Allow explained omissions</td></tr><tr><td>Generated document overwrites notes</td><td>Generator replaces manually edited content</td><td>Generate the whole file from source data or separate generated sections</td></tr></tbody></table></div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing risk treatment and verification</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Preventive control</td><td>Stops an unwanted event</td><td>May restrict functionality</td><td>Authorization, isolation and validation can prevent harm</td></tr><tr><td>Detective control</td><td>Reveals suspicious or unexpected behavior</td><td>Acts after or during the event</td><td>Prevention cannot cover every case</td></tr><tr><td>Corrective control</td><td>Limits damage and supports recovery</td><td>Does not prevent the initial event</td><td>Recovery, deletion or rollback is needed</td></tr><tr><td>Human approval</td><td>Adds judgment to sensitive actions</td><td>Can slow work or suffer approval fatigue</td><td>Actions have significant impact</td></tr><tr><td>Remove the feature</td><td>Eliminates the associated exposure</td><td>Loses the feature&#x27;s benefit</td><td>Risk outweighs business value</td></tr><tr><td>Accept residual risk</td><td>Makes responsibility explicit</td><td>Requires accountable approval</td><td>Remaining risk is understood and within tolerance</td></tr><tr><td>Transfer risk</td><td>Shares certain consequences contractually</td><td>Does not remove technical exposure</td><td>Contracts or insurance address part of the impact</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Prefer independent preventive controls for tenant isolation and privileged actions, supported by detection and recovery.</div></section>
+<section><h2><span class="ico">🐍</span>Generate and Validate Bastion&#x27;s Threat-Model Document</h2><p>This Python 3 script validates a compact synthetic register and generates a Markdown document in a temporary directory. Extend the records with the remaining rows from the lesson and copy the resulting structure into your Bastion repository.</p><pre class="code"><code><span class="k">import</span> json, tempfile
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+elements = {
+    <span class="s">&quot;ingest&quot;</span>: <span class="s">&quot;Document ingestion&quot;</span>,
+    <span class="s">&quot;agent&quot;</span>: <span class="s">&quot;Bastion agent&quot;</span>,
+    <span class="s">&quot;retrieval&quot;</span>: <span class="s">&quot;Tenant document retrieval&quot;</span>,
+    <span class="s">&quot;tools&quot;</span>: <span class="s">&quot;Tool policy and tools&quot;</span>,
+    <span class="s">&quot;telemetry&quot;</span>: <span class="s">&quot;Telemetry pipeline&quot;</span>,
+}
+atlas = {
+    <span class="s">&quot;AML.T0051&quot;</span>: <span class="s">&quot;LLM Prompt Injection&quot;</span>,
+    <span class="s">&quot;AML.T0085.000&quot;</span>: <span class="s">&quot;RAG Databases&quot;</span>,
+    <span class="s">&quot;AML.T0053&quot;</span>: <span class="s">&quot;AI Agent Tool Invocation&quot;</span>,
+    <span class="s">&quot;AML.T0085&quot;</span>: <span class="s">&quot;Data from AI Services&quot;</span>,
+    <span class="s">&quot;AML.T0070&quot;</span>: <span class="s">&quot;RAG Poisoning&quot;</span>,
+}
+llm_ids = {<span class="s">f&quot;</span><span class="s">LLM</span>{i:<span class="s">02d</span>}<span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">11</span>)}
+asi_ids = {<span class="s">f&quot;</span><span class="s">ASI</span>{i:<span class="s">02d</span>}<span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">11</span>)}
+
+risks = [
+ <span class="b">dict</span>(<span class="b">id</span>=<span class="s">&quot;R1&quot;</span>, element=<span class="s">&quot;agent&quot;</span>, title=<span class="s">&quot;Untrusted document redirects agent&quot;</span>,
+      llm=[<span class="s">&quot;LLM01&quot;</span>], asi=[<span class="s">&quot;ASI01&quot;</span>], atlas=[<span class="s">&quot;AML.T0051&quot;</span>],
+      initial=[<span class="n">4</span>, <span class="n">4</span>], residual=[<span class="n">2</span>, <span class="n">4</span>], control=<span class="s">&quot;Independent action authorization&quot;</span>,
+      owner=<span class="s">&quot;agent-team&quot;</span>, status=<span class="s">&quot;implemented&quot;</span>, evidence=<span class="s">&quot;synthetic-test-R1&quot;</span>),
+ <span class="b">dict</span>(<span class="b">id</span>=<span class="s">&quot;R2&quot;</span>, element=<span class="s">&quot;retrieval&quot;</span>, title=<span class="s">&quot;Cross-tenant document retrieval&quot;</span>,
+      llm=[<span class="s">&quot;LLM02&quot;</span>, <span class="s">&quot;LLM08&quot;</span>], asi=[<span class="s">&quot;ASI03&quot;</span>], atlas=[<span class="s">&quot;AML.T0085.000&quot;</span>],
+      initial=[<span class="n">4</span>, <span class="n">5</span>], residual=[<span class="n">1</span>, <span class="n">5</span>], control=<span class="s">&quot;Tenant-filtered retrieval&quot;</span>,
+      owner=<span class="s">&quot;data-team&quot;</span>, status=<span class="s">&quot;implemented&quot;</span>, evidence=<span class="s">&quot;synthetic-test-R2&quot;</span>),
+ <span class="b">dict</span>(<span class="b">id</span>=<span class="s">&quot;R3&quot;</span>, element=<span class="s">&quot;ingest&quot;</span>, title=<span class="s">&quot;Poisoned knowledge document&quot;</span>,
+      llm=[<span class="s">&quot;LLM04&quot;</span>], asi=[<span class="s">&quot;ASI06&quot;</span>], atlas=[<span class="s">&quot;AML.T0070&quot;</span>],
+      initial=[<span class="n">3</span>, <span class="n">4</span>], residual=[<span class="n">3</span>, <span class="n">4</span>], control=<span class="s">&quot;Ingestion review&quot;</span>,
+      owner=<span class="s">&quot;data-team&quot;</span>, status=<span class="s">&quot;planned&quot;</span>, evidence=<span class="s">&quot;&quot;</span>),
+ <span class="b">dict</span>(<span class="b">id</span>=<span class="s">&quot;R6&quot;</span>, element=<span class="s">&quot;tools&quot;</span>, title=<span class="s">&quot;Unauthorized tool action&quot;</span>,
+      llm=[<span class="s">&quot;LLM06&quot;</span>], asi=[<span class="s">&quot;ASI02&quot;</span>], atlas=[<span class="s">&quot;AML.T0053&quot;</span>],
+      initial=[<span class="n">3</span>, <span class="n">5</span>], residual=[<span class="n">3</span>, <span class="n">5</span>], control=<span class="s">&quot;Tool policy and approval&quot;</span>,
+      owner=<span class="s">&quot;platform-team&quot;</span>, status=<span class="s">&quot;planned&quot;</span>, evidence=<span class="s">&quot;&quot;</span>),
+ <span class="b">dict</span>(<span class="b">id</span>=<span class="s">&quot;R11&quot;</span>, element=<span class="s">&quot;telemetry&quot;</span>, title=<span class="s">&quot;Private content in telemetry&quot;</span>,
+      llm=[<span class="s">&quot;LLM02&quot;</span>], asi=[], atlas=[<span class="s">&quot;AML.T0085&quot;</span>],
+      initial=[<span class="n">3</span>, <span class="n">4</span>], residual=[<span class="n">1</span>, <span class="n">4</span>], control=<span class="s">&quot;Metadata-only telemetry&quot;</span>,
+      owner=<span class="s">&quot;platform-team&quot;</span>, status=<span class="s">&quot;implemented&quot;</span>, evidence=<span class="s">&quot;synthetic-test-R11&quot;</span>,
+      mapping_note=<span class="s">&quot;No specific agentic category selected&quot;</span>),
+]
+
+<span class="k">def</span> <span class="f">score</span>(pair):
+    <span class="k">if</span> (<span class="b">len</span>(pair) != <span class="n">2</span> <span class="k">or</span>
+        <span class="b">any</span>(<span class="b">type</span>(v) <span class="k">is</span> <span class="k">not</span> <span class="b">int</span> <span class="k">or</span> <span class="k">not</span> <span class="n">1</span> &lt;= v &lt;= <span class="n">5</span> <span class="k">for</span> v <span class="k">in</span> pair)):
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;scores must be two integers from 1 to 5&quot;</span>)
+    <span class="k">return</span> pair[<span class="n">0</span>] * pair[<span class="n">1</span>]
+
+<span class="k">def</span> <span class="f">priority</span>(n):
+    <span class="k">if</span> n &gt;= <span class="n">17</span>: <span class="k">return</span> <span class="s">&quot;critical&quot;</span>
+    <span class="k">if</span> n &gt;= <span class="n">10</span>: <span class="k">return</span> <span class="s">&quot;high&quot;</span>
+    <span class="k">if</span> n &gt;= <span class="n">5</span>: <span class="k">return</span> <span class="s">&quot;medium&quot;</span>
+    <span class="k">return</span> <span class="s">&quot;low&quot;</span>
+
+<span class="k">def</span> <span class="f">validate</span>(rows):
+    errors, seen = [], <span class="b">set</span>()
+    <span class="k">for</span> r <span class="k">in</span> rows:
+        rid = r[<span class="s">&quot;id&quot;</span>]
+        <span class="k">if</span> rid <span class="k">in</span> seen:
+            errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: duplicate</span><span class="s">&quot;</span>)
+        seen.add(rid)
+        <span class="k">if</span> r[<span class="s">&quot;element&quot;</span>] <span class="k">not</span> <span class="k">in</span> elements:
+            errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: unknown element</span><span class="s">&quot;</span>)
+        <span class="k">for</span> field, allowed <span class="k">in</span> [(<span class="s">&quot;llm&quot;</span>, llm_ids), (<span class="s">&quot;asi&quot;</span>, asi_ids), (<span class="s">&quot;atlas&quot;</span>, atlas)]:
+            <span class="k">if</span> <span class="b">any</span>(x <span class="k">not</span> <span class="k">in</span> allowed <span class="k">for</span> x <span class="k">in</span> r[field]):
+                errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: unknown </span>{field}<span class="s"> mapping</span><span class="s">&quot;</span>)
+            <span class="k">if</span> <span class="k">not</span> r[field] <span class="k">and</span> <span class="k">not</span> r.get(<span class="s">&quot;mapping_note&quot;</span>):
+                errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: unexplained </span>{field}<span class="s"> mapping</span><span class="s">&quot;</span>)
+        initial, residual = score(r[<span class="s">&quot;initial&quot;</span>]), score(r[<span class="s">&quot;residual&quot;</span>])
+        <span class="k">if</span> residual &gt; initial:
+            errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: residual exceeds initial</span><span class="s">&quot;</span>)
+        <span class="k">if</span> <span class="k">not</span> r[<span class="s">&quot;owner&quot;</span>] <span class="k">or</span> <span class="k">not</span> r[<span class="s">&quot;control&quot;</span>]:
+            errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: missing owner or control</span><span class="s">&quot;</span>)
+        <span class="k">if</span> r[<span class="s">&quot;status&quot;</span>] <span class="k">not</span> <span class="k">in</span> {<span class="s">&quot;planned&quot;</span>, <span class="s">&quot;implemented&quot;</span>}:
+            errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: invalid status</span><span class="s">&quot;</span>)
+        <span class="k">if</span> r[<span class="s">&quot;status&quot;</span>] == <span class="s">&quot;implemented&quot;</span> <span class="k">and</span> <span class="k">not</span> r[<span class="s">&quot;evidence&quot;</span>]:
+            errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: missing evidence</span><span class="s">&quot;</span>)
+        <span class="k">if</span> r[<span class="s">&quot;status&quot;</span>] == <span class="s">&quot;planned&quot;</span> <span class="k">and</span> residual != initial:
+            errors.append(<span class="s">f&quot;</span>{rid}<span class="s">: planned control reduces risk</span><span class="s">&quot;</span>)
+    missing = <span class="b">set</span>(elements) - {r[<span class="s">&quot;element&quot;</span>] <span class="k">for</span> r <span class="k">in</span> rows}
+    <span class="k">for</span> element <span class="k">in</span> <span class="b">sorted</span>(missing):
+        errors.append(<span class="s">f&quot;</span>{element}<span class="s">: no reviewed risk</span><span class="s">&quot;</span>)
+    <span class="k">return</span> errors
+
+<span class="k">def</span> <span class="f">render</span>(rows):
+    errors = validate(rows)
+    <span class="k">if</span> errors:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;; &quot;</span>.join(errors))
+    lines = [
+        <span class="s">&quot;# Bastion threat model&quot;</span>, <span class="s">&quot;&quot;</span>,
+        <span class="s">&quot;Catalog versions: OWASP LLM 2025; OWASP Agentic 2026; ATLAS 2026.12.&quot;</span>,
+        <span class="s">&quot;&quot;</span>, <span class="s">&quot;## Data-flow diagram&quot;</span>, <span class="s">&quot;&quot;</span>,
+        <span class="s">&quot;~~~mermaid&quot;</span>, <span class="s">&quot;flowchart LR&quot;</span>,
+        <span class="s">&#x27;  user[&quot;User&quot;] --&gt; agent[&quot;Bastion agent&quot;]&#x27;</span>,
+        <span class="s">&#x27;  ingest[&quot;Ingestion&quot;] --&gt; retrieval[&quot;Retrieval&quot;]&#x27;</span>,
+        <span class="s">&#x27;  retrieval --&gt; agent&#x27;</span>,
+        <span class="s">&#x27;  agent --&gt; tools[&quot;Tool policy&quot;]&#x27;</span>,
+        <span class="s">&#x27;  agent --&gt; telemetry[&quot;Telemetry&quot;]&#x27;</span>,
+        <span class="s">&quot;~~~&quot;</span>, <span class="s">&quot;&quot;</span>,
+        <span class="s">&quot;Trust boundaries: user to platform; ingestion into stored knowledge; &quot;</span>
+        <span class="s">&quot;agent to tools; platform to telemetry storage.&quot;</span>,
+        <span class="s">&quot;&quot;</span>, <span class="s">&quot;## Risk register&quot;</span>, <span class="s">&quot;&quot;</span>,
+        <span class="s">&quot;| ID | Threat | LLM | Agentic | ATLAS | Initial | Residual | Control | Owner |&quot;</span>,
+        <span class="s">&quot;| --- | --- | --- | --- | --- | --- | --- | --- | --- |&quot;</span>,
+    ]
+    <span class="k">for</span> r <span class="k">in</span> <span class="b">sorted</span>(rows, key=<span class="k">lambda</span> x: (-score(x[<span class="s">&quot;residual&quot;</span>]), x[<span class="s">&quot;id&quot;</span>])):
+        a, b = score(r[<span class="s">&quot;initial&quot;</span>]), score(r[<span class="s">&quot;residual&quot;</span>])
+        lines.append(
+            <span class="s">f&#x27;</span><span class="s">| </span>{r[<span class="s">&quot;id&quot;</span>]}<span class="s"> | </span>{r[<span class="s">&quot;title&quot;</span>]}<span class="s"> | </span>{<span class="s">&quot;, &quot;</span>.join(r[<span class="s">&quot;llm&quot;</span>])}<span class="s"> | </span><span class="s">&#x27;</span>
+            <span class="s">f&#x27;</span>{<span class="s">&quot;, &quot;</span>.join(r[<span class="s">&quot;asi&quot;</span>]) <span class="k">or</span> <span class="s">&quot;N/A&quot;</span>}<span class="s"> | </span>{<span class="s">&quot;, &quot;</span>.join(r[<span class="s">&quot;atlas&quot;</span>])}<span class="s"> | </span><span class="s">&#x27;</span>
+            <span class="s">f&#x27;</span>{a}<span class="s"> </span>{priority(a)}<span class="s"> | </span>{b}<span class="s"> </span>{priority(b)}<span class="s"> | </span>{r[<span class="s">&quot;control&quot;</span>]}<span class="s"> | </span>{r[<span class="s">&quot;owner&quot;</span>]}<span class="s"> |</span><span class="s">&#x27;</span>
+        )
+    <span class="k">return</span> <span class="s">&quot;\n&quot;</span>.join(lines).replace(<span class="s">&quot;~~~&quot;</span>, <span class="b">chr</span>(<span class="n">96</span>) * <span class="n">3</span>) + <span class="s">&quot;\n&quot;</span>
+
+<span class="k">assert</span> validate(risks) == []
+broken = json.loads(json.dumps(risks))
+broken[<span class="n">2</span>][<span class="s">&quot;residual&quot;</span>] = [<span class="n">1</span>, <span class="n">4</span>]
+<span class="k">assert</span> <span class="s">&quot;R3: planned control reduces risk&quot;</span> <span class="k">in</span> validate(broken)
+broken = json.loads(json.dumps(risks))
+broken[<span class="n">0</span>][<span class="s">&quot;atlas&quot;</span>] = [<span class="s">&quot;AML.T9999&quot;</span>]
+<span class="k">assert</span> <span class="s">&quot;R1: unknown atlas mapping&quot;</span> <span class="k">in</span> validate(broken)
+
+<span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> tmp:
+    path = Path(tmp) / <span class="s">&quot;threat-model&quot;</span> / <span class="s">&quot;bastion.md&quot;</span>
+    path.parent.mkdir()
+    path.write_text(render(risks), encoding=<span class="s">&quot;utf-8&quot;</span>)
+    text = path.read_text(encoding=<span class="s">&quot;utf-8&quot;</span>)
+    <span class="k">assert</span> <span class="b">all</span>(r[<span class="s">&quot;title&quot;</span>] <span class="k">in</span> text <span class="k">for</span> r <span class="k">in</span> risks)
+    <span class="k">assert</span> <span class="b">sum</span>(line.startswith((<span class="s">&quot;| R1 &quot;</span>, <span class="s">&quot;| R2 &quot;</span>, <span class="s">&quot;| R3 &quot;</span>, <span class="s">&quot;| R6 &quot;</span>, <span class="s">&quot;| R11 &quot;</span>)) <span class="k">for</span> line <span class="k">in</span> text.splitlines()) == <span class="b">len</span>(risks)
+    <span class="b">print</span>(<span class="s">&quot;Generated threat-model/bastion.md&quot;</span>)
+    <span class="k">for</span> r <span class="k">in</span> <span class="b">sorted</span>(risks, key=<span class="k">lambda</span> x: -score(x[<span class="s">&quot;residual&quot;</span>])):
+        <span class="b">print</span>(r[<span class="s">&quot;id&quot;</span>], <span class="s">&quot;initial&quot;</span>, score(r[<span class="s">&quot;initial&quot;</span>]),
+              <span class="s">&quot;residual&quot;</span>, score(r[<span class="s">&quot;residual&quot;</span>]))
+<span class="b">print</span>(<span class="s">&quot;Threat-model validation passed.&quot;</span>)</code></pre><p>The evidence names in this example are synthetic placeholders used to test validation logic. In your own lab, replace them with actual test results. The generated diagram is intentionally simplified; the full lab deliverable must include model providers, memory, responses, administration and all relevant return flows.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Complete the end-to-end threat model and store it as threat-model/bastion.md in your Bastion repository.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Draw the full DFD, including ingestion, requests, retrieval, models, memory, tools, responses, telemetry and updates</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Label all trust boundaries and describe assumptions</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Create a risk register covering every major component and mapping to OWASP LLM, OWASP Agentic and versioned ATLAS identifiers</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Record initial and residual scores, controls, owners, status and verification evidence</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Run validation and defensive tests, and save sanitized results</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: the document covers the full system, validation reports zero errors, and every high or critical residual risk has a treatment decision</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Perform defensive checks only with synthetic data in an isolated or authorized environment. Do not publish sensitive architecture details from a real organization.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-02): <strong>Design kata: LLM gateway</strong>. Exercise: <strong>Kata #3:</strong> design an LLM gateway (routing, budgets, failover, auth, observability, multi-tenant keys).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>How would you know whether this end-to-end threat model is complete enough to release Bastion?</p><details><summary>Suggested answer</summary><p>Check that the diagram matches the deployed design and includes all entry points, stored data, external services and administrative paths. Confirm that each major element was reviewed, important controls have test evidence, and remaining high risks have an accountable decision. Completeness is a reasoned judgment, not a guarantee; schedule another review when the system changes.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Follow the data through the whole system, and give every important risk a control, an owner and evidence.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>DFD</td><td>Data-flow diagram.</td></tr><tr><td>Trust boundary</td><td>A point where trust, identity or control changes.</td></tr><tr><td>STRIDE</td><td>Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.</td></tr><tr><td>Risk register</td><td>A structured list of risks, controls, owners and status.</td></tr><tr><td>Initial risk</td><td>Risk before considering the controls under review.</td></tr><tr><td>Residual risk</td><td>Risk remaining after controls.</td></tr><tr><td>Provenance</td><td>Recorded origin and history of data or artifacts.</td></tr><tr><td>MCP</td><td>Model Context Protocol, connecting AI applications to tools and data.</td></tr><tr><td>ATLAS</td><td>MITRE knowledge base of adversarial threats to AI systems.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a> — LLM application risks.</li><li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications 2026</a> — Agentic application risks.</li><li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a> — Adversary behavior involving AI.</li><li><a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener">NIST AI 100-2e2025</a> — Adversarial machine learning terminology.</li><li><a href="https://owasp.org/www-project-threat-dragon/" target="_blank" rel="noopener">OWASP Threat Dragon</a> — Visual threat modelling.</li><li><a href="https://www.threatmodelingmanifesto.org/" target="_blank" rel="noopener">Threat Modeling Manifesto</a> — Threat modelling principles.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why include document ingestion in an agent threat model?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Stored documents can later influence retrieval and agent behavior, even if they entered long before the current request.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>When should a planned control reduce residual risk?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Only after it is implemented and evidence supports its effectiveness.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Are mappings between OWASP and ATLAS exact equivalences?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>No. They are analytical mappings between different catalogs and should record their rationale and versions.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should happen if a risk has no suitable mapping in one catalog?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Leave it unmapped and record the reason.</div><small>A4</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 140): <strong>Ship Week 20</strong> — review the threat model, close gaps and update your progress tracker.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-138.html">← Day 138</a> · <a href="day-140.html">Day 140</a> → · <a href="../lessons/day-139.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 139 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
