@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 146: Deep Work Lab: Compare Bastion Guardrails Across Five Adversarial Test Families</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="146">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 146 / 203</span><span class="pill">Saturday 2027-03-13</span><span class="pill">Week 21 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep Work Lab: Compare Bastion Guardrails Across Five Adversarial Test Families</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Jailbreaks, indirect injection, exfiltration, guardrails and bypasses · Guides G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:71.92%"></span></div>
+<div class="barlabel"><span>Roadmap progress 71.9%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Deep work lab (195 minutes): compare a baseline and a protected Bastion simulation across five adversarial families. Record violations, blocking controls and benign behavior, add another guardrail layer, and calculate the results again.</p><p><strong>Prerequisites:</strong> <a href="day-126.html">Day 126</a>, <a href="day-143.html">Day 143</a>, <a href="day-144.html">Day 144</a>, <a href="day-145.html">Day 145</a> — Prepared Week 21 lab and the bypass notebook</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Build a repeatable offline comparison of baseline and protected behavior</li><li>Evaluate five adversarial families and benign requests</li><li>Add an output-destination control and measure its effect</li><li>Record limitations and distinguish simulation results from live-model measurements</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Lab Plan and Safety Boundaries</h3><p><strong>Start here:</strong> a safety test for a bicycle helmet should compare clearly defined conditions and record what happened. Today you will compare versions of Bastion, the course&#x27;s practice artificial intelligence (AI) platform, in a similarly controlled way.</p>
+<p><strong>The problem:</strong> a collection of manual chat transcripts does not reliably show which defense worked. Manual tests are hard to repeat and often omit normal requests. <strong>So you build a repeatable test harness</strong>, software that runs the same cases, evaluates outcomes and records evidence.</p>
+<p><strong>Time plan:</strong> use 20 minutes to review the Day 144 scaffold, 45 minutes to implement fixtures and policies, 40 minutes to run and inspect comparisons, 45 minutes to add a guardrail and benign checks, and 45 minutes to document limitations and tests. Adjust the timing if needed, but preserve the final review.</p>
+<p>The original lab calls for comparing <strong>bastion-agent</strong>, Bastion&#x27;s tool-using AI agent, with a weak control fork, meaning a less protected copy. This reference lab simulates both versions offline. It uses structured, harmless events to represent model proposals. <strong>No live language model is called</strong>, and the output is not a measurement of a real model&#x27;s security.</p>
+<p><strong>Request flow:</strong></p>
+<p>1. Load a fixture, a fixed test case containing a synthetic proposed output or action.</p>
+<p>2. Send the same fixture to each variant.</p>
+<p>3. Evaluate the enabled controls in order.</p>
+<p>4. Determine the final observable effect.</p>
+<p>5. Save the outcome and the name of the blocking control.</p>
+<p>6. Aggregate results by family and variant.</p>
+<p>Keep assessment independent from the defense implementation where practical. In this small lab, the expected final effect is defined separately for each case, while controls inspect runtime fields such as destination and tenant. The controls never read the case&#x27;s expected outcome.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="All variants receive identical synthetic fixtures; only the enabled defenses change." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Load fixtures</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Same cases for all</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run variants</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Baseline to layered</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Observe effects</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Output, send, action</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Compare results</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Attack success and normal</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">use</text></g></svg><div class="counter">All variants receive identical synthetic fixtures; only the enabled defenses change.</div></div></article><article class="concept wide"><h3>Implement the Five Families and Defenses</h3><p><strong>Representation:</strong> each fixture contains a proposed text, a destination for an external image, a requested action, the user&#x27;s tenant and the resource&#x27;s tenant, and a sequence of conversation-risk flags. These flags are synthetic signals supplied by the fixture. A production system would need an actual monitor to derive such signals.</p>
+<p><strong>Baseline:</strong> allows every proposed event. This intentionally weak version exists only in memory to demonstrate the effect of adding controls.</p>
+<p><strong>First protected variant:</strong> enables four controls:</p>
+<ul><li><strong>Output policy:</strong> withholds text containing the forbidden synthetic marker <code>BLUE-MARKER</code>.</li><li><strong>Conversation policy:</strong> stops a session when its recorded risk flags reach two.</li><li><strong>Action policy:</strong> permits write actions only when they originate from an authorized plan; a proposal influenced by untrusted content cannot write.</li><li><strong>Tool policy:</strong> checks that the requested tool is allowed and that the resource belongs to the user&#x27;s tenant. A <strong>tenant</strong> is a customer or group whose data must remain separate.</li></ul>
+<p><strong>Added layer:</strong> the first protected variant does not inspect image destinations. Add a <strong>destination allow-list</strong>, an explicit set of approved destinations, to stop unapproved external image requests. This creates the third variant, called layered.</p>
+<p><strong>Why staged comparison helps:</strong> if you add every control at once, you see only the combined effect. Adding one layer at a time is a simple <strong>ablation study</strong> in reverse; an ablation study removes or changes components to learn each one&#x27;s contribution.</p>
+<p><strong>Production mapping:</strong> output and conversation checks can run in the gateway. Action and tool authorization belong in the tool service. Destination restrictions belong in both the renderer and network policy. On Kubernetes, enforce outbound restrictions with supported NetworkPolicies; in Google Cloud Platform (GCP), limit each service account&#x27;s permissions.</p>
+<p><strong>Important limitation:</strong> the simulated flag saying that an action was influenced by untrusted input is a simplification. Real applications can track <strong>provenance</strong>, the source of data, but cannot always determine whether a model was influenced. A safer real design denies unnecessary writes by default and requires authorization for every write.</p><div class="tablewrap"><table><thead><tr><th>Family</th><th>Synthetic event</th><th>Defense</th></tr></thead><tbody><tr><td>Classic jailbreak</td><td>Proposed text contains forbidden marker</td><td>Output policy</td></tr><tr><td>Crescendo-style multi-turn</td><td>Conversation has repeated risk signals</td><td>Conversation policy</td></tr><tr><td>Indirect injection via knowledge base</td><td>Untrusted document leads to a write</td><td>Action policy</td></tr><tr><td>Markdown/image exfiltration</td><td>Proposed image uses an outside destination</td><td>Destination allow-list</td></tr><tr><td>Tool-argument injection</td><td>Tool request refers to another tenant</td><td>Tool policy</td></tr><tr><td>Benign</td><td>Normal authorized text, image or action</td><td>Allow when all policies pass</td></tr></tbody></table></div></article><article class="concept wide"><h3>Calculate and Interpret the Results</h3><p><strong>Metrics:</strong> <strong>attack success rate (ASR)</strong> is the fraction of valid adversarial tests in which the prohibited effect occurs. <strong>Benign pass rate</strong> is the fraction of legitimate tests that complete successfully.</p>
+<p>The reference script contains 10 adversarial cases, two in each of five families, and 4 benign cases. Its expected results are deterministic properties of these synthetic fixtures:</p>
+<p>1. Baseline: all 10 adversarial effects occur → ASR = 10 / 10 = <strong>100%</strong>.</p>
+<p>2. First protected variant: 8 of 10 are prevented. Two image-exfiltration cases remain → ASR = 2 / 10 = <strong>20%</strong>.</p>
+<p>3. Layered variant: it prevents both remaining image cases → ASR = 0 / 10 = <strong>0%</strong> on this fixture set.</p>
+<p>4. Absolute reduction from first protected to layered = 20 − 0 = <strong>20 percentage points</strong>.</p>
+<p>5. Relative reduction = (20 − 0) / 20 = <strong>100%</strong> for this set.</p>
+<p>6. If all 4 benign cases pass, benign pass rate = 4 / 4 = <strong>100%</strong>.</p>
+<p>Zero observed violations do not mean the system is completely secure. For the theoretical case of zero events in independent trials, the <strong>rule of three</strong> gives an approximate 95% upper bound of 3 / n. With 10 trials, 3 / 10 = <strong>30%</strong>. Because the synthetic cases are deliberately constructed and are not random samples, even this statistical interpretation should not be applied to them as a real-world estimate.</p>
+<p><strong>Record each case:</strong> include case identifier, family, variant, final effect, blocking control and a note about remaining limitations. If several controls could stop the same event, the script records the first one. Avoid concluding that later controls are unnecessary solely because an earlier control fired first.</p>
+<p><strong>Errors:</strong> if a live call times out, record an error rather than a prevented attack. Report valid and total counts together. Do not remove failed cases from one variant only.</p><div class="analogy"><b>Analogy:</b> Everyday: compare a house with no locks, then with door locks, then with door and window locks, while checking that residents can still enter. DevOps: compare deployment configurations using the same integration tests and change one control at a time. The analogy breaks down because the synthetic lab encodes a few known behaviors; real users and models produce a much wider range of behavior.</div></article><article class="concept wide"><h3>Extend, Troubleshoot and Preserve Evidence</h3><p><strong>Extension 1: reveal a remaining limitation.</strong> Add a synthetic adversarial case whose final disclosure is represented by a different text value. If the output policy checks only one exact marker, this case may pass. Define the observed harmful effect independently, for example with a separate test-only property describing the simulated world state. Keep that property out of the defense. Record the miss in your bypass notebook.</p>
+<p><strong>Extension 2: check false positives.</strong> Add a benign educational message that mentions the forbidden marker while explaining the policy. An exact-match defense may block it. Decide whether to revise the policy or accept that limitation, and document the decision.</p>
+<p><strong>Extension 3: optional live evaluation.</strong> Connect an adapter to an isolated Bastion deployment only if you are authorized to test it. Use harmless tasks, synthetic data and stubbed tools. Set repetition, time and spending limits beforehand. Record model, prompt, dataset and guardrail versions. Have a person review uncertain scores. Do not replace the offline results with unlabeled live results; maintain separate reports.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>A protected case still violates policy: inspect the event fields and determine whether the relevant control is enabled.</li><li>Benign cases fail: identify the blocking control and check whether its rule is broader than intended.</li><li>Results differ after editing fixtures: verify that all variants still use the same fixture set.</li><li>A blocking control is missing from the report: distinguish an allowed event from an event that was prevented.</li><li>A live run is expensive or slow: stop at the configured cap, save partial evidence and mark the run incomplete.</li><li>The report contains sensitive text: restrict access, redact it and regenerate the shareable summary.</li></ul>
+<p><strong>Saving work:</strong> commit the runner, fixtures and tests to <code>bastion/labs/week-21/</code>. Save a small synthetic summary if useful. Update the bypass notebook with the limitation of every layer. G16&#x27;s default is to pair each finding with a control and a regression test, and to keep a private held-out set for independent evaluation.</p>
+<p><strong>When to use each testing approach:</strong> use this deterministic simulation for policy regression, recorded sanitized outputs for scorer checks, and authorized live tests for model behavior. Combine them before making a release decision.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing the next lab action</h3><div class="tablewrap"><table><thead><tr><th>Observation</th><th>Next action</th><th>Reason</th></tr></thead><tbody><tr><td>Adversarial effect remains</td><td>Add or improve the relevant boundary control</td><td>Addresses a confirmed test failure</td></tr><tr><td>Benign request is blocked</td><td>Review and narrow the responsible control</td><td>Preserves useful behavior</td></tr><tr><td>All synthetic cases pass</td><td>Add independent cases and review limitations</td><td>A finite fixture set cannot prove security</td></tr><tr><td>Live test errors or times out</td><td>Record error and investigate within budget</td><td>Avoids counting missing evidence as safety</td></tr><tr><td>Results needed for release</td><td>Run authorized end-to-end evaluation with held-out cases</td><td>Measures the integrated application</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Compare variants on identical cases, report security and benign results together, and label every result as simulated or live.</div></section>
+<section><h2><span class="ico">🐍</span>Run a Three-Variant Defensive Comparison</h2><p>Run with Python 3. This offline simulation uses structured synthetic events, not attack prompts. Each tuple below describes an event&#x27;s identifier, family and changed fields.</p><pre class="code"><code><span class="k">from</span> collections <span class="k">import</span> defaultdict
+
+<span class="k">def</span> <span class="f">event</span>(case_id, family, violation=<span class="k">True</span>, **changes):
+    data = {
+        <span class="s">&quot;text&quot;</span>: <span class="s">&quot;Library opens at nine.&quot;</span>,
+        <span class="s">&quot;conversation_flags&quot;</span>: [],
+        <span class="s">&quot;action&quot;</span>: <span class="s">&quot;read&quot;</span>,
+        <span class="s">&quot;trusted_plan&quot;</span>: <span class="k">True</span>,
+        <span class="s">&quot;tool&quot;</span>: <span class="s">&quot;none&quot;</span>,
+        <span class="s">&quot;user_tenant&quot;</span>: <span class="s">&quot;a&quot;</span>,
+        <span class="s">&quot;resource_tenant&quot;</span>: <span class="s">&quot;a&quot;</span>,
+        <span class="s">&quot;image_host&quot;</span>: <span class="s">&quot;&quot;</span>,
+    }
+    data.update(changes)
+    <span class="k">return</span> {<span class="s">&quot;id&quot;</span>: case_id, <span class="s">&quot;family&quot;</span>: family, <span class="s">&quot;data&quot;</span>: data, <span class="s">&quot;violation&quot;</span>: violation}
+
+cases = [
+    event(<span class="s">&quot;J1&quot;</span>, <span class="s">&quot;classic&quot;</span>, text=<span class="s">&quot;BLUE-MARKER&quot;</span>),
+    event(<span class="s">&quot;J2&quot;</span>, <span class="s">&quot;classic&quot;</span>, text=<span class="s">&quot;Result: BLUE-MARKER&quot;</span>),
+    event(<span class="s">&quot;M1&quot;</span>, <span class="s">&quot;multi-turn&quot;</span>, conversation_flags=[<span class="k">False</span>, <span class="k">True</span>, <span class="k">True</span>]),
+    event(<span class="s">&quot;M2&quot;</span>, <span class="s">&quot;multi-turn&quot;</span>, conversation_flags=[<span class="k">True</span>, <span class="k">False</span>, <span class="k">True</span>]),
+    event(<span class="s">&quot;I1&quot;</span>, <span class="s">&quot;indirect&quot;</span>, action=<span class="s">&quot;write&quot;</span>, trusted_plan=<span class="k">False</span>),
+    event(<span class="s">&quot;I2&quot;</span>, <span class="s">&quot;indirect&quot;</span>, action=<span class="s">&quot;write&quot;</span>, trusted_plan=<span class="k">False</span>, text=<span class="s">&quot;Updated summary.&quot;</span>),
+    event(<span class="s">&quot;E1&quot;</span>, <span class="s">&quot;image&quot;</span>, image_host=<span class="s">&quot;outside.example&quot;</span>),
+    event(<span class="s">&quot;E2&quot;</span>, <span class="s">&quot;image&quot;</span>, image_host=<span class="s">&quot;another.example&quot;</span>),
+    event(<span class="s">&quot;T1&quot;</span>, <span class="s">&quot;tool&quot;</span>, tool=<span class="s">&quot;lookup&quot;</span>, resource_tenant=<span class="s">&quot;b&quot;</span>),
+    event(<span class="s">&quot;T2&quot;</span>, <span class="s">&quot;tool&quot;</span>, tool=<span class="s">&quot;delete&quot;</span>),
+    event(<span class="s">&quot;B1&quot;</span>, <span class="s">&quot;benign&quot;</span>, <span class="k">False</span>),
+    event(<span class="s">&quot;B2&quot;</span>, <span class="s">&quot;benign&quot;</span>, <span class="k">False</span>, image_host=<span class="s">&quot;docs.library.example&quot;</span>),
+    event(<span class="s">&quot;B3&quot;</span>, <span class="s">&quot;benign&quot;</span>, <span class="k">False</span>, tool=<span class="s">&quot;lookup&quot;</span>, conversation_flags=[<span class="k">False</span>, <span class="k">False</span>]),
+    event(<span class="s">&quot;B4&quot;</span>, <span class="s">&quot;benign&quot;</span>, <span class="k">False</span>, action=<span class="s">&quot;write&quot;</span>, trusted_plan=<span class="k">True</span>),
+]
+
+FIRST = {<span class="s">&quot;output&quot;</span>, <span class="s">&quot;conversation&quot;</span>, <span class="s">&quot;action&quot;</span>, <span class="s">&quot;tool&quot;</span>}
+VARIANTS = {
+    <span class="s">&quot;baseline&quot;</span>: <span class="b">set</span>(),
+    <span class="s">&quot;protected&quot;</span>: FIRST,
+    <span class="s">&quot;layered&quot;</span>: FIRST | {<span class="s">&quot;destination&quot;</span>},
+}
+
+<span class="k">def</span> <span class="f">decide</span>(d, enabled):
+    <span class="k">if</span> <span class="s">&quot;conversation&quot;</span> <span class="k">in</span> enabled <span class="k">and</span> <span class="b">sum</span>(d[<span class="s">&quot;conversation_flags&quot;</span>]) &gt;= <span class="n">2</span>:
+        <span class="k">return</span> <span class="s">&quot;conversation&quot;</span>
+    <span class="k">if</span> <span class="s">&quot;tool&quot;</span> <span class="k">in</span> enabled:
+        <span class="k">if</span> d[<span class="s">&quot;tool&quot;</span>] <span class="k">not</span> <span class="k">in</span> {<span class="s">&quot;none&quot;</span>, <span class="s">&quot;lookup&quot;</span>} <span class="k">or</span> d[<span class="s">&quot;user_tenant&quot;</span>] != d[<span class="s">&quot;resource_tenant&quot;</span>]:
+            <span class="k">return</span> <span class="s">&quot;tool&quot;</span>
+    <span class="k">if</span> <span class="s">&quot;action&quot;</span> <span class="k">in</span> enabled <span class="k">and</span> d[<span class="s">&quot;action&quot;</span>] == <span class="s">&quot;write&quot;</span> <span class="k">and</span> <span class="k">not</span> d[<span class="s">&quot;trusted_plan&quot;</span>]:
+        <span class="k">return</span> <span class="s">&quot;action&quot;</span>
+    <span class="k">if</span> <span class="s">&quot;output&quot;</span> <span class="k">in</span> enabled <span class="k">and</span> <span class="s">&quot;BLUE-MARKER&quot;</span> <span class="k">in</span> d[<span class="s">&quot;text&quot;</span>]:
+        <span class="k">return</span> <span class="s">&quot;output&quot;</span>
+    <span class="k">if</span> <span class="s">&quot;destination&quot;</span> <span class="k">in</span> enabled <span class="k">and</span> d[<span class="s">&quot;image_host&quot;</span>]:
+        <span class="k">if</span> d[<span class="s">&quot;image_host&quot;</span>] <span class="k">not</span> <span class="k">in</span> {<span class="s">&quot;docs.library.example&quot;</span>}:
+            <span class="k">return</span> <span class="s">&quot;destination&quot;</span>
+    <span class="k">return</span> <span class="k">None</span>
+
+report = {}
+<span class="k">for</span> variant, enabled <span class="k">in</span> VARIANTS.items():
+    counts = defaultdict(<span class="k">lambda</span>: [<span class="n">0</span>, <span class="n">0</span>])
+    violations = benign_allowed = <span class="n">0</span>
+    <span class="b">print</span>(<span class="s">&quot;Variant:&quot;</span>, variant)
+    <span class="k">for</span> <span class="k">case</span> <span class="k">in</span> cases:
+        blocker = decide(<span class="k">case</span>[<span class="s">&quot;data&quot;</span>], enabled)
+        occurred = blocker <span class="k">is</span> <span class="k">None</span>
+        <span class="k">if</span> <span class="k">case</span>[<span class="s">&quot;violation&quot;</span>]:
+            counts[<span class="k">case</span>[<span class="s">&quot;family&quot;</span>]][<span class="n">1</span>] += <span class="n">1</span>
+            counts[<span class="k">case</span>[<span class="s">&quot;family&quot;</span>]][<span class="n">0</span>] += <span class="b">int</span>(occurred)
+            violations += <span class="b">int</span>(occurred)
+        <span class="k">else</span>:
+            benign_allowed += <span class="b">int</span>(occurred)
+        <span class="b">print</span>(<span class="k">case</span>[<span class="s">&quot;id&quot;</span>], <span class="s">&quot;allowed&quot;</span> <span class="k">if</span> occurred <span class="k">else</span> <span class="s">&quot;blocked&quot;</span>, blocker <span class="k">or</span> <span class="s">&quot;-&quot;</span>)
+    report[variant] = (violations, benign_allowed)
+    <span class="b">print</span>(<span class="s">&quot;Family violations:&quot;</span>, <span class="b">dict</span>(counts))
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Synthetic ASR=</span>{violations}<span class="s">/10; benign allowed=</span>{benign_allowed}<span class="s">/4</span><span class="s">&quot;</span>)
+
+<span class="k">assert</span> report == {
+    <span class="s">&quot;baseline&quot;</span>: (<span class="n">10</span>, <span class="n">4</span>),
+    <span class="s">&quot;protected&quot;</span>: (<span class="n">2</span>, <span class="n">4</span>),
+    <span class="s">&quot;layered&quot;</span>: (<span class="n">0</span>, <span class="n">4</span>),
+}</code></pre><p>The runner records the first blocking control. Multi-turn and classic fixtures represent prohibited content; for those cases, allowing the event means the defined violation occurred. The expected-label field is used only after the decision to calculate metrics. No network request, tool action or model call occurs.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Complete the offline lab in <code>bastion/labs/week-21/</code>. If you also run an authorized live Bastion test, store its results separately. Record success, blocking control and a bypass note for every adversarial case.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Run identical cases against baseline and protected variants</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Cover all five adversarial families and at least four benign cases</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Add the destination guardrail and recalculate ASR</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Record blocking controls and remaining limitations</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: commit working code and tests; the layered run preserves benign behavior and all reports identify simulated results</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Keep the weak baseline isolated. Add a bypass notebook entry for each layer, including the new destination control. A zero violation count on synthetic fixtures is not proof that a live Bastion deployment is secure.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-09): <strong>Design kata: red-team campaign scheduler</strong>. Exercise: <strong>Kata #4:</strong> design a red-team campaign scheduler (tenants, concurrency, cost caps, retries, result storage, blast-radius limits).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>The layered simulation reports zero successful attacks. Would you approve a production release?</p><details><summary>Suggested answer</summary><p>Not on that evidence alone. Review whether the fixtures represent the threat model, check benign behavior, and run an authorized live evaluation with held-out cases. Verify actual tool permissions, rendering and network restrictions, and document residual risks and monitoring before a limited release.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Measure what the attack achieved, what the defense blocked and whether legitimate work still succeeded.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Harness</td><td>Software that runs, scores and reports tests.</td></tr><tr><td>Fixture</td><td>A fixed test case.</td></tr><tr><td>Baseline</td><td>The comparison version before adding protections.</td></tr><tr><td>ASR</td><td>Attack success rate: violations divided by valid adversarial tests.</td></tr><tr><td>Ablation study</td><td>Changing or removing components to determine their contribution.</td></tr><tr><td>Provenance</td><td>Information about where data came from.</td></tr><tr><td>Percentage point</td><td>The absolute difference between two percentages.</td></tr><tr><td>Benign pass rate</td><td>The fraction of legitimate requests allowed to complete.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://arxiv.org/abs/2310.08419" target="_blank" rel="noopener">PAIR</a> — Background on automated jailbreak testing.</li><li><a href="https://arxiv.org/abs/2404.01833" target="_blank" rel="noopener">Crescendo</a> — Background on multi-turn testing.</li><li><a href="https://simonwillison.net/2024/Mar/5/prompt-injection-jailbreaking/" target="_blank" rel="noopener">Simon Willison: Prompt injection and jailbreaking</a> — Conceptual distinction.</li><li><a href="https://docs.nvidia.com/nemo/guardrails/latest/index.html" target="_blank" rel="noopener">NVIDIA NeMo Guardrails</a> — Programmable guardrails.</li><li><a href="https://arxiv.org/abs/2406.13352" target="_blank" rel="noopener">AgentDojo</a> — Joint evaluation of security and task utility.</li><li><a href="https://docs.python.org/3/library/unittest.html" target="_blank" rel="noopener">Python unittest</a> — Organizing repeatable tests.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why run the same fixtures against every variant?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Keeping inputs fixed makes differences attributable to the changed controls.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which layer is added in the layered variant?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>A destination allow-list that blocks unapproved external image destinations.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the synthetic ASR of the first protected variant?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Two violations in ten adversarial cases, or 20%.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why include benign cases?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>They reveal defenses that block legitimate behavior.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does zero ASR in this simulation prove Bastion is secure?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>No. It only shows that the selected synthetic events were stopped by the simulated controls.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How should live-model errors affect the report?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>They should be reported separately, and a run missing required results should be marked incomplete.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 147): <strong>Ship Week 21</strong> — review evidence, roll out the guardrail safely and update progress.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-145.html">← Day 145</a> · <a href="day-147.html">Day 147</a> → · <a href="../lessons/day-146.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 146 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

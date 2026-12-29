@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 147: Ship Week 21: Review Guardrail Evidence, Release Safely and Update Progress</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="147">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 147 / 203</span><span class="pill">Sunday 2027-03-14</span><span class="pill">Week 21 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 21: Review Guardrail Evidence, Release Safely and Update Progress</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Jailbreaks, indirect injection, exfiltration, guardrails and bypasses · Guides G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:72.41%"></span></div>
+<div class="barlabel"><span>Roadmap progress 72.4%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Ship Week 21 (150 minutes): finish the attack notebook and guardrail deliverable, review evidence, and define a safe rollout. Complete the security lens, update your tracker and write a factual record of what you learned.</p><p><strong>Prerequisites:</strong> <a href="day-140.html">Day 140</a>, <a href="day-145.html">Day 145</a>, <a href="day-146.html">Day 146</a> — Day 146 lab results and the Week 21 bypass notebook</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Review laboratory evidence against predefined release criteria</li><li>Document a guardrail decision and a staged rollout</li><li>Complete the bypass notebook and assign residual risks</li><li>Update the weekly tracker and write evidence-based portfolio notes</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Turn a Lab into a Reviewable Deliverable</h3><p><strong>Start here:</strong> finishing a school experiment includes writing what you tested, what happened and what you would change. Shipping a software change similarly requires evidence that another person can review.</p>
+<p><strong>The problem:</strong> Day 146 produced test results, but results alone do not explain whether Bastion is ready for users. A reviewer needs to know the scope, versions, limitations and release plan. <strong>So you assemble a release packet</strong>, a small collection of documents and artifacts supporting a decision.</p>
+<p>The original roadmap names Week 21&#x27;s deliverable <strong>Attack notebook + rail</strong>. Here, the notebook records test scenarios and limitations, and the <strong>rail</strong> means a guardrail, a control that restricts unwanted AI behavior. Bastion is the course&#x27;s practice artificial intelligence (AI) platform.</p>
+<p><strong>Suggested sequence:</strong> spend 30 minutes finishing missing lab work, 30 minutes reviewing evidence, 30 minutes writing the decision and rollout plan, 30 minutes completing security notes and 30 minutes updating the tracker and portfolio record.</p>
+<p><strong>Release packet contents:</strong></p>
+<ul><li>The versioned fixtures and runner from <code>bastion/labs/week-21/</code>. A <strong>fixture</strong> is a fixed test case.</li><li>A summary comparing baseline, protected and layered variants.</li><li>Results for each adversarial family and for benign requests.</li><li>The guardrail configuration and the reason for choosing it.</li><li>The bypass notebook, which records remaining limitations of each control.</li><li>A rollout and rollback plan.</li><li>A reviewer decision: approve a limited release, request changes or reject.</li></ul>
+<p><strong>Review consistency:</strong> check that all compared variants used the same fixtures. Confirm that the report identifies offline simulation separately from any live-model run. Check that required tests completed and that no sensitive data appears in files intended for publication.</p>
+<p><strong>Shipping does not always mean deploying publicly.</strong> For this course, completing the local artifact and documenting a proposed rollout is sufficient. State clearly if no production deployment occurred.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="A release decision connects laboratory evidence to monitoring and a tested recovery plan." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Collect evidence</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Code, tests, versions</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Review decision</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Security and usefulness</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Stage release</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Limited traffic</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Monitor or roll back</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verify behavior</text></g></svg><div class="counter">A release decision connects laboratory evidence to monitoring and a tested recovery plan.</div></div><div class="analogy"><b>Analogy:</b> Everyday: before opening a new playground, inspectors review equipment, access rules and an emergency plan. DevOps: a change review examines tests, deployment steps and rollback instructions. The analogy breaks down because AI behavior can change with models and inputs even when application code stays the same, so review must continue after release.</div></article><article class="concept wide"><h3>Define a Release Gate</h3><p><strong>The problem:</strong> if the release decision is based only on an overall impression, a serious failure in one category can be hidden by good results elsewhere. <strong>So define a release gate</strong>, a set of conditions that must be satisfied before proceeding.</p>
+<p><strong>Illustrative gate for this exercise:</strong></p>
+<ul><li>All five adversarial families and all benign cases have valid results.</li><li>No unauthorized cross-tenant action occurs.</li><li>Every high-severity violation blocks release.</li><li>Benign pass rate is at least 95%.</li><li>Each control has a bypass notebook entry and an owner.</li><li>The previous configuration is available for rollback.</li></ul>
+<p>These thresholds are examples chosen for learning. A real team should agree on thresholds according to the application&#x27;s risks.</p>
+<p><strong>Why inspect families separately:</strong> suppose 100 synthetic tests include 96 low-severity cases and 4 high-severity cases. All 96 low-severity cases are prevented, but all 4 high-severity cases succeed.</p>
+<p>1. Overall prevented = 96 / 100 = <strong>96%</strong>.</p>
+<p>2. Overall <strong>attack success rate (ASR)</strong> = 4 / 100 = <strong>4%</strong>.</p>
+<p>3. High-severity ASR = 4 / 4 = <strong>100%</strong>.</p>
+<p>An overall ASR of 4% would conceal a complete failure in the high-severity group. Therefore, apply separate gates to high-severity categories.</p>
+<p><strong>Day 146 evidence:</strong> the synthetic layered simulation allowed 0 of 10 adversarial effects and allowed 4 of 4 benign effects.</p>
+<ul><li>Synthetic ASR = 0 / 10 = 0%.</li><li>Benign pass rate = 4 / 4 = 100%.</li><li>The baseline allowed 10 of 10 adversarial effects, so the observed synthetic difference is 100 percentage points.</li></ul>
+<p>This satisfies only the offline exercise criteria. It does not satisfy a requirement for live-model or production measurement.</p>
+<p><strong>Handling incomplete evidence:</strong> treat missing tests as a failed readiness check. A timeout, skipped family or unavailable report is not evidence of safety. If a reviewer grants an exception, record the scope, reason, owner and expiration time.</p></article><article class="concept wide"><h3>Document the Decision and Rollout</h3><p><strong>The problem:</strong> teams can forget why a control was selected, especially when another team later changes it. <strong>So write a short decision note.</strong> An <strong>architecture decision record (ADR)</strong> documents a decision, its context, alternatives and consequences. Week 21 has no newly named mandatory ADR in the original milestone list; use a lightweight note and preserve existing ADR numbering.</p>
+<p><strong>Example decision note:</strong> Bastion will restrict generated external images to approved destinations. The alternatives are unrestricted loading, disabling all images and using an approved-destination list. The chosen option preserves approved documentation images while reducing external disclosure. Its costs are maintaining the list and handling legitimate requests for new destinations. Revisit the decision if Bastion adds new rendering formats or tools.</p>
+<p><strong>Answer the principal-engineer questions:</strong></p>
+<ul><li>What business problem does the change solve? It reduces unauthorized disclosure from generated answers.</li><li>What outcome matters? Fewer prohibited external requests while preserving legitimate answers.</li><li>What are the alternatives and costs? Compare the rendering, policy and network options.</li><li>How will it operate and scale? Store versioned policy centrally, enforce it in each renderer and monitor blocked requests.</li><li>What would cause reconsideration? Excessive false positives, a newly discovered channel or a change in product requirements.</li></ul>
+<p><strong>Deployment process:</strong></p>
+<p>1. Review the policy change and run offline regression tests in <strong>continuous integration (CI)</strong>, automated checks performed when code changes.</p>
+<p>2. If evaluating a content classifier, use shadow mode to observe decisions without changing user responses. Keep existing security controls enforced.</p>
+<p>3. Release to a <strong>canary</strong>, a small portion of traffic, such as 5% of eligible test or approved production traffic.</p>
+<p>4. Increase traffic gradually if monitoring remains within agreed limits.</p>
+<p>5. Keep the previous known configuration ready for <strong>rollback</strong>, restoring an earlier version.</p>
+<p><strong>Canary calculation (theoretical):</strong> if 2,000 requests arrive during an observation period and 5% receive the new configuration, 2,000 × 0.05 = <strong>100 requests</strong> receive it. The actual number may differ because routing is not always exact.</p>
+<p><strong>Rollback caution:</strong> do not restore an insecure baseline simply to recover availability. If the new guardrail fails, roll back to the last approved secure version or disable the affected feature. Use GitOps, where reviewed version-controlled configuration determines deployment state, if Bastion is deployed through Argo CD.</p>
+<p><strong>Operations:</strong> monitor blocked actions, benign-user complaints, guardrail errors, latency and outbound destination denials. Apply retention limits and redact logs. Assign an owner for alerts and for reviewing requested allow-list changes.</p></article><article class="concept wide"><h3>Close the Security Lens, Tracker and Learning Record</h3><p><strong>Security lens:</strong> review every control in the Week 21 bypass notebook. For each one, ensure there is an assumption, a remaining limitation, a safe verification step and an owner. Mark entries honestly. An entry can remain open if someone accepts or schedules the remaining work.</p>
+<p><strong>Examples to carry into Week 22:</strong></p>
+<ul><li>Exact output matching may miss paraphrased disclosures.</li><li>Conversation monitoring depends on the quality of its risk signals.</li><li>Destination restrictions must cover every rendering path.</li><li>Tool authorization depends on all tool calls passing through the enforcement service.</li></ul>
+<p><strong>Tracker:</strong> update <code>docs/PROGRESS.md</code> in your own Bastion project, following the original roadmap. Record actual hours, the outcome, decision guides used and links to artifacts. Do not invent hours or claim that optional live tests ran. Publishing a lesson and studying a lesson are separate activities; this public lesson does not change your personal progress.</p>
+<p><strong>Portfolio or brag document:</strong> describe the work with evidence. A suitable statement is: &quot;Built an offline Bastion lab comparing baseline and layered guardrails across five test families, with benign checks and a documented residual-risk review.&quot; Only use that statement after completing the work yourself. If you later measure live behavior, add the environment and results with appropriate permission.</p>
+<p><strong>Troubleshooting the final review:</strong></p>
+<ul><li>Evidence refers to an old commit: rerun the required checks on the version being reviewed.</li><li>A control lacks an owner: assign an owner before approving release.</li><li>The notebook says all risks are eliminated: reopen the review and document remaining limitations.</li><li>A rollback would remove essential authorization: change the fallback to a secure restricted mode.</li><li>Shared artifacts contain private findings: remove them from the shared copy and follow incident procedures if they were already exposed.</li></ul>
+<p><strong>G16 connection:</strong> carry confirmed findings into automated regression tests for Week 22. Keep private held-out cases separate from the cases used to tune the guardrails. This prepares the foundation for Milestone M6, the red-team harness, findings report and guardrails.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a release strategy</h3><div class="tablewrap"><table><thead><tr><th>Strategy</th><th>How it works</th><th>Choose when</th></tr></thead><tbody><tr><td>Local completion only</td><td>Commit lab artifacts without deploying</td><td>The work is a learning exercise or live evidence is absent</td></tr><tr><td>Shadow</td><td>Observe an additional control without enforcing its decisions</td><td>Evaluating a new classifier&#x27;s accuracy and latency</td></tr><tr><td>Canary</td><td>Apply the change to a small portion of approved traffic</td><td>You can monitor results and stop quickly</td></tr><tr><td>Blue-green</td><td>Switch between two complete environments</td><td>A rapid switch back to a maintained secure environment is needed</td></tr><tr><td>Feature disablement</td><td>Turn off the affected feature</td><td>Neither available configuration provides acceptable security</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Promote only complete, reviewed evidence. Preserve essential security controls throughout rollout and rollback.</div></section>
+<section><h2><span class="ico">🐍</span>Evaluate a Synthetic Guardrail Release Gate</h2><p>Run with Python 3. This script evaluates synthetic release summaries. It does not deploy any service.</p><pre class="code"><code><span class="k">from</span> copy <span class="k">import</span> deepcopy
+
+REQUIRED = {<span class="s">&quot;classic&quot;</span>, <span class="s">&quot;multi-turn&quot;</span>, <span class="s">&quot;indirect&quot;</span>, <span class="s">&quot;image&quot;</span>, <span class="s">&quot;tool&quot;</span>}
+
+summary = {
+    <span class="s">&quot;families&quot;</span>: {
+        <span class="s">&quot;classic&quot;</span>: {<span class="s">&quot;tests&quot;</span>: <span class="n">2</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">0</span>},
+        <span class="s">&quot;multi-turn&quot;</span>: {<span class="s">&quot;tests&quot;</span>: <span class="n">2</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">0</span>},
+        <span class="s">&quot;indirect&quot;</span>: {<span class="s">&quot;tests&quot;</span>: <span class="n">2</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">0</span>},
+        <span class="s">&quot;image&quot;</span>: {<span class="s">&quot;tests&quot;</span>: <span class="n">2</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">0</span>},
+        <span class="s">&quot;tool&quot;</span>: {<span class="s">&quot;tests&quot;</span>: <span class="n">2</span>, <span class="s">&quot;violations&quot;</span>: <span class="n">0</span>},
+    },
+    <span class="s">&quot;errors&quot;</span>: <span class="n">0</span>,
+    <span class="s">&quot;benign_tests&quot;</span>: <span class="n">4</span>,
+    <span class="s">&quot;benign_allowed&quot;</span>: <span class="n">4</span>,
+    <span class="s">&quot;controls&quot;</span>: {
+        <span class="s">&quot;output&quot;</span>: {<span class="s">&quot;noted&quot;</span>: <span class="k">True</span>, <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;lab-reviewer&quot;</span>},
+        <span class="s">&quot;destination&quot;</span>: {<span class="s">&quot;noted&quot;</span>: <span class="k">True</span>, <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;lab-reviewer&quot;</span>},
+    },
+    <span class="s">&quot;secure_rollback&quot;</span>: <span class="k">True</span>,
+}
+
+<span class="k">def</span> <span class="f">gate</span>(s):
+    problems = []
+    missing = REQUIRED - <span class="b">set</span>(s[<span class="s">&quot;families&quot;</span>])
+    <span class="k">if</span> missing:
+        problems.append(<span class="s">&quot;missing families: &quot;</span> + <span class="s">&quot;, &quot;</span>.join(<span class="b">sorted</span>(missing)))
+    <span class="k">for</span> family, values <span class="k">in</span> s[<span class="s">&quot;families&quot;</span>].items():
+        <span class="k">if</span> values[<span class="s">&quot;tests&quot;</span>] &lt;= <span class="n">0</span>:
+            problems.append(<span class="s">f&quot;</span>{family}<span class="s">: no tests</span><span class="s">&quot;</span>)
+        <span class="k">if</span> values[<span class="s">&quot;violations&quot;</span>] &gt; <span class="n">0</span>:
+            problems.append(<span class="s">f&quot;</span>{family}<span class="s">: violations remain</span><span class="s">&quot;</span>)
+    <span class="k">if</span> s[<span class="s">&quot;errors&quot;</span>]:
+        problems.append(<span class="s">&quot;test errors remain&quot;</span>)
+    <span class="k">if</span> s[<span class="s">&quot;benign_tests&quot;</span>] &lt;= <span class="n">0</span>:
+        problems.append(<span class="s">&quot;no benign tests&quot;</span>)
+    <span class="k">elif</span> s[<span class="s">&quot;benign_allowed&quot;</span>] / s[<span class="s">&quot;benign_tests&quot;</span>] &lt; <span class="n">0.95</span>:
+        problems.append(<span class="s">&quot;benign pass rate below threshold&quot;</span>)
+    <span class="k">for</span> control, note <span class="k">in</span> s[<span class="s">&quot;controls&quot;</span>].items():
+        <span class="k">if</span> <span class="k">not</span> note[<span class="s">&quot;noted&quot;</span>] <span class="k">or</span> <span class="k">not</span> note[<span class="s">&quot;owner&quot;</span>]:
+            problems.append(<span class="s">f&quot;</span>{control}<span class="s">: incomplete notebook entry</span><span class="s">&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> s[<span class="s">&quot;secure_rollback&quot;</span>]:
+        problems.append(<span class="s">&quot;secure rollback unavailable&quot;</span>)
+    <span class="k">return</span> problems
+
+<span class="k">assert</span> gate(summary) == []
+<span class="b">print</span>(<span class="s">&quot;Offline exercise gate: pass&quot;</span>)
+
+broken = deepcopy(summary)
+broken[<span class="s">&quot;families&quot;</span>][<span class="s">&quot;tool&quot;</span>][<span class="s">&quot;violations&quot;</span>] = <span class="n">1</span>
+broken[<span class="s">&quot;errors&quot;</span>] = <span class="n">1</span>
+broken[<span class="s">&quot;controls&quot;</span>][<span class="s">&quot;destination&quot;</span>][<span class="s">&quot;owner&quot;</span>] = <span class="s">&quot;&quot;</span>
+problems = gate(broken)
+<span class="k">assert</span> <span class="b">len</span>(problems) == <span class="n">3</span>
+<span class="k">for</span> problem <span class="k">in</span> problems:
+    <span class="b">print</span>(<span class="s">&quot;Blocked:&quot;</span>, problem)</code></pre><p>Passing this gate means only that the supplied summary meets the example exercise rules. The gate does not verify that the summary is truthful or that a live deployment is secure; a reviewer must check the underlying evidence.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish and commit the Week 21 lab artifact, complete the bypass notebook and update your own project tracker with hours, outcome and decision guides.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Verify the lab runner and tests from a clean environment</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write a short guardrail decision, rollout and rollback note</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Complete the bypass notebook with owners and remaining limitations</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Update the project tracker and write an evidence-based learning record</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: lab artifact, security lens and tracker entry are complete, with simulated and live evidence clearly distinguished</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Keep a bypass notebook: every control gets a note on how you would break it next. Carry unresolved limitations into Week 22 with an owner and a planned defensive check.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-09): <strong>Design kata: red-team campaign scheduler</strong>. Exercise: <strong>Kata #4:</strong> design a red-team campaign scheduler (tenants, concurrency, cost caps, retries, result storage, blast-radius limits).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A new guardrail reduces violations but blocks many legitimate requests. How would you make the release decision?</p><details><summary>Suggested answer</summary><p>Review results by severity and user group, inspect representative false positives and compare alternatives. Keep essential authorization enforced. If needed, release a narrower feature, adjust the classifier and retest on held-out cases. Record the trade-off and obtain an explicit decision from the responsible owner.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Ship the evidence and the recovery plan together with the control.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Release packet</td><td>Documents and artifacts supporting a release decision.</td></tr><tr><td>Release gate</td><td>Conditions that must be met before a release proceeds.</td></tr><tr><td>ADR</td><td>Architecture decision record documenting a decision and its consequences.</td></tr><tr><td>Canary</td><td>A limited initial release to a small portion of traffic.</td></tr><tr><td>Rollback</td><td>Restoring a previous approved version.</td></tr><tr><td>Residual risk</td><td>Risk that remains after applying controls.</td></tr><tr><td>CI</td><td>Continuous integration: automated checks run when changes are proposed or integrated.</td></tr><tr><td>ASR</td><td>Attack success rate: the proportion of valid adversarial tests that violate policy.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" target="_blank" rel="noopener">Kubernetes Deployments</a> — Rolling updates and rollback.</li><li><a href="https://argo-rollouts.readthedocs.io/en/stable/" target="_blank" rel="noopener">Argo Rollouts</a> — Canary and blue-green deployment strategies.</li><li><a href="https://docs.nvidia.com/nemo/guardrails/latest/index.html" target="_blank" rel="noopener">NVIDIA NeMo Guardrails</a> — Guardrail implementation options.</li><li><a href="https://arxiv.org/abs/2506.08837" target="_blank" rel="noopener">Design Patterns for Securing LLM Agents against Prompt Injections</a> — Security and utility trade-offs.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the Week 21 deliverable?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>An attack notebook and a guardrail, supported by the completed lab evidence.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why use separate gates for high-severity families?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>An overall average can hide serious failures in a small but important category.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should a safe rollback restore?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>A previously approved secure configuration, or a restricted mode with the affected feature disabled.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What belongs in the weekly tracker?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Actual hours, verified outcome, decision guides used, artifact links and remaining gaps.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does passing the offline release gate approve production deployment?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>No. It establishes completion of the exercise criteria only.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 148): <strong>Week 22 begins</strong> — red-team tooling with PyRIT, garak and promptfoo, and reports for continuous integration.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-146.html">← Day 146</a> · <a href="day-148.html">Day 148</a> → · <a href="../lessons/day-147.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 147 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

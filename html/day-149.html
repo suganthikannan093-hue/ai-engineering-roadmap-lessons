@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 149: Architecture Track: Running Design Reviews and Writing RFCs for the Bastion Gateway</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="149">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 149 / 203</span><span class="pill">Tuesday 2027-03-16</span><span class="pill">Week 22 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture Track: Running Design Reviews and Writing RFCs for the Bastion Gateway</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Red-team tooling and the harness (M6)</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:73.40%"></span></div>
+<div class="barlabel"><span>Roadmap progress 73.4%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Architecture track (120 minutes): learn how to propose a technical design, collect useful review comments and reach a clear decision. Write a one-page request for comments proposing the Bastion gateway and list five questions for reviewers.</p><p><strong>Prerequisites:</strong> <a href="day-121.html">Day 121</a>, <a href="day-135.html">Day 135</a>, <a href="day-142.html">Day 142</a> — Bastion architecture documentation and the gateway design kata</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Choose between a design document, a request for comments, a decision record and an informal discussion</li><li>Write a concise proposal with alternatives, costs and risks</li><li>Run an inclusive review and resolve blocking concerns</li><li>Prepare a one-page Bastion gateway proposal with five review questions</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Why Review a Design Before Building It?</h3><p><strong>Start here:</strong> before renovating a house, the owner shares a drawing with the builder, electrician and people who will live there. Moving a wall on paper is easier than moving it after construction.</p>
+<p><strong>The problem:</strong> teams sometimes agree on a system during a meeting and begin implementation immediately. Different people leave with different assumptions. If problems are discovered after several teams depend on the system, fixing them costs more.</p>
+<p><strong>So you write a proposal and hold a design review.</strong> A <strong>design review</strong> is a structured examination of a proposed or existing design by people who can identify risks, omissions and alternatives.</p>
+<ul><li><strong>RFC:</strong> a <strong>request for comments</strong> is a written proposal circulated to invite feedback before or during a decision.</li><li><strong>Design document:</strong> explains how a system will be built and why. It can serve as the proposal itself.</li><li><strong>ADR:</strong> an <strong>architecture decision record</strong> captures a specific decision, its context and consequences.</li><li><strong>Runbook:</strong> explains how operators run or recover a system.</li></ul>
+<p>Malte Ubl&#x27;s account of design documents at Google emphasizes choosing among alternatives and explaining trade-offs. It also describes short design documents for smaller changes. Oxide uses <strong>requests for discussion (RFDs)</strong> and encourages timely written ideas, including rough ones, stored as a lasting record. Neither example requires every small change to have a long document.</p>
+<p><strong>When to write one:</strong> use a written proposal when a change crosses team boundaries, affects security or tenant isolation, creates expensive migration work, or is difficult to reverse. For a small, reversible change, a short ticket or code review may be enough.</p>
+<p>Bastion, the course&#x27;s practice artificial intelligence (AI) platform, needs a <strong>gateway</strong>, a shared service through which applications call AI models. The gateway affects authentication, spending, data handling and reliability, so it deserves a design review.</p><div class="analogy"><b>Analogy:</b> Everyday: share a renovation drawing before construction begins. DevOps: review an infrastructure-as-code change before applying it to a cluster. The analogy breaks down because a design review often evaluates unresolved choices and business assumptions, whereas a code review usually examines a concrete proposed change.</div></article><article class="concept wide"><h3>Write a Concise Gateway RFC</h3><p><strong>The problem:</strong> a proposal that lists technologies without explaining the problem makes reviewers guess what success means. A very long document can hide the decision being requested. <strong>So write the decision, problem and recommendation first.</strong></p>
+<p><strong>One-page template:</strong></p>
+<p>1. <strong>Header:</strong> title, author, status, date, decision owner and review deadline.</p>
+<p>2. <strong>Problem and users:</strong> who is affected and what currently goes wrong.</p>
+<p>3. <strong>Goals and non-goals:</strong> what this proposal includes and explicitly excludes.</p>
+<p>4. <strong>Proposal:</strong> the main components and request flow.</p>
+<p>5. <strong>Alternatives:</strong> at least two realistic options, including keeping the current system.</p>
+<p>6. <strong>Costs and trade-offs:</strong> implementation, operation, latency and financial cost.</p>
+<p>7. <strong>Security, reliability and rollout:</strong> controls, failure behavior, migration and rollback.</p>
+<p>8. <strong>Decision requested and questions:</strong> the exact approval needed and specific questions.</p>
+<p><strong>Example summary:</strong> propose a shared Bastion gateway for three application teams. Each application authenticates to the gateway; the gateway checks tenant permissions, reserves budget and forwards requests to approved models. A <strong>tenant</strong> is a customer or group whose data and spending must remain separate. Keep provider credentials in the gateway and record redacted usage data.</p>
+<p><strong>Alternatives:</strong> continue with direct application integrations; deploy an existing self-hosted gateway; purchase a managed gateway; or build a custom gateway. A reasonable proposal is to pilot an existing self-hosted gateway, because it provides common routing and policy features without requiring every component to be built from scratch. That choice still creates operational responsibility.</p>
+<p><strong>State the trade-off:</strong> a central gateway standardizes controls and reduces duplicated credentials, but it becomes a critical dependency and adds a network step. Run multiple replicas and define safe failure behavior.</p>
+<p><strong>Review questions:</strong></p>
+<p>1. Which data classifications and regions may each tenant send to each model provider?</p>
+<p>2. Should sensitive requests fail closed if the policy or budget service is unavailable?</p>
+<p>3. Which existing gateway capabilities meet our needs, and where would customization be necessary?</p>
+<p>4. What latency and availability targets must the pilot meet?</p>
+<p>5. Who owns upgrades, incidents and cost reviews, and what would trigger a redesign?</p>
+<p><strong>Fail closed</strong> means denying a request when a required security check cannot complete. These five questions invite specific evidence and decisions rather than a general response such as &quot;Looks good?&quot;</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Discussion can lead to approval, revision, rejection or a smaller experiment; record the outcome." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Draft RFC</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Problem and options</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Written feedback</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Questions and concerns</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Decision</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owner and rationale</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">ADR &amp; actions</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owners and milestones</text></g></svg><div class="counter">Discussion can lead to approval, revision, rejection or a smaller experiment; record the outcome.</div></div></article><article class="concept wide"><h3>Run the Review and Handle Disagreement</h3><p><strong>Before the review:</strong> identify the <strong>author</strong>, who writes the proposal; the <strong>decision owner</strong>, who is accountable for deciding; required <strong>reviewers</strong>, who must evaluate particular risks; and optional reviewers. Invite security, operations and affected application teams early enough that their feedback can change the design.</p>
+<p>Send the document in advance. For a small proposal, an illustrative schedule is two working days for written comments followed by a 30-minute meeting only if unresolved issues remain. <strong>Asynchronous review</strong> means people comment at different times without attending the same meeting.</p>
+<p><strong>During the review:</strong></p>
+<ul><li>Restate the problem and the decision requested.</li><li>Discuss blocking concerns first, then important trade-offs.</li><li>Ask quieter participants for their specialized view.</li><li>Separate facts, assumptions and preferences.</li><li>Record actions with an owner and due date.</li></ul>
+<p>A <strong>blocking comment</strong> identifies an issue that must be resolved before approval, such as missing tenant authorization. A <strong>suggestion</strong> improves the proposal but does not prevent progress. A <strong>question</strong> requests information. Labeling comments helps the author avoid treating every sentence as a rejection.</p>
+<p><strong>Writing good feedback:</strong> instead of &quot;This gateway is unsafe&quot;, write &quot;Blocking: the proposal does not say how tenant identity reaches the budget service. Please specify the trusted source of tenant identity and the behavior if verification fails.&quot;</p>
+<p><strong>Resolving disagreement:</strong> compare options against agreed criteria. If evidence is missing, agree on a time-limited experiment. If people still disagree, the designated decision owner decides and records dissenting views. Escalation should identify the unresolved question, evidence and impact of delay.</p>
+<p><strong>Decision states:</strong> draft, in review, changes requested, approved, rejected and withdrawn are a useful set. Silence is not approval when a required reviewer has not responded. If the approved design changes substantially, reopen the relevant review.</p>
+<p><strong>Afterward:</strong> write or update an ADR linking to the RFC. Turn agreed actions into tracked work. Store documents in version control so later readers can see what changed. This gateway discussion does not renumber or replace existing Bastion ADRs.</p></article><article class="concept wide"><h3>Use Evidence, Time and Security Judgments</h3><p><strong>Review effort calculation (theoretical):</strong> four reviewers spend 20 minutes reading and commenting. Three people attend a 30-minute meeting.</p>
+<p>1. Reading and comments = 4 × 20 = <strong>80 minutes</strong>.</p>
+<p>2. Meeting = 3 × 30 = <strong>90 minutes</strong>.</p>
+<p>3. Total = 80 + 90 = <strong>170 minutes</strong>, or 2 hours and 50 minutes.</p>
+<p>4. If the meeting is unnecessary, the same review uses only the 80 minutes of written work.</p>
+<p>This calculation excludes the author&#x27;s writing time. Match review effort to risk: a local prototype needs less ceremony than a shared service handling private data.</p>
+<p><strong>Compare options consistently:</strong> a weighted decision table can organize discussion. Suppose cost, security and operational simplicity have weights 30%, 40% and 30%. A hypothetical self-hosted option scores 4, 4 and 3 respectively on a scale from 1 to 5.</p>
+<ul><li>Cost contribution = 0.30 × 4 = <strong>1.2</strong>.</li><li>Security contribution = 0.40 × 4 = <strong>1.6</strong>.</li><li>Simplicity contribution = 0.30 × 3 = <strong>0.9</strong>.</li><li>Total = 1.2 + 1.6 + 0.9 = <strong>3.7 out of 5</strong>.</li></ul>
+<p>Scores are judgments, not measurements. Apply mandatory security requirements before scoring; a high total must not compensate for a failed mandatory requirement.</p>
+<p><strong>Executive summary:</strong> explain the business problem, measurable outcome, recommendation, cost, major risk, owner and conditions for revisiting the decision. For example: &quot;Pilot a shared gateway with one application team to centralize credentials and enforce tenant budgets. Expand only after verifying isolation, latency and operating cost.&quot;</p>
+<p><strong>Security of the review itself:</strong> keep internal architecture and sensitive findings in appropriately restricted documents. Use synthetic examples in public copies. Do not include credentials in diagrams, comments or attachments.</p>
+<p><strong>Troubleshooting reviews:</strong></p>
+<ul><li>Reviewers comment only on wording: put the requested decision and key questions at the top.</li><li>The same debate repeats: record the decision and the criteria used.</li><li>Too many reviewers delay progress: distinguish required reviewers from informed readers.</li><li>An approved document becomes outdated: link later ADRs that supersede it and mark its status.</li><li>The author has already implemented everything: schedule reviews earlier, before costly commitments.</li></ul>
+<p><strong>Choosing a process:</strong> use asynchronous written review for straightforward proposals, a focused meeting for unresolved high-impact disagreements, and a prototype review when the main uncertainty is technical feasibility.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a review artifact</h3><div class="tablewrap"><table><thead><tr><th>Artifact</th><th>Best use</th><th>Limitation</th></tr></thead><tbody><tr><td>Short ticket or code review</td><td>Small, reversible change</td><td>May not capture broader alternatives</td></tr><tr><td>One-page RFC</td><td>Focused proposal needing feedback</td><td>Limited space for complex dependencies</td></tr><tr><td>Detailed design document</td><td>Cross-team system or difficult migration</td><td>Requires more writing and review time</td></tr><tr><td>ADR</td><td>Recording one decision and its rationale</td><td>Usually too brief to describe a full design</td></tr><tr><td>Prototype report</td><td>Testing uncertain technical assumptions</td><td>A prototype may omit production requirements</td></tr><tr><td>Security or privacy review</td><td>Specialized assessment of sensitive risks</td><td>Needs to be coordinated with the overall design decision</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use the smallest artifact that exposes the important decisions. For today&#x27;s task, write a one-page RFC for the Bastion gateway.</div></section>
+<section><h2><span class="ico">🐍</span>Check Review Readiness for a Synthetic RFC</h2><p>Run with Python 3. This offline checker evaluates document metadata and review records. It cannot judge whether an architecture is technically sound.</p><pre class="code"><code>rfc = {
+    <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Pilot a shared Bastion gateway&quot;</span>,
+    <span class="s">&quot;decision_owner&quot;</span>: <span class="s">&quot;platform-lead&quot;</span>,
+    <span class="s">&quot;alternatives&quot;</span>: [<span class="s">&quot;direct integrations&quot;</span>, <span class="s">&quot;managed gateway&quot;</span>, <span class="s">&quot;self-hosted gateway&quot;</span>],
+    <span class="s">&quot;tradeoff&quot;</span>: <span class="s">&quot;Central control adds a critical service dependency.&quot;</span>,
+    <span class="s">&quot;questions&quot;</span>: [
+        <span class="s">&quot;Which data regions are allowed?&quot;</span>,
+        <span class="s">&quot;How should policy-service failures be handled?&quot;</span>,
+        <span class="s">&quot;Which gateway capabilities are required?&quot;</span>,
+        <span class="s">&quot;What are the pilot latency and availability targets?&quot;</span>,
+        <span class="s">&quot;Who operates the gateway after the pilot?&quot;</span>,
+    ],
+    <span class="s">&quot;required_reviewers&quot;</span>: [<span class="s">&quot;security&quot;</span>, <span class="s">&quot;operations&quot;</span>, <span class="s">&quot;application&quot;</span>],
+    <span class="s">&quot;approvals&quot;</span>: {<span class="s">&quot;security&quot;</span>: <span class="k">True</span>, <span class="s">&quot;operations&quot;</span>: <span class="k">True</span>, <span class="s">&quot;application&quot;</span>: <span class="k">False</span>},
+    <span class="s">&quot;comments&quot;</span>: [
+        {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;suggestion&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;Add a simple flow diagram.&quot;</span>, <span class="s">&quot;resolved&quot;</span>: <span class="k">False</span>},
+        {<span class="s">&quot;kind&quot;</span>: <span class="s">&quot;blocking&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;Define budget-service failure behavior.&quot;</span>, <span class="s">&quot;resolved&quot;</span>: <span class="k">False</span>},
+    ],
+}
+
+<span class="k">def</span> <span class="f">readiness</span>(doc):
+    issues = []
+    <span class="k">for</span> field <span class="k">in</span> (<span class="s">&quot;title&quot;</span>, <span class="s">&quot;decision_owner&quot;</span>, <span class="s">&quot;tradeoff&quot;</span>):
+        <span class="k">if</span> <span class="k">not</span> doc.get(field):
+            issues.append(<span class="s">f&quot;</span><span class="s">missing </span>{field}<span class="s">&quot;</span>)
+    <span class="k">if</span> <span class="b">len</span>(doc[<span class="s">&quot;alternatives&quot;</span>]) &lt; <span class="n">2</span>:
+        issues.append(<span class="s">&quot;include at least two alternatives&quot;</span>)
+    <span class="k">if</span> <span class="b">len</span>(doc[<span class="s">&quot;questions&quot;</span>]) != <span class="n">5</span>:
+        issues.append(<span class="s">&quot;expected five review questions&quot;</span>)
+    <span class="k">for</span> reviewer <span class="k">in</span> doc[<span class="s">&quot;required_reviewers&quot;</span>]:
+        <span class="k">if</span> <span class="k">not</span> doc[<span class="s">&quot;approvals&quot;</span>].get(reviewer, <span class="k">False</span>):
+            issues.append(<span class="s">f&quot;</span><span class="s">approval missing: </span>{reviewer}<span class="s">&quot;</span>)
+    <span class="k">for</span> comment <span class="k">in</span> doc[<span class="s">&quot;comments&quot;</span>]:
+        <span class="k">if</span> comment[<span class="s">&quot;kind&quot;</span>] == <span class="s">&quot;blocking&quot;</span> <span class="k">and</span> <span class="k">not</span> comment[<span class="s">&quot;resolved&quot;</span>]:
+            issues.append(<span class="s">&quot;unresolved blocking comment: &quot;</span> + comment[<span class="s">&quot;text&quot;</span>])
+    <span class="k">return</span> issues
+
+issues = readiness(rfc)
+<span class="b">print</span>(<span class="s">&quot;Initial issues:&quot;</span>)
+<span class="k">for</span> issue <span class="k">in</span> issues:
+    <span class="b">print</span>(<span class="s">&quot;-&quot;</span>, issue)
+<span class="k">assert</span> <span class="b">len</span>(issues) == <span class="n">2</span>
+
+rfc[<span class="s">&quot;approvals&quot;</span>][<span class="s">&quot;application&quot;</span>] = <span class="k">True</span>
+rfc[<span class="s">&quot;comments&quot;</span>][<span class="n">1</span>][<span class="s">&quot;resolved&quot;</span>] = <span class="k">True</span>
+<span class="k">assert</span> readiness(rfc) == []
+<span class="b">print</span>(<span class="s">&quot;After resolving required items: ready for decision&quot;</span>)</code></pre><p>An unresolved suggestion does not block readiness in this example. Missing required approval and an unresolved blocking comment do. Preserve the reason for resolving a blocking comment in the actual review history.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Write a one-page RFC proposing the Bastion gateway and commit it under <code>bastion/docs/architecture/</code>. Include five questions for reviewers and state one trade-off explicitly.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Describe the problem, goals, non-goals and proposed gateway</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Compare realistic alternatives and state a trade-off</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Include security, reliability, cost and rollout considerations</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">List five specific reviewer questions and name a decision owner</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: the committed RFC fits on one page and contains five review questions and at least one explicit trade-off</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Invite security review before implementation commitments become difficult to reverse. Remove confidential details from any RFC shared publicly.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-16): <strong>Running design reviews and RFCs</strong>. Exercise: Write a one-page RFC proposing the Bastion gateway; list 5 questions you want reviewers to answer.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A senior engineer and a security reviewer disagree about whether to launch a gateway pilot. How would you lead the review to a decision?</p><details><summary>Suggested answer</summary><p>Restate the disagreement in terms of requirements and evidence. Identify mandatory conditions, especially security requirements. If uncertainty can be tested, define a limited experiment with success criteria. Otherwise, the designated decision owner makes the choice, records the rationale and dissenting concerns, and assigns follow-up actions.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>A good review makes the decision, the alternatives and the remaining disagreement visible.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>RFC</td><td>Request for comments: a proposal shared to gather feedback.</td></tr><tr><td>RFD</td><td>Request for discussion, Oxide&#x27;s name for its written proposal process.</td></tr><tr><td>ADR</td><td>Architecture decision record: a record of a decision and its rationale.</td></tr><tr><td>Design review</td><td>A structured evaluation of a proposed or existing design.</td></tr><tr><td>Decision owner</td><td>The person accountable for making and recording the final decision.</td></tr><tr><td>Blocking comment</td><td>A concern that must be resolved before approval.</td></tr><tr><td>Asynchronous review</td><td>Review performed by participants at different times.</td></tr><tr><td>Non-goal</td><td>Something explicitly excluded from the proposal&#x27;s scope.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.industrialempathy.com/posts/design-docs-at-google/" target="_blank" rel="noopener">Design Docs at Google</a> — Malte Ubl&#x27;s description of design document practices.</li><li><a href="https://rfd.shared.oxide.computer/rfd/0001" target="_blank" rel="noopener">Oxide RFD 1: Requests for Discussion</a> — A documented discussion and decision process.</li><li><a href="https://adr.github.io/" target="_blank" rel="noopener">Architectural Decision Records</a> — Background and templates for recording architecture decisions.</li><li><a href="https://github.com/kubernetes/enhancements/tree/master/keps" target="_blank" rel="noopener">Kubernetes Enhancement Proposals</a> — Example of a structured proposal process.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>When is a formal design review worthwhile?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>When a change is costly to reverse, crosses team boundaries or affects security, reliability or significant spending.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does an RFC differ from an ADR?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>An RFC invites discussion of a proposal. An ADR records a specific decision and the reasons for it.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What trade-off does a central Bastion gateway introduce?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>It centralizes credentials, policies and usage controls, but adds a critical dependency and another network step.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does no response from a required reviewer count as approval?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>No. Required approval should be explicit.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is a blocking comment?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>A comment identifying an issue that must be resolved before the proposal can be approved.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 150): <strong>Week 22 concepts II</strong> — integrating Phase 5 adversarial evaluations and sketching AI incident response.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-148.html">← Day 148</a> · <a href="day-150.html">Day 150</a> → · <a href="../lessons/day-149.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 149 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

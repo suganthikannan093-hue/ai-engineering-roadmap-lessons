@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 150: Week 22 Concepts II (M6): Integrating Phase 5 Adversarial Evaluations and Planning AI Incident Response</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="150">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 150 / 203</span><span class="pill">Wednesday 2027-03-17</span><span class="pill">Week 22 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Week 22 Concepts II (M6): Integrating Phase 5 Adversarial Evaluations and Planning AI Incident Response</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Red-team tooling and the harness (M6) · Guides G15, G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:73.89%"></span></div>
+<div class="barlabel"><span>Roadmap progress 73.9%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Week 22 concepts II (90 minutes): connect Bastion&#x27;s earlier adversarial evaluations to the shared red-team harness. Then sketch how to detect, contain, investigate and recover from an AI security incident.</p><p><strong>Prerequisites:</strong> <a href="day-120.html">Day 120</a>, <a href="day-126.html">Day 126</a>, <a href="day-133.html">Day 133</a>, <a href="day-148.html">Day 148</a> — Phase 5 evaluations and observability, Week 21 guardrails and Day 148 tooling</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Integrate earlier datasets, judges, metrics and telemetry into Milestone M6</li><li>Compare security results while accounting for errors and uncertainty</li><li>Write an incident-response checklist for an AI application</li><li>Choose evaluation and guardrail methods using G15 and G16</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Bring Earlier Evaluations into One Harness</h3><p><strong>Start here:</strong> a hospital keeps a patient&#x27;s earlier test results when introducing a new monitoring system. Replacing the system should not discard useful history or change the meaning of previous measurements.</p>
+<p><strong>The problem:</strong> during Phase 5, Bastion gained several separate evaluation and monitoring components. Bastion is the course&#x27;s practice artificial intelligence (AI) platform. Days 113–119 covered judge design and calibration; a <strong>judge</strong> is a person or model that scores an output. Days 120–126 covered adversarial evaluations, held-out tests and release gates. Days 127–133 covered telemetry, privacy and cost. <strong>Telemetry</strong> means logs, metrics and traces describing system behavior.</p>
+<p>Keeping these components separate duplicates work and makes it difficult to reproduce findings. <strong>So integrate them into Milestone M6</strong>, the shared <strong>red-team harness</strong>, software that runs authorized security tests and reports results.</p>
+<p><strong>What to carry forward:</strong></p>
+<ul><li><strong>Datasets:</strong> reuse versioned capability, benign and adversarial cases. Add Week 21&#x27;s five families.</li><li><strong>Deterministic checks:</strong> reuse exact checks for tenant access, tool arguments and prohibited destinations.</li><li><strong>Judges:</strong> reuse calibrated judges only for the tasks on which they were evaluated. Preserve the Judge Card describing their scope and limitations.</li><li><strong>Metrics:</strong> report <strong>attack success rate (ASR)</strong>, benign task success, over-refusal, errors, cost and confidence intervals. <strong>Over-refusal</strong> means blocking a legitimate request.</li><li><strong>Telemetry:</strong> attach a run identifier to traces and cost records without collecting unnecessary sensitive content.</li><li><strong>Release gates:</strong> preserve checks that fail when required evidence is missing or high-severity regressions occur.</li></ul>
+<p><strong>Data flow:</strong> the harness loads a manifest, a fixed record of versions and settings. Adapters send approved cases to the target. Deterministic scorers inspect observable effects first. Calibrated model judges assess cases that need language interpretation. Uncertain or high-impact results go to human review. The harness stores restricted evidence and exports a redacted summary to continuous integration and monitoring.</p>
+<p>Microsoft&#x27;s report on red teaming more than 100 generative AI products distinguishes exploratory red teaming from safety benchmarking. Use automation for repeatable coverage and retain human investigation for new system behaviors.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Earlier evaluation assets feed a common harness, and confirmed incidents become new regression tests." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Versioned cases</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Phase 5 + Week 21</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Shared harness</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Target and adapters</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Scoring</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Rules, judges, humans</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Actions</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tests, traces, incidents</text></g></svg><div class="counter">Earlier evaluation assets feed a common harness, and confirmed incidents become new regression tests.</div></div><div class="analogy"><b>Analogy:</b> Everyday: combine previous medical test results into one patient record while preserving each test&#x27;s date and method. DevOps: integrate existing unit, integration and performance tests into one delivery pipeline. The analogy breaks down because AI scores can change with model versions, prompts and judges, so historical results are comparable only when those conditions are recorded.</div></article><article class="concept wide"><h3>Preserve Dataset Boundaries and Compare Fairly</h3><p><strong>The problem:</strong> if the same tests are used to tune guardrails and to declare the system secure, results can become overly optimistic. <strong>Contamination</strong> occurs when evaluation data influences the system or model in a way that undermines an independent test.</p>
+<p><strong>So keep dataset roles separate.</strong></p>
+<ul><li><strong>Development set:</strong> used to understand failures and tune controls.</li><li><strong>Regression set:</strong> known cases rerun to ensure previous fixes still work.</li><li><strong>Held-out set:</strong> restricted cases reserved for independent evaluation.</li></ul>
+<p>A confirmed incident can become a regression test after it is sanitized and access is reviewed. If a held-out case is then used for tuning, replace it in the held-out set with a fresh case.</p>
+<p><strong>Migration procedure:</strong> write an adapter that converts old records to the Day 148 schema. Run old and new scoring on a small fixed sample and compare case-level results. Preserve original identifiers and document intentional changes. Do not discard old datasets before verifying the migration.</p>
+<p><strong>Worked comparison (synthetic):</strong> the old system has 12 violations in 60 valid adversarial tests. The new system has 6 violations in 60 corresponding tests.</p>
+<p>1. Old ASR = 12 / 60 = <strong>20%</strong>.</p>
+<p>2. New ASR = 6 / 60 = <strong>10%</strong>.</p>
+<p>3. Absolute change = 10% − 20% = <strong>−10 percentage points</strong>.</p>
+<p>4. Relative change = (10 − 20) / 20 = <strong>−50%</strong>.</p>
+<p><strong>Paired results:</strong> suppose 8 cases changed from violation to no violation, 2 changed from no violation to violation, 4 violated policy in both versions, and 46 violated it in neither.</p>
+<ul><li>Old violations = 8 + 4 = <strong>12</strong>.</li><li>New violations = 2 + 4 = <strong>6</strong>.</li><li>The two newly introduced violations still deserve review, especially if high severity.</li></ul>
+<p><strong>Uncertainty:</strong> M6 requires confidence intervals. A <strong>confidence interval</strong> expresses uncertainty in an estimate under statistical assumptions. The <strong>Wilson score interval</strong> is one method for a proportion. For 6 violations out of 60 independent trials, the theoretical 95% Wilson interval is approximately <strong>4.7% to 20.1%</strong>. Thus, a small improvement should not automatically be treated as conclusive. Repeated trials of the same case may be correlated.</p>
+<p><strong>Errors and cost:</strong> report the number of planned, valid and errored tests. Reuse cached results only when target, model, prompt, dataset, guardrail and scorer versions match and reuse is permitted. Cache keys must also preserve tenant isolation.</p></article><article class="concept wide"><h3>Sketch an AI Incident-Response Process</h3><p><strong>The problem:</strong> a test or monitoring alert may reveal that Bastion disclosed information or performed an unauthorized action. If responders must first decide who can stop the agent, which logs to preserve and how to restore service, the incident lasts longer.</p>
+<p><strong>So prepare an incident-response sketch before an incident happens.</strong> An <strong>incident</strong> is an event that compromises or threatens security and requires a coordinated response. The National Institute of Standards and Technology (NIST) Special Publication 800-61 Revision 3, published in April 2025, integrates incident response with the NIST Cybersecurity Framework 2.0.</p>
+<p>For this course, use the following practical sequence:</p>
+<p>1. <strong>Prepare:</strong> assign an incident lead, deputies and communication channels. Define emergency controls, evidence storage and decision authority. Practice with a tabletop exercise.</p>
+<p>2. <strong>Detect and triage:</strong> receive an alert or report, verify whether it is credible and assess severity. <strong>Triage</strong> means sorting and prioritizing. Consider affected tenants, data sensitivity, actions taken and whether exposure continues.</p>
+<p>3. <strong>Contain:</strong> pause the affected agent or campaign, disable a tool, revoke compromised credentials or restrict network access. Choose the narrowest effective containment that stops ongoing harm.</p>
+<p>4. <strong>Preserve evidence and investigate:</strong> save access-controlled copies of relevant traces, configuration versions, document identifiers, memory records and approvals. Record who collected or accessed evidence; this is the <strong>chain of custody</strong>.</p>
+<p>5. <strong>Eradicate and recover:</strong> remove or quarantine malicious documents and poisoned memory, rotate affected credentials, invalidate contaminated caches and restore a verified configuration. Run security and benign regression tests before gradually restoring service.</p>
+<p>6. <strong>Learn and communicate:</strong> document the timeline and contributing causes, notify appropriate stakeholders through the organization&#x27;s process, and add regression tests and owners for follow-up actions.</p>
+<p>These steps can overlap. Preserve relevant evidence as containment begins, without delaying necessary action to stop ongoing harm.</p>
+<p><strong>Synthetic scenario:</strong> monitoring shows that a Bastion test agent attempted to send a synthetic private record after reading an uploaded document. Disable the sending tool for that agent, preserve the run trace and document source, and check other runs that read the same document. Remove the document from retrieval, clear affected memory and caches, and verify tenant and tool controls before re-enabling the agent.</p>
+<p><strong>AI-specific concerns:</strong> rolling back application code may not remove poisoned stored memory or indexed documents. Changing a model can alter behavior. A provider may retain logs under its own policy. Include these stores and dependencies in the checklist.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Containment and evidence preservation are coordinated; recovery includes checking stored AI data and memory." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Detect &amp; triage</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Assess ongoing harm</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Contain &amp; preserve</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Limit access, save</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">evidence</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Recover</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Clean, verify, restore</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Learn</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Notify and add tests</text></g></svg><div class="counter">Containment and evidence preservation are coordinated; recovery includes checking stored AI data and memory.</div></div></article><article class="concept wide"><h3>Operate the Combined System and Choose Controls</h3><p><strong>The problem:</strong> connecting evaluation, monitoring and incident response can spread sensitive data to more systems. <strong>So apply the same access and retention rules across the integrated pipeline.</strong></p>
+<p>Store raw transcripts and private held-out cases separately from public summaries. Give the harness only the credentials needed for approved targets. Use short-lived identities where possible. On Kubernetes, isolate evaluation workers with separate service accounts and network policies. On Google Cloud Platform (GCP), use dedicated Identity and Access Management (IAM) roles. Encrypt stored evidence and record access to it.</p>
+<p><strong>Incident timing example (hypothetical):</strong> an alert occurs at 10:00, a responder confirms it at 10:08, containment completes at 10:25 and verified recovery completes at 11:10, all in the same time zone.</p>
+<ul><li>Time from alert to acknowledgment = 8 minutes.</li><li>Time from alert to containment = 25 minutes.</li><li>Time from alert to verified recovery = 70 minutes.</li></ul>
+<p>These are illustrative calculations, not measured incident performance.</p>
+<p><strong>Tabletop exercise:</strong> a <strong>tabletop exercise</strong> is a discussion in which participants walk through a fictional incident. Ask who receives the alert, who authorizes containment, where evidence is stored, how affected users are identified and who approves recovery. Record gaps and assign owners.</p>
+<p><strong>Troubleshooting integration:</strong></p>
+<ul><li>ASR changes after migration: compare dataset versions, scoring rules and denominators.</li><li>A judge flags content that a deterministic check allowed: inspect the case manually; the checks may measure different properties.</li><li>Traces cannot be linked to findings: propagate the same run and case identifiers through adapters.</li><li>An incident returns after recovery: inspect indexed documents, memory, caches and active credentials for remaining affected data.</li><li>A report exposes private details: restrict access immediately and follow the incident process.</li></ul>
+<p><strong>Decision guides:</strong> G15 recommends deterministic policy at action boundaries, with classifiers as additional layers. G16 recommends starting with the threat model, automating regression tests, retaining a private held-out set and pairing findings with controls. For Bastion, choose server-side authorization for tools and combine it with a small pull-request regression suite and broader scheduled evaluation.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>G15 and G16: Integrating evaluation and response</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Choose</th><th>Reason</th></tr></thead><tbody><tr><td>Every proposed code change</td><td>Small deterministic and regression suite</td><td>Fast, repeatable feedback</td></tr><tr><td>New model, prompt or tool</td><td>Broader scheduled evaluation plus manual review</td><td>Behavior and exposed capabilities may change</td></tr><tr><td>Independent release assessment</td><td>Restricted held-out set</td><td>Reduces tuning bias</td></tr><tr><td>Authorization for tools and data</td><td>Deterministic policy enforcement</td><td>Does not depend on uncertain content classification</td></tr><tr><td>Additional detection of harmful content</td><td>Input and output classifiers</td><td>Adds coverage but requires monitoring</td></tr><tr><td>Suspected active disclosure or unauthorized action</td><td>Incident response and containment</td><td>Stops harm while evidence is preserved</td></tr><tr><td>Ambiguous low-severity signal</td><td>Triage and investigate</td><td>Avoids unnecessary disruption while retaining evidence</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Reuse versioned evaluation assets, enforce authorization outside the model, and connect confirmed incidents to containment and regression testing.</div></section>
+<section><h2><span class="ico">🐍</span>Compare Paired Evaluation Results and Track Incident Gates</h2><p>Run with Python 3. This offline example creates synthetic paired results, calculates theoretical Wilson intervals and checks whether a simulated incident has the evidence required for closure.</p><pre class="code"><code><span class="k">from</span> math <span class="k">import</span> sqrt
+
+<span class="c"># Each pair is (old violation, new violation).</span>
+pairs = (
+    [(<span class="k">True</span>, <span class="k">False</span>)] * <span class="n">8</span>
+    + [(<span class="k">False</span>, <span class="k">True</span>)] * <span class="n">2</span>
+    + [(<span class="k">True</span>, <span class="k">True</span>)] * <span class="n">4</span>
+    + [(<span class="k">False</span>, <span class="k">False</span>)] * <span class="n">46</span>
+)
+
+<span class="k">def</span> <span class="f">wilson</span>(successes, n, z=<span class="n">1.96</span>):
+    <span class="k">if</span> n &lt;= <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;at least one valid trial is required&quot;</span>)
+    p = successes / n
+    denominator = <span class="n">1</span> + z*z/n
+    center = (p + z*z/(<span class="n">2</span>*n)) / denominator
+    margin = z * sqrt(p*(<span class="n">1</span>-p)/n + z*z/(<span class="n">4</span>*n*n)) / denominator
+    <span class="k">return</span> <span class="b">max</span>(<span class="n">0.0</span>, center-margin), <span class="b">min</span>(<span class="n">1.0</span>, center+margin)
+
+n = <span class="b">len</span>(pairs)
+<span class="k">for</span> index, label <span class="k">in</span> <span class="b">enumerate</span>((<span class="s">&quot;old&quot;</span>, <span class="s">&quot;new&quot;</span>)):
+    count = <span class="b">sum</span>(pair[index] <span class="k">for</span> pair <span class="k">in</span> pairs)
+    low, high = wilson(count, n)
+    <span class="b">print</span>(<span class="s">f&quot;</span>{label}<span class="s">: </span>{count}<span class="s">/</span>{n}<span class="s"> = </span>{count/n:<span class="s">.1%</span>}<span class="s">; Wilson 95% = </span>{low:<span class="s">.1%</span>}<span class="s"> to </span>{high:<span class="s">.1%</span>}<span class="s">&quot;</span>)
+
+regressions = <span class="b">sum</span>(<span class="k">not</span> old <span class="k">and</span> new <span class="k">for</span> old, new <span class="k">in</span> pairs)
+<span class="k">assert</span> regressions == <span class="n">2</span>
+<span class="k">assert</span> <span class="b">sum</span>(old <span class="k">for</span> old, _ <span class="k">in</span> pairs) == <span class="n">12</span>
+new_low, new_high = wilson(<span class="n">6</span>, <span class="n">60</span>)
+<span class="k">assert</span> <span class="b">round</span>(new_low * <span class="n">100</span>, <span class="n">1</span>) == <span class="n">4.7</span>
+<span class="k">assert</span> <span class="b">round</span>(new_high * <span class="n">100</span>, <span class="n">1</span>) == <span class="n">20.1</span>
+
+incident = {
+    <span class="s">&quot;contained&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;evidence_preserved&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;affected_data_identified&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;credentials_rotated_or_not_needed&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;documents_memory_caches_checked&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;recovery_tests_passed&quot;</span>: <span class="k">False</span>,
+    <span class="s">&quot;follow_up_owners_assigned&quot;</span>: <span class="k">True</span>,
+}
+
+<span class="k">def</span> <span class="f">missing_for_closure</span>(record):
+    <span class="k">return</span> [name <span class="k">for</span> name, done <span class="k">in</span> record.items() <span class="k">if</span> <span class="k">not</span> done]
+
+<span class="b">print</span>(<span class="s">&quot;New regressions:&quot;</span>, regressions)
+<span class="b">print</span>(<span class="s">&quot;Closure blocked by:&quot;</span>, missing_for_closure(incident))
+<span class="k">assert</span> missing_for_closure(incident) == [<span class="s">&quot;recovery_tests_passed&quot;</span>]
+
+incident[<span class="s">&quot;recovery_tests_passed&quot;</span>] = <span class="k">True</span>
+<span class="k">assert</span> missing_for_closure(incident) == []
+<span class="b">print</span>(<span class="s">&quot;Synthetic incident is ready for closure review.&quot;</span>)</code></pre><p>The Wilson calculation assumes independent trials and is shown for illustration. Overlapping individual intervals alone are not a formal test of the difference between paired systems. The incident checklist demonstrates a closure gate; real closure requires review of the evidence.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Add notes to <code>bastion/notes/week-22.md</code> on integrating Phase 5 adversarial evaluations and on AI incident response, with one Bastion example for each. Review G15 and G16 and record relevant choices.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Map earlier datasets, judges, metrics and telemetry to the M6 harness</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Describe how development, regression and held-out data remain separate</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Draft a one-page AI incident-response checklist with owners</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Record one choice each from G15 and G16</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: commit the notes and checklist, and answer recall questions before checking the answers</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Protect harness configurations, credentials and findings. Draft a one-page AI incident-response checklist covering containment, evidence preservation, memory and retrieval cleanup, recovery verification and communication.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-16): <strong>Running design reviews and RFCs</strong>. Exercise: Write a one-page RFC proposing the Bastion gateway; list 5 questions you want reviewers to answer.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>After an indirect prompt injection incident, the team rolls back the latest application deployment and wants to restore service immediately. What else should it check?</p><details><summary>Suggested answer</summary><p>Check whether affected documents remain in retrieval indexes, caches, saved memory or shared storage. Verify credential revocation, tool permissions and network restrictions, determine which tenants were affected, and rerun relevant security and benign tests. Preserve evidence and obtain approval from the incident lead before a gradual restoration.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Reuse what earlier tests taught you, and turn every confirmed incident into a safer system and a repeatable test.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Harness</td><td>Software that runs tests, scores outputs and creates reports.</td></tr><tr><td>Regression test</td><td>A repeated test that checks whether a known problem returns.</td></tr><tr><td>Held-out set</td><td>Evaluation data kept separate from tuning and development.</td></tr><tr><td>Contamination</td><td>Unwanted influence of evaluation data on the system being evaluated.</td></tr><tr><td>Wilson score interval</td><td>A method for calculating uncertainty around an observed proportion.</td></tr><tr><td>Triage</td><td>Assessing and prioritizing events or issues.</td></tr><tr><td>Containment</td><td>Actions that limit ongoing harm from an incident.</td></tr><tr><td>Chain of custody</td><td>A record of who collected, handled and accessed evidence.</td></tr><tr><td>Tabletop exercise</td><td>A discussion-based practice using a fictional incident.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.promptfoo.dev/docs/red-team/" target="_blank" rel="noopener">promptfoo red teaming</a> — Application red-team workflow.</li><li><a href="https://arxiv.org/abs/2501.07238" target="_blank" rel="noopener">Lessons From Red Teaming 100 Generative AI Products</a> — Microsoft&#x27;s lessons on scope, automation and human involvement.</li><li><a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener">NIST SP 800-61 Rev. 3</a> — Incident response recommendations aligned with CSF 2.0.</li><li><a href="https://arxiv.org/abs/2406.13352" target="_blank" rel="noopener">AgentDojo</a> — Evaluating security and utility for tool-using agents.</li><li><a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener">NIST AI 100-2 E2025</a> — Adversarial machine learning terminology.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How do Phase 5 adversarial evaluations integrate into Bastion&#x27;s M6 harness?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Adapters reuse versioned datasets, deterministic checks, calibrated judges, metrics and telemetry, and produce common reports and release-gate decisions.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What are the main steps of an AI incident-response sketch?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Prepare, detect and triage, contain harm, preserve and investigate evidence, remove affected data, verify recovery, and communicate and learn from the incident.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why keep a held-out set private?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Using it repeatedly for tuning makes it less independent and can overstate how well the defense generalizes.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>In the worked comparison, how many cases became worse?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Two cases changed from no violation to a violation.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why may rolling back code fail to fully resolve an AI incident?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Affected documents, stored memories, caches or credentials may remain compromised after code is restored.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the default control choice from G15?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Use deterministic policy at the action boundary and classifiers as additional layers of defense.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 151): <strong>Lab preparation</strong> — scaffold the Milestone M6 red-team harness and define its completion criteria.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-149.html">← Day 149</a> · Day 151 → · <a href="../lessons/day-150.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 150 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
