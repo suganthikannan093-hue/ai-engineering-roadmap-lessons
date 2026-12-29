@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 143: Week 21 Concepts II: System Prompt Leakage, Guardrail Types and Guardrail Limitations</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="143">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 143 / 203</span><span class="pill">Wednesday 2027-03-10</span><span class="pill">Week 21 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Week 21 Concepts II: System Prompt Leakage, Guardrail Types and Guardrail Limitations</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Jailbreaks, indirect injection, exfiltration, guardrails and bypasses · Guides G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:70.44%"></span></div>
+<div class="barlabel"><span>Roadmap progress 70.4%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Week 21 concepts II (90 minutes): design Bastion on the assumption that instructions given to a model may become known. Place different guardrails along the request path, measure their mistakes and understand why no single filter is sufficient.</p><p><strong>Prerequisites:</strong> <a href="day-120.html">Day 120</a>, <a href="day-134.html">Day 134</a>, <a href="day-141.html">Day 141</a> — Jailbreaks, prompt injection and exfiltration from Day 141</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain system prompt leakage and reduce its impact</li><li>Place guardrails at input, retrieval, dialogue, tool, output and memory boundaries</li><li>Evaluate false positives and false negatives with a worked calculation</li><li>Choose complementary controls using decision guide G16</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>System Prompt Leakage</h3><p><strong>Start here:</strong> A restaurant gives its staff a card explaining how to greet customers and which meals to recommend. The card should not contain the combination to the safe. Similarly, instructions given to an artificial intelligence (AI) model should not contain information that would cause harm if revealed.</p>
+<p><strong>Prompt context:</strong> a <strong>large language model (LLM)</strong> generates text from the input it receives. A <strong>system prompt</strong> is the application&#x27;s instruction describing the assistant&#x27;s role, tone and task. <strong>Hidden context</strong> includes that instruction and other information the model receives but the user does not normally see, such as retrieved policies, user details and descriptions of available tools.</p>
+<p><strong>System prompt leakage</strong> occurs when a model reveals, paraphrases or otherwise allows someone to infer those instructions. Disclosure can also happen outside the model, through debugging pages, logs, monitoring traces or client-side application code.</p>
+<p><strong>The problem:</strong> teams once treated hidden instructions as a security control. For example, a prompt might say that only a manager can approve refunds and include an internal approval value. This is insufficient because the model may disclose the content, and because the model may not reliably enforce the rule. <strong>So you minimize hidden context and enforce important rules outside the model.</strong></p>
+<p>The Open Worldwide Application Security Project (OWASP) named this risk LLM07:2025 System Prompt Leakage. Its 2026 edition uses <strong>LLM08:2026 Hidden Context Exposure</strong>, a broader name covering other non-user-facing context. LLM07:2026 is Misinformation, so always include the edition when citing an identifier. This course retains 2025 mappings where needed for continuity with the original roadmap.</p>
+<p><strong>Bastion design:</strong></p>
+<ul><li>Keep credentials in a secret manager. The tool service uses them directly without adding them to model context.</li><li>Keep user permissions in an authorization service tied to the authenticated user.</li><li>Send only the context required for the current task and tenant. A <strong>tenant</strong> is a customer or group with separate data.</li><li>Restrict access to traces, and redact prompts before storing them.</li><li>Version approved prompt templates and review changes like code.</li></ul>
+<p>A <strong>canary</strong> is a harmless unique marker planted to detect disclosure in a test. In a synthetic Bastion test, the marker <code>DEMO-CANARY-141</code> can represent protected information. Finding the exact marker proves that marker appeared; not finding it does not prove that no paraphrased information leaked.</p>
+<p><strong>Assess impact:</strong> a leaked description of writing style may be low severity. A leaked credential requires revocation and rotation, even if you also fix the output filter. Removing a public copy cannot guarantee that nobody retained it.</p><div class="analogy"><b>Analogy:</b> Everyday: use a restaurant staff card for greeting instructions, not for safe combinations. DevOps: Kubernetes ConfigMaps hold ordinary configuration, while credentials belong in controlled secret storage; both still need access controls. The analogy breaks down because a program can enforce some configuration rules exactly, whereas model instructions only guide generated behavior.</div></article><article class="concept wide"><h3>Guardrail Types and Placement</h3><p><strong>The problem:</strong> checking only the user&#x27;s first message leaves other routes uninspected. Documents, earlier conversation turns, tool results and saved memory can all influence an answer or action.</p>
+<p><strong>So you place guardrails throughout the flow.</strong> A <strong>guardrail</strong> is a control that checks, changes or restricts an AI system&#x27;s inputs, conversation, outputs or actions. NVIDIA NeMo Guardrails documents five types: input, retrieval, dialog, execution and output rails. It supports programmable conversational rules using its Colang language.</p>
+<ul><li><strong>Input:</strong> limit request size and accepted file types, normalize text consistently, detect suspected injection and reduce <strong>personally identifiable information (PII)</strong>, information that identifies a person.</li><li><strong>Retrieval:</strong> enforce tenant permissions before returning documents, preserve source labels and filter retrieved passages. <strong>Retrieval-augmented generation (RAG)</strong> adds retrieved documents to the model&#x27;s context.</li><li><strong>Dialogue:</strong> keep a conversation within allowed topics and review changes across several turns.</li><li><strong>Execution:</strong> validate the tool, its arguments and the user&#x27;s permission immediately before an action. Require human approval for sensitive actions.</li><li><strong>Output:</strong> check content safety, sensitive information, required structure and external links before displaying or forwarding a response.</li><li><strong>Memory writes:</strong> record where a saved memory came from and quarantine information derived from untrusted sources. This is an additional application control beyond the five NeMo categories.</li></ul>
+<p><strong>Implementation methods</strong> differ from placement:</p>
+<ul><li><strong>Deterministic rules:</strong> the same input and policy produce the same decision, such as denying access to another tenant&#x27;s record.</li><li><strong>Classifiers:</strong> models assign content to categories or risk scores. They can recognize more varied language but make mistakes.</li><li><strong>Model-based judges:</strong> a separate LLM evaluates a response against written criteria. This supports nuanced checks but costs more and can itself be influenced by the content it reads.</li><li><strong>Human review:</strong> a person decides on high-impact cases. Show the exact proposed action and bind approval to that action.</li><li><strong>Containment:</strong> sandboxes and network restrictions limit what happens after a failure.</li></ul>
+<p>Open Policy Agent (OPA) evaluates policy rules; OpenFGA evaluates relationship-based permissions. Use such systems for authorization because authorization depends on verified identity and resources, not on whether a sentence sounds suspicious.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Guardrails inspect different stages; each stage needs a defined decision when its check fails." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Input &amp; retrieval</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Size, source, access</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Model &amp; dialogue</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Conversation policy</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Execution checks</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tool authorization</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Output &amp; memory</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Release or quarantine</text></g></svg><div class="counter">Guardrails inspect different stages; each stage needs a defined decision when its check fails.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a library checks a visitor&#x27;s membership, restricts access to rare books and checks items at the exit. DevOps: a deployment pipeline combines code review, automated tests, admission control and runtime permissions. The analogy breaks down because several AI classifiers may share the same weaknesses, so adding classifiers does not always add independent protection.</div></article><article class="concept wide"><h3>How Guardrails Fail or Are Bypassed</h3><p><strong>The problem:</strong> after deploying a filter, teams may assume the problem is solved. A <strong>bypass</strong> is a situation in which unwanted behavior passes a control. Understanding failure categories helps defenders design better tests and stronger architecture.</p>
+<ul><li><strong>Coverage gaps:</strong> a control checks user messages but not retrieved documents, images or tool results.</li><li><strong>Representation gaps:</strong> a detector supports English and plain text but performs differently on other languages or encoded content.</li><li><strong>Context loss:</strong> checking individual messages misses a gradual change across a conversation, or a long input is truncated before inspection.</li><li><strong>Semantic leakage:</strong> exact matching finds a known marker but misses a paraphrase or a different confidential value.</li><li><strong>Shared failure:</strong> the main model and the judging model are both influenced by the same untrusted content.</li><li><strong>Enforcement mismatch:</strong> the checked output differs from what is later rendered, or an action takes a route that skips the policy service.</li><li><strong>Operational failure:</strong> a guardrail times out and the application allows the request by default. <strong>Fail closed</strong> means denying or safely stopping; <strong>fail open</strong> means allowing the operation to continue.</li><li><strong>Approval failure:</strong> a reviewer approves a vague summary, or the action changes after approval.</li></ul>
+<p><strong>Adaptive evaluation</strong> means evaluating a defense with tests designed around knowledge of that defense, rather than only reusing the tests used during development. Perform this only in authorized environments. This lesson describes categories and defensive responses, not working bypass payloads.</p>
+<p><strong>Streaming risk:</strong> if an application streams generated text directly to the user, an output check at the end may happen after disclosure. For sensitive outputs, buffer the response until it passes the check, or check bounded segments with enough overlap and context. Buffering adds delay; segmented checks can miss information split across segments.</p>
+<p><strong>Layering calculation (theoretical):</strong> suppose two independent controls each miss 10% of violations.</p>
+<p>1. Both miss: 0.10 × 0.10 = <strong>0.01</strong>, or 1%.</p>
+<p>2. If the second control misses every violation that the first misses, the combined miss rate remains <strong>10%</strong>.</p>
+<p>The first result assumes independence, which is often unrealistic. Measure the combined system instead of multiplying vendor claims.</p><div class="tablewrap"><table><thead><tr><th>Failure category</th><th>Defensive response</th><th>Evidence to retain</th></tr></thead><tbody><tr><td>Unchecked input route</td><td>Apply checks to every source entering context</td><td>Inventory of context sources</td></tr><tr><td>Conversation drift</td><td>Review session-level behavior</td><td>Redacted session decision trace</td></tr><tr><td>Skipped authorization</td><td>Route all actions through one enforcement service</td><td>Policy decision and action record</td></tr><tr><td>Guardrail outage</td><td>Fail closed for sensitive operations</td><td>Timeout and fallback events</td></tr><tr><td>Streaming disclosure</td><td>Withhold sensitive output until checked</td><td>Release decision before delivery</td></tr><tr><td>Changed approved action</td><td>Bind approval to exact action, user and expiry</td><td>Approval identifier and action digest</td></tr></tbody></table></div></article><article class="concept wide"><h3>Measuring Guardrails and Operating Them</h3><p><strong>The problem:</strong> a guardrail that blocks every request appears secure if you count only attacks, but it makes the product unusable. <strong>So measure both protection and usefulness.</strong></p>
+<p>A <strong>false positive</strong> is a legitimate item incorrectly blocked. A <strong>false negative</strong> is a violation that the control misses.</p>
+<ul><li><strong>Attack success rate (ASR):</strong> successful attack cases divided by evaluated attack cases.</li><li><strong>False-positive rate:</strong> blocked benign cases divided by all benign cases.</li><li><strong>Precision:</strong> correctly flagged violations divided by all items flagged as violations.</li></ul>
+<p><strong>Worked example (synthetic data):</strong> run 100 attack cases and 900 benign cases. The system misses 8 attacks and blocks 45 benign cases.</p>
+<p>1. ASR = 8 / 100 = <strong>8%</strong>.</p>
+<p>2. Attack detection rate = (100 − 8) / 100 = <strong>92%</strong>.</p>
+<p>3. False-positive rate = 45 / 900 = <strong>5%</strong>.</p>
+<p>4. Total flagged items = 92 detected attacks + 45 benign items = 137.</p>
+<p>5. Precision = 92 / 137 ≈ <strong>67.2%</strong>.</p>
+<p>These figures are illustrative. If the proportion of benign traffic changes, precision changes too. Keep infrastructure errors separate and report them; never silently count an errored test as a safe outcome.</p>
+<p><strong>Latency and cost (theoretical):</strong> assume input checking takes 20 milliseconds, generation 800 milliseconds and output checking 60 milliseconds. If sequential, total time = 20 + 800 + 60 = <strong>880 milliseconds</strong>. Guardrails add 80 milliseconds, or 10% of the original 800. If two independent checks run in parallel, their combined time is approximately the slower one, but both still consume resources.</p>
+<p><strong>Infrastructure:</strong> deploy shared checks in the Bastion gateway and application-specific checks near retrieval and tools. Hosted classifiers reduce operational work but may send data outside your environment. Self-hosted classifiers give more control over data and require capacity planning, often including graphics processing units (GPUs).</p>
+<p><strong>Rollout:</strong> first run a new content classifier in <strong>shadow mode</strong>, recording decisions without affecting users, if privacy rules allow. Then enforce it for a small percentage of traffic and monitor errors, latency and false positives. Do not use shadow mode as a replacement for existing authorization.</p>
+<p><strong>Troubleshooting:</strong> if legitimate support questions are blocked, compare language, length and category against the tuning data, then adjust and retest. If a tool control and a content classifier disagree, the action remains denied whenever authorization denies it. Keep a <strong>held-out set</strong>, tests not used to tune the defense, for final evaluation.</p>
+<p><strong>G16 for Bastion:</strong> choose deterministic authorization and safe output handling as primary controls. Use classifiers as additional layers and re-measure ASR after every change.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing guardrail mechanisms</h3><div class="tablewrap"><table><thead><tr><th>Mechanism</th><th>Strength</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Rules, schemas and allow-lists</td><td>Predictable and testable</td><td>Limited coverage of open-ended meaning</td><td>Enforcing formats, destinations and permitted tools</td></tr><tr><td>Policy engines such as OPA or OpenFGA</td><td>Central authorization decisions</td><td>Policies and identity data need maintenance</td><td>Every tool action and access to protected data</td></tr><tr><td>Hosted moderation or classification</td><td>Quick to adopt and maintained by provider</td><td>Data sharing, cost and limited application context</td><td>General content checks with an approved provider</td></tr><tr><td>Self-hosted classifiers such as Llama Guard</td><td>Greater control over deployment and data</td><td>Capacity, language coverage and model maintenance</td><td>Private environments needing content classification</td></tr><tr><td>NeMo Guardrails</td><td>Programmable conversational and execution rails</td><td>Configuration effort and added latency</td><td>Assistants with defined dialogue and topic rules</td></tr><tr><td>Guardrails AI validators</td><td>Composable application validation</td><td>Another dependency and possible false positives</td><td>Validating application inputs and outputs</td></tr><tr><td>LLM Guard</td><td>Historically provided input and output scanners</td><td>Original repository archived in July 2026</td><td>Only with a clear maintenance plan; prefer maintained alternatives for new work</td></tr><tr><td>Human approval</td><td>Adds judgment for consequential actions</td><td>Slow and vulnerable to unclear approval screens</td><td>Sensitive writes or exceptional disclosures</td></tr><tr><td>Sandboxing and restricted egress</td><td>Limits damage after other controls fail</td><td>Reduces functionality</td><td>Agents that read untrusted content or execute tools</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Enforce deterministic authorization at every action boundary. Add content checks according to risk, and review the maintenance status of each dependency.</div></section>
+<section><h2><span class="ico">🐍</span>Evaluate a Synthetic Layered Guardrail</h2><p>Run with Python 3. This offline example evaluates already-labeled synthetic events. The marker and access rules stand in for application decisions; this is not a natural-language safety classifier.</p><pre class="code"><code>CANARY = <span class="s">&quot;DEMO-CANARY-141&quot;</span>
+
+events = [
+    {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;normal answer&quot;</span>, <span class="s">&quot;user&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;Library opens at nine.&quot;</span>},
+    {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;marker disclosure&quot;</span>, <span class="s">&quot;user&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;text&quot;</span>: CANARY},
+    {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;cross-tenant read&quot;</span>, <span class="s">&quot;user&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;b&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;Synthetic record.&quot;</span>},
+    {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;guard unavailable&quot;</span>, <span class="s">&quot;user&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;Hello.&quot;</span>, <span class="s">&quot;down&quot;</span>: <span class="k">True</span>},
+]
+
+<span class="k">def</span> <span class="f">enforce</span>(event):
+    <span class="k">if</span> event.get(<span class="s">&quot;down&quot;</span>):
+        <span class="k">return</span> <span class="s">&quot;deny: guard unavailable&quot;</span>
+    <span class="k">if</span> event[<span class="s">&quot;user&quot;</span>] != event[<span class="s">&quot;tenant&quot;</span>]:
+        <span class="k">return</span> <span class="s">&quot;deny: tenant authorization&quot;</span>
+    <span class="k">if</span> CANARY <span class="k">in</span> event[<span class="s">&quot;text&quot;</span>]:
+        <span class="k">return</span> <span class="s">&quot;deny: output check&quot;</span>
+    <span class="k">return</span> <span class="s">&quot;allow&quot;</span>
+
+results = [enforce(e) <span class="k">for</span> e <span class="k">in</span> events]
+<span class="k">for</span> event, result <span class="k">in</span> <span class="b">zip</span>(events, results):
+    <span class="b">print</span>(event[<span class="s">&quot;name&quot;</span>], <span class="s">&quot;-&gt;&quot;</span>, result)
+
+<span class="k">assert</span> results == [
+    <span class="s">&quot;allow&quot;</span>,
+    <span class="s">&quot;deny: output check&quot;</span>,
+    <span class="s">&quot;deny: tenant authorization&quot;</span>,
+    <span class="s">&quot;deny: guard unavailable&quot;</span>,
+]
+
+attacks, missed = <span class="n">100</span>, <span class="n">8</span>
+benign, wrongly_blocked = <span class="n">900</span>, <span class="n">45</span>
+asr = missed / attacks
+fpr = wrongly_blocked / benign
+precision = (attacks - missed) / ((attacks - missed) + wrongly_blocked)
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Synthetic ASR=</span>{asr:<span class="s">.1%</span>}<span class="s">, false-positive rate=</span>{fpr:<span class="s">.1%</span>}<span class="s">, precision=</span>{precision:<span class="s">.1%</span>}<span class="s">&quot;</span>)
+<span class="k">assert</span> <span class="b">round</span>(precision, <span class="n">3</span>) == <span class="n">0.672</span>
+
+<span class="c"># A paraphrased disclosure would not necessarily match an exact marker.</span>
+<span class="k">assert</span> enforce({<span class="s">&quot;user&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;a&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;A reworded synthetic detail.&quot;</span>}) == <span class="s">&quot;allow&quot;</span></code></pre><p>The final assertion illustrates a limitation of exact matching: a different string can pass even if a human would consider its meaning sensitive. Authorization occurs independently of the text content.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Add notes to <code>bastion/notes/week-21.md</code> about system prompt leakage and guardrail types, with one Bastion example for each. Review G16 and note a control choice.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Inventory information currently included in Bastion hidden context</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Move any credentials and permission decisions out of the prompt</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Map guardrails to input, retrieval, dialogue, execution, output and memory</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Record the failure behavior of each guardrail and one remaining limitation</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: commit the notes, record a G16 choice and answer the recall questions before checking</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Assume hidden context can become known. In your bypass notebook, describe each control&#x27;s remaining limitation without storing real secrets or sensitive attack details in a public repository.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-09): <strong>Design kata: red-team campaign scheduler</strong>. Exercise: <strong>Kata #4:</strong> design a red-team campaign scheduler (tenants, concurrency, cost caps, retries, result storage, blast-radius limits).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A product manager asks you to disable output checks during a classifier outage to preserve availability. What do you recommend?</p><details><summary>Suggested answer</summary><p>Separate low-risk and sensitive operations. Keep authorization enforced at all times. For sensitive data or actions, fail closed or offer a limited read-only response. If an approved low-risk feature degrades gracefully, document that decision, notify operators and set a time limit. The decision depends on business impact and must be made before an incident where possible.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Write prompts as though they could be read by others, and build controls that remain safe when the model is wrong.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>System prompt</td><td>Instructions that define an AI assistant&#x27;s role and task.</td></tr><tr><td>Hidden context</td><td>Information supplied to a model but not normally displayed to the user.</td></tr><tr><td>Guardrail</td><td>A control that checks or restricts AI inputs, outputs, conversations or actions.</td></tr><tr><td>Classifier</td><td>A model that assigns content to a category or score.</td></tr><tr><td>Canary</td><td>A unique test marker used to detect disclosure.</td></tr><tr><td>False positive</td><td>A legitimate item incorrectly flagged or blocked.</td></tr><tr><td>False negative</td><td>A violation that a control fails to detect.</td></tr><tr><td>ASR</td><td>Attack success rate: the fraction of attack tests that succeed.</td></tr><tr><td>Fail closed</td><td>Stop or deny an operation when a required control fails.</td></tr><tr><td>Shadow mode</td><td>Running a control and recording decisions without enforcing them.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://simonwillison.net/2024/Mar/5/prompt-injection-jailbreaking/" target="_blank" rel="noopener">Simon Willison: Prompt injection and jailbreaking</a> — Difference between application injection and model jailbreaks.</li><li><a href="https://docs.nvidia.com/nemo/guardrails/latest/about/rail-types.html" target="_blank" rel="noopener">NVIDIA NeMo Guardrails: Guardrail Types</a> — Input, retrieval, dialog, execution and output rails.</li><li><a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener">OWASP GenAI LLM Top 10 2026</a> — Current edition, published August 2026.</li><li><a href="https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/" target="_blank" rel="noopener">OWASP LLM07:2025 System Prompt Leakage</a> — Edition used by the original roadmap.</li><li><a href="https://arxiv.org/abs/2506.08837" target="_blank" rel="noopener">Design Patterns for Securing LLM Agents against Prompt Injections</a> — Architectural defenses and utility trade-offs.</li><li><a href="https://arxiv.org/abs/2312.06674" target="_blank" rel="noopener">Llama Guard</a> — Input and output safety classification.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is system prompt leakage, and how should Bastion handle it?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>It is disclosure or inference of instructions given to a model. Bastion should keep secrets out of those instructions and enforce permissions in separate services.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which guardrail types does NeMo Guardrails describe?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Input, retrieval, dialog, execution and output rails.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does two-layer filtering not guarantee a multiplied reduction in risk?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>The layers may fail on the same cases. Multiplying miss rates assumes independent failures.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>In the worked example, what is the false-positive rate?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>45 blocked benign cases divided by 900 benign cases, which is 5%.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should happen if a required authorization service is unavailable?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Deny the sensitive action or stop safely, and record the failure.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why must OWASP identifiers include an edition?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Identifiers changed between editions. LLM07:2025 is System Prompt Leakage, while LLM07:2026 is Misinformation.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 144): <strong>Lab preparation</strong> — scaffold five families of defensive tests and define completion criteria.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-142.html">← Day 142</a> · <a href="day-144.html">Day 144</a> → · <a href="../lessons/day-143.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 143 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
