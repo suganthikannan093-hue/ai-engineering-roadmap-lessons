@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 159: Recall + Security Lens: Securing Gateway Credentials, Network Access and Admin Audits</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="159">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 159 / 203</span><span class="pill">Friday 2027-03-26</span><span class="pill">Week 23 / 29</span><span class="pill">⏱ 30 min</span><span class="pill">review</span></div>
+<h1>Recall + Security Lens: Securing Gateway Credentials, Network Access and Admin Audits</h1>
+<div class="sub">Phase 7: Production AI platform · LLM gateways, routing and rate limits</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:78.33%"></span></div>
+<div class="barlabel"><span>Roadmap progress 78.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Review (30 minutes): recall gateway concepts, then secure the gateway as the central holder of model credentials using short-lived identities, restricted network connections and administrative audit logs.</p><p><strong>Prerequisites:</strong> <a href="day-155.html">Day 155</a>, <a href="day-157.html">Day 157</a>, <a href="day-158.html">Day 158</a> — Days 155, 157 and 158 on gateways and lab preparation</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Recall gateway products, routing and usage controls</li><li>Keep provider credentials out of application workloads</li><li>Design mutual authentication and network restrictions</li><li>Define and verify administrative audit events</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Recall the Gateway Concepts</h3><p><strong>Start here:</strong> try explaining a familiar machine to someone else without looking at its manual. The parts you struggle to explain are good places to review.</p>
+<p><strong>Reading note:</strong> HTML is the format browsers display as web pages. A README is a project&#x27;s introductory document. LLM means large language model, a model that processes and generates language. An API (application programming interface) defines how programs communicate.</p>
+<p><strong>Active recall</strong> means retrieving information from memory. Spend eight minutes on the first five quiz questions, then use the remaining 22 minutes for the security lens. Bastion is the course&#x27;s practice artificial intelligence (AI) platform.</p>
+<p><strong>The problem:</strong> a gateway combines several responsibilities, and confusing them can leave security gaps. <strong>So recall each responsibility separately.</strong></p>
+<ul><li><strong>Why gateways exist:</strong> centralize model access, credentials, policies and usage records.</li><li><strong>LiteLLM Proxy:</strong> a gateway with common model interfaces, virtual keys and budgets.</li><li><strong>Portkey:</strong> an AI gateway supporting routing, retries, fallbacks and guardrails.</li><li><strong>Kong and Envoy AI gateways:</strong> add AI-specific controls to established proxy platforms. Envoy AI Gateway&#x27;s current documentation uses the name Agent Router.</li><li><strong>Routing and cascades:</strong> routing selects a model; a <strong>cascade</strong> tries a cheaper model and escalates when its answer is insufficient.</li></ul>
+<p>A <strong>virtual key</strong> is a credential issued by the gateway to an application. A <strong>fallback</strong> is an approved alternative used after a failure. A <strong>tenant</strong> is a customer or group whose data and access remain separate.</p>
+<p>Manual integration in every application was insufficient because it spread credentials and produced inconsistent policies. Centralization solves that duplication but concentrates risk: whoever controls the gateway may control access to many models and see sensitive requests.</p><div class="analogy"><b>Analogy:</b> Everyday: a building&#x27;s central key office simplifies access management but needs especially strong protection. DevOps: a shared ingress controller centralizes traffic while becoming a critical service. The analogy breaks down because an AI gateway also determines which provider receives sensitive content and how much each request costs.</div></article><article class="concept wide"><h3>Use Short-Lived Identities and Separate Credentials</h3><p><strong>Start here:</strong> a temporary visitor pass expires at the end of a visit. It is safer than giving a visitor a permanent key to the building.</p>
+<p><strong>The problem:</strong> copying provider credentials into every application creates many places from which they can leak. Long-lived credentials remain useful to an attacker for longer. <strong>So keep provider access inside the gateway and issue separate, limited credentials to applications.</strong></p>
+<p><strong>Large language model (LLM)</strong> requests should follow this sequence:</p>
+<p>1. The application authenticates to the gateway with its own restricted identity.</p>
+<p>2. The gateway verifies that identity and checks model permissions and budgets.</p>
+<p>3. The gateway obtains or uses its own credential for the selected provider.</p>
+<p>4. The provider returns a response through the gateway.</p>
+<p>5. The gateway records usage without recording secret values.</p>
+<p>Prefer <strong>workload identity</strong>, where the platform gives a running service a verifiable identity that can be exchanged for short-lived credentials. Google Kubernetes Engine (GKE) supports workload identity for accessing Google Cloud services. LiteLLM documents support for Google Cloud Workload Identity Federation.</p>
+<p>Some hosted providers still require stored API keys. An <strong>API key</strong> is a secret used to access an application programming interface, the interface programs use to communicate. Store such keys in a secret manager accessible only to the gateway, rotate them and monitor their use. If application virtual keys cannot expire immediately, give them limited lifetimes, restrict their permissions and support revocation.</p>
+<p>The gateway&#x27;s <strong>master key</strong>, its administrative credential, belongs only to administrators or a controlled provisioning process. Application pods should contain neither the master key nor provider credentials. A <strong>pod</strong> is a running group of containers on Kubernetes.</p>
+<p><strong>Rotation:</strong> create or activate a replacement through the supported process, update the intended consumer, verify operation and revoke the old credential. If compromise is suspected, revoke immediately even if that temporarily interrupts service.</p>
+<p><strong>Storage caution:</strong> Kubernetes Secret objects use base64 encoding by default. Encoding is not encryption. Enable encryption at rest and restrict access through <strong>role-based access control (RBAC)</strong>, which grants permissions according to assigned roles.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Client credentials and provider credentials belong to different trust boundaries." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Application</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Restricted client identity</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Gateway</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Verify client and policy</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Model provider</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Gateway-only credential</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Audit records</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Identity and action</text></g></svg><div class="counter">Client credentials and provider credentials belong to different trust boundaries.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a visitor pass and a building manager&#x27;s master key grant different access. DevOps: separate service accounts prevent an application from inheriting an administrator&#x27;s permissions. The analogy breaks down because a short-lived stolen credential can still be misused before expiration; limit its permissions as well as its lifetime.</div></article><article class="concept wide"><h3>Protect Connections with Mutual Authentication and Network Policies</h3><p><strong>Start here:</strong> during a secure meeting, both people check each other&#x27;s identification, and the meeting room admits only invited participants.</p>
+<p><strong>The problem:</strong> if any workload can reach the gateway, or if an application can connect directly to providers, attackers or misconfigured services may bypass intended controls. <strong>So combine encrypted authentication with network restrictions.</strong></p>
+<p><strong>Transport Layer Security (TLS)</strong> encrypts network connections and normally lets a client verify the server. <strong>Mutual TLS (mTLS)</strong> also requires the client to prove its identity with a certificate. A <strong>certificate</strong> is a digitally signed record binding an identity to a cryptographic key.</p>
+<p>On Kubernetes, a service mesh or supported gateway deployment can manage certificates and enforce mTLS. LiteLLM&#x27;s deployment documentation lists mTLS among its reference architecture topics. Verify that the chosen deployment actually rejects connections without valid client certificates; merely enabling encryption on one connection is insufficient.</p>
+<p><strong>NetworkPolicy</strong> controls allowed network traffic between selected Kubernetes workloads. Enforcement requires a network plugin that supports NetworkPolicy. Define:</p>
+<ul><li><strong>Ingress</strong>, incoming traffic: allow the gateway to receive requests only from approved triage and agent workloads on the required port.</li><li><strong>Egress</strong>, outgoing traffic: allow applications to reach the gateway and necessary supporting services, such as domain name resolution.</li><li><strong>Gateway egress:</strong> allow only approved model endpoints, databases, secret services and required monitoring destinations.</li><li><strong>Administration:</strong> restrict management interfaces to authorized administrators or a separate management network.</li></ul>
+<p>Default-deny policies affect only the directions to which selected policies apply. Policies are additive: an additional allow rule can broaden access. Test both permitted and denied connections from the relevant workloads.</p>
+<p><strong>Fallback security:</strong> include only approved fallback providers. A fallback must preserve the same data location and privacy requirements. Do not disable certificate verification to fix a connection problem; correct the certificate or trust configuration.</p><div class="tablewrap"><table><thead><tr><th>Connection</th><th>Allowed identity or path</th><th>Verification</th></tr></thead><tbody><tr><td>Triage to gateway</td><td>Approved triage workload with its client credential</td><td>Valid request succeeds</td></tr><tr><td>Unrelated workload to gateway</td><td>No access</td><td>Connection is blocked</td></tr><tr><td>Application directly to provider</td><td>No access</td><td>Direct connection is blocked</td></tr><tr><td>Gateway to approved model</td><td>Gateway identity and approved destination</td><td>Authenticated encrypted connection succeeds</td></tr><tr><td>Application to gateway administration</td><td>No access</td><td>Administrative request is denied</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: identification checks and locked doors work together to control entry. DevOps: service authentication and firewall rules provide different layers of protection. The analogy breaks down because network rules do not decide which individual user may read a document; application-level authorization is still required.</div></article><article class="concept wide"><h3>Audit Administrative Actions and Complete the Review</h3><p><strong>Start here:</strong> a bank records who changed an account&#x27;s withdrawal limit, when they changed it and which account was affected.</p>
+<p><strong>The problem:</strong> if administrators can change routing, budgets or credentials without a trace, investigators cannot determine whether a change was authorized. <strong>So record administrative audit events.</strong> An <strong>audit log</strong> is a record of actions used for accountability and investigation.</p>
+<p><strong>Record:</strong> timestamp, verified actor, action, affected resource, result, correlation identifier and a safe description of the change. Relevant actions include creating or revoking keys, changing budgets, adding providers, changing fallback routes and changing logging settings. Never record the actual credential. Avoid copying sensitive prompts into audit logs.</p>
+<p>Store audit records separately from ordinary application logs. Restrict who can change or delete them, define retention and monitor suspicious actions. LiteLLM documents some enterprise audit capabilities as licensed features; check the edition you deploy and provide a suitable alternative if necessary.</p>
+<p><strong>Exposure calculation (hypothetical):</strong> a credential is exposed at 09:00 and expires at 09:15. If the team detects exposure at 09:08 and revokes it at 09:10:</p>
+<p>1. Maximum lifetime after exposure = 15 minutes.</p>
+<p>2. Actual period until revocation = 09:10 − 09:00 = <strong>10 minutes</strong>.</p>
+<p>3. Time saved by revoking = 15 − 10 = <strong>5 minutes</strong>.</p>
+<p>Investigate all actions during the exposure period, including those before detection.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Application still contains a provider key: remove it after updating the application, and rotate it if exposure is possible.</li><li>mTLS fails after deployment: inspect certificate expiration, trusted authorities and expected identities.</li><li>An unrelated pod reaches the gateway: review all additive network policies and whether the network plugin enforces them.</li><li>Audit event is missing: check logging configuration and storage delivery; restrict administrative changes if required auditing is unavailable.</li><li>Workload identity fails: check the mapping between the Kubernetes service account and cloud permissions.</li></ul>
+<p>Finish by saving the review or scheduling a specific Day 160 task for each open item.</p></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing gateway security controls</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Control</th><th>Reason</th></tr></thead><tbody><tr><td>Provider supports workload identity</td><td>Use short-lived federated credentials</td><td>Avoids storing long-lived provider keys</td></tr><tr><td>Provider requires an API key</td><td>Store only in gateway secret storage and rotate</td><td>Limits distribution of the secret</td></tr><tr><td>Workload communicates with gateway</td><td>Mutual authentication and restricted network access</td><td>Verifies identity and limits reachable services</td></tr><tr><td>Administrator changes policy</td><td>Record protected audit events</td><td>Supports detection and investigation</td></tr><tr><td>Credential compromise suspected</td><td>Revoke immediately and investigate</td><td>Stops continued misuse</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Combine limited credentials, authenticated connections, network restrictions and auditable administration; no single control replaces the others.</div></section>
+<section><h2><span class="ico">🐍</span>Check Gateway Access and Produce Safe Audit Records</h2><p>Run with Python 3. This offline simulation uses synthetic identities and a logical clock. It does not change Kubernetes or issue real credentials.</p><pre class="code"><code>identities = {
+    <span class="s">&quot;triage&quot;</span>: {<span class="s">&quot;role&quot;</span>: <span class="s">&quot;client&quot;</span>, <span class="s">&quot;expires&quot;</span>: <span class="n">15</span>},
+    <span class="s">&quot;operator&quot;</span>: {<span class="s">&quot;role&quot;</span>: <span class="s">&quot;admin&quot;</span>, <span class="s">&quot;expires&quot;</span>: <span class="n">30</span>},
+}
+network = {
+    (<span class="s">&quot;triage-pod&quot;</span>, <span class="s">&quot;gateway&quot;</span>),
+    (<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;approved-model&quot;</span>),
+    (<span class="s">&quot;admin-pod&quot;</span>, <span class="s">&quot;gateway-admin&quot;</span>),
+}
+audit = []
+
+<span class="k">def</span> <span class="f">request</span>(now, workload, identity, destination, action):
+    person = identities.get(identity)
+    allowed = (
+        person <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>
+        <span class="k">and</span> now &lt; person[<span class="s">&quot;expires&quot;</span>]
+        <span class="k">and</span> (workload, destination) <span class="k">in</span> network
+    )
+    <span class="k">if</span> action == <span class="s">&quot;change-budget&quot;</span>:
+        allowed = allowed <span class="k">and</span> person <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> person[<span class="s">&quot;role&quot;</span>] == <span class="s">&quot;admin&quot;</span>
+    <span class="k">if</span> action == <span class="s">&quot;change-budget&quot;</span>:
+        audit.append({
+            <span class="s">&quot;time&quot;</span>: now,
+            <span class="s">&quot;actor&quot;</span>: identity,
+            <span class="s">&quot;action&quot;</span>: action,
+            <span class="s">&quot;resource&quot;</span>: <span class="s">&quot;tenant-a&quot;</span>,
+            <span class="s">&quot;result&quot;</span>: <span class="s">&quot;allowed&quot;</span> <span class="k">if</span> allowed <span class="k">else</span> <span class="s">&quot;denied&quot;</span>,
+        })
+    <span class="k">return</span> <span class="b">bool</span>(allowed)
+
+<span class="k">assert</span> request(<span class="n">1</span>, <span class="s">&quot;triage-pod&quot;</span>, <span class="s">&quot;triage&quot;</span>, <span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;generate&quot;</span>)
+<span class="k">assert</span> <span class="k">not</span> request(<span class="n">15</span>, <span class="s">&quot;triage-pod&quot;</span>, <span class="s">&quot;triage&quot;</span>, <span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;generate&quot;</span>)
+<span class="k">assert</span> <span class="k">not</span> request(<span class="n">1</span>, <span class="s">&quot;other-pod&quot;</span>, <span class="s">&quot;triage&quot;</span>, <span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;generate&quot;</span>)
+<span class="k">assert</span> <span class="k">not</span> request(<span class="n">1</span>, <span class="s">&quot;triage-pod&quot;</span>, <span class="s">&quot;triage&quot;</span>, <span class="s">&quot;approved-model&quot;</span>, <span class="s">&quot;generate&quot;</span>)
+<span class="k">assert</span> <span class="k">not</span> request(<span class="n">2</span>, <span class="s">&quot;triage-pod&quot;</span>, <span class="s">&quot;triage&quot;</span>, <span class="s">&quot;gateway-admin&quot;</span>, <span class="s">&quot;change-budget&quot;</span>)
+<span class="k">assert</span> request(<span class="n">3</span>, <span class="s">&quot;admin-pod&quot;</span>, <span class="s">&quot;operator&quot;</span>, <span class="s">&quot;gateway-admin&quot;</span>, <span class="s">&quot;change-budget&quot;</span>)
+<span class="k">assert</span> [a[<span class="s">&quot;result&quot;</span>] <span class="k">for</span> a <span class="k">in</span> audit] == [<span class="s">&quot;denied&quot;</span>, <span class="s">&quot;allowed&quot;</span>]
+
+<span class="k">for</span> item <span class="k">in</span> audit:
+    <span class="b">print</span>(item)
+<span class="b">print</span>(<span class="s">&quot;All synthetic access checks passed.&quot;</span>)</code></pre><p>The example checks identity expiration, network path and administrative role independently. Real systems must bind each verified identity to its workload or client rather than accepting identity names supplied by an untrusted caller.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Answer recall prompts without notes. Review your Day 158 skeleton and save findings in <code>bastion/notes/week-23-security.md</code>, or schedule specific checks for Day 160.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Answer recall questions and note gaps</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Verify application configuration contains no provider or master credentials</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write allowed network paths and tests for prohibited paths</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Check credential lifetime, rotation and administrative audit coverage</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: the security review is saved, and every open item has an owner and a scheduled completion step</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Gateway holds every key. Use short-lived credentials; keep provider keys out of application pods; enforce mutual TLS and NetworkPolicy to the gateway; maintain administrative audit logs.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-23): <strong>Stakeholder influence and technical strategy</strong>. Exercise: Draft a 1-page strategy: &#x27;How our red-team platform should evolve in 12 months&#x27; with 3 bets and 3 non-goals.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A team wants to keep a provider key in its application as an emergency fallback if the gateway fails. How would you respond?</p><details><summary>Suggested answer</summary><p>Avoid an uncontrolled bypass because it weakens credential isolation and policy enforcement. Improve gateway availability or define a restricted emergency mode with separate approval, limited credentials and auditing. If availability cannot be restored safely, disable the affected feature temporarily.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Applications authenticate to the gateway; only the gateway authenticates to model providers.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Workload identity</td><td>A platform-provided identity for a running service.</td></tr><tr><td>TLS</td><td>Transport Layer Security: a protocol protecting network communication.</td></tr><tr><td>mTLS</td><td>Mutual TLS: both sides of a connection authenticate each other.</td></tr><tr><td>Ingress</td><td>Incoming network traffic.</td></tr><tr><td>Egress</td><td>Outgoing network traffic.</td></tr><tr><td>RBAC</td><td>Role-based access control: permissions assigned through roles.</td></tr><tr><td>Audit log</td><td>A record of who performed an action and what happened.</td></tr><tr><td>Rotation</td><td>Replacing a credential with a new one and retiring the old one.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/" target="_blank" rel="noopener">Kubernetes Network Policies</a> — Ingress, egress and enforcement requirements.</li><li><a href="https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity" target="_blank" rel="noopener">GKE Workload Identity Federation</a> — Giving Kubernetes workloads access to Google Cloud.</li><li><a href="https://docs.litellm.ai/docs/proxy/deploy" target="_blank" rel="noopener">LiteLLM deployment</a> — Deployment and security reference architectures.</li><li><a href="https://docs.litellm.ai/docs/proxy/virtual_keys" target="_blank" rel="noopener">LiteLLM virtual keys</a> — Separating client access from gateway administration.</li><li><a href="https://kubernetes.io/docs/concepts/configuration/secret/" target="_blank" rel="noopener">Kubernetes Secrets</a> — Protecting stored Kubernetes secrets.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why do gateways exist? Give a Bastion example.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>They centralize access control, routing and spending records. Bastion sends triage and agent requests through one gateway.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is LiteLLM Proxy, with a Bastion example?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>It provides a common interface to multiple models with virtual keys and budgets. Bastion uses it to connect hosted and self-hosted models.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is Portkey, with a Bastion example?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>It is an AI gateway offering routing, retries, fallbacks and guardrails. Bastion could compare it with LiteLLM for its routing needs.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What do Kong and Envoy AI gateways provide? Give a Bastion example.</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>They extend API and network proxy platforms with AI-specific traffic controls. Bastion could choose one if its platform already uses that proxy.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What are model routing and cascades? Give a Bastion example.</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Routing chooses a model, and a cascade escalates an insufficient cheaper answer. Bastion triage can try a small model and escalate uncertain results.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why use both mTLS and NetworkPolicy?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>mTLS encrypts connections and verifies both identities. NetworkPolicy limits which workloads can communicate.</div><small>A6</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should an administrative audit event exclude?</div><small>Q7 · tap to reveal</small></div><div class="face back"><div>Actual credentials and unnecessary sensitive content. It should retain the actor, action, resource, time and result.</div><small>A7</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 160): <strong>Deep work lab</strong> — connect triage and the agent through LiteLLM with tenant budgets, fallback and escalation.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-158.html">← Day 158</a> · <a href="day-160.html">Day 160</a> → · <a href="../lessons/day-159.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 159 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

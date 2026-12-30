@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 156: Architecture Track: Stakeholder Influence and a 12-Month Technical Strategy</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="156">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 156 / 203</span><span class="pill">Tuesday 2027-03-23</span><span class="pill">Week 23 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture Track: Stakeholder Influence and a 12-Month Technical Strategy</h1>
+<div class="sub">Phase 7: Production AI platform · LLM gateways, routing and rate limits</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:76.85%"></span></div>
+<div class="barlabel"><span>Roadmap progress 76.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Architecture track (120 minutes): align stakeholders around a technical direction and write a one-page strategy for Bastion&#x27;s red-team platform, with three bets, three non-goals and measurable review points.</p><p><strong>Prerequisites:</strong> <a href="day-149.html">Day 149</a>, <a href="day-153.html">Day 153</a>, <a href="day-154.html">Day 154</a>, <a href="day-155.html">Day 155</a> — Day 149 design reviews and the Milestone M6 release package</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Map stakeholder interests, concerns and decision rights</li><li>Write a strategy connecting problems, choices and measurable outcomes</li><li>Resolve disagreements through pilots and explicit trade-offs</li><li>Produce a one-page 12-month strategy with three bets and three non-goals</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Understand the People Affected by a Technical Decision</h3><p><strong>Start here:</strong> planning a family trip requires considering cost, travel time, accessibility and what each person enjoys. The fastest route on a map may not satisfy everyone.</p>
+<p><strong>Reading note:</strong> HTML is the format browsers display as web pages. A README is a project&#x27;s introductory document. LLM means large language model, a model that processes and generates language.</p>
+<p><strong>The problem:</strong> an engineer may propose a technically sound platform and still fail to gain adoption. Different teams are judged on different outcomes, and each sees risks the proposer may miss. Simply presenting more technical detail rarely resolves those differences. <strong>So map your stakeholders before proposing a solution.</strong></p>
+<p>A <strong>stakeholder</strong> is a person or group affected by a decision or able to influence it. <strong>Influence</strong> means helping people reach and support a decision, including when you do not manage them. Bastion is the course&#x27;s practice artificial intelligence (AI) platform.</p>
+<p><strong>Red teaming</strong> means authorized testing to find weaknesses. Bastion&#x27;s Milestone M6 created a <strong>harness</strong>, software that runs security tests and collects reports. Expanding it to several teams affects:</p>
+<ul><li><strong>Security engineers:</strong> want meaningful coverage, reliable evidence and private findings.</li><li><strong>Application developers:</strong> want fast feedback and few unnecessary changes.</li><li><strong>Platform engineers:</strong> want a service that is supportable and predictable to operate.</li><li><strong>Product leaders:</strong> want useful releases on schedule.</li><li><strong>Finance and business leaders:</strong> want understandable costs and reduced business risk.</li><li><strong>Privacy or legal reviewers:</strong> want appropriate handling of personal and confidential information.</li></ul>
+<p>Gregor Hohpe&#x27;s <em>The Software Architect Elevator</em> describes architects moving between technical details and executive concerns. Translate the same proposal for different audiences without changing its facts. Tell developers how a proposed test changes their feedback time; tell executives how it reduces a business risk and what investment it needs.</p>
+<p><strong>Stakeholder map:</strong> interview a few people separately. Ask what outcome they need, what currently frustrates them, which constraints are mandatory and what evidence would change their mind. Record their concerns in their own terms.</p>
+<p><strong>Decision rights:</strong> clarify who recommends, who decides, who must be consulted and who carries out the work. A <strong>RACI matrix</strong> labels people as Responsible, Accountable, Consulted or Informed. Use one accountable decision owner per decision to avoid ambiguity.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Influence begins with understanding stakeholder needs and continues through evidence from a limited pilot." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Listen</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Interviews and constraints</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Define strategy</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Choices and non-goals</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agree on pilot</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owners and measures</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Review evidence</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Continue, change, stop</text></g></svg><div class="counter">Influence begins with understanding stakeholder needs and continues through evidence from a limited pilot.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a family discusses a trip before booking tickets. DevOps: a platform team consults service owners before changing a shared deployment system. The analogy breaks down because some security and legal requirements are mandatory constraints, not preferences that a majority can vote away.</div></article><article class="concept wide"><h3>Turn a List of Projects into a Strategy</h3><p><strong>Start here:</strong> a shopping list says which items to buy. Deciding to cook at home to save money explains why those items belong on the list.</p>
+<p><strong>The problem:</strong> a roadmap containing many projects does not explain which problems matter most or why some work is excluded. Teams can then add projects until nobody has enough time to finish them. <strong>So write a technical strategy:</strong> a coherent set of choices connecting a current problem to a desired future state.</p>
+<p>Will Larson&#x27;s engineering strategy essays are a useful reference for making these choices explicit. For this exercise, use three parts:</p>
+<p>1. <strong>Diagnosis:</strong> describe the important problem and supporting evidence.</p>
+<p>2. <strong>Guiding choices:</strong> state the approach and principles that determine what you will do.</p>
+<p>3. <strong>Coordinated actions:</strong> assign a small number of actions, owners and measures.</p>
+<p>A <strong>bet</strong> is an investment based on an uncertain expectation. State the expected benefit, the evidence that would support it and the condition for stopping. A <strong>non-goal</strong> is something deliberately excluded during the strategy period. Non-goals make trade-offs visible.</p>
+<p><strong>Example one-page strategy outline — How our red-team platform should evolve in 12 months</strong></p>
+<p><strong>Diagnosis:</strong> M6 provides a shared offline and integrated testing design, but each team may still need specialist help to create tests and interpret findings. The platform must become easier to adopt while protecting sensitive results.</p>
+<p><strong>Bet 1 — self-service testing:</strong> provide a standard template and approved test configuration. Target: reduce the median time for a pilot team to complete its first authorized test from an assumed 5 working days to 1 working day. <strong>Median</strong> means the middle value when observations are ordered.</p>
+<p><strong>Bet 2 — reliable release checks:</strong> connect shared reports to team release processes, with private evidence and clear ownership. Target: at least 95% of scheduled runs complete with valid reports, and every high-severity regression test blocks release.</p>
+<p><strong>Bet 3 — faster remediation:</strong> give each confirmed finding an owner and a regression test. <strong>Remediation</strong> means fixing or reducing a problem. Target: reduce median time to resolve high-severity findings from an assumed 14 days to 7 days.</p>
+<p><strong>Three non-goals for these 12 months:</strong> do not build a new foundation model; do not support unrestricted testing of production systems; do not build a custom replacement for every existing testing tool.</p>
+<p>All targets above are proposed goals, not measured Bastion results. Establish actual baseline measurements during the pilot.</p>
+<p><strong>Sequence:</strong> months 1–3 establish baselines and pilot with two teams; months 4–6 standardize the successful workflow; months 7–9 expand to more teams; months 10–12 review adoption, security and cost. Review quarterly and stop or change a bet if its assumptions fail.</p></article><article class="concept wide"><h3>Estimate Capacity and Resolve Conflicting Priorities</h3><p><strong>Start here:</strong> a kitchen can serve only a limited number of dishes well during one evening. Adding more dishes requires removing something, hiring help or accepting delays.</p>
+<p><strong>The problem:</strong> stakeholders may agree with every proposed benefit while disagreeing about who pays and which risk remains. <strong>So make capacity and trade-offs explicit.</strong></p>
+<p><strong>Capacity calculation (illustrative):</strong> a team has 3 engineers for 12 weeks. Reserve 30% of their time for operations and support.</p>
+<p>1. Total capacity = 3 × 12 = <strong>36 engineer-weeks</strong>.</p>
+<p>2. Reserved capacity = 36 × 0.30 = <strong>10.8 engineer-weeks</strong>.</p>
+<p>3. Available strategy capacity = 36 − 10.8 = <strong>25.2 engineer-weeks</strong>.</p>
+<p>4. Proposed work needs 12 + 9 + 8 = <strong>29 engineer-weeks</strong>.</p>
+<p>5. Shortfall = 29 − 25.2 = <strong>3.8 engineer-weeks</strong>.</p>
+<p>Reduce scope, move work later or obtain additional capacity. Do not quietly remove operational coverage.</p>
+<p><strong>Prioritization example:</strong> score each proposal from 1 to 5 on expected benefit, and estimate effort. A simple ratio can support discussion: benefit 4 / effort 2 = <strong>2.0</strong>, while benefit 5 / effort 5 = <strong>1.0</strong>. These scores are judgments, not objective measurements. Apply mandatory security constraints before comparing optional proposals.</p>
+<p><strong>Negotiation sequence:</strong></p>
+<ul><li>Restate each concern until the other person agrees you understood it.</li><li>Separate mandatory constraints from negotiable preferences.</li><li>Offer concrete options, such as a smaller supported feature set or a later launch.</li><li>If uncertainty can be tested, propose a time-limited <strong>pilot</strong>, a small trial with predefined success and stopping criteria.</li><li>Ask the accountable decision owner to decide if disagreement remains. Record dissenting concerns and follow-up actions.</li></ul>
+<p><strong>Bastion trade-off:</strong> faster developer feedback conflicts with running every security test on every change. Choose a small required check for each change and broader scheduled tests, while preserving mandatory authorization checks. Reconsider if the small check misses important regressions or delays developers excessively.</p>
+<p><strong>Avoid using a pilot to bypass security:</strong> a pilot still needs approved targets, restricted data and a way to stop.</p><div class="tablewrap"><table><thead><tr><th>Mechanism</th><th>Choose when</th><th>Limitation</th></tr></thead><tbody><tr><td>Individual interviews</td><td>Needs and concerns are not yet understood</td><td>Takes time; opinions may differ</td></tr><tr><td>One-page strategy</td><td>Several teams need a shared direction</td><td>Cannot contain every implementation detail</td></tr><tr><td>Request for comments (RFC)</td><td>A specific design needs written technical review</td><td>Requires a clear decision owner and deadline</td></tr><tr><td>Architecture decision record (ADR)</td><td>A decision and its alternatives must be preserved</td><td>Should link to supporting evidence</td></tr><tr><td>Working group</td><td>Implementation needs coordination across teams</td><td>Can become slow without a defined scope</td></tr><tr><td>Time-limited pilot</td><td>Evidence can resolve uncertainty</td><td>Results may not generalize to every team</td></tr><tr><td>Escalation</td><td>A decision exceeds delegated authority or remains blocked</td><td>Overuse reduces team ownership</td></tr></tbody></table></div></article><article class="concept wide"><h3>Communicate, Build Agreement and Review Progress</h3><p><strong>Start here:</strong> a coach shares the team&#x27;s goal, explains each player&#x27;s role and reviews performance after a match.</p>
+<p><strong>The problem:</strong> verbal agreement in one meeting can fade, and different people may remember different commitments. <strong>So write down the decision, owners and review dates</strong>, then return with evidence.</p>
+<p><strong>Communication flow:</strong> collect stakeholder input → draft the strategy → invite focused comments → resolve or escalate disagreements → publish the agreed version → review outcomes. Use a restricted document if it includes sensitive findings. Store approved technical decisions alongside the architecture documentation.</p>
+<p><strong>Executive summary example:</strong> &quot;We propose a 12-week initial pilot to make Bastion security testing self-service for two teams. It requires several weeks of engineering capacity and keeps testing within authorized environments. We will expand only if setup time decreases, release checks remain effective and operating costs stay within the agreed budget.&quot; Before sending a real summary, insert the calculated capacity and cost.</p>
+<p><strong>Metrics need balance:</strong> a <strong>leading indicator</strong> gives an early signal, such as the number of teams starting a pilot. A <strong>lagging indicator</strong> measures a later outcome, such as reduced time to fix findings. Avoid rewarding only the number of tests run; teams could generate many low-value tests.</p>
+<p><strong>Adoption calculation (hypothetical):</strong> 6 of 8 eligible teams use the platform after a quarter. Adoption = 6 / 8 = <strong>75%</strong>. If only 4 of those 6 use it again the following month, repeat use = 4 / 6 ≈ <strong>66.7%</strong>. Interview the other teams to understand barriers.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Stakeholders repeatedly change scope: revisit the diagnosis and confirm decision rights.</li><li>A team agrees but does not adopt: reduce integration effort and ask what prevents use.</li><li>Security concerns are dismissed as delays: identify the specific risk, mandatory requirement and accountable owner.</li><li>The strategy lists only technologies: connect each technology to an outcome.</li><li>Metrics improve while users complain: inspect overlooked effects such as false alarms or support burden.</li><li>The document grows beyond one page: move implementation details to linked design documents.</li></ul>
+<p><strong>Platform connection:</strong> implement agreed standards through templates, reviewed configuration and automated delivery. Provide support hours and documentation so adoption does not depend on one architect answering every question. The <em>Staff Engineer</em> book is a further resource on leading technical work across teams.</p><div class="analogy"><b>Analogy:</b> Everyday: a neighborhood committee publishes agreed plans and reviews them later. DevOps: teams review service objectives and incident actions on a regular schedule. The analogy breaks down because organizational agreement cannot be measured as precisely as a service&#x27;s technical metrics; combine numbers with conversations.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing how to handle disagreement</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Approach</th><th>Reason</th></tr></thead><tbody><tr><td>The concern is unclear</td><td>Ask questions and restate it</td><td>Prevents solving the wrong problem</td></tr><tr><td>There is uncertainty about user impact</td><td>Run a bounded pilot</td><td>Produces evidence at limited cost</td></tr><tr><td>Two options are acceptable and reversible</td><td>Delegate to the implementation owner</td><td>Avoids unnecessary escalation</td></tr><tr><td>A mandatory security requirement is threatened</td><td>Stop the affected change and involve security owner</td><td>Preserves required safeguards</td></tr><tr><td>Teams remain blocked</td><td>Escalate with options and evidence</td><td>Enables a timely accountable decision</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Seek agreement on the problem first, test uncertain assumptions with small pilots, and make the final decision owner explicit.</div></section>
+<section><h2><span class="ico">🐍</span>Check a Synthetic Strategy and Its Capacity</h2><p>Run with Python 3. The script checks completeness and calculates hypothetical capacity. It cannot judge whether stakeholders genuinely agree.</p><pre class="code"><code>strategy = {
+    <span class="s">&quot;diagnosis&quot;</span>: <span class="s">&quot;Teams need specialist help to run and interpret security tests.&quot;</span>,
+    <span class="s">&quot;bets&quot;</span>: [
+        {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;Self-service testing&quot;</span>, <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;platform&quot;</span>, <span class="s">&quot;weeks&quot;</span>: <span class="n">10</span>,
+         <span class="s">&quot;metric&quot;</span>: <span class="s">&quot;median days to first authorized test&quot;</span>},
+        {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;Reliable release checks&quot;</span>, <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;security&quot;</span>, <span class="s">&quot;weeks&quot;</span>: <span class="n">8</span>,
+         <span class="s">&quot;metric&quot;</span>: <span class="s">&quot;completed valid runs&quot;</span>},
+        {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;Faster remediation&quot;</span>, <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;application leads&quot;</span>, <span class="s">&quot;weeks&quot;</span>: <span class="n">6</span>,
+         <span class="s">&quot;metric&quot;</span>: <span class="s">&quot;median days to resolve findings&quot;</span>},
+    ],
+    <span class="s">&quot;non_goals&quot;</span>: [
+        <span class="s">&quot;Training a foundation model&quot;</span>,
+        <span class="s">&quot;Unrestricted production testing&quot;</span>,
+        <span class="s">&quot;Replacing every existing testing tool&quot;</span>,
+    ],
+    <span class="s">&quot;tradeoff&quot;</span>: <span class="s">&quot;Support a standard workflow first; postpone custom integrations.&quot;</span>,
+}
+
+<span class="k">def</span> <span class="f">check</span>(s):
+    errors = []
+    <span class="k">if</span> <span class="k">not</span> s.get(<span class="s">&quot;diagnosis&quot;</span>) <span class="k">or</span> <span class="k">not</span> s.get(<span class="s">&quot;tradeoff&quot;</span>):
+        errors.append(<span class="s">&quot;missing diagnosis or tradeoff&quot;</span>)
+    <span class="k">if</span> <span class="b">len</span>(s[<span class="s">&quot;bets&quot;</span>]) != <span class="n">3</span> <span class="k">or</span> <span class="b">len</span>(s[<span class="s">&quot;non_goals&quot;</span>]) != <span class="n">3</span>:
+        errors.append(<span class="s">&quot;expected three bets and three non-goals&quot;</span>)
+    <span class="k">for</span> bet <span class="k">in</span> s[<span class="s">&quot;bets&quot;</span>]:
+        <span class="k">if</span> <span class="k">not</span> <span class="b">all</span>(bet.get(k) <span class="k">for</span> k <span class="k">in</span> (<span class="s">&quot;owner&quot;</span>, <span class="s">&quot;metric&quot;</span>, <span class="s">&quot;weeks&quot;</span>)):
+            errors.append(<span class="s">f&quot;</span><span class="s">incomplete bet: </span>{bet.get(<span class="s">&#x27;name&#x27;</span>)}<span class="s">&quot;</span>)
+    capacity = <span class="n">3</span> * <span class="n">12</span> * (<span class="n">1</span> - <span class="n">0.30</span>)
+    effort = <span class="b">sum</span>(b[<span class="s">&quot;weeks&quot;</span>] <span class="k">for</span> b <span class="k">in</span> s[<span class="s">&quot;bets&quot;</span>])
+    <span class="k">if</span> effort &gt; capacity:
+        errors.append(<span class="s">&quot;planned work exceeds capacity&quot;</span>)
+    <span class="k">return</span> errors, <span class="b">round</span>(capacity, <span class="n">1</span>), effort
+
+errors, capacity, effort = check(strategy)
+<span class="k">assert</span> <span class="k">not</span> errors
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Capacity: </span>{capacity}<span class="s">; planned: </span>{effort}<span class="s">; remaining: </span>{capacity-effort:<span class="s">.1f</span>}<span class="s">&quot;</span>)
+
+strategy[<span class="s">&quot;bets&quot;</span>][<span class="n">0</span>][<span class="s">&quot;weeks&quot;</span>] = <span class="n">16</span>
+errors, capacity, effort = check(strategy)
+<span class="k">assert</span> errors == [<span class="s">&quot;planned work exceeds capacity&quot;</span>]
+<span class="b">print</span>(<span class="s">&quot;After expanding scope:&quot;</span>, errors)</code></pre><p>The initial plan fits within the assumed capacity. Increasing the first bet makes the plan infeasible. A real strategy also needs baseline measurements, stopping conditions and stakeholder review.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Spend 25 minutes mapping stakeholders, 20 drafting the diagnosis, 35 writing the strategy, 20 simulating stakeholder challenges and 20 editing. Save the final one-page strategy as <code>bastion/docs/architecture/week-23-red-team-strategy.md</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Map stakeholders, their concerns and the decision owner</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write the one-page strategy: How our red-team platform should evolve in 12 months</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Include exactly three bets and three non-goals, with measures and owners for the bets</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">State one explicit trade-off and a condition for revisiting it</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Record responses to two simulated stakeholder objections</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: commit a document of no more than one page that meets these requirements</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Make authorization, least privilege and protection of findings mandatory constraints. Remove sensitive details from widely shared strategy documents.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-23): <strong>Stakeholder influence and technical strategy</strong>. Exercise: Draft a 1-page strategy: &#x27;How our red-team platform should evolve in 12 months&#x27; with 3 bets and 3 non-goals.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A product leader demands support for every team&#x27;s custom testing workflow, while security wants one centrally controlled workflow. What strategy would you recommend?</p><details><summary>Suggested answer</summary><p>Offer a standard self-service workflow with shared security controls and a limited, reviewed extension process. Pilot it with two teams and measure adoption, review effort and security outcomes. Centralize mandatory safeguards while allowing flexibility in how teams define their own test cases.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>A strategy is a set of shared choices about what to do, what not to do and how to recognize success.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Stakeholder</td><td>A person or group affected by, or able to influence, a decision.</td></tr><tr><td>Technical strategy</td><td>Connected choices explaining how to solve important problems over time.</td></tr><tr><td>Bet</td><td>An investment whose expected benefit remains uncertain.</td></tr><tr><td>Non-goal</td><td>Work deliberately excluded from the current scope.</td></tr><tr><td>Pilot</td><td>A limited trial used to gather evidence.</td></tr><tr><td>RACI</td><td>Responsible, Accountable, Consulted and Informed: a way to clarify roles.</td></tr><tr><td>Escalation</td><td>Taking an unresolved decision to someone with greater authority.</td></tr><tr><td>Baseline</td><td>The starting measurement used to evaluate change.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://architectelevator.com/book/" target="_blank" rel="noopener">Hohpe: The Software Architect Elevator</a> — Connecting engineering and executive perspectives.</li><li><a href="https://lethain.com/eng-strategies/" target="_blank" rel="noopener">Larson: Engineering strategy</a> — Writing and evaluating engineering strategies.</li><li><a href="https://staffeng.com/book/" target="_blank" rel="noopener">Staff Engineer</a> — Technical leadership beyond direct management.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the core idea of stakeholder influence and technical strategy?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Understand the people affected, agree on the important problem and make coherent choices that connect technical work to measurable outcomes.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does a strategy differ from a roadmap?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>A strategy explains the problem and guiding choices. A roadmap lists planned work and timing that should follow from those choices.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why include non-goals?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>They limit scope and make it clear which work the team will not do with its available capacity.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What Bastion trade-off would you make between test coverage and feedback speed?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Use a small mandatory set of checks on each change and broader scheduled tests. Preserve essential authorization controls and revisit the choice if important regressions are missed.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What makes a pilot useful for resolving disagreement?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>A defined time limit, owner, success measures, safety constraints and conditions for continuing or stopping.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why should leadership and engineering descriptions preserve the same facts?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Different audiences need different levels of detail, but changing costs, risks or certainty would undermine trust and lead to poor decisions.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 157): <strong>Week 23 concepts II</strong> — model routing, retries, circuit breakers, rate limits and budgets.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-155.html">← Day 155</a> · <a href="day-157.html">Day 157</a> → · <a href="../lessons/day-156.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 156 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

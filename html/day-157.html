@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 157: Week 23 Concepts II: Model Routing, Resilient Requests, Rate Limits and Tenant Budgets</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="157">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 157 / 203</span><span class="pill">Wednesday 2027-03-24</span><span class="pill">Week 23 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Week 23 Concepts II: Model Routing, Resilient Requests, Rate Limits and Tenant Budgets</h1>
+<div class="sub">Phase 7: Production AI platform · LLM gateways, routing and rate limits · Guides G15, G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:77.34%"></span></div>
+<div class="barlabel"><span>Roadmap progress 77.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Concepts II (90 minutes): decide which model handles each request, recover from temporary failures without overloading services, and enforce per-tenant request, token and spending limits.</p><p><strong>Prerequisites:</strong> <a href="day-135.html">Day 135</a>, <a href="day-149.html">Day 149</a>, <a href="day-155.html">Day 155</a> — Day 155 gateway concepts and Day 135 gateway architecture</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Compare direct routing, rule-based routing, learned routing and cascades</li><li>Design bounded retries, deadlines and circuit breakers</li><li>Calculate token-bucket limits and reserved spending</li><li>Apply G15 and G16 to routing and tenant isolation</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Choose a Model with Routing and Cascades</h3><p><strong>Start here:</strong> a clinic sends simple questions to a first contact person and refers complicated cases to a specialist. Sending every person to the specialist would waste time and money.</p>
+<p><strong>Reading note:</strong> HTML is the format browsers display as web pages. A README is a project&#x27;s introductory document. LLM means large language model, a model that processes and generates language. G15 is the course&#x27;s decision guide for placing checks that restrict AI behavior. An API (application programming interface) defines how programs communicate. G16 lists security controls and testing methods. AWS stands for Amazon Web Services, a cloud computing provider.</p>
+<p><strong>The problem:</strong> Bastion, the course&#x27;s practice artificial intelligence (AI) platform, uses models to sort incoming support requests. This task is called <strong>triage</strong>. Sending every request to the most capable model can cost more than necessary. Sending everything to the cheapest model can produce poor answers. <strong>So introduce model routing</strong>, a decision about which model handles a request.</p>
+<p><strong>First remove disallowed destinations.</strong> A route must satisfy the caller&#x27;s permissions, data location requirements, supported features and available budget. Only then compare cost, quality and speed.</p>
+<p><strong>Common routing methods:</strong></p>
+<ul><li><strong>Static routing:</strong> every request for an alias goes to one configured model. An <strong>alias</strong> is a stable name for a model or service.</li><li><strong>Rule-based routing:</strong> choose using known properties, such as request type, language or input length.</li><li><strong>Learned routing:</strong> a trained classifier predicts which model is suitable. A <strong>classifier</strong> assigns inputs to categories.</li><li><strong>Cascade:</strong> try a cheaper model first, check its answer and escalate to a stronger model if the check fails.</li><li><strong>Load balancing:</strong> distribute requests among suitable deployments according to availability or load.</li><li><strong>Fallback:</strong> try another approved deployment after a defined failure.</li></ul>
+<p><strong>Evaluation:</strong> compare the complete route against cheaper-only and stronger-only baselines. Include routing and checking costs. Use a held-out set, meaning test examples not used to tune the router. A confident answer is not necessarily correct, so do not rely solely on a model&#x27;s own claim of confidence.</p>
+<p><strong>Cost calculation (theoretical):</strong> assume 1,000 requests, a cheap call costing $0.001 and a strong call costing $0.010. Assume checking costs are included in these simplified figures.</p>
+<p>1. All requests use the strong model: 1,000 × $0.010 = <strong>$10.00</strong>.</p>
+<p>2. All requests use the cheap model: 1,000 × $0.001 = <strong>$1.00</strong>.</p>
+<p>3. A cascade escalates 20%: 1,000 × $0.001 + 200 × $0.010 = $1 + $2 = <strong>$3.00</strong>.</p>
+<p>4. Estimated savings versus always using the strong model = ($10 − $3) / $10 = <strong>70%</strong>.</p>
+<p><strong>Break-even point:</strong> if e is the escalation fraction, cascade cost per request = 0.001 + 0.010e. This equals the always-strong cost when e = <strong>0.9</strong>, or 90%, under these assumptions. Additional checking costs lower that break-even point.</p>
+<p>Research such as FrugalGPT and RouteLLM studies ways to balance model cost and quality. Their published results depend on their datasets and models; they are not guarantees for Bastion.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Eligibility rules apply before cost optimization and again to any escalation or fallback." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Filter destinations</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Permissions and privacy</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Choose route</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Rules or learned router</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Check response</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Escalate if needed</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Return and record</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Quality signals and cost</text></g></svg><div class="counter">Eligibility rules apply before cost optimization and again to any escalation or fallback.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a clinic refers difficult cases to a specialist. DevOps: a service routes requests to different worker pools according to request type. The analogy breaks down because the first model may answer a difficult case incorrectly and confidently, so escalation may never be triggered.</div></article><article class="concept wide"><h3>Bound Retries, Timeouts and Circuit Breakers</h3><p><strong>Start here:</strong> if a shop&#x27;s payment terminal fails, trying once more may help. Trying hundreds of times wastes everyone&#x27;s time and may create duplicate payments.</p>
+<p><strong>The problem:</strong> model services experience temporary errors, overload and delays. Unlimited retries increase latency, cost and load. <strong>So set a total deadline and retry only selected failures.</strong></p>
+<p>A <strong>timeout</strong> limits how long an operation waits. A <strong>deadline</strong> limits the entire request, including all retries and fallbacks. Set separate connection, first-response and total-duration limits where supported.</p>
+<p><strong>Retry policy:</strong></p>
+<ul><li>Retry transient connection failures or temporary server errors, within limits.</li><li>For <strong>HTTP 429</strong>, meaning too many requests, respect a provider&#x27;s <strong>Retry-After</strong> instruction if it fits within the deadline. HTTP is the protocol used for these web requests.</li><li>Do not retry invalid requests or denied authorization unchanged.</li><li>Do not use fallback to send restricted data to an unapproved provider.</li><li>Do not automatically treat a safety refusal as a reason to try another model.</li><li>If a stream has already delivered partial output, avoid silently joining a second answer to it. Return a clear error or restart with an explicit reset.</li></ul>
+<p><strong>Backoff</strong> means waiting between attempts. <strong>Exponential backoff</strong> increases the waiting limit after each attempt. <strong>Jitter</strong> adds randomness so many clients do not retry at exactly the same moment.</p>
+<p><strong>Calculation (theoretical):</strong> use full jitter: before retries numbered 0, 1 and 2, wait a random duration between zero and min(2 seconds, 0.2 × 2^attempt seconds). Maximum waits are <strong>0.2, 0.4 and 0.8 seconds</strong>.</p>
+<p><strong>Retry amplification:</strong> if an application makes 3 attempts and each application attempt causes 3 gateway attempts, one user request can cause 3 × 3 = <strong>9 model calls</strong>. Assign retry responsibility primarily to one layer and set an overall call limit.</p>
+<p>A <strong>circuit breaker</strong> tracks failures. In <strong>closed</strong> state, requests pass normally. After enough failures it becomes <strong>open</strong> and rejects or redirects requests without calling the failing service. After a cooling period, <strong>half-open</strong> state allows a limited trial request. Success closes the circuit; failure opens it again.</p>
+<p><strong>Idempotency</strong> means repeating an operation does not create an additional effect. Reading information is often easier to retry safely than creating a ticket or transferring money. If an agent performs actions, use unique operation identifiers and store results at the action service.</p><div class="tablewrap"><table><thead><tr><th>Observation</th><th>Recommended response</th></tr></thead><tbody><tr><td>Temporary model outage</td><td>Retry within the overall deadline, then use an approved fallback</td></tr><tr><td>Invalid input</td><td>Return an input error; do not retry unchanged</td></tr><tr><td>Caller lacks permission</td><td>Reject and record the denial</td></tr><tr><td>Budget exhausted</td><td>Reject or apply an explicitly approved, policy-compliant restriction</td></tr><tr><td>Context is too long</td><td>Reduce context safely or select an approved larger-context model</td></tr><tr><td>Safety control blocks content</td><td>Return the blocked result or request human review; preserve the safety policy</td></tr></tbody></table></div></article><article class="concept wide"><h3>Separate Tenant Keys, Rate Limits and Budgets</h3><p><strong>Start here:</strong> a gym membership identifies a member, limits how many classes they can book per day and may have a separate monthly spending limit for extras.</p>
+<p><strong>The problem:</strong> counting only requests can let one large request consume far more resources than many small ones. Checking only monthly spending can still allow a sudden burst to overload a service. <strong>So enforce several complementary limits for each tenant</strong>, a customer or group whose data and access are separate.</p>
+<ul><li><strong>Virtual key:</strong> a gateway-issued credential identifying an application or user. Restrict it to allowed models, set an expiration and support revocation.</li><li><strong>Request rate:</strong> requests per minute limit how often a caller starts work.</li><li><strong>Token rate:</strong> tokens per minute limit the amount of text processed and generated. <strong>Tokens</strong> are small pieces of text handled by a model.</li><li><strong>Concurrency limit:</strong> limits requests running at the same time.</li><li><strong>Budget:</strong> limits spending over a period, such as a day or month.</li></ul>
+<p>LiteLLM documents separate budgets at several scopes, including teams and virtual keys. Budget tracking requires a database. Its documentation distinguishes spending budgets from request and token rate limits.</p>
+<p><strong>Token-bucket algorithm:</strong> a bucket holds up to a fixed capacity of allowance. Each request consumes allowance, and time refills it. Here, &quot;token&quot; means a unit of rate-limit allowance; it can represent either a request or a model token depending on the limiter.</p>
+<p><strong>Calculation (theoretical):</strong> a bucket holds 10 request allowances and refills at 2 per second.</p>
+<p>1. It starts with 10. A burst of 10 requests consumes all 10.</p>
+<p>2. An eleventh immediate request is rejected.</p>
+<p>3. After 3 seconds, allowance = min(10, 0 + 3 × 2) = <strong>6</strong>.</p>
+<p>4. After another 10 seconds, allowance = min(10, 6 + 20) = <strong>10</strong>, because capacity is capped.</p>
+<p><strong>Distributed enforcement:</strong> use an atomic shared operation when several gateway replicas enforce one limit. <strong>Atomic</strong> means the check and update happen together without another request changing the value in between. Giving each of 4 replicas an independent limit of 10 requests per second could allow <strong>40 requests per second</strong> overall.</p>
+<p><strong>Fail closed</strong> means denying a request when a required control is unavailable. For strict spending or security limits, prefer failing closed. Define any temporary degraded behavior explicitly rather than silently removing limits.</p></article><article class="concept wide"><h3>Reserve Spending and Apply Security Decisions</h3><p><strong>Start here:</strong> a hotel may reserve part of your available card balance before your stay and charge the final amount when you leave.</p>
+<p><strong>The problem:</strong> the exact output length of a model call is often unknown beforehand. If two concurrent requests both check the same remaining balance, both may start and together exceed the budget. <strong>So reserve an estimated maximum before starting and settle afterward.</strong></p>
+<p><strong>Budget calculation (theoretical):</strong> assume input costs $1 per million tokens and output costs $4 per million tokens. These are invented teaching prices.</p>
+<p>1. A request has 2,000 input tokens: 2,000 / 1,000,000 × $1 = <strong>$0.002</strong>.</p>
+<p>2. Its maximum output is 500 tokens: 500 / 1,000,000 × $4 = <strong>$0.002</strong>.</p>
+<p>3. Reservation = $0.002 + $0.002 = <strong>$0.004</strong>.</p>
+<p>4. It actually generates 250 output tokens: actual cost = $0.002 + 250 / 1,000,000 × $4 = <strong>$0.003</strong>.</p>
+<p>5. Release the unused $0.004 − $0.003 = <strong>$0.001</strong>.</p>
+<p>With a remaining budget of $0.006, only one such $0.004 reservation can start. After settling the first request at $0.003, <strong>$0.003</strong> remains, which is still insufficient for another full reservation.</p>
+<p>Count retries and escalations as additional calls. If a timeout leaves the provider&#x27;s charge unknown, retain a conservative charge or reconcile it later against usage records. Self-hosted models also consume computing resources even when a gateway assigns them zero per-token charges.</p>
+<p><strong>G15 and G16:</strong> use deterministic permissions for tenants and tools; classifiers provide additional checks. G16 treats uncontrolled consumption as a security risk, so combine maximum output lengths, timeouts, queues and spending limits.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Costs rise after enabling a cascade: inspect escalation rate and extra checking calls.</li><li>Many requests fail during a provider incident: check retry amplification and circuit-breaker state.</li><li>A tenant is limited too early: compare configured limits across key, team and shared scopes.</li><li>Spending exceeds the expected amount: inspect concurrent reservations, unknown usage and price settings.</li><li>Fallback changes answer quality: record the serving model and evaluate fallback behavior separately.</li></ul>
+<p><strong>Operations:</strong> keep pricing and policy versions with usage records. Alert on denials, reservation leaks and unusual spending. Make settlement <strong>idempotent</strong>, so processing the same completion twice does not charge twice.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Reserve resources before calling a model and settle each request once." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Check policy</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tenant and allowed models</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Reserve allowance</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Atomic budget check</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Call model</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Bounded attempts</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Settle usage</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Actual cost or reconcile</text></g></svg><div class="counter">Reserve resources before calling a model and settle each request once.</div></div><div class="analogy"><b>Analogy:</b> Everyday: reserve money for a purchase before paying the final bill. DevOps: a scheduler reserves resources before admitting a workload. The analogy breaks down because a model provider may bill for interrupted work, and self-hosted infrastructure costs are not always proportional to individual requests.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a routing strategy</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Choice</th><th>Reason</th></tr></thead><tbody><tr><td>One model meets all requirements</td><td>Static routing</td><td>Simple and predictable</td></tr><tr><td>Task categories are clear</td><td>Rule-based routing</td><td>Easy to explain and audit</td></tr><tr><td>Many varied tasks and sufficient labeled data</td><td>Learned routing with policy filters</td><td>Can adapt to more complex patterns</td></tr><tr><td>Cheap answers can be checked reliably</td><td>Cascade</td><td>Balances cost and quality</td></tr><tr><td>Temporary provider failure</td><td>Approved fallback</td><td>Preserves availability without weakening policy</td></tr><tr><td>High-risk request with uncertain output</td><td>Human review</td><td>Avoids relying on an uncertain automated decision</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Filter routes by security policy first; then choose the simplest routing method that meets measured quality and cost requirements.</div></section>
+<section><h2><span class="ico">🐍</span>Simulate a Cascade with Circuit Breaking and Budget Reservations</h2><p>Run with Python 3. All requests, failures and prices are synthetic. Dollar values are stored as integer millionths of a dollar to avoid floating-point accounting errors.</p><pre class="code"><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass
+<span class="k">class</span> <span class="f">Budget</span>:
+    limit: <span class="b">int</span>
+    spent: <span class="b">int</span> = <span class="n">0</span>
+    reserved: <span class="b">int</span> = <span class="n">0</span>
+
+    <span class="k">def</span> <span class="f">reserve</span>(<span class="k">self</span>, amount):
+        <span class="k">if</span> amount &lt; <span class="n">0</span>:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;negative reservation&quot;</span>)
+        <span class="k">if</span> <span class="k">self</span>.spent + <span class="k">self</span>.reserved + amount &gt; <span class="k">self</span>.limit:
+            <span class="k">return</span> <span class="k">False</span>
+        <span class="k">self</span>.reserved += amount
+        <span class="k">return</span> <span class="k">True</span>
+
+    <span class="k">def</span> <span class="f">settle</span>(<span class="k">self</span>, reserved, actual):
+        <span class="k">if</span> reserved &lt; <span class="n">0</span> <span class="k">or</span> actual &lt; <span class="n">0</span> <span class="k">or</span> actual &gt; reserved:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;invalid settlement&quot;</span>)
+        <span class="k">if</span> reserved &gt; <span class="k">self</span>.reserved:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;unknown reservation&quot;</span>)
+        <span class="k">self</span>.reserved -= reserved
+        <span class="k">self</span>.spent += actual
+
+@dataclass
+<span class="k">class</span> <span class="f">Breaker</span>:
+    failures: <span class="b">int</span> = <span class="n">0</span>
+    opened_at: <span class="b">int</span> | <span class="k">None</span> = <span class="k">None</span>
+
+    <span class="k">def</span> <span class="f">call</span>(<span class="k">self</span>, now, operation):
+        <span class="k">if</span> <span class="k">self</span>.opened_at <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> now - <span class="k">self</span>.opened_at &lt; <span class="n">10</span>:
+            <span class="k">return</span> <span class="s">&quot;circuit open&quot;</span>
+        <span class="k">try</span>:
+            result = operation()
+        <span class="k">except</span> <span class="b">TimeoutError</span>:
+            <span class="k">self</span>.failures += <span class="n">1</span>
+            <span class="k">if</span> <span class="k">self</span>.failures &gt;= <span class="n">2</span>:
+                <span class="k">self</span>.opened_at = now
+            <span class="k">return</span> <span class="s">&quot;timeout&quot;</span>
+        <span class="k">self</span>.failures = <span class="n">0</span>
+        <span class="k">self</span>.opened_at = <span class="k">None</span>
+        <span class="k">return</span> result
+
+budget = Budget(limit=<span class="n">30000</span>)
+
+<span class="k">def</span> <span class="f">paid_call</span>(budget, maximum, actual, operation):
+    <span class="k">if</span> <span class="k">not</span> budget.reserve(maximum):
+        <span class="k">return</span> <span class="s">&quot;budget denied&quot;</span>
+    <span class="k">try</span>:
+        result = operation()
+    <span class="k">except</span> <span class="b">TimeoutError</span>:
+        <span class="c"># The provider&#x27;s charge is unknown: retain a conservative cost.</span>
+        budget.settle(maximum, maximum)
+        <span class="k">raise</span>
+    budget.settle(maximum, actual)
+    <span class="k">return</span> result
+
+<span class="k">def</span> <span class="f">cascade</span>(cheap_answer, strong_allowed=<span class="k">True</span>):
+    answer = paid_call(budget, <span class="n">2000</span>, <span class="n">1000</span>, <span class="k">lambda</span>: cheap_answer)
+    <span class="k">if</span> answer == <span class="s">&quot;budget denied&quot;</span>:
+        <span class="k">return</span> answer
+    <span class="k">if</span> answer <span class="k">in</span> (<span class="s">&quot;billing&quot;</span>, <span class="s">&quot;technical&quot;</span>, <span class="s">&quot;account&quot;</span>):
+        <span class="k">return</span> answer
+    <span class="k">if</span> <span class="k">not</span> strong_allowed:
+        <span class="k">return</span> <span class="s">&quot;human review&quot;</span>
+    <span class="k">return</span> paid_call(budget, <span class="n">12000</span>, <span class="n">10000</span>, <span class="k">lambda</span>: <span class="s">&quot;technical&quot;</span>)
+
+<span class="k">assert</span> cascade(<span class="s">&quot;billing&quot;</span>) == <span class="s">&quot;billing&quot;</span>
+<span class="k">assert</span> budget.spent == <span class="n">1000</span>
+<span class="k">assert</span> cascade(<span class="s">&quot;uncertain&quot;</span>) == <span class="s">&quot;technical&quot;</span>
+<span class="k">assert</span> budget.spent == <span class="n">12000</span>
+<span class="k">assert</span> cascade(<span class="s">&quot;uncertain&quot;</span>, strong_allowed=<span class="k">False</span>) == <span class="s">&quot;human review&quot;</span>
+<span class="k">assert</span> budget.spent == <span class="n">13000</span>
+
+<span class="k">def</span> <span class="f">fail</span>():
+    <span class="k">raise</span> <span class="b">TimeoutError</span>(<span class="s">&quot;synthetic timeout&quot;</span>)
+
+b = Breaker()
+<span class="k">assert</span> b.call(<span class="n">0</span>, fail) == <span class="s">&quot;timeout&quot;</span>
+<span class="k">assert</span> b.call(<span class="n">1</span>, fail) == <span class="s">&quot;timeout&quot;</span>
+<span class="k">assert</span> b.call(<span class="n">2</span>, <span class="k">lambda</span>: <span class="s">&quot;unused&quot;</span>) == <span class="s">&quot;circuit open&quot;</span>
+<span class="k">assert</span> b.call(<span class="n">10</span>, <span class="k">lambda</span>: <span class="s">&quot;unused&quot;</span>) == <span class="s">&quot;circuit open&quot;</span>
+<span class="k">assert</span> b.call(<span class="n">11</span>, <span class="k">lambda</span>: <span class="s">&quot;recovered&quot;</span>) == <span class="s">&quot;recovered&quot;</span>
+<span class="k">assert</span> b.opened_at <span class="k">is</span> <span class="k">None</span>
+
+tight = Budget(limit=<span class="n">6000</span>)
+<span class="k">assert</span> tight.reserve(<span class="n">4000</span>)
+<span class="k">assert</span> <span class="k">not</span> tight.reserve(<span class="n">4000</span>)
+tight.settle(<span class="n">4000</span>, <span class="n">3000</span>)
+<span class="k">assert</span> tight.spent == <span class="n">3000</span> <span class="k">and</span> tight.reserved == <span class="n">0</span>
+<span class="b">print</span>(<span class="s">&quot;Synthetic cascade spend in millionths:&quot;</span>, budget.spent)
+<span class="b">print</span>(<span class="s">&quot;Circuit recovered:&quot;</span>, b.opened_at <span class="k">is</span> <span class="k">None</span>)
+<span class="b">print</span>(<span class="s">&quot;Tight budget remaining:&quot;</span>, tight.limit - tight.spent)</code></pre><p>This single-threaded example teaches the accounting and state transitions. Production code needs atomic shared storage, individual reservation records and idempotent settlement. A real half-open circuit should also allow only a limited number of trial requests.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Extend <code>bastion/notes/week-23.md</code> with sections on routing and cascades, retries and circuit breakers, and per-tenant keys, rate limits and budgets. Record one Bastion choice each from G15 and G16.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Write the three concept sections with Bastion examples</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Calculate cascade cost and its break-even escalation rate</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Define retryable failures, total deadline and fallback restrictions</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Define tenant key permissions, rate limits and budget reservation rules</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Run the simulation and record G15 and G16 decisions</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: all sections are committed, and every fallback remains subject to the original security policy</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Derive tenant identity from verified credentials. Apply the same permissions to primary, escalation and fallback routes. Never let a retry or fallback bypass a budget or safety restriction.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-23): <strong>Stakeholder influence and technical strategy</strong>. Exercise: Draft a 1-page strategy: &#x27;How our red-team platform should evolve in 12 months&#x27; with 3 bets and 3 non-goals.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A cascade saves 70% in a synthetic calculation, but reviewers find that the cheap model confidently misclassifies urgent requests. Would you launch it?</p><details><summary>Suggested answer</summary><p>Do not launch unchanged. Measure errors on representative and high-risk cases, improve independent checks, and route uncertain or high-risk requests to a stronger model or human review. Compare total cost and quality again before a limited rollout.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Choose only among allowed routes, limit every attempt, and account for every call.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Routing</td><td>Choosing which model or deployment handles a request.</td></tr><tr><td>Cascade</td><td>Trying one model and escalating when its result is insufficient.</td></tr><tr><td>Fallback</td><td>An approved alternative used after a defined failure.</td></tr><tr><td>Deadline</td><td>The maximum time allowed for a complete operation.</td></tr><tr><td>Jitter</td><td>Random variation added to waiting times.</td></tr><tr><td>Circuit breaker</td><td>A mechanism that temporarily stops calls to a failing service.</td></tr><tr><td>Token bucket</td><td>A rate limiter that accumulates a limited amount of allowance over time.</td></tr><tr><td>Atomic operation</td><td>An operation that completes without interference from concurrent operations.</td></tr><tr><td>Idempotency</td><td>The property that repeating an operation does not add further effects.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.litellm.ai/docs/proxy/reliability" target="_blank" rel="noopener">LiteLLM fallbacks</a> — Fallback configuration and retry behavior.</li><li><a href="https://docs.litellm.ai/docs/proxy/budgets" target="_blank" rel="noopener">LiteLLM budgets</a> — Budget scopes and enforcement.</li><li><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" target="_blank" rel="noopener">AWS: Timeouts, retries and backoff with jitter</a> — Avoiding retry overload.</li><li><a href="https://arxiv.org/abs/2305.05176" target="_blank" rel="noopener">FrugalGPT</a> — Research on reducing language model cost through model combinations.</li><li><a href="https://arxiv.org/abs/2406.18665" target="_blank" rel="noopener">RouteLLM</a> — Learning to route between stronger and weaker models.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How does a cascade differ from routing before generation?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>A cascade first obtains and checks a cheaper model&#x27;s answer, then escalates if necessary. Pre-generation routing selects a model before making that first call.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why disable retries in other layers when the gateway retries?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Retries multiply across layers, increasing load, delay and cost.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What happens in a half-open circuit breaker?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>A limited trial request checks whether the service recovered. Success closes the circuit; failure opens it again.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why enforce both rate limits and budgets?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Rate limits control short-term load, while budgets control spending over a longer period.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why reserve budget before a model call?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Final usage is unknown beforehand, and concurrent requests could otherwise collectively exceed the remaining budget.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>May a restricted request fall back to any available provider?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>No. Every fallback must satisfy the same tenant permissions, privacy requirements and safety policy.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 158): <strong>Lab preparation</strong> — set up LiteLLM Proxy with hosted and self-hosted model endpoints.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-156.html">← Day 156</a> · <a href="day-158.html">Day 158</a> → · <a href="../lessons/day-157.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 157 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

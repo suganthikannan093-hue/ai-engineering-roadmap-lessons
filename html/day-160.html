@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 160: Deep Work Lab: Connect Bastion through an LLM Gateway with Budgets, Fallback and Escalation</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="160">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 160 / 203</span><span class="pill">Saturday 2027-03-27</span><span class="pill">Week 23 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep Work Lab: Connect Bastion through an LLM Gateway with Budgets, Fallback and Escalation</h1>
+<div class="sub">Phase 7: Production AI platform · LLM gateways, routing and rate limits · Guides G15, G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:78.82%"></span></div>
+<div class="barlabel"><span>Roadmap progress 78.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Deep work lab (195 minutes): integrate hosted and self-hosted models behind LiteLLM, issue tenant-specific keys, test budgets and fallback, implement triage escalation and restrict applications to gateway-only access.</p><p><strong>Prerequisites:</strong> <a href="day-135.html">Day 135</a>, <a href="day-155.html">Day 155</a>, <a href="day-157.html">Day 157</a>, <a href="day-158.html">Day 158</a>, <a href="day-159.html">Day 159</a> — Day 158 gateway preparation and Day 159 security review</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Connect hosted and M3 self-hosted endpoints through one gateway</li><li>Verify tenant permissions and spending limits</li><li>Test controlled fallback and cheap-then-escalate triage</li><li>Move triage and agent traffic entirely behind the gateway and preserve evidence</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Integration Plan and Request Flow</h3><p><strong>Start here:</strong> a new train line is tested with empty carriages before passengers board. Operators test normal journeys, blocked tracks and emergency stops.</p>
+<p><strong>Reading note:</strong> HTML is the format browsers display as web pages. A README is a project&#x27;s introductory document. LLM means large language model, a model that processes and generates language. G15 is the course&#x27;s decision guide for placing checks that restrict AI behavior. An API (application programming interface) defines how programs communicate. POST is a web request that sends data to a service.</p>
+<p><strong>The problem:</strong> individual gateway settings can appear correct while the complete application still leaks access, exceeds spending or bypasses the gateway. <strong>So run an end-to-end lab</strong>, testing the whole path from application to gateway to model and back.</p>
+<p>Bastion is the course&#x27;s practice artificial intelligence (AI) platform. An <strong>LLM gateway</strong> controls access to <strong>large language models (LLMs)</strong>, models that process and generate language. The required lab places <strong>LiteLLM Proxy</strong>, a shared model gateway, in front of a hosted model and the self-hosted inference service from Milestone <strong>M3</strong>.</p>
+<p><strong>Time plan (195 minutes):</strong></p>
+<ul><li>20 minutes: review Day 158 configuration and start dependencies.</li><li>35 minutes: connect both endpoints and verify basic requests.</li><li>35 minutes: issue tenant keys and test permissions and budgets.</li><li>40 minutes: test fallback and triage escalation.</li><li>35 minutes: switch triage and agent applications to the gateway.</li><li>30 minutes: verify network restrictions, save evidence and clean up temporary resources.</li></ul>
+<p><strong>Data flow:</strong></p>
+<p>1. Triage, which sorts support requests, sends a request to the gateway using its restricted <strong>virtual key</strong>, a credential issued by the gateway.</p>
+<p>2. The gateway verifies identity, allowed models, rate limits and budget.</p>
+<p>3. It forwards the request to the selected model.</p>
+<p>4. If the primary model is unavailable, the gateway tries an approved fallback.</p>
+<p>5. Triage checks the returned category. If the answer is invalid, it escalates once to a stronger approved model.</p>
+<p>6. The gateway records usage, and the application returns a result or requests human review.</p>
+<p><strong>Agent traffic:</strong> an <strong>agent</strong> is an AI system that uses tools. Its model calls also go through the gateway. The tool service continues to authorize the agent&#x27;s actions independently.</p>
+<p><strong>Evidence boundaries:</strong> the reference script below runs a local Python simulation over loopback HTTP. <strong>HTTP</strong> is the protocol used for web requests; <strong>loopback</strong> means communication within the same computer. It does not run LiteLLM or real models. Perform the integrated steps in your own authorized environment and record those results separately.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Both applications use the same controlled gateway while retaining their own application responsibilities." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Triage and agent</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Restricted virtual keys</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">LiteLLM gateway</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Policy and accounting</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Approved models</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">M3 and hosted</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Checked response</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Accept, escalate, review</text></g></svg><div class="counter">Both applications use the same controlled gateway while retaining their own application responsibilities.</div></div><div class="analogy"><b>Analogy:</b> Everyday: passengers use one station entrance before boarding different trains. DevOps: services call a shared internal API instead of connecting directly to several backends. The analogy breaks down because different models can produce different answers, so changing routes requires checking output quality as well as connectivity.</div></article><article class="concept wide"><h3>Connect Endpoints and Issue Tenant Keys</h3><p><strong>Start here:</strong> before giving guests access cards, check that each door leads to the intended room.</p>
+<p><strong>The problem:</strong> issuing keys before verifying model connections makes the source of an error harder to identify. <strong>So check each endpoint first</strong>, then create application-specific keys.</p>
+<p>1. Start PostgreSQL, the database storing LiteLLM keys and usage, and start the pinned LiteLLM Proxy with the Day 158 configuration.</p>
+<p>2. Confirm that M3 serves the configured model name. Keep the model endpoint private.</p>
+<p>3. Send one synthetic request to each alias in the local test environment. An <strong>alias</strong> is a stable gateway name for a model.</p>
+<p>4. Use the administrative <code>POST /key/generate</code> endpoint to create separate keys for tenants A and B. A <strong>tenant</strong> is a customer or group whose data and permissions are separate.</p>
+<p>5. Set allowed <code>models</code>, <code>max_budget</code> and <code>budget_duration</code>. Use the documented fields of your pinned version for rate limits and expiration.</p>
+<p>6. Store issued keys securely and configure applications with the gateway address and their own key.</p>
+<p><strong>Permission tests:</strong> tenant A may call <code>triage-small</code> and <code>triage-backup</code>; tenant B may also call <code>agent-main</code>. Verify that tenant A&#x27;s request to <code>agent-main</code> is denied and that an unknown key is rejected. Repeat permission checks for fallback destinations.</p>
+<p><strong>Budget tests:</strong> use a separate disposable test key. Send bounded requests until its limit is reached, then verify denial. Record the gateway&#x27;s usage and the provider&#x27;s usage if available. Current LiteLLM documentation notes that zero-priced models can bypass budget checks; configure meaningful accounting for any model used in a spending test.</p>
+<p><strong>Calculate a test estimate (theoretical):</strong> if each request reserves a maximum of $0.003 and the disposable key has a $0.010 budget:</p>
+<p>1. First request: remaining allowance = $0.010 − $0.003 = <strong>$0.007</strong> if the full amount is charged.</p>
+<p>2. Second request: <strong>$0.004</strong> remains.</p>
+<p>3. Third request: <strong>$0.001</strong> remains.</p>
+<p>4. Fourth request: rejected before execution because $0.003 is required.</p>
+<p>5. Total charged = 3 × $0.003 = <strong>$0.009</strong>.</p>
+<p>Actual billing may differ, so treat this as a prediction to compare with recorded usage.</p>
+<p>If you need deterministic tests without spending money, run the offline reference. Do not disable authentication on the shared gateway to simplify testing.</p></article><article class="concept wide"><h3>Test Fallback and Triage Escalation</h3><p><strong>Start here:</strong> if one cashier&#x27;s terminal stops working, a customer moves to another cashier. If a customer has an unusually complicated question, a supervisor helps instead. These are two different reasons to change the path.</p>
+<p><strong>The problem:</strong> combining all alternative model calls into one rule can hide outages, increase costs or weaken security. <strong>So implement and record fallback and escalation separately.</strong></p>
+<p><strong>Availability fallback:</strong> configure <code>router_settings.fallbacks</code> to send failed <code>triage-small</code> requests to <code>triage-backup</code>. In an isolated test, make the primary test endpoint unavailable and send a normal request. Check logs for the actual serving deployment. LiteLLM documentation says recent proxy versions ignore several request-level mock fallback flags; therefore, test the proxy through a controlled test-endpoint failure.</p>
+<p><strong>Quality escalation:</strong> ask the small model to classify a support request as billing, technical or account. Parse its response and accept only one of those allowed categories. If the output is invalid, call the stronger model once. If that answer is also invalid, send the request for human review. A valid category can still be the wrong category, so include labeled evaluation cases.</p>
+<p>Implement the cascade as a small coordinator inside the gateway platform, or as a gateway-facing application component. In the latter design, every model call still uses the gateway. Do not add direct provider credentials to that component.</p>
+<p><strong>Do not escalate every kind of failure.</strong> Denied authorization, exhausted budgets and safety blocks should stop. Bound total attempts across fallback and escalation with one overall deadline.</p>
+<p><strong>Synthetic cost calculation:</strong> consider four triage requests.</p>
+<ul><li>Request 1: small model succeeds → <strong>$0.001</strong>.</li><li>Request 2: small model returns an invalid category; strong model succeeds → $0.001 + $0.005 = <strong>$0.006</strong>.</li><li>Request 3: small model is unavailable; approved backup succeeds → <strong>$0.003</strong>, assuming the failed attempt costs nothing.</li><li>Request 4: another tenant&#x27;s unauthorized request is denied → <strong>$0</strong>.</li></ul>
+<p>Total = $0.001 + $0.006 + $0.003 = <strong>$0.009</strong>. These are hypothetical prices. Real providers may charge for some failed attempts; record actual usage.</p>
+<p><strong>Latency example (theoretical):</strong> if the small call takes 300 milliseconds and escalation takes 900 milliseconds, sequential total = 300 + 900 = <strong>1,200 milliseconds</strong>, plus gateway overhead. Measure latency in the integrated lab rather than treating this sum as a benchmark.</p><div class="tablewrap"><table><thead><tr><th>Event</th><th>Expected behavior</th><th>Record</th></tr></thead><tbody><tr><td>Valid small-model answer</td><td>Return answer</td><td>Alias, usage and latency</td></tr><tr><td>Invalid small-model answer</td><td>Escalate once to stronger approved model</td><td>Escalation reason and both calls</td></tr><tr><td>Primary service unavailable</td><td>Use approved availability fallback</td><td>Failure and serving alias</td></tr><tr><td>Permission denied</td><td>Stop</td><td>Denial without sensitive content</td></tr><tr><td>Budget exhausted</td><td>Stop</td><td>Tenant and budget decision</td></tr><tr><td>Both answer checks fail</td><td>Request human review</td><td>Unresolved result</td></tr></tbody></table></div></article><article class="concept wide"><h3>Switch Both Applications and Enforce Gateway-Only Access</h3><p><strong>Start here:</strong> after installing a new security entrance, close the old entrances that bypass it.</p>
+<p><strong>The problem:</strong> changing an application&#x27;s default address does not remove old direct connections or leftover credentials. <strong>So migrate both configuration and enforcement.</strong></p>
+<p>1. Inventory current model settings in triage and the agent.</p>
+<p>2. Replace direct provider addresses with the gateway&#x27;s base address. For OpenAI-compatible clients, this commonly ends in <code> /v1</code>; check the client&#x27;s documentation.</p>
+<p>3. Give each application its own virtual key.</p>
+<p>4. Run representative tests, including streaming and tool calls if the agent uses them.</p>
+<p>5. Remove direct provider credentials from both applications.</p>
+<p>6. Apply Kubernetes <strong>NetworkPolicy</strong> rules restricting outgoing application traffic. Keep necessary domain name resolution and other approved internal services working.</p>
+<p>7. Verify permitted gateway requests succeed and unauthorized direct connections fail in the isolated environment.</p>
+<p><strong>Rollout:</strong> switch a small portion of test traffic first. Compare errors, answer quality, latency and cost. If the new route fails, roll back to an earlier approved secure configuration or temporarily disable the affected feature. Avoid restoring unrestricted direct provider access as an undocumented rollback.</p>
+<p><strong>G15 and G16:</strong> keep deterministic authorization at tool and data boundaries. Use gateway content checks as additional protection. Apply spending limits and request limits to reduce uncontrolled resource consumption.</p>
+<p><strong>Operations:</strong> monitor gateway errors, fallback frequency, escalation frequency, latency, token usage and spending by tenant. Assign an owner for alerts. Set retention for logs and avoid storing full sensitive prompts by default.</p>
+<p><strong>Cleanup:</strong> revoke disposable test keys, stop local processes and return the M3 test deployment to its intended state. If M3 supports scaling to zero, scale it down when the lab no longer needs it.</p></article><article class="concept wide"><h3>Troubleshoot and Record Results</h3><p><strong>Start here:</strong> a mechanic writes down the symptom, the cause and the repair. This prevents the next person from repeating the same investigation.</p>
+<p><strong>The problem:</strong> a final statement such as &quot;gateway works&quot; does not preserve enough evidence to reproduce or review the lab. <strong>So save a test record</strong> with versions, expected results and observed results.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li><strong>Authentication error:</strong> confirm the application uses its gateway key and that the key has not expired.</li><li><strong>Permission error during fallback:</strong> check permissions for the fallback alias; retain least privilege.</li><li><strong>No fallback occurs:</strong> confirm the failure type, router configuration and whether retries consumed the entire deadline.</li><li><strong>Fallback occurs too often:</strong> inspect primary endpoint health and timeout settings.</li><li><strong>Every triage answer escalates:</strong> inspect output parsing and the quality of the small model&#x27;s responses.</li><li><strong>Usage remains zero:</strong> check model pricing and usage reporting before relying on budget enforcement.</li><li><strong>Application loses all connectivity after network restrictions:</strong> check gateway labels, ports and domain name resolution; do not remove every restriction.</li><li><strong>Agent tool calls fail:</strong> verify that the selected model and fallback support the required tool-calling format.</li></ul>
+<p><strong>Result table:</strong> for each test, save the test name, commit, gateway version, model aliases, mode, expected outcome, observed outcome and usage. Mark each row as offline simulation or integrated live test.</p>
+<p><strong>Acceptance calculation (illustrative):</strong> define 8 required tests: two normal model routes, unauthorized model access, unknown key, budget exhaustion, availability fallback, quality escalation and blocked direct access. If 7 pass and 1 is untested, 7 / 8 = <strong>87.5%</strong> are verified. The lab remains incomplete until the eighth test passes or the gap is explicitly recorded.</p>
+<p>Day 161 finishes and ships the Week 23 work. Carry forward any unresolved issues, and write down what surprised you and what you would measure next.</p><div class="analogy"><b>Analogy:</b> Everyday: keep a checklist of tests when moving into a new home. DevOps: preserve integration-test results with the deployed version. The analogy breaks down because a recorded test covers only the tested conditions; continued monitoring is necessary after release.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a lab verification method</h3><div class="tablewrap"><table><thead><tr><th>Need</th><th>Method</th><th>Trade-off</th></tr></thead><tbody><tr><td>Repeatable permission and accounting logic</td><td>Offline simulation</td><td>Fast, but does not test deployed products</td></tr><tr><td>Gateway integration without model charges</td><td>LiteLLM connected to local test endpoints</td><td>Requires maintaining test endpoints</td></tr><tr><td>Actual model quality and provider behavior</td><td>Authorized live requests with small budgets</td><td>Costs money and can produce variable results</td></tr><tr><td>Network isolation</td><td>Kubernetes tests of allowed and denied connections</td><td>Depends on the cluster&#x27;s network enforcement</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use offline tests first, then verify the integrated gateway, budgets and network restrictions in an authorized environment.</div></section>
+<section><h2><span class="ico">🐍</span>Run a Local HTTP Gateway Simulation</h2><p>Run with Python 3. The server listens only on the local computer and uses synthetic responses and fixed illustrative costs. Stop is automatic when the script finishes.</p><pre class="code"><code><span class="k">import</span> json
+<span class="k">import</span> threading
+<span class="k">from</span> http.server <span class="k">import</span> BaseHTTPRequestHandler, HTTPServer
+<span class="k">from</span> urllib.error <span class="k">import</span> HTTPError
+<span class="k">from</span> urllib.request <span class="k">import</span> Request, urlopen
+
+<span class="c"># Integer costs are millionths of a dollar.</span>
+prices = {<span class="s">&quot;small&quot;</span>: <span class="n">1000</span>, <span class="s">&quot;backup&quot;</span>: <span class="n">3000</span>, <span class="s">&quot;strong&quot;</span>: <span class="n">5000</span>}
+keys = {
+    <span class="s">&quot;client-a&quot;</span>: {<span class="s">&quot;models&quot;</span>: {<span class="s">&quot;small&quot;</span>, <span class="s">&quot;backup&quot;</span>}, <span class="s">&quot;limit&quot;</span>: <span class="n">12000</span>, <span class="s">&quot;spent&quot;</span>: <span class="n">0</span>},
+    <span class="s">&quot;client-b&quot;</span>: {<span class="s">&quot;models&quot;</span>: {<span class="s">&quot;small&quot;</span>, <span class="s">&quot;backup&quot;</span>, <span class="s">&quot;strong&quot;</span>},
+                 <span class="s">&quot;limit&quot;</span>: <span class="n">30000</span>, <span class="s">&quot;spent&quot;</span>: <span class="n">0</span>},
+}
+state = {<span class="s">&quot;primary_down&quot;</span>: <span class="k">False</span>}
+ledger = []
+
+<span class="k">def</span> <span class="f">model</span>(alias, text):
+    <span class="k">if</span> alias == <span class="s">&quot;small&quot;</span> <span class="k">and</span> state[<span class="s">&quot;primary_down&quot;</span>]:
+        <span class="k">raise</span> <span class="b">TimeoutError</span>(<span class="s">&quot;synthetic primary outage&quot;</span>)
+    <span class="k">if</span> alias == <span class="s">&quot;small&quot;</span> <span class="k">and</span> text == <span class="s">&quot;ambiguous&quot;</span>:
+        <span class="k">return</span> <span class="s">&quot;unknown&quot;</span>
+    <span class="k">return</span> <span class="s">&quot;billing&quot;</span>
+
+<span class="k">class</span> <span class="f">Gateway</span>(BaseHTTPRequestHandler):
+    <span class="k">def</span> <span class="f">log_message</span>(<span class="k">self</span>, *args):
+        <span class="k">pass</span>
+
+    <span class="k">def</span> <span class="f">reply</span>(<span class="k">self</span>, status, body):
+        data = json.dumps(body).encode()
+        <span class="k">self</span>.send_response(status)
+        <span class="k">self</span>.send_header(<span class="s">&quot;Content-Type&quot;</span>, <span class="s">&quot;application/json&quot;</span>)
+        <span class="k">self</span>.send_header(<span class="s">&quot;Content-Length&quot;</span>, <span class="b">str</span>(<span class="b">len</span>(data)))
+        <span class="k">self</span>.end_headers()
+        <span class="k">self</span>.wfile.write(data)
+
+    <span class="k">def</span> <span class="f">do_POST</span>(<span class="k">self</span>):
+        identity = <span class="k">self</span>.headers.get(<span class="s">&quot;X-Lab-Client&quot;</span>, <span class="s">&quot;&quot;</span>)
+        client = keys.get(identity)
+        <span class="k">if</span> client <span class="k">is</span> <span class="k">None</span>:
+            <span class="k">return</span> <span class="k">self</span>.reply(<span class="n">401</span>, {<span class="s">&quot;error&quot;</span>: <span class="s">&quot;unknown client&quot;</span>})
+        size = <span class="b">int</span>(<span class="k">self</span>.headers.get(<span class="s">&quot;Content-Length&quot;</span>, <span class="s">&quot;0&quot;</span>))
+        body = json.loads(<span class="k">self</span>.rfile.read(size))
+        alias = body[<span class="s">&quot;alias&quot;</span>]
+        <span class="k">if</span> alias <span class="k">not</span> <span class="k">in</span> prices <span class="k">or</span> alias <span class="k">not</span> <span class="k">in</span> client[<span class="s">&quot;models&quot;</span>]:
+            <span class="k">return</span> <span class="k">self</span>.reply(<span class="n">403</span>, {<span class="s">&quot;error&quot;</span>: <span class="s">&quot;model denied&quot;</span>})
+
+        routes = [alias, <span class="s">&quot;backup&quot;</span>] <span class="k">if</span> alias == <span class="s">&quot;small&quot;</span> <span class="k">else</span> [alias]
+        <span class="k">for</span> route <span class="k">in</span> routes:
+            cost = prices[route]
+            <span class="k">if</span> route <span class="k">not</span> <span class="k">in</span> client[<span class="s">&quot;models&quot;</span>]:
+                <span class="k">return</span> <span class="k">self</span>.reply(<span class="n">403</span>, {<span class="s">&quot;error&quot;</span>: <span class="s">&quot;fallback denied&quot;</span>})
+            <span class="k">if</span> client[<span class="s">&quot;spent&quot;</span>] + cost &gt; client[<span class="s">&quot;limit&quot;</span>]:
+                <span class="k">return</span> <span class="k">self</span>.reply(<span class="n">402</span>, {<span class="s">&quot;error&quot;</span>: <span class="s">&quot;budget exhausted&quot;</span>})
+            <span class="k">try</span>:
+                answer = model(route, body[<span class="s">&quot;text&quot;</span>])
+            <span class="k">except</span> <span class="b">TimeoutError</span>:
+                ledger.append((identity, route, <span class="n">0</span>, <span class="s">&quot;unavailable&quot;</span>))
+                <span class="k">continue</span>
+            client[<span class="s">&quot;spent&quot;</span>] += cost
+            ledger.append((identity, route, cost, <span class="s">&quot;ok&quot;</span>))
+            <span class="k">return</span> <span class="k">self</span>.reply(<span class="n">200</span>, {<span class="s">&quot;answer&quot;</span>: answer, <span class="s">&quot;model&quot;</span>: route})
+        <span class="k">return</span> <span class="k">self</span>.reply(<span class="n">503</span>, {<span class="s">&quot;error&quot;</span>: <span class="s">&quot;no model available&quot;</span>})
+
+server = HTTPServer((<span class="s">&quot;127.0.0.1&quot;</span>, <span class="n">0</span>), Gateway)
+thread = threading.Thread(target=server.serve_forever, daemon=<span class="k">True</span>)
+thread.start()
+base = <span class="s">f&quot;</span><span class="s">http://127.0.0.1:</span>{server.server_port}<span class="s">&quot;</span>
+
+<span class="k">def</span> <span class="f">call</span>(identity, alias, text=<span class="s">&quot;normal&quot;</span>):
+    data = json.dumps({<span class="s">&quot;alias&quot;</span>: alias, <span class="s">&quot;text&quot;</span>: text}).encode()
+    req = Request(base, data=data, headers={
+        <span class="s">&quot;Content-Type&quot;</span>: <span class="s">&quot;application/json&quot;</span>, <span class="s">&quot;X-Lab-Client&quot;</span>: identity
+    })
+    <span class="k">try</span>:
+        <span class="k">with</span> urlopen(req, timeout=<span class="n">3</span>) <span class="k">as</span> response:
+            <span class="k">return</span> response.status, json.load(response)
+    <span class="k">except</span> HTTPError <span class="k">as</span> error:
+        <span class="k">return</span> error.code, json.load(error)
+
+<span class="k">def</span> <span class="f">triage</span>(identity, text):
+    status, result = call(identity, <span class="s">&quot;small&quot;</span>, text)
+    <span class="k">if</span> status != <span class="n">200</span>:
+        <span class="k">return</span> status, result
+    allowed = {<span class="s">&quot;billing&quot;</span>, <span class="s">&quot;technical&quot;</span>, <span class="s">&quot;account&quot;</span>}
+    <span class="k">if</span> result[<span class="s">&quot;answer&quot;</span>] <span class="k">in</span> allowed:
+        <span class="k">return</span> status, result
+    status, result = call(identity, <span class="s">&quot;strong&quot;</span>, text)
+    <span class="k">if</span> status == <span class="n">200</span> <span class="k">and</span> result[<span class="s">&quot;answer&quot;</span>] <span class="k">not</span> <span class="k">in</span> allowed:
+        <span class="k">return</span> <span class="n">200</span>, {<span class="s">&quot;answer&quot;</span>: <span class="s">&quot;human review&quot;</span>}
+    <span class="k">return</span> status, result
+
+<span class="k">try</span>:
+    <span class="k">assert</span> call(<span class="s">&quot;client-a&quot;</span>, <span class="s">&quot;small&quot;</span>)[<span class="n">0</span>] == <span class="n">200</span>
+    <span class="k">assert</span> call(<span class="s">&quot;client-a&quot;</span>, <span class="s">&quot;strong&quot;</span>)[<span class="n">0</span>] == <span class="n">403</span>
+    <span class="k">assert</span> call(<span class="s">&quot;unknown&quot;</span>, <span class="s">&quot;small&quot;</span>)[<span class="n">0</span>] == <span class="n">401</span>
+    <span class="k">assert</span> triage(<span class="s">&quot;client-b&quot;</span>, <span class="s">&quot;ambiguous&quot;</span>)[<span class="n">1</span>][<span class="s">&quot;model&quot;</span>] == <span class="s">&quot;strong&quot;</span>
+    <span class="k">assert</span> keys[<span class="s">&quot;client-b&quot;</span>][<span class="s">&quot;spent&quot;</span>] == <span class="n">6000</span>
+
+    state[<span class="s">&quot;primary_down&quot;</span>] = <span class="k">True</span>
+    <span class="k">assert</span> call(<span class="s">&quot;client-a&quot;</span>, <span class="s">&quot;small&quot;</span>)[<span class="n">1</span>][<span class="s">&quot;model&quot;</span>] == <span class="s">&quot;backup&quot;</span>
+    <span class="k">assert</span> call(<span class="s">&quot;client-a&quot;</span>, <span class="s">&quot;small&quot;</span>)[<span class="n">1</span>][<span class="s">&quot;model&quot;</span>] == <span class="s">&quot;backup&quot;</span>
+    <span class="k">assert</span> call(<span class="s">&quot;client-a&quot;</span>, <span class="s">&quot;small&quot;</span>)[<span class="n">1</span>][<span class="s">&quot;model&quot;</span>] == <span class="s">&quot;backup&quot;</span>
+    <span class="k">assert</span> keys[<span class="s">&quot;client-a&quot;</span>][<span class="s">&quot;spent&quot;</span>] == <span class="n">10000</span>
+    <span class="k">assert</span> call(<span class="s">&quot;client-a&quot;</span>, <span class="s">&quot;small&quot;</span>)[<span class="n">0</span>] == <span class="n">402</span>
+
+    state[<span class="s">&quot;primary_down&quot;</span>] = <span class="k">False</span>
+    <span class="k">for</span> identity, client <span class="k">in</span> keys.items():
+        recorded = <span class="b">sum</span>(row[<span class="n">2</span>] <span class="k">for</span> row <span class="k">in</span> ledger <span class="k">if</span> row[<span class="n">0</span>] == identity)
+        <span class="k">assert</span> recorded == client[<span class="s">&quot;spent&quot;</span>]
+        <span class="k">assert</span> client[<span class="s">&quot;spent&quot;</span>] &lt;= client[<span class="s">&quot;limit&quot;</span>]
+    <span class="k">for</span> row <span class="k">in</span> ledger:
+        <span class="b">print</span>(row)
+    <span class="b">print</span>(<span class="s">&quot;Final synthetic spending:&quot;</span>, {k: v[<span class="s">&quot;spent&quot;</span>] <span class="k">for</span> k, v <span class="k">in</span> keys.items()})
+<span class="k">finally</span>:
+    server.shutdown()
+    server.server_close()
+    thread.join()</code></pre><p>The single-threaded HTTP server keeps accounting simple for this demonstration. Client identifiers are test labels rather than real credentials. The fixed-cost simulation assumes failed calls are free; real accounting must reconcile provider charges. If the environment prohibits local listening sockets, run the exercise in a local environment that permits loopback connections.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Complete the integrated gateway lab in <code>bastion/labs/week-23/</code>. Extend the Day 158 skeleton, point triage and the agent only at LiteLLM, and commit tests and a record of results.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Connect LiteLLM to approved hosted and M3 self-hosted endpoints</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Create restricted per-tenant virtual keys and verify budget enforcement</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Test controlled availability fallback and one-step triage escalation</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Point triage and the agent at the gateway and remove direct provider credentials</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Verify network restrictions and save synthetic or redacted test evidence</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Revoke disposable keys and record unresolved items for Day 161</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Acceptance: the integrated lab runs end to end, and tests or measurements are recorded with offline and live results clearly distinguished</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Keep provider credentials in the gateway. Preserve tenant permissions, privacy rules and budget limits on every fallback and escalation.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-23): <strong>Stakeholder influence and technical strategy</strong>. Exercise: Draft a 1-page strategy: &#x27;How our red-team platform should evolve in 12 months&#x27; with 3 bets and 3 non-goals.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Triage works through the gateway, but the agent still calls its provider directly because that endpoint supports a tool-calling feature. Would you finish the migration?</p><details><summary>Suggested answer</summary><p>Keep the migration open or document a time-limited exception. Add an approved gateway route that supports the required feature, test streaming and tool calls, and then move the agent. Any exception needs explicit security ownership and equivalent credential, budget and audit controls.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>An integrated gateway is ready when normal requests, denied requests and failures all follow the intended policy.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>End-to-end test</td><td>A test covering the complete path through a system.</td></tr><tr><td>Triage</td><td>Sorting incoming requests into categories or priorities.</td></tr><tr><td>Virtual key</td><td>A restricted gateway credential issued to a client.</td></tr><tr><td>Escalation</td><td>Sending an insufficient answer to a stronger model or human reviewer.</td></tr><tr><td>Fallback</td><td>Using an approved alternative after a failure.</td></tr><tr><td>Loopback</td><td>A network connection that remains within the local computer.</td></tr><tr><td>Ledger</td><td>A record of individual usage or spending entries.</td></tr><tr><td>Latency</td><td>The time taken to complete a request or operation.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.litellm.ai/" target="_blank" rel="noopener">LiteLLM documentation</a> — Gateway configuration and client integration.</li><li><a href="https://docs.litellm.ai/docs/proxy/virtual_keys" target="_blank" rel="noopener">LiteLLM virtual keys</a> — Issuing restricted application keys.</li><li><a href="https://docs.litellm.ai/docs/proxy/reliability" target="_blank" rel="noopener">LiteLLM fallbacks</a> — Fallback configuration and testing guidance.</li><li><a href="https://docs.litellm.ai/docs/proxy/budgets" target="_blank" rel="noopener">LiteLLM budgets</a> — Spending limits and accounting.</li><li><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/" target="_blank" rel="noopener">Kubernetes Network Policies</a> — Restricting direct application connections.</li><li><a href="https://docs.python.org/3/library/http.server.html" target="_blank" rel="noopener">Python HTTP server</a> — Local HTTP server used by the offline exercise.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should happen when tenant A requests a forbidden model?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>The gateway denies the request before calling a model.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>When should triage escalate instead of using an availability fallback?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Escalate when the returned answer fails the quality check. Use availability fallback when the primary service fails.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Should budget exhaustion trigger a fallback?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>No. Stop the request unless an explicitly approved policy defines another permitted behavior.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why remove provider keys from applications after migration?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Changing the default address alone leaves applications able to bypass the gateway and still exposes credentials.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does a structured triage answer guarantee a correct category?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>No. A valid category can still be incorrect. Evaluate answers against labeled cases.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would you measure next?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Useful measurements include classification quality, escalation and fallback rates, latency under load, cost per tenant and denied requests. Record actual measurements separately from estimates.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 161): <strong>Ship Week 23</strong> — finish the gateway lab, apply the security lens and update the tracker.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-159.html">← Day 159</a> · Day 161 → · <a href="../lessons/day-160.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 160 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
