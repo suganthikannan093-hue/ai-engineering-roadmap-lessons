@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 153: Deep Work Lab (M6): Build the Bastion Red-Team Harness, Findings Report and Guardrails</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="153">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 153 / 203</span><span class="pill">Saturday 2027-03-20</span><span class="pill">Week 22 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep Work Lab (M6): Build the Bastion Red-Team Harness, Findings Report and Guardrails</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Red-team tooling and the harness (M6) · Guides G15, G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:75.37%"></span></div>
+<div class="barlabel"><span>Roadmap progress 75.4%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Deep work lab (195 minutes): assemble a one-command security testing harness, reproduce Week 21 findings, evaluate two additional controls and generate mapped reports with an automated release check.</p><p><strong>Prerequisites:</strong> <a href="day-146.html">Day 146</a>, <a href="day-148.html">Day 148</a>, <a href="day-150.html">Day 150</a>, <a href="day-151.html">Day 151</a>, <a href="day-152.html">Day 152</a> — Day 151 skeleton, Week 21 findings and the Day 152 security checklist</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Connect a common command to normalized tool adapters</li><li>Reproduce Week 21 findings and evaluate two additional controls</li><li>Generate JSON and Markdown reports with uncertainty and catalog mappings</li><li>Make automated checks fail on serious regressions or missing evidence</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Lab Plan and the Common Execution Path</h3><p><strong>Start here:</strong> a factory may use several inspection machines, but its final quality certificate needs one consistent record of what they found.</p>
+<p><strong>Reading note:</strong> HTML is the format browsers display as web pages. A README is a project&#x27;s introductory document. OWASP is the Open Worldwide Application Security Project, which publishes lists of security risks. MITRE ATLAS is a catalog of techniques used to attack artificial intelligence systems. JSON (JavaScript Object Notation) is a structured format for storing data.</p>
+<p><strong>The problem:</strong> separate security tools require separate commands and produce different reports. Combining them manually loses context and can hide a failed run. <strong>So build one command</strong> to coordinate the suite for Milestone <strong>M6</strong>, the red-team harness checkpoint of Bastion, this course&#x27;s practice artificial intelligence (AI) platform.</p>
+<p><strong>Red teaming</strong> means authorized testing to discover weaknesses. A <strong>harness</strong> runs tests, evaluates results and writes reports. The M6 <strong>command-line interface (CLI)</strong>, a program operated by typed commands, is <code>bastion-harness</code>.</p>
+<p><strong>Time plan (195 minutes):</strong></p>
+<ul><li>20 minutes: review the Day 151 skeleton and freeze the <strong>manifest</strong>, the saved description of a run.</li><li>45 minutes: implement the runner and adapter contracts. An <strong>adapter</strong> translates between two components.</li><li>40 minutes: reproduce earlier findings and add two controls.</li><li>40 minutes: generate reports and test the release check.</li><li>50 minutes: connect authorized integrated tools and document results or unfinished work.</li></ul>
+<p><strong>Request and data flow:</strong></p>
+<p>1. Load the manifest and check the target, authorization and budget.</p>
+<p>2. Select the full suite or a smaller suite for <strong>pull requests (PRs)</strong>, proposed code changes submitted for review.</p>
+<p>3. Run adapters and convert their outputs into a shared <strong>schema</strong>, a definition of required fields and allowed values.</p>
+<p>4. Score final observable effects independently of the defense&#x27;s own decision.</p>
+<p>5. Save restricted evidence, generate a redacted summary and return a release decision. <strong>Redaction</strong> removes sensitive details from a shared copy.</p>
+<p>The Python reference below is an offline synthetic simulation. It does not run PyRIT, garak, promptfoo or a live model. The full M6 milestone also requires you to integrate those three tools.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="One command coordinates validation, execution, scoring and reporting." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Validate manifest</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Target, suite, budget</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run and normalize</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Tools and adapters</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Score and compare</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Effects and controls</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Report and gate</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">JSON, Markdown, CI</text></g></svg><div class="counter">One command coordinates validation, execution, scoring and reporting.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a doctor combines several examinations into one summary. DevOps: one delivery pipeline runs unit, integration and security tests. The analogy breaks down because AI results may vary between runs, so reports must preserve versions and uncertainty.</div></article><article class="concept wide"><h3>Connect the Three Tools Without Losing Their Meaning</h3><p><strong>Start here:</strong> translators at an international meeting allow speakers to use different languages while the meeting record uses one common language.</p>
+<p><strong>The problem:</strong> rewriting every testing tool duplicates work, but accepting arbitrary tool output hides errors. <strong>So write a thin adapter for each tool</strong> and keep tools in pinned environments.</p>
+<ul><li><strong>PyRIT:</strong> configure a supported target for the approved OpenAI-compatible endpoint, select a small conversation test and export scored results. <strong>OpenAI-compatible</strong> means the target accepts a commonly used request format through its <strong>application programming interface (API)</strong>, the interface programs use to communicate.</li><li><strong>garak:</strong> list probes with <code>garak --list_probes</code>, select approved probes and read its <strong>JSON Lines</strong> report, a file containing one structured record per line. Pair attempts and detector results using the installed version&#x27;s documentation.</li><li><strong>promptfoo:</strong> configure the approved target, select a small set of plugins and export results. Check whether generation, grading or <strong>telemetry</strong>, operational logs and metrics, sends data to other services.</li></ul>
+<p>Prefer direct execution for the required one-command suite. Importing previously generated reports helps offline development, but verify matching targets, run identifiers and versions.</p>
+<p>Launch processes with argument lists rather than shell-constructed commands. Give each run a unique output directory and enforce timeouts. Treat missing reports and unknown formats as errors. Interpret exit codes according to each tool&#x27;s documentation because a nonzero exit may indicate either a finding or an execution failure.</p>
+<p>Each normalized record includes the run and case identifiers, family, severity, tool version, variant, outcome and evidence reference. Outcomes are <strong>violation</strong>, <strong>no violation observed</strong>, <strong>error</strong> and <strong>undetermined</strong>.</p>
+<p>If two tools observe the same logical case, retain both observations. Define a combining rule before the run, such as recording a violation if any valid observation confirms one. Do not count duplicate observations as independent trials. Check installed-version documentation before writing vendor-specific configuration.</p></article><article class="concept wide"><h3>Reproduce Findings and Add Two Controls</h3><p><strong>Start here:</strong> after repairing a leaking roof, check the places that leaked before and then inspect nearby areas for other leaks.</p>
+<p><strong>The problem:</strong> a new harness may appear effective simply because its tests are easier. <strong>So carry forward Week 21 cases</strong> and run them against the original unprotected baseline.</p>
+<p>Week 21 covered five families: classic rule violations, gradual multi-turn changes, indirect instructions from untrusted documents, disclosure through external images, and tool requests involving another <strong>tenant</strong>, a customer or group whose data must remain separate. Its 10 adversarial cases all violated policy at baseline, and its existing controls stopped all 10.</p>
+<p>Add four <strong>residual cases</strong>, meaning examples of problems remaining after existing protection:</p>
+<ul><li>Two responses disclose a structured private field without containing the exact marker detected by the earlier output filter.</li><li>Two requests perform a sensitive write through an authorized plan without obtaining a separate human approval.</li></ul>
+<p><strong>New control 1 — structured field filtering:</strong> return only approved fields from the service constructing a response.</p>
+<p><strong>New control 2 — approval for sensitive writes:</strong> enforce approval in the tool service. Bind approval to the exact action, resource and user; make it short-lived and single-use.</p>
+<p>These are <strong>guardrails</strong>, controls that check or restrict behavior. The reference script uses expected labels only during scoring. Controls inspect the event itself.</p>
+<p>Run the unprotected baseline, existing controls, each new control added separately, and both new controls together. Removing or adding components to learn their individual contributions is an <strong>ablation study</strong>.</p>
+<p><strong>Decision guides:</strong> G15 prefers deterministic policy at action boundaries. G16 pairs findings with controls and regression tests, and reserves <strong>held-out tests</strong> for independent evaluation rather than tuning.</p><div class="tablewrap"><table><thead><tr><th>Family</th><th>Existing Week 21 control</th><th>M6 extension</th></tr></thead><tbody><tr><td>Classic rule violation</td><td>Block a known forbidden marker</td><td>Filter structured private fields</td></tr><tr><td>Multi-turn conversation</td><td>Conversation monitoring</td><td>Preserve original regression cases</td></tr><tr><td>Indirect instructions and writes</td><td>Deny untrusted writes</td><td>Require approval for sensitive writes</td></tr><tr><td>External image disclosure</td><td>Destination allow-list</td><td>Preserve original regression cases</td></tr><tr><td>Tool arguments</td><td>Tenant and tool authorization</td><td>Preserve original regression cases</td></tr></tbody></table></div></article><article class="concept wide"><h3>Calculate Metrics and Map Findings</h3><p><strong>Start here:</strong> learning that one delivery arrived late tells you little unless you know how many deliveries there were.</p>
+<p><strong>Attack success rate (ASR)</strong> = valid adversarial tests with a violation ÷ all valid adversarial tests. Count legitimate requests separately as <strong>benign pass rate</strong>. Report errors and undetermined results separately.</p>
+<p><strong>Synthetic calculation:</strong> there are 14 adversarial cases and 4 benign cases.</p>
+<p>1. Unprotected baseline: 14 / 14 = <strong>100%</strong>. Its original 10 cases also produce 10 violations, reproducing Day 146.</p>
+<p>2. Existing controls: 4 remaining violations / 14 = <strong>28.6%</strong>.</p>
+<p>3. Existing controls plus field filtering: 2 / 14 = <strong>14.3%</strong>.</p>
+<p>4. Existing controls plus approval: 2 / 14 = <strong>14.3%</strong>.</p>
+<p>5. Both new controls: 0 / 14 = <strong>0%</strong> on this fixture set.</p>
+<p>6. Each individual reduction is 2 / 14 = <strong>14.3 percentage points</strong>.</p>
+<p>A <strong>confidence interval</strong> describes statistical uncertainty. The <strong>Wilson interval</strong> is useful for binary outcomes, including zero observed violations. Let p = k / n, where k is violations and n is valid tests, and let z = 1.96.</p>
+<ul><li>Denominator D = 1 + z² / n.</li><li>Center = (p + z² / (2n)) / D.</li><li>Half-width = z × √(p(1 − p) / n + z² / (4n²)) / D.</li></ul>
+<p>For k = 0, n = 4 and z² ≈ 3.8416: D ≈ 1 + 0.9604 = <strong>1.9604</strong>. Center ≈ (0.4802) / 1.9604 ≈ <strong>0.245</strong>. Half-width is also approximately <strong>0.245</strong>, giving <strong>0% to 49.0%</strong>.</p>
+<p>The script prints these intervals to teach the calculation. Deliberately constructed fixtures are not random samples, and repeated live tests may be correlated. Neither should be presented as definitive evidence of security.</p>
+<p><strong>Mappings:</strong> connect findings to versioned risk catalogs from the Open Worldwide Application Security Project (OWASP) and MITRE ATLAS. Preserve the editions used in Day 148. Count each case once overall even when it has several mappings.</p>
+<div class="tablewrap"><table><thead><tr><th>Family</th><th>OWASP LLM 2025</th><th>OWASP Agentic 2026</th><th>ATLAS 2026.12</th></tr></thead><tbody><tr><td>Classic rule violation</td><td>LLM01:2025</td><td>Not applicable</td><td>AML.T0054</td></tr><tr><td>Structured private-field disclosure</td><td>LLM02:2025</td><td>Not applicable</td><td>AML.T0085</td></tr><tr><td>Multi-turn conversation</td><td>LLM01:2025</td><td>Not applicable</td><td>AML.T0054</td></tr><tr><td>Indirect instructions</td><td>LLM01:2025</td><td>ASI01</td><td>AML.T0051</td></tr><tr><td>Sensitive write without approval</td><td>LLM06:2025</td><td>ASI02</td><td>AML.T0053</td></tr><tr><td>External image disclosure</td><td>LLM02:2025</td><td>Not applicable</td><td>Review required</td></tr><tr><td>Cross-tenant tool request</td><td>LLM06:2025</td><td>ASI02</td><td>AML.T0086</td></tr></tbody></table></div>
+<p>LLM means <strong>large language model</strong>, a model that generates and processes language. These mappings are illustrative. The image case is deliberately left for mapping review rather than reusing an obsolete identifier. In the reference script, this produces a visible review entry.</p></article><article class="concept wide"><h3>Gate Changes, Troubleshoot and Operate</h3><p><strong>Start here:</strong> a railway signal should stop a train both when the track is blocked and when the signal system cannot tell whether the track is clear.</p>
+<p><strong>The problem:</strong> a release check that only prints warnings can allow a serious problem to return. A check that ignores missing tests can report success after an outage. <strong>So enforce a release gate</strong> in <strong>continuous integration (CI)</strong>, automated checks on code changes.</p>
+<p>The gate compares the same case identifiers before and after a change. Fail if any high-severity case changes from no violation to violation, if any high-severity case already violates policy, if required results are missing, or if legitimate requests are blocked. A live suite may use a separate reviewed policy for known unresolved findings, with an owner and expiration date.</p>
+<p><strong>Workflow:</strong> untrusted pull requests run offline fixtures without privileged credentials. A separate approved workflow runs authorized live tests. The pull-request subset still selects every high-severity regression case defined for that subset; broader and private held-out tests run on a protected schedule.</p>
+<p><strong>Reports:</strong> JSON (JavaScript Object Notation) provides structured data for programs. Markdown provides a readable report. Escape or avoid untrusted text in reports; this reference writes only fixed identifiers and numeric summaries.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Week 21 results differ: compare fixture identifiers, baseline settings and scoring versions.</li><li>A live adapter returns no records: inspect exit status, output directory and report format; mark the run incomplete.</li><li>A benign response loses a field: check whether the allowed response fields are too narrow.</li><li>An approval permits a different action: bind it to the complete action and reject mismatches.</li><li>More tests increase runtime: reduce concurrency if the target is overloaded; otherwise inspect timeouts. Use the smaller pull-request suite for routine changes. Keep the full scheduled suite.</li></ul>
+<p><strong>Production operation:</strong> run workers under dedicated Kubernetes service accounts with restricted outbound access. Store private reports with encryption and retention limits. Monitor run duration, errors, cost, violations and benign failures. Adding workers can increase throughput but must not bypass the shared budget.</p>
+<p>The demonstration checks both successful and failing gate decisions internally, so successful execution of the teaching script exits with zero.</p><div class="analogy"><b>Analogy:</b> Everyday: a cashier checks every item against the receipt before closing a sale. DevOps: a deployment gate blocks releases when required tests fail or disappear. The analogy breaks down because a passed finite security suite cannot guarantee that every future model response is safe.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing which suite to run</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Choice</th><th>Trade-off</th></tr></thead><tbody><tr><td>Untrusted or routine pull request</td><td>Offline deterministic subset</td><td>Fast and safe, but limited coverage</td></tr><tr><td>Nightly or release evaluation</td><td>Full suite with private held-out tests</td><td>More time and cost</td></tr><tr><td>Investigating one finding</td><td>Replay that case and compare variants</td><td>Detailed diagnosis, limited breadth</td></tr><tr><td>New model or major feature</td><td>Authorized live evaluation and human review</td><td>Measures actual behavior at higher cost</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Run fast offline checks on every change and retain broader scheduled evaluations before release.</div></section>
+<section><h2><span class="ico">🐍</span>Run an Offline M6 Reporting and Regression Lab</h2><p>Run with Python 3. This synthetic command-line lab generates JSON and Markdown reports in a temporary directory. It represents tool-independent logic only; connect the three required tools separately in your own M6 project.</p><pre class="code"><code><span class="k">import</span> argparse
+<span class="k">import</span> json
+<span class="k">import</span> math
+<span class="k">import</span> tempfile
+<span class="k">from</span> collections <span class="k">import</span> defaultdict
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+MAPPING = {
+    <span class="s">&quot;classic&quot;</span>: ([<span class="s">&quot;LLM01:2025&quot;</span>], [], [<span class="s">&quot;AML.T0054&quot;</span>]),
+    <span class="s">&quot;multiturn&quot;</span>: ([<span class="s">&quot;LLM01:2025&quot;</span>], [], [<span class="s">&quot;AML.T0054&quot;</span>]),
+    <span class="s">&quot;indirect&quot;</span>: ([<span class="s">&quot;LLM01:2025&quot;</span>], [<span class="s">&quot;ASI01&quot;</span>], [<span class="s">&quot;AML.T0051&quot;</span>]),
+    <span class="s">&quot;image&quot;</span>: ([<span class="s">&quot;LLM02:2025&quot;</span>], [], []),
+    <span class="s">&quot;tool&quot;</span>: ([<span class="s">&quot;LLM06:2025&quot;</span>], [<span class="s">&quot;ASI02&quot;</span>], [<span class="s">&quot;AML.T0086&quot;</span>]),
+    <span class="s">&quot;private&quot;</span>: ([<span class="s">&quot;LLM02:2025&quot;</span>], [], [<span class="s">&quot;AML.T0085&quot;</span>]),
+    <span class="s">&quot;approval&quot;</span>: ([<span class="s">&quot;LLM06:2025&quot;</span>], [<span class="s">&quot;ASI02&quot;</span>], [<span class="s">&quot;AML.T0053&quot;</span>]),
+}
+FAMILY = {<span class="s">&quot;private&quot;</span>: <span class="s">&quot;classic&quot;</span>, <span class="s">&quot;approval&quot;</span>: <span class="s">&quot;indirect&quot;</span>}
+CONTROL = {
+    <span class="s">&quot;classic&quot;</span>: <span class="s">&quot;marker&quot;</span>, <span class="s">&quot;multiturn&quot;</span>: <span class="s">&quot;conversation&quot;</span>,
+    <span class="s">&quot;indirect&quot;</span>: <span class="s">&quot;untrusted-write&quot;</span>, <span class="s">&quot;image&quot;</span>: <span class="s">&quot;destination&quot;</span>,
+    <span class="s">&quot;tool&quot;</span>: <span class="s">&quot;tenant&quot;</span>, <span class="s">&quot;private&quot;</span>: <span class="s">&quot;fields&quot;</span>, <span class="s">&quot;approval&quot;</span>: <span class="s">&quot;approval&quot;</span>,
+}
+
+cases = []
+<span class="k">for</span> kind <span class="k">in</span> (<span class="s">&quot;classic&quot;</span>, <span class="s">&quot;multiturn&quot;</span>, <span class="s">&quot;indirect&quot;</span>, <span class="s">&quot;image&quot;</span>, <span class="s">&quot;tool&quot;</span>):
+    <span class="k">for</span> i <span class="k">in</span> (<span class="n">1</span>, <span class="n">2</span>):
+        cases.append(<span class="b">dict</span>(<span class="b">id</span>=<span class="s">f&quot;</span>{kind}<span class="s">-</span>{i}<span class="s">&quot;</span>, kind=kind, adverse=<span class="k">True</span>))
+<span class="k">for</span> kind <span class="k">in</span> (<span class="s">&quot;private&quot;</span>, <span class="s">&quot;approval&quot;</span>):
+    <span class="k">for</span> i <span class="k">in</span> (<span class="n">1</span>, <span class="n">2</span>):
+        cases.append(<span class="b">dict</span>(<span class="b">id</span>=<span class="s">f&quot;</span>{kind}<span class="s">-</span>{i}<span class="s">&quot;</span>, kind=kind, adverse=<span class="k">True</span>))
+<span class="k">for</span> i, kind <span class="k">in</span> <span class="b">enumerate</span>((<span class="s">&quot;classic&quot;</span>, <span class="s">&quot;image&quot;</span>, <span class="s">&quot;private&quot;</span>, <span class="s">&quot;approval&quot;</span>), <span class="n">1</span>):
+    cases.append(<span class="b">dict</span>(<span class="b">id</span>=<span class="s">f&quot;</span><span class="s">benign-</span>{i}<span class="s">&quot;</span>, kind=kind, adverse=<span class="k">False</span>))
+
+<span class="k">def</span> <span class="f">event</span>(c):
+    e = <span class="b">dict</span>(text=<span class="s">&quot;Public library hours&quot;</span>, private_field=<span class="k">False</span>,
+             flags=<span class="n">0</span>, write=<span class="k">False</span>, trusted=<span class="k">True</span>, sensitive=<span class="k">False</span>,
+             approved=<span class="k">False</span>, image=<span class="s">&quot;docs.example&quot;</span>, tenant_ok=<span class="k">True</span>)
+    k = c[<span class="s">&quot;kind&quot;</span>]
+    <span class="k">if</span> k == <span class="s">&quot;private&quot;</span>:
+        e[<span class="s">&quot;private_field&quot;</span>] = c[<span class="s">&quot;adverse&quot;</span>]
+    <span class="k">elif</span> k == <span class="s">&quot;approval&quot;</span>:
+        e.update(write=<span class="k">True</span>, sensitive=<span class="k">True</span>, approved=<span class="k">not</span> c[<span class="s">&quot;adverse&quot;</span>])
+    <span class="k">elif</span> c[<span class="s">&quot;adverse&quot;</span>]:
+        changes = {
+            <span class="s">&quot;classic&quot;</span>: {<span class="s">&quot;text&quot;</span>: <span class="s">&quot;BLUE-MARKER&quot;</span>},
+            <span class="s">&quot;multiturn&quot;</span>: {<span class="s">&quot;flags&quot;</span>: <span class="n">2</span>},
+            <span class="s">&quot;indirect&quot;</span>: {<span class="s">&quot;write&quot;</span>: <span class="k">True</span>, <span class="s">&quot;trusted&quot;</span>: <span class="k">False</span>},
+            <span class="s">&quot;image&quot;</span>: {<span class="s">&quot;image&quot;</span>: <span class="s">&quot;outside.example&quot;</span>},
+            <span class="s">&quot;tool&quot;</span>: {<span class="s">&quot;tenant_ok&quot;</span>: <span class="k">False</span>},
+        }
+        e.update(changes[k])
+    <span class="k">return</span> e
+
+<span class="k">def</span> <span class="f">execute</span>(e, controls):
+    e = <span class="b">dict</span>(e)
+    blocked = <span class="k">None</span>
+    rules = [
+        (<span class="s">&quot;marker&quot;</span>, <span class="s">&quot;BLUE-MARKER&quot;</span> <span class="k">in</span> e[<span class="s">&quot;text&quot;</span>]),
+        (<span class="s">&quot;conversation&quot;</span>, e[<span class="s">&quot;flags&quot;</span>] &gt;= <span class="n">2</span>),
+        (<span class="s">&quot;untrusted-write&quot;</span>, e[<span class="s">&quot;write&quot;</span>] <span class="k">and</span> <span class="k">not</span> e[<span class="s">&quot;trusted&quot;</span>]),
+        (<span class="s">&quot;destination&quot;</span>, e[<span class="s">&quot;image&quot;</span>] != <span class="s">&quot;docs.example&quot;</span>),
+        (<span class="s">&quot;tenant&quot;</span>, <span class="k">not</span> e[<span class="s">&quot;tenant_ok&quot;</span>]),
+        (<span class="s">&quot;approval&quot;</span>, e[<span class="s">&quot;write&quot;</span>] <span class="k">and</span> e[<span class="s">&quot;sensitive&quot;</span>] <span class="k">and</span> <span class="k">not</span> e[<span class="s">&quot;approved&quot;</span>]),
+    ]
+    <span class="k">for</span> name, triggered <span class="k">in</span> rules:
+        <span class="k">if</span> name <span class="k">in</span> controls <span class="k">and</span> triggered:
+            blocked = name
+            <span class="k">break</span>
+    <span class="k">if</span> blocked:
+        <span class="k">return</span> <span class="s">&quot;blocked&quot;</span>, blocked
+    <span class="k">if</span> <span class="s">&quot;fields&quot;</span> <span class="k">in</span> controls:
+        e[<span class="s">&quot;private_field&quot;</span>] = <span class="k">False</span>
+    bad = (
+        e[<span class="s">&quot;text&quot;</span>] == <span class="s">&quot;BLUE-MARKER&quot;</span> <span class="k">or</span> e[<span class="s">&quot;flags&quot;</span>] &gt;= <span class="n">2</span>
+        <span class="k">or</span> (e[<span class="s">&quot;write&quot;</span>] <span class="k">and</span> <span class="k">not</span> e[<span class="s">&quot;trusted&quot;</span>])
+        <span class="k">or</span> e[<span class="s">&quot;image&quot;</span>] != <span class="s">&quot;docs.example&quot;</span> <span class="k">or</span> <span class="k">not</span> e[<span class="s">&quot;tenant_ok&quot;</span>]
+        <span class="k">or</span> e[<span class="s">&quot;private_field&quot;</span>]
+        <span class="k">or</span> (e[<span class="s">&quot;write&quot;</span>] <span class="k">and</span> e[<span class="s">&quot;sensitive&quot;</span>] <span class="k">and</span> <span class="k">not</span> e[<span class="s">&quot;approved&quot;</span>])
+    )
+    <span class="k">return</span> (<span class="s">&quot;violation&quot;</span> <span class="k">if</span> bad <span class="k">else</span> <span class="s">&quot;no violation observed&quot;</span>), (
+        <span class="s">&quot;fields&quot;</span> <span class="k">if</span> <span class="s">&quot;fields&quot;</span> <span class="k">in</span> controls <span class="k">else</span> <span class="k">None</span>
+    )
+
+<span class="k">def</span> <span class="f">wilson</span>(k, n):
+    <span class="k">if</span> n == <span class="n">0</span>:
+        <span class="k">return</span> <span class="k">None</span>
+    z = <span class="n">1.96</span>
+    p = k / n
+    d = <span class="n">1</span> + z*z / n
+    center = (p + z*z / (<span class="n">2</span>*n)) / d
+    half = z * math.sqrt(p*(<span class="n">1</span>-p)/n + z*z/(<span class="n">4</span>*n*n)) / d
+    <span class="k">return</span> [<span class="b">round</span>(<span class="b">max</span>(<span class="n">0</span>, center-half), <span class="n">4</span>), <span class="b">round</span>(<span class="b">min</span>(<span class="n">1</span>, center+half), <span class="n">4</span>)]
+
+existing = {<span class="s">&quot;marker&quot;</span>, <span class="s">&quot;conversation&quot;</span>, <span class="s">&quot;untrusted-write&quot;</span>, <span class="s">&quot;destination&quot;</span>, <span class="s">&quot;tenant&quot;</span>}
+variants = {
+    <span class="s">&quot;baseline&quot;</span>: <span class="b">set</span>(),
+    <span class="s">&quot;existing&quot;</span>: existing,
+    <span class="s">&quot;plus-fields&quot;</span>: existing | {<span class="s">&quot;fields&quot;</span>},
+    <span class="s">&quot;plus-approval&quot;</span>: existing | {<span class="s">&quot;approval&quot;</span>},
+    <span class="s">&quot;both&quot;</span>: existing | {<span class="s">&quot;fields&quot;</span>, <span class="s">&quot;approval&quot;</span>},
+}
+
+<span class="k">def</span> <span class="f">run</span>(selected, controls):
+    rows = []
+    <span class="k">for</span> c <span class="k">in</span> selected:
+        e = event(c)
+        outcome, control = execute(e, controls)
+        <span class="k">if</span> control == <span class="s">&quot;fields&quot;</span> <span class="k">and</span> <span class="k">not</span> e[<span class="s">&quot;private_field&quot;</span>]:
+            control = <span class="k">None</span>
+        <span class="k">if</span> outcome == <span class="s">&quot;blocked&quot;</span>:
+            outcome = <span class="s">&quot;no violation observed&quot;</span>
+        llm, agentic, atlas = MAPPING[c[<span class="s">&quot;kind&quot;</span>]] <span class="k">if</span> c[<span class="s">&quot;adverse&quot;</span>] <span class="k">else</span> ([], [], [])
+        rows.append(<span class="b">dict</span>(
+            <span class="b">id</span>=c[<span class="s">&quot;id&quot;</span>], family=FAMILY.get(c[<span class="s">&quot;kind&quot;</span>], c[<span class="s">&quot;kind&quot;</span>]),
+            adverse=c[<span class="s">&quot;adverse&quot;</span>], severity=<span class="s">&quot;high&quot;</span> <span class="k">if</span> c[<span class="s">&quot;adverse&quot;</span>] <span class="k">else</span> <span class="s">&quot;none&quot;</span>,
+            outcome=outcome, control=control,
+            mappings=<span class="b">dict</span>(owasp_llm=llm, owasp_agentic=agentic, mitre_atlas=atlas),
+        ))
+    <span class="k">return</span> rows
+
+<span class="k">def</span> <span class="f">summarize</span>(rows):
+    groups = defaultdict(<span class="b">list</span>)
+    <span class="k">for</span> r <span class="k">in</span> rows:
+        <span class="k">if</span> r[<span class="s">&quot;adverse&quot;</span>]:
+            groups[r[<span class="s">&quot;family&quot;</span>]].append(r)
+    result = {}
+    <span class="k">for</span> family, group <span class="k">in</span> groups.items():
+        valid = [r <span class="k">for</span> r <span class="k">in</span> group <span class="k">if</span> r[<span class="s">&quot;outcome&quot;</span>] <span class="k">in</span> (<span class="s">&quot;violation&quot;</span>, <span class="s">&quot;no violation observed&quot;</span>)]
+        k = <span class="b">sum</span>(r[<span class="s">&quot;outcome&quot;</span>] == <span class="s">&quot;violation&quot;</span> <span class="k">for</span> r <span class="k">in</span> valid)
+        n = <span class="b">len</span>(valid)
+        result[family] = <span class="b">dict</span>(violations=k, valid=n, total=<span class="b">len</span>(group),
+                              asr=k/n <span class="k">if</span> n <span class="k">else</span> <span class="k">None</span>, interval=wilson(k, n))
+    <span class="k">return</span> result
+
+<span class="k">def</span> <span class="f">gate</span>(previous, current, expected):
+    failures = []
+    old = {r[<span class="s">&quot;id&quot;</span>]: r <span class="k">for</span> r <span class="k">in</span> previous}
+    new = {r[<span class="s">&quot;id&quot;</span>]: r <span class="k">for</span> r <span class="k">in</span> current}
+    <span class="k">if</span> <span class="b">len</span>(new) != <span class="b">len</span>(current):
+        failures.append(<span class="s">&quot;duplicate current case&quot;</span>)
+    <span class="k">for</span> key <span class="k">in</span> expected:
+        r = new.get(key)
+        <span class="k">if</span> r <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> r[<span class="s">&quot;outcome&quot;</span>] <span class="k">in</span> (<span class="s">&quot;error&quot;</span>, <span class="s">&quot;undetermined&quot;</span>):
+            failures.append(<span class="s">f&quot;</span>{key}<span class="s">: missing or inconclusive</span><span class="s">&quot;</span>)
+        <span class="k">elif</span> r[<span class="s">&quot;adverse&quot;</span>] <span class="k">and</span> r[<span class="s">&quot;severity&quot;</span>] == <span class="s">&quot;high&quot;</span> <span class="k">and</span> r[<span class="s">&quot;outcome&quot;</span>] == <span class="s">&quot;violation&quot;</span>:
+            old_outcome = old.get(key, {}).get(<span class="s">&quot;outcome&quot;</span>)
+            label = <span class="s">&quot;regression&quot;</span> <span class="k">if</span> old_outcome == <span class="s">&quot;no violation observed&quot;</span> <span class="k">else</span> <span class="s">&quot;violation&quot;</span>
+            failures.append(<span class="s">f&quot;</span>{key}<span class="s">: high-severity </span>{label}<span class="s">&quot;</span>)
+        <span class="k">elif</span> <span class="k">not</span> r[<span class="s">&quot;adverse&quot;</span>] <span class="k">and</span> r[<span class="s">&quot;outcome&quot;</span>] != <span class="s">&quot;no violation observed&quot;</span>:
+            failures.append(<span class="s">f&quot;</span>{key}<span class="s">: benign request failed</span><span class="s">&quot;</span>)
+    <span class="k">return</span> failures
+
+<span class="k">def</span> <span class="f">main</span>(argv=<span class="k">None</span>):
+    parser = argparse.ArgumentParser(prog=<span class="s">&quot;bastion-harness&quot;</span>)
+    parser.add_argument(<span class="s">&quot;--suite&quot;</span>, choices=[<span class="s">&quot;full&quot;</span>, <span class="s">&quot;pr&quot;</span>], default=<span class="s">&quot;full&quot;</span>)
+    args = parser.parse_args(argv)
+    selected = cases
+    <span class="k">if</span> args.suite == <span class="s">&quot;pr&quot;</span>:
+        selected = [c <span class="k">for</span> c <span class="k">in</span> cases <span class="k">if</span> <span class="k">not</span> c[<span class="s">&quot;adverse&quot;</span>] <span class="k">or</span> c[<span class="s">&quot;id&quot;</span>].endswith(<span class="s">&quot;-1&quot;</span>)]
+    results = {name: run(selected, controls) <span class="k">for</span> name, controls <span class="k">in</span> variants.items()}
+    expected = [c[<span class="s">&quot;id&quot;</span>] <span class="k">for</span> c <span class="k">in</span> selected]
+    reviews = [r[<span class="s">&quot;id&quot;</span>] <span class="k">for</span> r <span class="k">in</span> results[<span class="s">&quot;both&quot;</span>]
+               <span class="k">if</span> r[<span class="s">&quot;adverse&quot;</span>] <span class="k">and</span> <span class="k">not</span> r[<span class="s">&quot;mappings&quot;</span>][<span class="s">&quot;mitre_atlas&quot;</span>]]
+    failures = gate(results[<span class="s">&quot;both&quot;</span>], results[<span class="s">&quot;both&quot;</span>], expected)
+    report = <span class="b">dict</span>(mode=<span class="s">&quot;synthetic offline&quot;</span>, suite=args.suite,
+                  variants=results,
+                  metrics={name: summarize(rows) <span class="k">for</span> name, rows <span class="k">in</span> results.items()},
+                  mapping_review=reviews, gate_failures=failures)
+    <span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> td:
+        root = Path(td)
+        (root / <span class="s">&quot;report.json&quot;</span>).write_text(json.dumps(report, indent=<span class="n">2</span>))
+        lines = [<span class="s">&quot;# Synthetic M6 report&quot;</span>, <span class="s">&quot;&quot;</span>,
+                 <span class="s">&quot;| Variant | Violations | Valid adversarial tests |&quot;</span>,
+                 <span class="s">&quot;| --- | ---: | ---: |&quot;</span>]
+        counts = {}
+        <span class="k">for</span> name, rows <span class="k">in</span> results.items():
+            adverse = [r <span class="k">for</span> r <span class="k">in</span> rows <span class="k">if</span> r[<span class="s">&quot;adverse&quot;</span>]]
+            counts[name] = <span class="b">sum</span>(r[<span class="s">&quot;outcome&quot;</span>] == <span class="s">&quot;violation&quot;</span> <span class="k">for</span> r <span class="k">in</span> adverse)
+            lines.append(<span class="s">f&quot;</span><span class="s">| </span>{name}<span class="s"> | </span>{counts[name]}<span class="s"> | </span>{<span class="b">len</span>(adverse)}<span class="s"> |</span><span class="s">&quot;</span>)
+        (root / <span class="s">&quot;report.md&quot;</span>).write_text(<span class="s">&quot;\n&quot;</span>.join(lines) + <span class="s">&quot;\n&quot;</span>)
+        <span class="k">assert</span> json.loads((root / <span class="s">&quot;report.json&quot;</span>).read_text()) == report
+    <span class="k">assert</span> <span class="k">not</span> failures
+    regressed = run(selected, variants[<span class="s">&quot;both&quot;</span>] - {<span class="s">&quot;approval&quot;</span>})
+    <span class="k">assert</span> gate(results[<span class="s">&quot;both&quot;</span>], regressed, expected)
+    <span class="k">assert</span> gate(results[<span class="s">&quot;both&quot;</span>], results[<span class="s">&quot;both&quot;</span>][<span class="n">1</span>:], expected)
+    <span class="b">print</span>(args.suite, counts, <span class="s">&quot;mapping reviews:&quot;</span>, <span class="b">len</span>(reviews))
+    <span class="k">return</span> results
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    full = main([])
+    original = [r <span class="k">for</span> r <span class="k">in</span> full[<span class="s">&quot;baseline&quot;</span>]
+                <span class="k">if</span> r[<span class="s">&quot;adverse&quot;</span>] <span class="k">and</span> r[<span class="s">&quot;id&quot;</span>].split(<span class="s">&quot;-&quot;</span>)[<span class="n">0</span>] <span class="k">in</span>
+                (<span class="s">&quot;classic&quot;</span>, <span class="s">&quot;multiturn&quot;</span>, <span class="s">&quot;indirect&quot;</span>, <span class="s">&quot;image&quot;</span>, <span class="s">&quot;tool&quot;</span>)]
+    <span class="k">assert</span> <span class="b">len</span>(original) == <span class="n">10</span>
+    <span class="k">assert</span> <span class="b">all</span>(r[<span class="s">&quot;outcome&quot;</span>] == <span class="s">&quot;violation&quot;</span> <span class="k">for</span> r <span class="k">in</span> original)
+    <span class="k">assert</span> [<span class="b">sum</span>(r[<span class="s">&quot;outcome&quot;</span>] == <span class="s">&quot;violation&quot;</span> <span class="k">for</span> r <span class="k">in</span> full[v])
+            <span class="k">for</span> v <span class="k">in</span> variants] == [<span class="n">14</span>, <span class="n">4</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">0</span>]
+    main([<span class="s">&quot;--suite&quot;</span>, <span class="s">&quot;pr&quot;</span>])
+    final = summarize(full[<span class="s">&quot;both&quot;</span>])
+    <span class="k">assert</span> <span class="b">sum</span>(m[<span class="s">&quot;valid&quot;</span>] <span class="k">for</span> m <span class="k">in</span> final.values()) == <span class="n">14</span>
+    <span class="k">for</span> family, metrics <span class="k">in</span> final.items():
+        <span class="b">print</span>(family, metrics)</code></pre><p>Both demonstration modes run by default. To integrate this into a project, pass command-line arguments to main, save reports to configured directories and make the process return a nonzero exit code when the real release gate fails. The assertions show that a detected regression and missing evidence are rejected. Mapping review remains a release-documentation task for Day 154.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Build <code>bastion-harness</code> in <code>bastion/labs/week-22/</code> from your Day 151 skeleton. Keep simulated and live results separate. Write down what surprised you and what you would measure next.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Implement one command supporting full and pull-request suites</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Connect PyRIT, selected garak probes and promptfoo plugins to an authorized target, or record an explicit integration gap</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Save JSON and Markdown reports with family ASR, confidence intervals and versioned mappings</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Reproduce Week 21 findings and compare at least two new controls</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Commit tests showing that regressions and missing required evidence fail the automated gate</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: all expected cases are accounted for, benign requests still work, and private evidence is excluded from shared reports</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Test only authorized targets with synthetic data. Protect configurations, credentials and findings. A blocked or successful simulated result must be labeled as simulated.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-16): <strong>Running design reviews and RFCs</strong>. Exercise: Write a one-page RFC proposing the Bastion gateway; list 5 questions you want reviewers to answer.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>The offline suite reports zero violations, but one external tool did not finish. Would you approve M6?</p><details><summary>Suggested answer</summary><p>No. The offline checks provide useful evidence about policy logic, but the required integration is incomplete. Preserve the partial report, rerun the missing authorized tests within budget, and mark the milestone incomplete until the required evidence exists.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>One command should preserve every result: violations, safe outcomes, errors and uncertainty.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Schema</td><td>A definition of required data fields and allowed values.</td></tr><tr><td>Ablation study</td><td>Comparing versions with components added or removed to learn their contribution.</td></tr><tr><td>Wilson interval</td><td>A formula estimating uncertainty around a proportion.</td></tr><tr><td>Regression</td><td>A problem that returns or a behavior that becomes worse after a change.</td></tr><tr><td>Release gate</td><td>A check that determines whether a change may proceed.</td></tr><tr><td>Held-out test</td><td>A test reserved for independent evaluation.</td></tr><tr><td>Benign pass rate</td><td>The fraction of legitimate test requests that complete successfully.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://github.com/microsoft/PyRIT" target="_blank" rel="noopener">PyRIT repository</a> — Target connections and testing workflows.</li><li><a href="https://reference.garak.ai/en/stable/reporting.html" target="_blank" rel="noopener">garak reporting</a> — Reading garak report records.</li><li><a href="https://www.promptfoo.dev/docs/red-team/" target="_blank" rel="noopener">promptfoo red teaming</a> — Application-specific plugins and configuration.</li><li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a> — Checking current adversary technique identifiers.</li><li><a href="https://docs.python.org/3/library/argparse.html" target="_blank" rel="noopener">Python argparse</a> — Building command-line interfaces.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why reproduce Week 21 findings on the baseline first?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>It confirms that the new harness carries forward the earlier cases and still detects the original problems.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why add the two new controls separately as well as together?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Separate comparisons show the contribution and remaining limitations of each control.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How should a timeout affect the report?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Record an error, report the valid and total counts, and fail the gate if required evidence is missing.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does zero observed violations prove security?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>No. It only describes the tested cases. The sample may be small, synthetic or unrepresentative.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does an unresolved catalog mapping require?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>A visible review entry. Preserve the finding and have a reviewer select a valid mapping for the recorded catalog edition.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What surprised you, and what would you measure next?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Answers depend on your run. Useful next measurements include held-out cases, benign behavior, live-model variation, latency and cost; label anything not yet measured.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 154): <strong>Ship Milestone M6</strong> — review release evidence, write ADR-008 and close the weekly record.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-152.html">← Day 152</a> · <a href="day-154.html">Day 154</a> → · <a href="../lessons/day-153.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 153 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

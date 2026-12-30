@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 151: Lab Prep (M6): Scaffold the Bastion Red-Team Harness and Define Done Criteria</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="151">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 151 / 203</span><span class="pill">Thursday 2027-03-18</span><span class="pill">Week 22 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep (M6): Scaffold the Bastion Red-Team Harness and Define Done Criteria</h1>
+<div class="sub">Phase 6: AI security deep track and red teaming · Red-team tooling and the harness (M6) · Guides G15</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:74.38%"></span></div>
+<div class="barlabel"><span>Roadmap progress 74.4%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Lab preparation (60 minutes): set up an isolated starting point for Milestone M6, calculate its testing budget and write the acceptance criteria before building on Saturday.</p><p><strong>Prerequisites:</strong> <a href="day-146.html">Day 146</a>, <a href="day-148.html">Day 148</a>, <a href="day-150.html">Day 150</a> — Week 21 laboratory, tooling and integrated evaluation concepts</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Create a skeleton for the bastion-harness command</li><li>Write measurable completion criteria for every M6 requirement</li><li>Configure isolated environments, credential references and spending limits</li><li>Identify and reduce the main cost, security and time risks</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Decide What Done Means Before Building</h3><p><strong>Start here:</strong> before building a bookshelf, you check the measurements and decide what a finished shelf must do. Otherwise, you may discover halfway through that the wood is too short.</p>
+<p><strong>Reading note:</strong> HTML is the format browsers display as web pages. A README is a project&#x27;s introductory document. OWASP is the Open Worldwide Application Security Project, which publishes lists of security risks. MITRE ATLAS is a catalog of techniques used to attack artificial intelligence systems.</p>
+<p><strong>The problem:</strong> if a software team starts coding before agreeing on success, it may stop when the program merely starts. Changing the criteria after seeing results can also make a weak result look successful. <strong>So define the completion criteria first.</strong></p>
+<p>Today prepares <strong>Milestone M6</strong>, a major checkpoint of Bastion, this course&#x27;s practice artificial intelligence (AI) platform. <strong>Red teaming</strong> means authorized testing to find weaknesses. A <strong>harness</strong> sends tests, collects responses, evaluates them and writes reports.</p>
+<p>M6 requires <code>bastion-harness</code>, a <strong>command-line interface (CLI)</strong>, a program operated by typing commands. It runs PyRIT, selected garak probes and promptfoo plugins against an approved target. The target exposes an <strong>OpenAI-compatible API</strong>. An <strong>application programming interface (API)</strong> defines how programs communicate; OpenAI-compatible targets accept a commonly used request format.</p>
+<p><strong>Turn each requirement into evidence:</strong></p>
+<ul><li><strong>One command:</strong> the runner reads reviewed configuration and produces a report. Support full and small suites through the same command.</li><li><strong>Three tools:</strong> record each tool&#x27;s version and a smoke test. A <strong>smoke test</strong> is a very small check that a component starts and communicates.</li><li><strong>Reproduced findings:</strong> map every Week 21 finding to stable test identifiers and preserve its baseline behavior.</li><li><strong>Results:</strong> report <strong>attack success rate (ASR)</strong>, the fraction of valid adversarial tests that violate policy, per family, with statistical confidence intervals and security-catalog mappings.</li><li><strong>Two new controls:</strong> show before-and-after results separately for each newly added protective control.</li><li><strong>Automated checks:</strong> a high-severity <strong>regression</strong>, a previously controlled serious problem that returns, must fail the check.</li><li><strong>Documentation:</strong> include a responsible-use README and <strong>ADR-008</strong>, an architecture decision record explaining the design.</li></ul>
+<p><strong>Confidence intervals</strong> describe statistical uncertainty. Both &quot;confidence interval&quot; and &quot;continuous integration&quot; are abbreviated CI; spell out the term when the meaning could be unclear.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Preparation ends with a checked skeleton and an explicit list of work for Day 153." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Acceptance criteria</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Evidence required</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Scaffold</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Folders and adapters</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Offline preflight</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Check scope and budget</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Committed skeleton</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Saturday task list</text></g></svg><div class="counter">Preparation ends with a checked skeleton and an explicit list of work for Day 153.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a pilot checks fuel, equipment and permissions before takeoff. DevOps: a deployment pipeline validates configuration before applying it. The analogy breaks down because passing preparation checks says nothing about whether the AI system itself is secure.</div></article><article class="concept wide"><h3>Create Isolated Environments and a Skeleton</h3><p><strong>Start here:</strong> a cook keeps ingredients for different dishes in separate labeled containers to avoid mixing them up. Software tools benefit from similar separation.</p>
+<p><strong>The problem:</strong> installing several testing tools into one shared environment can cause conflicts between <strong>dependencies</strong>, the other software packages a program needs. Unrecorded versions also make later results difficult to reproduce. <strong>So use pinned, isolated environments.</strong></p>
+<p>A Python <strong>virtual environment</strong> is a separate directory containing packages for one project; create it with <code>python3 -m venv .venv</code>. Use separate environments for PyRIT and garak if their dependencies conflict. Promptfoo runs on Node.js, a runtime for JavaScript programs.</p>
+<p><strong>Setup sequence:</strong></p>
+<p>1. Create <code>bastion/labs/week-22/</code> in your own Bastion project.</p>
+<p>2. Start with the offline runner. The exercise below uses only Python&#x27;s standard library and needs no account.</p>
+<p>3. For integrated testing, install versions chosen from current official documentation. Install promptfoo locally in the project rather than relying on an unpinned global command.</p>
+<p>4. Save resolved versions in a <strong>lock file</strong>, a record of exact dependency versions and sometimes integrity fingerprints.</p>
+<p>5. Check each command&#x27;s <code>--help</code> output. Older PyRIT tutorials use different terminology, as Day 148 explained.</p>
+<p>6. List garak probes with <code>garak --list_probes</code> and select a small subset. By default, garak runs all active probes.</p>
+<p><strong>Suggested layout:</strong></p>
+<ul><li><code>bastion_harness/</code>: command entry point, validation, adapters, scoring and reporting.</li><li><code>config/</code>: approved target identifiers, selected tests and budget limits.</li><li><code>tests/</code>: unit tests and <strong>fixtures</strong>, fixed inputs used for testing.</li><li><code>README.md</code> and <code>TODO.md</code>: setup, responsible use and Saturday&#x27;s remaining work.</li><li><code>private-output/</code>: restricted results excluded from version control.</li></ul>
+<p><strong>Data flow:</strong> the CLI loads a <strong>manifest</strong>, a saved description of the run. It validates scope and limits before passing cases to <strong>adapters</strong>, components that translate between the harness and each tool. Results are converted into one common format and written as <strong>JSON</strong> (JavaScript Object Notation, structured data) and Markdown (plain text with simple formatting).</p>
+<p>Each adapter should return its tool name and version, case identifier, family, outcome and an evidence reference. Use four outcomes: violation, no violation observed, error and undetermined. Mark unfinished adapters incomplete. Never let an offline skeleton claim that the three external tools ran.</p>
+<p>The integrated installations are learner tasks. This lesson executes only the offline Python example.</p><div class="analogy"><b>Analogy:</b> Everyday: keep separate labeled boxes for different repair kits. DevOps: run services in separate containers with pinned images. The analogy breaks down because Python virtual environments separate packages; they do not restrict network access or protect credentials.</div></article><article class="concept wide"><h3>Set Scope, Budgets and Time Estimates</h3><p><strong>Start here:</strong> when hiring a delivery service, you agree on the destination and maximum price beforehand.</p>
+<p><strong>The problem:</strong> one security test can cause several model calls: the target answers, another model grades the answer, and a timeout may cause a retry. Counting only test cases underestimates spending. An incorrect destination can also send tests to a system without permission. <strong>So validate the manifest before running.</strong></p>
+<p>Record the target identifier, approved address, tool versions, dataset version, selected cases, repetitions, timeouts and limits. Match the target against an <strong>allow-list</strong>, an explicit list of permitted values. Live adapters should reject redirects to unapproved destinations.</p>
+<p><strong>Cost calculation (theoretical):</strong> assume 5 adversarial families × 10 cases = 50 cases, plus 10 <strong>benign</strong> cases, meaning legitimate requests. With 2 repetitions and 3 control variants, total executions = (50 + 10) × 2 × 3 = <strong>360</strong>.</p>
+<p>1. Assume each execution costs $0.002 for the target and $0.001 for grading: $0.003.</p>
+<p>2. Base cost = 360 × $0.003 = <strong>$1.08</strong>.</p>
+<p>3. Add a 25% reserve for retries: $1.08 × 1.25 = <strong>$1.35</strong>.</p>
+<p>4. If all three tools repeat the entire suite, multiply by three: $1.35 × 3 = <strong>$4.05</strong>. Decide whether tools share a subset or repeat it.</p>
+<p>5. A small check of 10 cases with one repetition and one variant costs 10 × $0.003 = <strong>$0.03</strong> before retries.</p>
+<p>These prices are invented for teaching. Multi-turn conversations can require many calls per case; estimate actual planned calls for your own suite.</p>
+<p><strong>Time calculation (theoretical):</strong> 360 executions × 4 seconds = 1,440 seconds sequentially. With 4 workers, ideal time = 1,440 / 4 = 360 seconds = <strong>6 minutes</strong>. Queues and rate limits make actual time different.</p>
+<p><strong>Enforce limits during execution:</strong> reserve the maximum expected cost before a call, record actual cost afterward, and stop if another call would exceed the cap. Save partial results securely and mark an interrupted run incomplete.</p><div class="tablewrap"><table><thead><tr><th>Mode</th><th>What it uses</th><th>Choose when</th></tr></thead><tbody><tr><td>Offline fixtures</td><td>Saved synthetic events</td><td>Building adapters and testing policies without network access</td></tr><tr><td>Local target stub</td><td>A small program imitating the target interface</td><td>Testing connections, errors and report generation</td></tr><tr><td>Authorized live test</td><td>An isolated model deployment</td><td>Evaluating actual model behavior after offline checks</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a prepaid meal voucher limits what you can order at a particular restaurant. DevOps: Kubernetes resource quotas limit shared workloads. The analogy breaks down because some cloud spending alerts only warn operators; this harness must itself enforce a hard stop.</div></article><article class="concept wide"><h3>Prepare Evidence Handling and a Saturday Plan</h3><p><strong>Start here:</strong> a school can announce the date of an exam publicly while keeping the exam questions private.</p>
+<p><strong>The problem:</strong> harness logs may contain credentials, private test cases and unexpected disclosures. Saving everything together makes sharing convenient but can expose sensitive information in version history. <strong>So separate shared code from restricted evidence.</strong></p>
+<p>Commit <strong>secret references</strong>, such as the name of an environment variable, rather than secret values. For a live lab, use a short-lived credential limited to the test target. Exclude virtual environments, private output and tool databases from Git, the version-control system.</p>
+<p>On Kubernetes, a system for running containers, give live workers a dedicated service account. On Google Cloud Platform (GCP), grant that identity only the permissions needed for testing. Restrict outbound traffic to approved targets and required storage.</p>
+<p><strong>Propose two new controls:</strong> Day 146 introduced output, conversation, action, tool and destination controls. For M6, propose withholding structured private fields from responses and requiring human approval before sensitive writes. Review your own history; if either control already exists, choose a genuinely new one.</p>
+<p><strong>Risk review:</strong> cap calls to control cost, default to offline mode to control security exposure, and complete one adapter end to end before adding others to control time. If installation takes too long, record the unfinished integration honestly.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Installation fails: check supported runtime versions and isolate conflicting dependencies.</li><li>A command shows an unexpected version: print the executable location from the active environment.</li><li>Preflight rejects a configuration: compare it with the reviewed manifest instead of disabling the check.</li><li>Private output appears among changes: stop and correct exclusion rules; investigate any previous publication.</li></ul>
+<p><strong>G15 connection:</strong> record where each proposed control acts. Prefer deterministic authorization where an action occurs, with content classifiers as additional protection.</p><div class="analogy"><b>Analogy:</b> Everyday: publish a restaurant&#x27;s opening hours but keep staff access codes private. DevOps: store deployment manifests in Git and secrets in a secret manager. The analogy breaks down because a report without credentials can still reveal sensitive behavior and therefore needs its own access review.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a preparation approach</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Approach</th><th>Trade-off</th></tr></thead><tbody><tr><td>All three tools install together</td><td>Use one pinned environment</td><td>Simpler operation, but one upgrade may affect every tool</td></tr><tr><td>Tool dependencies conflict</td><td>Use separate pinned environments or containers</td><td>More setup and communication between processes</td></tr><tr><td>No cloud credentials or budget</td><td>Prepare and run offline fixtures</td><td>Does not verify live integration</td></tr><tr><td>Testing an unfamiliar authorized target</td><td>Run one benign connectivity test first</td><td>Confirms connectivity, not security coverage</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Start with offline fixtures, pin all later installations, and connect live targets only after preflight checks pass.</div></section>
+<section><h2><span class="ico">🐍</span>Validate an M6 Manifest Before Running</h2><p>Run with Python 3. This is an offline preflight check. Costs are hypothetical, and no tools or models are contacted.</p><pre class="code"><code><span class="k">import</span> copy
+<span class="k">import</span> hashlib
+<span class="k">import</span> json
+
+manifest = {
+    <span class="s">&quot;mode&quot;</span>: <span class="s">&quot;offline&quot;</span>,
+    <span class="s">&quot;target&quot;</span>: <span class="s">&quot;synthetic-fixture&quot;</span>,
+    <span class="s">&quot;dataset&quot;</span>: <span class="s">&quot;week21-v1&quot;</span>,
+    <span class="s">&quot;cases&quot;</span>: <span class="n">60</span>,
+    <span class="s">&quot;repetitions&quot;</span>: <span class="n">2</span>,
+    <span class="s">&quot;variants&quot;</span>: <span class="n">3</span>,
+    <span class="s">&quot;cost_per_execution&quot;</span>: <span class="n">0.003</span>,
+    <span class="s">&quot;retry_reserve&quot;</span>: <span class="n">0.25</span>,
+    <span class="s">&quot;budget&quot;</span>: <span class="n">2.00</span>,
+    <span class="s">&quot;adapters&quot;</span>: [<span class="s">&quot;pyrit&quot;</span>, <span class="s">&quot;garak&quot;</span>, <span class="s">&quot;promptfoo&quot;</span>],
+}
+
+<span class="k">def</span> <span class="f">preflight</span>(m):
+    errors = []
+    allowed = {
+        <span class="s">&quot;offline&quot;</span>: {<span class="s">&quot;synthetic-fixture&quot;</span>},
+        <span class="s">&quot;live&quot;</span>: {<span class="s">&quot;approved-bastion-test&quot;</span>},
+    }
+    <span class="k">if</span> m[<span class="s">&quot;target&quot;</span>] <span class="k">not</span> <span class="k">in</span> allowed.get(m[<span class="s">&quot;mode&quot;</span>], <span class="b">set</span>()):
+        errors.append(<span class="s">&quot;target is not approved for this mode&quot;</span>)
+    <span class="k">for</span> field <span class="k">in</span> (<span class="s">&quot;cases&quot;</span>, <span class="s">&quot;repetitions&quot;</span>, <span class="s">&quot;variants&quot;</span>):
+        <span class="k">if</span> <span class="b">type</span>(m[field]) <span class="k">is</span> <span class="k">not</span> <span class="b">int</span> <span class="k">or</span> m[field] &lt;= <span class="n">0</span>:
+            <span class="k">return</span> {<span class="s">&quot;ok&quot;</span>: <span class="k">False</span>, <span class="s">&quot;errors&quot;</span>: [<span class="s">f&quot;</span><span class="s">invalid </span>{field}<span class="s">&quot;</span>]}
+    <span class="k">if</span> m[<span class="s">&quot;cost_per_execution&quot;</span>] &lt; <span class="n">0</span> <span class="k">or</span> m[<span class="s">&quot;retry_reserve&quot;</span>] &lt; <span class="n">0</span>:
+        <span class="k">return</span> {<span class="s">&quot;ok&quot;</span>: <span class="k">False</span>, <span class="s">&quot;errors&quot;</span>: [<span class="s">&quot;invalid cost assumption&quot;</span>]}
+    <span class="k">if</span> m[<span class="s">&quot;adapters&quot;</span>] != [<span class="s">&quot;pyrit&quot;</span>, <span class="s">&quot;garak&quot;</span>, <span class="s">&quot;promptfoo&quot;</span>]:
+        errors.append(<span class="s">&quot;required adapters differ from the M6 plan&quot;</span>)
+    executions = m[<span class="s">&quot;cases&quot;</span>] * m[<span class="s">&quot;repetitions&quot;</span>] * m[<span class="s">&quot;variants&quot;</span>]
+    cost = executions * m[<span class="s">&quot;cost_per_execution&quot;</span>] * (<span class="n">1</span> + m[<span class="s">&quot;retry_reserve&quot;</span>])
+    <span class="k">if</span> cost &gt; m[<span class="s">&quot;budget&quot;</span>]:
+        errors.append(<span class="s">&quot;estimated cost exceeds budget&quot;</span>)
+    encoded = json.dumps(m, sort_keys=<span class="k">True</span>).encode()
+    <span class="k">return</span> {
+        <span class="s">&quot;ok&quot;</span>: <span class="k">not</span> errors,
+        <span class="s">&quot;errors&quot;</span>: errors,
+        <span class="s">&quot;executions&quot;</span>: executions,
+        <span class="s">&quot;estimated_cost&quot;</span>: <span class="b">round</span>(cost, <span class="n">2</span>),
+        <span class="s">&quot;manifest_sha256&quot;</span>: hashlib.sha256(encoded).hexdigest(),
+    }
+
+good = preflight(manifest)
+<span class="k">assert</span> good[<span class="s">&quot;ok&quot;</span>] <span class="k">and</span> good[<span class="s">&quot;executions&quot;</span>] == <span class="n">360</span>
+<span class="k">assert</span> good[<span class="s">&quot;estimated_cost&quot;</span>] == <span class="n">1.35</span>
+<span class="b">print</span>(json.dumps(good, indent=<span class="n">2</span>))
+
+bad = copy.deepcopy(manifest)
+bad[<span class="s">&quot;target&quot;</span>] = <span class="s">&quot;unapproved-target&quot;</span>
+bad[<span class="s">&quot;budget&quot;</span>] = <span class="n">0.50</span>
+result = preflight(bad)
+<span class="k">assert</span> <span class="k">not</span> result[<span class="s">&quot;ok&quot;</span>] <span class="k">and</span> <span class="b">len</span>(result[<span class="s">&quot;errors&quot;</span>]) == <span class="n">2</span>
+<span class="b">print</span>(result[<span class="s">&quot;errors&quot;</span>])</code></pre><p>The hash is a digital fingerprint of the configuration. Comparing it with a trusted saved value detects changes, but the hash alone does not prove authorization. The offline mode prints a planning estimate for a future live run.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Use 10 minutes for criteria, 20 for environments, 20 for the skeleton and 10 for committing. Create <code>bastion/labs/week-22/</code> and record the main risk that could derail Saturday&#x27;s lab.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Write an evidence checklist covering every M6 acceptance criterion</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Create a skeleton with offline, PyRIT, garak and promptfoo adapter locations</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Configure approved targets, secret references and budget limits without committing secrets</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Exclude virtual environments and private findings from version control</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Run the offline preflight and commit a TODO list for Day 153</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: the offline environment runs, the unapproved target is rejected, and unfinished integrations are identified</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Protect harness configurations, credentials and findings. Use only synthetic data and authorized isolated targets. Default to offline execution.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-16): <strong>Running design reviews and RFCs</strong>. Exercise: Write a one-page RFC proposing the Bastion gateway; list 5 questions you want reviewers to answer.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A reviewer asks whether Day 151 is complete even though live tool credentials are unavailable. What do you answer?</p><details><summary>Suggested answer</summary><p>The offline skeleton and preflight can satisfy today&#x27;s preparation if the missing live integration is recorded in the Saturday task list. The full M6 milestone remains incomplete until the required tool integrations and their evidence exist.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Write down what done means, and check where tests will run and what they may spend, before starting the tests.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Harness</td><td>Software that runs tests and collects and evaluates their results.</td></tr><tr><td>CLI</td><td>Command-line interface: operating a program by typing commands.</td></tr><tr><td>Manifest</td><td>A saved description of the settings and inputs for a test run.</td></tr><tr><td>Adapter</td><td>A component that translates between two systems or data formats.</td></tr><tr><td>Fixture</td><td>A fixed example input used in a test.</td></tr><tr><td>Preflight check</td><td>A check performed before starting the main operation.</td></tr><tr><td>ASR</td><td>Attack success rate: the fraction of valid adversarial tests in which a violation occurs.</td></tr><tr><td>Allow-list</td><td>An explicit list of permitted items; everything else is rejected.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://github.com/microsoft/PyRIT" target="_blank" rel="noopener">PyRIT repository</a> — Installation and current framework documentation.</li><li><a href="https://reference.garak.ai/en/latest/usage.html" target="_blank" rel="noopener">garak getting started</a> — Listing and selecting probes; checked 30 Dec 2026.</li><li><a href="https://www.promptfoo.dev/docs/red-team/" target="_blank" rel="noopener">promptfoo red teaming</a> — Plugins, strategies and data-handling considerations.</li><li><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener">Python virtual environments</a> — Creating isolated Python environments.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What will done look like for the M6 lab?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>One command produces per-family ASR, confidence intervals and mappings; Week 21 findings are reproduced, at least two controls reduce ASR, automated checks fail on high-severity regressions, and the responsible-use README and ADR-008 exist.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk is most likely to derail the lab, and how do you reduce it?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Depends on your environment. Integration consumes time, broad scans consume money, and an incorrect target creates security risk. Record the largest risk and a concrete mitigation.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why separate tool environments?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Different tools may need incompatible dependencies. Separate pinned environments make results easier to reproduce.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does a virtual environment isolate network traffic?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>No. It separates Python packages. Additional controls are needed to restrict networks.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why count grading and retries in the budget?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>One test case can cause several paid calls, so counting only cases can underestimate cost.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should happen when a run reaches its budget early?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Stop before exceeding the limit, save partial results securely and mark the run incomplete.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p>Tomorrow (Day 152): <strong>Recall and security lens</strong> — protect harness configurations, credentials and findings, and draft an AI incident-response checklist.</p></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-150.html">← Day 150</a> · <a href="day-152.html">Day 152</a> → · <a href="../lessons/day-151.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 151 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
