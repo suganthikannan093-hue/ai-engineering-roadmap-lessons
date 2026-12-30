@@ -259,15 +259,15 @@ Build a quality and reliability observability setup using controlled/synthetic e
 
 **Goal:** Synthesize everything into a Principal-level enterprise AI platform architecture—combining LLM gateways, multi-tenant governance, progressive delivery, FinOps capacity planning, C4/ATAM trade-off analysis, and executive communication.
 
-- **Original lesson references:** [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), [Day 65](../lessons/day-065.md), [Day 72](../lessons/day-072.md), plus `lessons/day-155.md` through `lessons/day-175.md` (scheduled Batches 11–13)
+- **Original lesson references:** [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), [Day 65](../lessons/day-065.md), [Day 72](../lessons/day-072.md), plus [Day 155](../lessons/day-155.md) through [Day 160](../lessons/day-160.md) (live), and `lessons/day-161.md` through `lessons/day-175.md` (scheduled)
 - **Supplemental references:** [INFRA-013](../supplements/INFRA-013.md) (AI FinOps, Batch 10), [INFRA-015](../supplements/INFRA-015.md) (Production AI Platform Architecture, Batch 12)
 
 ### Daily Study Plan
 
 | Session | Priority | Resource & Essential Sections | Est. Time |
 |---|---|---|---:|
-| Mon | **Mandatory** | `lessons/day-155.md`–`day-159.md` (LLM gateways, model routing/fallback, token-based rate limiting, tenant quotas, backpressure & overload protection) | 60m |
-| Tue | **Mandatory** | `lessons/day-160.md`–`day-164.md` (Multi-tenancy, model registry & provenance, GitOps progressive delivery, disaster recovery) | 60m |
+| Mon | **Mandatory** | [Day 155](../lessons/day-155.md)–[Day 159](../lessons/day-159.md) (LLM gateways, model routing/fallback, token-based rate limiting, tenant quotas, backpressure & overload protection) | 60m |
+| Tue | **Mandatory** | [Day 160](../lessons/day-160.md) through `day-164.md` (Multi-tenancy, model registry & provenance, GitOps progressive delivery, disaster recovery) | 60m |
 | Wed | **Mandatory** | [INFRA-013](../supplements/INFRA-013.md) (AI FinOps: cost per 1M tokens/task/tenant, capacity planning, build vs buy) + `lessons/day-165.md`–`day-169.md` | 60m |
 | Thu | **Mandatory** | [INFRA-015](../supplements/INFRA-015.md) (Production AI Platform Architecture) + [Day 65: Architect soft skills & writing](../lessons/day-065.md) + [Day 72: C4 model](../lessons/day-072.md) | 60m |
 | Fri | **Recommended** | [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), `lessons/day-170.md`–`day-175.md` (ATAM trade-off analysis, architecture fitness functions, AI governance) | 60m |
