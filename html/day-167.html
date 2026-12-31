@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 167: Deep Work Lab: Build Durable Tenant Workflows with Isolated Data, Secrets and Caching</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="167">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 167 / 203</span><span class="pill">Saturday 2027-04-03</span><span class="pill">Week 24 / 29</span><span class="pill">⏱ 195 min</span><span class="pill">lab</span></div>
+<h1>Deep Work Lab: Build Durable Tenant Workflows with Isolated Data, Secrets and Caching</h1>
+<div class="sub">Phase 7: Production AI platform · Queues, caching, multi-tenancy and secrets · Guides G1, G12, G17</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:82.27%"></span></div>
+<div class="barlabel"><span>Roadmap progress 82.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Deep work lab (195 minutes): connect long-running jobs, separated customer data, managed secret delivery and temporary saved answers into one working Bastion lab.</p><p><strong>Prerequisites:</strong> <a href="day-162.html">Day 162</a>, <a href="day-164.html">Day 164</a>, <a href="day-165.html">Day 165</a>, <a href="day-166.html">Day 166</a> — Day 165 skeleton and Day 166 security review</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Move a long agent run into a durable workflow with tenant limits</li><li>Enable and test database isolation for documents and memory</li><li>Deliver credentials through an external secret manager</li><li>Add an expiring tenant-scoped response cache and record end-to-end evidence</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Build the Durable Workflow and Tenant Scheduler</h3><p><strong>Start here:</strong> a repair service records a customer&#x27;s request, gives the customer a receipt and continues the repair even if the employee who accepted it goes home.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. SQL (Structured Query Language) is the language for reading and changing database records. PostgreSQL is a relational database. RLS (row-level security) restricts access to individual database records.</p>
+<p><strong>The problem:</strong> running a long agent inside the original web request loses progress when the application restarts. <strong>So move the run to Temporal</strong>, a service that stores the history of multi-step work. If you chose <strong>Dramatiq</strong>, a Python background-task system, store equivalent checkpoints and approval state yourself.</p>
+<p>An <strong>agent</strong> uses a model to choose actions. In this lab, the user asks for a summary of synthetic documents and a follow-up support ticket. Use a fixed synthetic model response first.</p>
+<p>1. The submitting API authenticates the user and derives the tenant. It ignores any conflicting tenant supplied by the client.</p>
+<p>2. A dispatcher places the job in that tenant&#x27;s queue. It enforces two running jobs per tenant and three overall, using shared transactional records if multiple dispatcher processes run.</p>
+<p>3. The dispatcher starts a Temporal workflow with a stable identifier containing the tenant and request identifier. A <strong>workflow</strong> coordinates steps.</p>
+<p>4. Workflow activities retrieve documents and generate a draft. An <strong>activity</strong> performs external work such as a database or model call.</p>
+<p>5. The workflow waits up to 24 hours for an approval signal. Its authenticated approval endpoint stores the reviewer identity.</p>
+<p>6. Before creating the ticket, an activity checks current user permission and uses one stable idempotency key. <strong>Idempotency</strong> means retries do not create additional tickets.</p>
+<p>7. The workflow saves completion, failure or cancellation, and releases its concurrency slot.</p>
+<p>Implement release of slots for failures and cancellations as well as success. If a dispatcher crashes after reserving a slot, reconcile reserved slots against workflow status. Persist dispatch intent before starting the workflow so a restart can safely retry with the same identifier.</p>
+<p>Set activity start-to-close timeout to 30 seconds and allow at most three attempts for temporary failures. Do not retry permission failures. Add periodic <strong>heartbeats</strong>, progress messages, for longer activities. These are suggested lab settings.</p>
+<p><strong>Time allocation:</strong> 45 minutes workflow and scheduling, 40 minutes database, 30 minutes secrets, 30 minutes cache, 35 minutes integration and troubleshooting, and 15 minutes committing evidence. Total: 45 + 40 + 30 + 30 + 35 + 15 = <strong>195 minutes</strong>.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="The lab connects admission, durable execution, authorization and completion." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Authenticate</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Choose tenant queue</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Dispatch</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Enforce running limits</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Draft and approve</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Durable workflow</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Write ticket</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">One logical result</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Finish</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Release capacity</text></g></svg><div class="counter">The lab connects admission, durable execution, authorization and completion.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a repair receipt lets the customer return to the same job. DevOps: a stored job record lets another worker continue after deployment. The analogy breaks down because a paper receipt does not enforce capacity limits; the dispatcher must separately manage running work.</div></article><article class="concept wide"><h3>Create and Protect Document and Memory Tables</h3><p><strong>Start here:</strong> label every storage box with its owner and make the storage room enforce those labels.</p>
+<p><strong>The problem:</strong> relying on every query to include a tenant condition leaves room for mistakes. <strong>So enable database policies on both documents and memory.</strong> <strong>Retrieval-augmented generation (RAG)</strong> retrieves documents to help a model answer questions.</p>
+<p>Use a disposable PostgreSQL database. The following statements use two restricted login roles for the strongest credential-isolation test. Configure local authentication separately; do not put passwords in the committed file.</p>
+<ul><li>Create roles: <code>CREATE ROLE lab_a LOGIN;</code> and <code>CREATE ROLE lab_b LOGIN;</code>. Neither role should own the tables or have superuser or bypass privileges.</li><li>Create tables: <code>CREATE TABLE documents (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, tenant text NOT NULL, owner_id text NOT NULL, body text NOT NULL);</code> Create <code>memory</code> with the same columns.</li><li>Map roles: <code>CREATE TABLE tenant_roles (role_name name PRIMARY KEY, tenant text NOT NULL);</code> Insert mappings from <code>lab_a</code> to <code>A</code> and <code>lab_b</code> to <code>B</code>.</li><li>For each table, run <code>ALTER TABLE documents ENABLE ROW LEVEL SECURITY;</code> and <code>ALTER TABLE documents FORCE ROW LEVEL SECURITY;</code>, replacing the table name for <code>memory</code>.</li><li>For each table, create a policy such as <code>CREATE POLICY tenant_isolation ON documents FOR ALL TO lab_a, lab_b USING (tenant = (SELECT m.tenant FROM tenant_roles m WHERE m.role_name = current_user)) WITH CHECK (tenant = (SELECT m.tenant FROM tenant_roles m WHERE m.role_name = current_user));</code></li><li>Grant <code>USAGE</code> on the containing schema, <code>SELECT, INSERT, UPDATE, DELETE</code> on both data tables, and <code>SELECT</code> on the mapping table to both roles.</li></ul>
+<p>The mapping table reveals the small set of role-to-tenant mappings to these roles. Keep sensitive information out of it; alternatively use a restricted function. The worker must select the database connection from trusted tenant identity.</p>
+<p>Add a restrictive policy if users within one tenant must not read each other&#x27;s private memories. A <strong>restrictive policy</strong> adds a condition that must also be true. For example, create <code>CREATE POLICY private_memory ON memory AS RESTRICTIVE FOR ALL TO lab_a, lab_b USING (...) WITH CHECK (...);</code> only after defining a trusted user identity; copying a user identifier from an untrusted request is insufficient.</p>
+<p>Insert synthetic rows as the administrator, then connect separately as each restricted role. Query <code>SELECT id, tenant FROM documents</code> and the corresponding memory query without a tenant condition. Verify that each role sees its own rows and none belonging to the other tenant. Test denied writes inside transactions and roll back test changes.</p>
+<p>If you instead use a shared application role, set transaction-local tenant context with parameterized <code>set_config</code>. Document that this alternative depends on the application not being compromised. Index tenant columns and check query plans if retrieval becomes slow. Existing vector indexes must also apply tenant restrictions before returning content.</p><div class="tablewrap"><table><thead><tr><th>Test</th><th>Expected result</th></tr></thead><tbody><tr><td>Tenant A reads documents and memory</td><td>Only tenant A rows</td></tr><tr><td>Tenant B reads documents and memory</td><td>Only tenant B rows</td></tr><tr><td>Tenant A inserts a tenant B row</td><td>Database rejects the write</td></tr><tr><td>Tenant A updates or deletes tenant B row</td><td>No tenant B row changes</td></tr><tr><td>Unprivileged login without a mapping</td><td>No rows available</td></tr><tr><td>Missing grants</td><td>Permission error; correct only the required grants</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a bank&#x27;s internal rules restrict a clerk even when the clerk forgets a customer&#x27;s account filter. DevOps: Kubernetes admission controls enforce required settings independently of a client&#x27;s defaults. The analogy breaks down because the database still trusts privileged administrators; use separate accounts for administration.</div></article><article class="concept wide"><h3>Deliver Secrets and Add the Response Cache</h3><p><strong>Start here:</strong> a worker collects a temporary key from a secure desk, then stores frequently used notes in a private drawer that is cleared regularly.</p>
+<p><strong>The problem:</strong> committed passwords expose systems, and repeated model calls waste resources. <strong>So connect External Secrets Operator and add a controlled cache.</strong> A <strong>secret</strong> is confidential access information. A <strong>cache</strong> stores reusable results.</p>
+<p><strong>External Secrets Operator (ESO)</strong> synchronizes secrets into Kubernetes, which manages containerized applications. In a disposable cluster:</p>
+<p>1. Install a pinned ESO release and configure a namespaced <strong>SecretStore</strong>, the object describing connection and authentication to the external manager.</p>
+<p>2. Create a disposable secret in the manager for each worker&#x27;s database credential.</p>
+<p>3. Create an <strong>ExternalSecret</strong> using the installed API version, such as <code>external-secrets.io/v1</code>. Set <code>secretStoreRef</code> to that store, specify remote keys under <code>data</code>, set the target Kubernetes Secret name, and choose a refresh interval such as one hour.</p>
+<p>4. Check that the store and ExternalSecret report ready status. Configure the worker to read the resulting Secret.</p>
+<p>5. Verify that another restricted workload cannot read it. Do not print secret values into logs.</p>
+<p>6. Rotate the disposable secret and verify that the worker uses the replacement after restarting or reloading it.</p>
+<p>For dynamic secrets with short lifetimes, configure a supported dynamic-secret generator or direct Vault integration; copying a static secret through ESO does not itself make that secret temporary. Vault is a dedicated secret manager.</p>
+<p><strong>Cache flow:</strong> authenticate → check current permissions → construct the cache key → read cache → on a miss, retrieve authorized documents and call the model → store the completed answer. Include tenant, user or permission version, full question and conversation, model, prompt, generation settings and document versions.</p>
+<p>Use Redis, a fast data store, or another shared cache supporting expiration. Redis can store a value with expiration in one operation: <code>SET key value EX 60</code>. Here, 60 is seconds. Set the value and expiration together to avoid leaving an entry without expiration after a crash.</p>
+<p><strong>Illustrative calculation:</strong> an entry stored at second 100 with a TTL of 60 seconds expires at second <strong>160</strong>. <strong>TTL</strong> means time to live. A request at second 159 may hit; one at second 160 misses. If permission changes at second 120, invalidate the entry or change the permission version immediately. If 10 requests include 6 hits, the hit rate is 6 / 10 = <strong>60%</strong>. At an assumed ₹2 per avoided call, gross savings are 6 × ₹2 = <strong>₹12</strong>, before cache costs.</p><div class="analogy"><b>Analogy:</b> Everyday: a private drawer separates notes, while a date label limits how long they remain useful. DevOps: separate service credentials and expiring web caches combine access control with temporary storage. The analogy breaks down because expiration does not securely erase every backup or copied value.</div></article><article class="concept wide"><h3>Run Integration, Troubleshoot and Save Evidence</h3><p><strong>Start here:</strong> a rehearsal checks the whole performance, including pauses and unexpected interruptions.</p>
+<p><strong>The problem:</strong> individually passing components can fail when connected. <strong>So run one complete scenario for each tenant.</strong></p>
+<p>1. Start the local services and confirm secrets and database policies.</p>
+<p>2. Submit several tenant A jobs and two tenant B jobs; observe tenant and global limits.</p>
+<p>3. Stop and restart a worker while a workflow awaits approval; confirm recovery.</p>
+<p>4. Approve using an authorized reviewer and repeat the ticket activity in a controlled test; confirm one ticket.</p>
+<p>5. Repeat an identical cacheable question and observe a hit. Change tenant, permission and document version separately and observe misses.</p>
+<p>6. Wait for expiration using a short test TTL and confirm another miss.</p>
+<p>7. Delete a synthetic document and verify removal from database, search copies, memory where applicable and cache.</p>
+<p>8. Save test output, versions and measurements, then revoke disposable credentials.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Check</th><th>Correction</th></tr></thead><tbody><tr><td>Workflow never starts</td><td>Dispatcher and registered worker queues</td><td>Match queue names and start workers</td></tr><tr><td>Jobs remain blocked</td><td>Stored concurrency slots</td><td>Reconcile slots with finished workflows</td></tr><tr><td>Database shows all tenants</td><td>Connected role and table ownership</td><td>Use restricted roles and enable policies</td></tr><tr><td>Database shows no rows</td><td>Role mapping, grants and fixtures</td><td>Correct the missing trusted mapping or data</td></tr><tr><td>Pod cannot obtain secret</td><td>SecretStore and ExternalSecret status</td><td>Fix limited access or remote key reference</td></tr><tr><td>Cache returns old answer</td><td>Expiration and invalidation</td><td>Update versions and remove stale entries</td></tr><tr><td>Duplicate tickets</td><td>Key generation and external transaction</td><td>Reuse stable keys and enforce uniqueness</td></tr></tbody></table></div>
+<p><strong>Operations:</strong> monitor queue age, active jobs, workflow failures, database denials, secret refresh failures and cache behavior. Limit log content to identifiers and outcomes. Back up only synthetic lab data, and clean up local resources according to your environment&#x27;s instructions.</p>
+<p>The offline script below verifies a simplified integrated flow. No Temporal, PostgreSQL, Kubernetes or live model deployment is claimed by that script. Record your own integrated results as unverified until you run them.</p><div class="analogy"><b>Analogy:</b> Everyday: a full rehearsal reveals problems between scenes that individual actors cannot see. DevOps: an end-to-end deployment test checks communication between services. The analogy breaks down because a successful rehearsal with synthetic data does not cover every production workload or failure.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing implementations for the integrated lab</h3><div class="tablewrap"><table><thead><tr><th>Component</th><th>Default</th><th>Alternative and reason</th></tr></thead><tbody><tr><td>Long-running workflow</td><td>Temporal</td><td>Dramatiq with persistent checkpoints if already operated</td></tr><tr><td>Tenant scheduling</td><td>Per-tenant queues and shared limits</td><td>Partitioned queues when tenant count is very large</td></tr><tr><td>Database isolation</td><td>Restricted PostgreSQL roles and RLS</td><td>Dedicated databases for tenants requiring stronger separation</td></tr><tr><td>Secret delivery</td><td>ESO in Kubernetes</td><td>Direct managed-secret access for a local or non-Kubernetes lab</td></tr><tr><td>Response cache</td><td>Redis with exact tenant-scoped keys</td><td>Local cache for a single-process demonstration</td></tr><tr><td>Model execution</td><td>Synthetic responses during development</td><td>Approved live model for final integration</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Keep the same security and recovery acceptance criteria when substituting tools.</div></section>
+<section><h2><span class="ico">🐍</span>Simulate the Integrated Week 24 Lab</h2><p>Run with Python 3. This offline simulation uses synthetic tenants, an in-memory database and a placeholder model. It tests coordination rules, not the external services.</p><pre class="code"><code><span class="k">import</span> sqlite3, json, hashlib
+
+db=sqlite3.connect(<span class="s">&quot;:memory:&quot;</span>)
+db.executescript(<span class="s">&quot;&quot;&quot;
+CREATE TABLE documents(tenant TEXT, body TEXT);
+INSERT INTO documents VALUES (&#x27;A&#x27;,&#x27;Alpha guide&#x27;),(&#x27;B&#x27;,&#x27;Beta guide&#x27;);
+CREATE TABLE tickets(tenant TEXT, run TEXT, body TEXT,
+                     UNIQUE(tenant,run));
+&quot;&quot;&quot;</span>)
+
+users={<span class="s">&quot;alice&quot;</span>:<span class="s">&quot;A&quot;</span>,<span class="s">&quot;bob&quot;</span>:<span class="s">&quot;B&quot;</span>}
+active_users={<span class="s">&quot;alice&quot;</span>,<span class="s">&quot;bob&quot;</span>}
+cache={}
+runs={}
+model_calls=<span class="n">0</span>
+
+<span class="k">def</span> <span class="f">tenant_of</span>(user):
+    <span class="k">if</span> user <span class="k">not</span> <span class="k">in</span> active_users:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;inactive user&quot;</span>)
+    <span class="k">return</span> users[user]
+
+<span class="k">def</span> <span class="f">cache_key</span>(user,question,version):
+    t=tenant_of(user)
+    raw=json.dumps([t,user,question,<span class="s">&quot;model-v1&quot;</span>,<span class="s">&quot;prompt-v1&quot;</span>,version])
+    <span class="k">return</span> hashlib.sha256(raw.encode()).hexdigest()
+
+<span class="k">def</span> <span class="f">draft</span>(user,question,now,version=<span class="s">&quot;d1&quot;</span>):
+    <span class="k">global</span> model_calls
+    k=cache_key(user,question,version)
+    <span class="k">if</span> k <span class="k">in</span> cache <span class="k">and</span> now &lt; cache[k][<span class="n">0</span>]:
+        <span class="k">return</span> cache[k][<span class="n">1</span>]
+    t=tenant_of(user)
+    rows=db.execute(<span class="s">&quot;SELECT body FROM documents WHERE tenant=?&quot;</span>,(t,)).fetchall()
+    model_calls+=<span class="n">1</span>
+    value=<span class="s">&quot; | &quot;</span>.join(r[<span class="n">0</span>] <span class="k">for</span> r <span class="k">in</span> rows)
+    cache[k]=(now+<span class="n">60</span>,value)
+    <span class="k">return</span> value
+
+<span class="k">def</span> <span class="f">submit</span>(user,run,now):
+    t=tenant_of(user)
+    ident=(t,run)
+    <span class="k">if</span> ident <span class="k">not</span> <span class="k">in</span> runs:
+        runs[ident]={<span class="s">&quot;user&quot;</span>:user,<span class="s">&quot;state&quot;</span>:<span class="s">&quot;waiting&quot;</span>,<span class="s">&quot;draft&quot;</span>:draft(user,<span class="s">&quot;summary&quot;</span>,now)}
+    <span class="k">elif</span> runs[ident][<span class="s">&quot;user&quot;</span>] != user:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;different run owner&quot;</span>)
+    <span class="k">return</span> ident
+
+<span class="k">def</span> <span class="f">approve</span>(user,ident):
+    tenant_of(user)
+    run=runs[ident]
+    <span class="k">if</span> run[<span class="s">&quot;user&quot;</span>] != user:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;approval denied&quot;</span>)
+    <span class="k">with</span> db:
+        db.execute(<span class="s">&quot;INSERT OR IGNORE INTO tickets VALUES (?,?,?)&quot;</span>,
+                   (ident[<span class="n">0</span>],ident[<span class="n">1</span>],run[<span class="s">&quot;draft&quot;</span>]))
+        run_state=<span class="s">&quot;done&quot;</span>
+    run[<span class="s">&quot;state&quot;</span>]=run_state
+    <span class="k">return</span> run_state
+
+a=submit(<span class="s">&quot;alice&quot;</span>,<span class="s">&quot;run-1&quot;</span>,<span class="n">0</span>)
+b=submit(<span class="s">&quot;bob&quot;</span>,<span class="s">&quot;run-1&quot;</span>,<span class="n">0</span>)
+<span class="k">assert</span> runs[a][<span class="s">&quot;draft&quot;</span>]==<span class="s">&quot;Alpha guide&quot;</span>
+<span class="k">assert</span> runs[b][<span class="s">&quot;draft&quot;</span>]==<span class="s">&quot;Beta guide&quot;</span>
+<span class="k">assert</span> draft(<span class="s">&quot;alice&quot;</span>,<span class="s">&quot;summary&quot;</span>,<span class="n">10</span>)==<span class="s">&quot;Alpha guide&quot;</span> <span class="k">and</span> model_calls==<span class="n">2</span>
+<span class="k">assert</span> approve(<span class="s">&quot;alice&quot;</span>,a)==<span class="s">&quot;done&quot;</span>
+<span class="k">assert</span> approve(<span class="s">&quot;alice&quot;</span>,a)==<span class="s">&quot;done&quot;</span>
+<span class="k">assert</span> db.execute(<span class="s">&quot;SELECT count(*) FROM tickets&quot;</span>).fetchone()[<span class="n">0</span>]==<span class="n">1</span>
+
+<span class="k">try</span>:
+    approve(<span class="s">&quot;bob&quot;</span>,a)
+<span class="k">except</span> <span class="b">PermissionError</span>:
+    <span class="k">pass</span>
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;cross-tenant approval accepted&quot;</span>)
+
+draft(<span class="s">&quot;alice&quot;</span>,<span class="s">&quot;summary&quot;</span>,<span class="n">60</span>)
+<span class="k">assert</span> model_calls==<span class="n">3</span>
+active_users.remove(<span class="s">&quot;bob&quot;</span>)
+<span class="k">try</span>:
+    draft(<span class="s">&quot;bob&quot;</span>,<span class="s">&quot;summary&quot;</span>,<span class="n">10</span>)
+<span class="k">except</span> <span class="b">PermissionError</span>:
+    <span class="k">pass</span>
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;revoked user received cached data&quot;</span>)
+cache.clear()
+<span class="k">assert</span> <span class="k">not</span> cache
+<span class="b">print</span>(<span class="s">&quot;Integrated simulation checks passed&quot;</span>)</code></pre><p>The unique ticket constraint prevents duplicates within this database. Authorization occurs before cache lookup. Add a memory table and a document-deletion step, then compare the simulation with your integrated implementation.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Complete <code>bastion/labs/week-24/</code> using Day 165&#x27;s skeleton. Commit working code, tests and a record separating offline and integrated results.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Run long jobs through Temporal or the chosen alternative with tenant queues and concurrency limits</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Verify recovery after a worker restart and duplicate prevention</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Enable and verify PostgreSQL RLS on document and memory tables</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Wire worker secrets through External Secrets Operator</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Add tenant-scoped response caching with expiration</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Commit end-to-end tests and record actual results and pending integrations</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Acceptance: both tenants complete their own workflow, all isolation checks pass, and no secret value appears in committed files</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use restricted database identities and verify that tenant A cannot access tenant B&#x27;s documents, memory or cached answers. Recheck authorization before delayed actions and keep secret values out of workflow history.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-30): <strong>The Hard Parts: data ownership, distributed tradeoffs</strong>. Exercise: For Bastion Knowledge vs Assurance contexts, write who owns which data and how cross-context reads work.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>During the lab, tenant B waits behind tenant A&#x27;s jobs even though separate queues exist. How would you investigate and fix this?</p><details><summary>Suggested answer</summary><p>Trace dispatcher decisions, worker capacity and shared model limits. Separate queues alone do not guarantee fairness. Add round-robin selection and limits stored in a shared transactional system. Compare the cost of additional coordination with the improvement in waiting time, and test worker crashes to ensure slots are recovered.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>An integrated lab is complete only when recovery, isolation and normal operation all work together.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Checkpoint</td><td>Saved progress from which work can continue.</td></tr><tr><td>Signal</td><td>An external message delivered to a running workflow.</td></tr><tr><td>Dispatcher</td><td>A component that decides when and where jobs start.</td></tr><tr><td>Policy</td><td>A rule that allows or restricts an action.</td></tr><tr><td>SecretStore</td><td>An external secret manager connection used by External Secrets Operator.</td></tr><tr><td>Cache hit</td><td>A request answered from a saved result.</td></tr><tr><td>End-to-end test</td><td>A test of the complete path through connected components.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.temporal.io/" target="_blank" rel="noopener">Temporal documentation</a> — Durable workflows and activities.</li><li><a href="https://docs.temporal.io/develop/python" target="_blank" rel="noopener">Temporal Python software development kit (SDK)</a> — Implementing Python workflows and workers.</li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noopener">PostgreSQL row security</a> — Creating and enforcing database policies.</li><li><a href="https://external-secrets.io/latest/api/externalsecret/" target="_blank" rel="noopener">ExternalSecret reference</a> — Secret synchronization configuration.</li><li><a href="https://redis.io/docs/latest/commands/set/" target="_blank" rel="noopener">Redis SET command</a> — Storing values with expiration.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What surprised you during the build?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Record your own observation. One possible issue is that separate queues do not enforce shared concurrency limits; another is that secret rotation requires restarting a process.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would you measure next?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Measure queue waiting time per tenant, recovery time, database query time, cache hit rate and deletion propagation under representative workloads.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why must concurrency slots be released after cancellation?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Otherwise canceled jobs continue occupying capacity and eventually prevent new jobs from starting.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why store a cache value and its expiration together?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A crash between separate operations could leave a cached value that never expires.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should happen if an authorized user loses access before a cached answer expires?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>The service denies access or avoids reusing that entry after checking current permissions.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 168 · Sunday 2027-04-04 · 150 min</strong> — Ship week 24: finish lab, security lens, tracker</p><ul><li>Finish and verify</li><li>Apply the security lens</li><li>Update progress tracker and brag doc</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-166.html">← Day 166</a> · <a href="day-168.html">Day 168</a> → · <a href="../lessons/day-167.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 167 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 168: Ship Week 24: Verify Tenant Isolation, Deletion and Recovery Before Release</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="168">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 168 / 203</span><span class="pill">Sunday 2027-04-04</span><span class="pill">Week 24 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 24: Verify Tenant Isolation, Deletion and Recovery Before Release</h1>
+<div class="sub">Phase 7: Production AI platform · Queues, caching, multi-tenancy and secrets · Guides G1, G12, G17</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:82.76%"></span></div>
+<div class="barlabel"><span>Roadmap progress 82.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Finish and ship (150 minutes): complete the lab, review separation between customers, prepare recovery instructions and record what you delivered.</p><p><strong>Prerequisites:</strong> <a href="day-163.html">Day 163</a>, <a href="day-165.html">Day 165</a>, <a href="day-166.html">Day 166</a>, <a href="day-167.html">Day 167</a> — Day 167 integrated lab and recorded results</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Finish remaining lab work and review evidence for one version</li><li>Verify isolation, secret handling and deletion across stored copies</li><li>Plan migration, monitoring and rollback for running workflows</li><li>Record weekly outcomes and remaining work</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Finish the Lab and Review Its Evidence</h3><p><strong>Start here:</strong> before handing over a newly built house, inspect each room and keep a list of anything unfinished.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. RLS means row-level security, where a database restricts access to individual records. SQL means Structured Query Language, the language used to query relational databases.</p>
+<p><strong>The problem:</strong> a lab can appear finished because its main demonstration worked once. <strong>So collect evidence for every acceptance criterion</strong>, meaning a measurable condition for completion. Bastion is the course&#x27;s practice artificial intelligence platform.</p>
+<p>Bind the evidence to a <strong>commit</strong>, a saved version of the project. Include configuration and dependency versions, because changing a database role or cache setting can invalidate an earlier result.</p>
+<div class="tablewrap"><table><thead><tr><th>Required capability</th><th>Completion evidence</th></tr></thead><tbody><tr><td>Durable long-running jobs</td><td>A workflow resumes after worker interruption</td></tr><tr><td>Tenant queues and limits</td><td>Recorded running jobs remain within tenant and global limits</td></tr><tr><td>Database isolation</td><td>Restricted identities see only their own documents and memories</td></tr><tr><td>Secret delivery</td><td>External Secrets Operator synchronizes a disposable secret to the intended workload</td></tr><tr><td>Response cache</td><td>Authorized repeat request hits; different scope and expired entries miss</td></tr></tbody></table></div>
+<p>A <strong>tenant</strong> is a separate customer or team. A <strong>workflow</strong> coordinates several steps. <strong>External Secrets Operator (ESO)</strong> delivers secrets from an external manager to Kubernetes.</p>
+<p>Suggested allocation: 40 minutes finishing the lab, 35 minutes security verification, 30 minutes release and recovery planning, 25 minutes cleanup, and 20 minutes writing progress. Total: 40 + 35 + 30 + 25 + 20 = <strong>150 minutes</strong>.</p>
+<p>If only offline tests ran, describe the result as an offline prototype. Keep missing live integrations open with a specific follow-up date. Week 24 does not name a mandatory architecture decision record. An optional decision note can document the workflow engine, tenancy model and cache policy.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Weekly completion requires functional, security and operational evidence." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Collect evidence</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Same saved version</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Verify security</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Data, cache, secrets</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Review recovery</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Migration and rollback</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Close week</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Record actual outcome</text></g></svg><div class="counter">Weekly completion requires functional, security and operational evidence.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a handover checklist distinguishes finished rooms from unfinished ones. DevOps: a release checklist ties test results to a specific build. The analogy breaks down because software and its external dependencies continue changing after handover.</div></article><article class="concept wide"><h3>Complete the Security Lens and Trace Data Copies</h3><p><strong>Start here:</strong> when you cancel a library membership, the library should stop lending books and remove personal details from its various records according to its rules.</p>
+<p><strong>The problem:</strong> protecting the main database does not automatically protect copies in memory, caches, search indexes or workflow history. <strong>So verify every place that stores or returns tenant data.</strong></p>
+<p>Use a disposable environment and synthetic tenants A and B. With tenant A&#x27;s restricted database credential, run an ordinary query without a tenant filter and confirm that only A&#x27;s rows appear. Repeat for memory. Confirm authorized reads also succeed, so an empty or broken setup cannot masquerade as a successful isolation test.</p>
+<p>Record whether you tested an application credential, a shared database credential or a tenant-specific database credential. A shared database role that can change tenant context relies on the application to enforce the boundary. Confirm that ordinary application roles do not own tables and cannot bypass RLS.</p>
+<p>Review the <strong>cache key</strong>, the identifier used to retrieve a saved answer. It should include tenant, permission scope, complete request, model, prompt, document and policy versions. Check current authorization on every hit. A hash hides neither the need for access control nor the sensitivity of the stored answer.</p>
+<p><strong>Deletion flow:</strong> mark the source as deleted → prevent new retrieval → invalidate cache entries → remove derived copies → record completion from each owner. A <strong>derived copy</strong> is data created from another source, such as a summary or search embedding. Keep backups under a documented retention period and reapply deletions if restoring a backup.</p>
+<p><strong>Secrets:</strong> verify least privilege, meaning each workload can access only what it needs. Revoke disposable lab credentials. Removing a secret from the latest file does not remove it from earlier version history; revoke any credential that was exposed.</p><div class="analogy"><b>Analogy:</b> Everyday: collecting all copies of a confidential handout requires knowing who received them. DevOps: deleting a service requires cleaning up its storage, replicas and credentials. The analogy breaks down because information already read by a person cannot always be recalled, even when stored copies are deleted.</div></article><article class="concept wide"><h3>Release Changes Without Breaking Running Work</h3><p><strong>Start here:</strong> a railway can introduce a new timetable while still honoring journeys already purchased under the previous one.</p>
+<p><strong>The problem:</strong> changing workflow code or database structure while jobs are running can prevent those jobs from finishing. <strong>So release changes gradually and preserve compatibility.</strong></p>
+<p>1. Add new database fields or tables without removing old ones.</p>
+<p>2. Deploy workers compatible with existing and new data.</p>
+<p>3. Use Temporal&#x27;s supported workflow versioning or worker deployment versioning so existing workflows retain compatible behavior.</p>
+<p>4. Move a small group of tenants to the new version and monitor results.</p>
+<p>5. Remove old structures only after old workflows finish or migrate.</p>
+<p>A <strong>rollback</strong> restores a previous version. Rolling application code back does not necessarily reverse database changes. Never disable RLS or restore revoked secrets to make a rollback succeed. If the new version cannot safely continue, pause new submissions, preserve queued work and restore a secure compatible version.</p>
+<p><strong>Illustrative drain calculation:</strong> 120 jobs are waiting, and workers complete 8 jobs per minute. With no new arrivals, draining takes 120 / 8 = <strong>15 minutes</strong>. If 3 new jobs arrive per minute, net progress is 8 − 3 = <strong>5 jobs per minute</strong>, and draining takes 120 / 5 = <strong>24 minutes</strong>. These are theoretical rates.</p>
+<p><strong>Cost review:</strong> compare model calls, cache overhead and infrastructure use before and after the change. Cache savings are meaningful only if answer quality and isolation remain acceptable. Assign spending to tenants using consistent job identifiers.</p><div class="tablewrap"><table><thead><tr><th>Release situation</th><th>Decision</th><th>Trade-off</th></tr></thead><tbody><tr><td>All required checks pass</td><td>Release to a small tenant group</td><td>Limits exposure but extends rollout time</td></tr><tr><td>Live integration missing</td><td>Keep experimental status</td><td>Allows learning without claiming completion</td></tr><tr><td>Cross-tenant access or exposed secret</td><td>Block and contain</td><td>Availability yields to confidentiality</td></tr><tr><td>Old workflows incompatible</td><td>Keep compatible workers or migrate workflows</td><td>Temporary extra operating effort</td></tr><tr><td>New version fails</td><td>Pause intake and restore secure compatible version</td><td>Jobs may wait while data remains protected</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: honoring old tickets during a timetable change preserves existing commitments. DevOps: expanding and later contracting a database schema supports overlapping application versions. The analogy breaks down because some data changes cannot be reversed simply by restoring old code.</div></article><article class="concept wide"><h3>Prepare Operations and Record the Week</h3><p><strong>Start here:</strong> a building owner leaves the caretaker instructions for alarms, key replacement and emergency repairs.</p>
+<p><strong>The problem:</strong> without ownership, alerts and failed jobs accumulate unnoticed. <strong>So write a runbook</strong>, a set of instructions for operating and recovering a service.</p>
+<p>Include how to pause dispatching, inspect failed workflows, retry safely, rotate credentials, clear tenant cache entries and restore deleted-data protections. Name the responsible operator.</p>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>First investigation</th></tr></thead><tbody><tr><td>Queue age increases</td><td>Worker health, tenant limits and unreleased capacity</td></tr><tr><td>Workflow replay fails</td><td>Recent workflow changes and version compatibility</td></tr><tr><td>Secret refresh fails</td><td>Manager availability, workload identity and credential expiry</td></tr><tr><td>Cache hit rate drops</td><td>Version changes, expiration and changes in request patterns</td></tr><tr><td>Deletion remains incomplete</td><td>Pending events and acknowledgments from each data owner</td></tr></tbody></table></div>
+<p>Write a <strong>brag document</strong> entry describing the problem, your contribution, evidence and limitations. For example: “Prepared a tenant-isolated workflow lab; offline checks passed; Kubernetes secret integration remains scheduled.” Replace that example with your actual outcome and do not invent savings.</p>
+<p>Update Bastion&#x27;s <code>docs/PROGRESS.md</code> with actual hours, outcome, guides <strong>G1</strong> (model choice), <strong>G12</strong> (caching) and <strong>G17</strong> (platform design), plus artifact links. Keep this learning record separate from public publishing progress. Remove disposable environments only after saving the evidence you intend to retain.</p><div class="analogy"><b>Analogy:</b> Everyday: a caretaker&#x27;s instructions help another person handle an alarm. DevOps: an on-call runbook helps the next engineer recover a service. The analogy breaks down because written instructions become outdated unless they are tested after system changes.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing the Week 24 completion status</h3><div class="tablewrap"><table><thead><tr><th>Evidence</th><th>Status</th><th>Next action</th></tr></thead><tbody><tr><td>Integrated tests and security checks pass</td><td>Complete for the tested environment</td><td>Commit evidence and begin limited release</td></tr><tr><td>Only local simulations pass</td><td>Offline prototype</td><td>Schedule integrated tests</td></tr><tr><td>Security test fails</td><td>Blocked</td><td>Contain, fix and retest</td></tr><tr><td>Minor documentation gap</td><td>Complete only if all mandatory criteria pass</td><td>Assign a dated documentation fix</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Report the highest completion status supported by recorded evidence, with every remaining gap visible.</div></section>
+<section><h2><span class="ico">🐍</span>Check Week 24 Completion and Deletion Evidence</h2><p>Run with Python 3. All evidence in this script is synthetic input used to test the decision logic.</p><pre class="code"><code>required={<span class="s">&quot;workflow&quot;</span>,<span class="s">&quot;queues&quot;</span>,<span class="s">&quot;documents_rls&quot;</span>,<span class="s">&quot;memory_rls&quot;</span>,<span class="s">&quot;secrets&quot;</span>,<span class="s">&quot;cache&quot;</span>}
+copies={<span class="s">&quot;documents&quot;</span>,<span class="s">&quot;memory&quot;</span>,<span class="s">&quot;search&quot;</span>,<span class="s">&quot;cache&quot;</span>,<span class="s">&quot;workflow_history&quot;</span>}
+
+<span class="k">def</span> <span class="f">review</span>(evidence, deletion, commit):
+    problems=[]
+    <span class="k">for</span> name <span class="k">in</span> <span class="b">sorted</span>(required):
+        e=evidence.get(name,{})
+        <span class="k">if</span> e.get(<span class="s">&quot;commit&quot;</span>) != commit <span class="k">or</span> e.get(<span class="s">&quot;status&quot;</span>) != <span class="s">&quot;live-pass&quot;</span>:
+            problems.append(name)
+    <span class="k">for</span> name <span class="k">in</span> <span class="b">sorted</span>(copies):
+        <span class="k">if</span> deletion.get(name) <span class="k">is</span> <span class="k">not</span> <span class="k">True</span>:
+            problems.append(<span class="s">&quot;deletion:&quot;</span>+name)
+    <span class="k">return</span> problems
+
+commit=<span class="s">&quot;example-week24&quot;</span>
+evidence={n:{<span class="s">&quot;commit&quot;</span>:commit,<span class="s">&quot;status&quot;</span>:<span class="s">&quot;live-pass&quot;</span>} <span class="k">for</span> n <span class="k">in</span> required}
+deletion={n:<span class="k">True</span> <span class="k">for</span> n <span class="k">in</span> copies}
+<span class="k">assert</span> review(evidence,deletion,commit)==[]
+
+evidence[<span class="s">&quot;secrets&quot;</span>][<span class="s">&quot;status&quot;</span>]=<span class="s">&quot;offline-pass&quot;</span>
+<span class="k">assert</span> review(evidence,deletion,commit)==[<span class="s">&quot;secrets&quot;</span>]
+
+evidence[<span class="s">&quot;secrets&quot;</span>][<span class="s">&quot;status&quot;</span>]=<span class="s">&quot;live-pass&quot;</span>
+deletion[<span class="s">&quot;cache&quot;</span>]=<span class="k">False</span>
+<span class="k">assert</span> review(evidence,deletion,commit)==[<span class="s">&quot;deletion:cache&quot;</span>]
+
+deletion[<span class="s">&quot;cache&quot;</span>]=<span class="k">True</span>
+evidence[<span class="s">&quot;memory_rls&quot;</span>][<span class="s">&quot;commit&quot;</span>]=<span class="s">&quot;old&quot;</span>
+<span class="k">assert</span> review(evidence,deletion,commit)==[<span class="s">&quot;memory_rls&quot;</span>]
+
+<span class="k">def</span> <span class="f">drain_minutes</span>(waiting,completed_rate,arrival_rate):
+    <span class="k">if</span> completed_rate &lt;= arrival_rate:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;backlog will not drain&quot;</span>)
+    <span class="k">return</span> waiting/(completed_rate-arrival_rate)
+
+<span class="k">assert</span> drain_minutes(<span class="n">120</span>,<span class="n">8</span>,<span class="n">0</span>)==<span class="n">15</span>
+<span class="k">assert</span> drain_minutes(<span class="n">120</span>,<span class="n">8</span>,<span class="n">3</span>)==<span class="n">24</span>
+<span class="b">print</span>(<span class="s">&quot;Week 24 review checks passed&quot;</span>)</code></pre><p>The review reports missing, outdated and insufficient evidence. A production release still requires a person to inspect the underlying results. Add another data-copy location and verify that its deletion must be confirmed.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Commit the finished Week 24 lab artifacts, security review and deletion checks. Update <code>docs/PROGRESS.md</code> and your brag document.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Finish remaining implementation and rerun tests on the final commit</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Record database isolation and cache-key review</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Verify deletion across data copies and revoke disposable secrets</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Write compatibility, monitoring and rollback instructions</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Update the learning tracker and brag document with actual results</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: all required lab criteria have evidence or remain open with dated follow-up actions</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Finish the Week 24 security review: verify restricted tenant credentials against queries without tenant filters, review cache keys, and confirm that deletion and permission changes affect every accessible copy.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-30): <strong>The Hard Parts: data ownership, distributed tradeoffs</strong>. Exercise: For Bastion Knowledge vs Assurance contexts, write who owns which data and how cross-context reads work.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>The new workflow version is ready, but 500 older workflows are awaiting approval. Would you replace all workers immediately?</p><details><summary>Suggested answer</summary><p>Check compatibility between old histories and new code. Prefer a versioned deployment that lets older workflows finish on compatible workers, or migrate them through a tested procedure. Compare cost, recovery time and security. Monitor old and new workflows separately, and remove old workers only after the remaining workflows finish or migrate.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Ship only what the evidence supports, and keep existing jobs and tenant data protected during change.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Acceptance criterion</td><td>A measurable condition required for completion.</td></tr><tr><td>Derived copy</td><td>Information created from other stored data.</td></tr><tr><td>Retention</td><td>How long information is kept.</td></tr><tr><td>Drain</td><td>Allow existing waiting work to finish.</td></tr><tr><td>Compatibility</td><td>The ability of different versions or components to work together.</td></tr><tr><td>Runbook</td><td>Instructions for operating or recovering a service.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.temporal.io/" target="_blank" rel="noopener">Temporal documentation</a> — Workflow operation and versioning guidance.</li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noopener">PostgreSQL row security</a> — Database isolation review.</li><li><a href="https://external-secrets.io/latest/" target="_blank" rel="noopener">External Secrets Operator</a> — Secret lifecycle and synchronization.</li><li><a href="https://adr.github.io/" target="_blank" rel="noopener">Architecture Decision Records</a> — Optional documentation of design decisions.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the one-sentence outcome of this week?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Bastion should run long jobs durably while isolating tenants across queues, databases, secrets and caches.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would a reviewer challenge first?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Whether all copies of tenant data, including caches and workflow history, enforce the same isolation and deletion rules.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why keep old workers during a workflow migration?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Existing workflows may need compatible code to replay their recorded history and finish correctly.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What must happen after restoring a backup?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Reapply deletions and current access restrictions before making restored data available.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How long does a 120-job backlog take with eight completions and three arrivals per minute?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Twenty-four minutes, because net progress is five jobs per minute.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 169 · Monday 2027-04-05 · 45 min</strong> — CI/CD, SLOs, FinOps and GitOps (M7): concepts I</p><ul><li>Explain: progressive delivery for prompts/models</li><li>Explain: feature flags</li><li>Explain: SLOs for AI services</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-167.html">← Day 167</a> · <a href="day-169.html">Day 169</a> → · <a href="../lessons/day-168.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 168 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

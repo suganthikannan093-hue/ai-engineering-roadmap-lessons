@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 169: Week 25 Concepts I: Progressive Delivery, Feature Flags and SLOs for AI Services</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="169">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 169 / 203</span><span class="pill">Monday 2027-04-05</span><span class="pill">Week 25 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Week 25 Concepts I: Progressive Delivery, Feature Flags and SLOs for AI Services</h1>
+<div class="sub">Phase 7: Production AI platform · CI/CD, SLOs, FinOps and GitOps (M7) · Guides G17</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:83.25%"></span></div>
+<div class="barlabel"><span>Roadmap progress 83.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Concepts I (45 minutes): learn how to introduce changes to a small group, control which version people receive, and measure whether an artificial intelligence service meets users&#x27; needs.</p><p><strong>Prerequisites:</strong> <a href="day-113.html">Day 113</a>, <a href="day-157.html">Day 157</a>, <a href="day-161.html">Day 161</a>, <a href="day-168.html">Day 168</a> — Gateway routing, evaluations and weekly release reviews</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Compare rollout strategies for prompts, models and retrieval changes</li><li>Design stable and secure feature flag assignments</li><li>Define availability, latency, quality and security indicators</li><li>Calculate error budgets and make a rollout decision</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Introduce Prompt and Model Changes Gradually</h3><p><strong>Start here:</strong> a bakery offers a new recipe to a few customers and gathers feedback before selling it in every shop.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. FinOps means managing technology spending across finance and engineering. M7 is the seventh project milestone. CI/CD means continuous integration and continuous delivery or deployment: frequently combining code changes, testing them automatically and preparing or performing releases. SLI means service level indicator, a measured property of a service. SLO means service level objective, a target for that measurement.</p>
+<p><strong>The problem:</strong> changing instructions to a model can change answers even when application code stays the same. Releasing such a change to everyone at once exposes all users to regressions. <strong>So use progressive delivery</strong>, releasing a change in controlled stages.</p>
+<p>A <strong>prompt</strong> is the instruction and context given to a model. Bundle the prompt, model version, retrieval settings, safety policy and tool definitions into a versioned <strong>release bundle</strong>. Retrieval finds documents used to help answer a question. Review prompt and configuration changes with the same care as code.</p>
+<p><strong>Continuous integration</strong> frequently combines and tests changes. <strong>Continuous delivery</strong> keeps changes ready for release; <strong>continuous deployment</strong> automatically releases changes that pass. Week 25 leads to <strong>Milestone M7</strong>, which deploys the full stack through <strong>GitOps</strong>: Git stores the desired configuration, and controllers reconcile the running system to that state.</p>
+<p>1. Run offline evaluations against a fixed set of representative tests.</p>
+<p>2. Optionally run <strong>shadow</strong> traffic: copy permitted requests to the new version and discard its user-facing output. Prevent shadow runs from performing real actions.</p>
+<p>3. Start a <strong>canary</strong>, exposing a small portion of users to the new version.</p>
+<p>4. Compare the new version with the current version using enough observations.</p>
+<p>5. Expand, pause or <strong>roll back</strong>, returning to the previous approved bundle.</p>
+<p>Course guide <strong>G17</strong> lists rolling, blue-green, canary and shadow deployment. Blue-green keeps two environments and switches between them. Rolling deployment gradually replaces instances. For Kubernetes, Argo Rollouts can coordinate traffic stages and automated analysis. Gateway-level assignment is useful when only a prompt or model changes.</p>
+<p>Rollback must restore the complete compatible bundle. If a new model uses a different search index, keep the old index available. A switch cannot recall an answer or undo an external action already performed.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Each stage requires evidence before exposing more users to a change." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Offline tests</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Review complete bundle</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Shadow run</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">No user-visible actions</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Small canary</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Measure and compare</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Expand or revert</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Keep approved bundle</text></g></svg><div class="counter">Each stage requires evidence before exposing more users to a change.</div></div><div class="tablewrap"><table><thead><tr><th>Strategy</th><th>Advantage</th><th>Cost or limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Rolling</td><td>Uses existing instances gradually</td><td>Mixed versions during deployment</td><td>Compatible low-risk changes</td></tr><tr><td>Blue-green</td><td>Fast switch between complete environments</td><td>Extra capacity for two environments</td><td>Model or index changes needing quick reversal</td></tr><tr><td>Canary</td><td>Limits exposure and measures live behavior</td><td>Needs monitoring and sufficient traffic</td><td>Prompt and model changes</td></tr><tr><td>Shadow</td><td>Tests without showing users new answers</td><td>Additional cost and privacy exposure</td><td>Read-only comparison before live release</td></tr><tr><td>Offline only</td><td>No production exposure</td><td>May miss real usage patterns</td><td>High-risk changes not yet approved online</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a limited food trial reveals common reactions before a wide launch. DevOps: a canary deployment limits exposure to a faulty service version. The analogy breaks down because rare or severe security failures need targeted tests before any live trial.</div></article><article class="concept wide"><h3>Control Versions with Feature Flags</h3><p><strong>Start here:</strong> a cinema gives some visitors tickets to a preview screening while everyone else watches the existing film.</p>
+<p><strong>The problem:</strong> rebuilding and deploying an application for every audience change is slow. <strong>So use feature flags</strong>, configuration switches that select behavior at runtime.</p>
+<p>A flag can be a simple on/off switch, a list of approved tenants or a percentage rollout. <strong>OpenFeature</strong> is a standard interface for applications to evaluate flags using different flag providers. An <strong>evaluation context</strong> supplies information such as tenant or user identity.</p>
+<p>For stable assignment, calculate a <strong>hash</strong>, a repeatable digital fingerprint, from the experiment name and tenant identifier, then map it to one of 100 buckets. Stable assignment keeps a tenant on the same version across requests. Changing the percentage can preserve consistency if every stage uses the same bucket rule and expands the included range.</p>
+<p>Long-running agents should save the selected release bundle when they start, so one run does not unexpectedly switch instructions halfway through. An emergency <strong>kill switch</strong> disables a risky feature immediately and may override that saved choice.</p>
+<p>Flags need authentication and authorization for administrators, audit records, review and expiration dates. Remove obsolete flags after the rollout. Define safe defaults when the flag service is unavailable. A feature flag is not an authorization system: never use it as the only control protecting private data.</p>
+<p><strong>Illustrative allocation:</strong> 1,000 requests are distributed across versions, with approximately 10% assigned to the canary. Expect about 100 canary requests, but the actual number depends on tenant sizes and traffic. If one tenant sends most requests, assigning entire tenants can produce a very different traffic percentage. Choose tenant-level assignment for consistent tenant experience or user-level assignment for finer distribution.</p><div class="analogy"><b>Analogy:</b> Everyday: numbered preview tickets determine who sees a new film. DevOps: configuration switches enable a service feature for selected environments. The analogy breaks down because a remotely changed flag can alter behavior instantly without a new deployment, so flag changes themselves need release controls.</div></article><article class="concept wide"><h3>Define Reliability Targets That Reflect User Experience</h3><p><strong>Start here:</strong> judging a delivery service requires checking whether parcels arrive, how long they take and whether the contents are correct.</p>
+<p><strong>The problem:</strong> a server can successfully return a response that is late, incorrect or unsafe. <strong>So define several service level indicators and objectives.</strong> An <strong>SLI</strong> measures behavior; an <strong>SLO</strong> sets a target over a stated time window. A <strong>service level agreement (SLA)</strong> is a commitment, often contractual, that may carry consequences if missed.</p>
+<ul><li><strong>Availability:</strong> eligible requests that complete successfully divided by all eligible requests.</li><li><strong>Time to first token (TTFT):</strong> time until the first piece of generated text arrives. A <strong>token</strong> is a small unit of text processed by a model.</li><li><strong>Time per output token:</strong> time taken to generate subsequent output.</li><li><strong>Task success:</strong> tasks that meet defined completion or quality criteria, divided by eligible tasks.</li><li><strong>Security:</strong> number or rate of unauthorized disclosures and other defined safety failures.</li></ul>
+<p>Measure latency at the user or gateway boundary where possible. The <strong>95th percentile (p95)</strong> is a value at or below which 95% of observations fall. Define how timeouts, cancellations and requests rejected by rate limits count before measuring. Count successful fallback as available only if it returns an acceptable response, and track fallback separately because quality may differ.</p>
+<p><strong>Milestone M7</strong> requires a dashboard for availability, p95 TTFT, task success and an <strong>attack success rate (ASR)</strong> ceiling. ASR is the proportion of defined authorized security tests in which an attack succeeds. Zero observed incidents in a small sample do not prove zero risk.</p>
+<p>Use a separate measurement window and breakdown for important tenants or request types. Aggregate numbers can hide poor behavior for a small group.</p><div class="tablewrap"><table><thead><tr><th>Indicator</th><th>Illustrative objective over 28 days</th><th>Important detail</th></tr></thead><tbody><tr><td>Availability</td><td>At least 99% of eligible requests succeed</td><td>Define eligible requests and fallback handling</td></tr><tr><td>TTFT</td><td>At least 95% of requests receive first token within 2 seconds</td><td>Include timed-out requests as failures</td></tr><tr><td>Task success</td><td>At least 90% of evaluated tasks succeed</td><td>Keep evaluation method and sample consistent</td></tr><tr><td>Security</td><td>No cross-tenant disclosure</td><td>Treat any confirmed disclosure as a stopping condition</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a bus timetable sets expectations for arrival and completion. DevOps: service objectives track availability and response time. The analogy breaks down because language-model answers can be delivered quickly while still being incorrect, requiring separate quality measurements.</div></article><article class="concept wide"><h3>Calculate Error Budgets and Operate Releases</h3><p><strong>Start here:</strong> a monthly household budget allows limited unexpected spending. If too much is spent early, the household pauses unnecessary purchases.</p>
+<p><strong>The problem:</strong> requiring perfect service prevents change, while ignoring failures harms users. <strong>So use an error budget</strong>, the amount of failure allowed by an objective.</p>
+<p><strong>Illustrative theoretical calculation:</strong> over a defined window, 10,000 eligible requests are expected. Availability target = 99%.</p>
+<p>1. Allowed failure fraction = 1 − 0.99 = <strong>0.01</strong>.</p>
+<p>2. Allowed failed requests = 10,000 × 0.01 = <strong>100</strong>.</p>
+<p>3. If 60 requests fail, <strong>40</strong> allowed failures remain; consumed budget = 60 / 100 = <strong>60%</strong>.</p>
+<p>4. In a canary sample, 200 requests have 4 failures: failure rate = 4 / 200 = <strong>2%</strong>.</p>
+<p>5. <strong>Burn rate</strong> = observed failure rate / allowed failure rate = 0.02 / 0.01 = <strong>2</strong>. A burn rate of 1 consumes the budget exactly at the sustainable pace.</p>
+<p>For a simple nearest-rank p95 calculation, sort 20 latency observations and choose observation number 19, because 0.95 × 20 = 19. If 18 observations are fast and two time out, place timeouts after completed observations: the 19th observation is a timeout, so the p95 target fails.</p>
+<p>Set a minimum sample size and observation period before promoting a canary. Use short and long alert windows to detect rapid failures and sustained problems. Milestone M7 calls for a 10% canary with automatic rollback when objectives burn too quickly.</p>
+<p><strong>Infrastructure:</strong> store approved bundles in a registry, deploy through automated checks, and collect metrics, logs and traces. A <strong>trace</strong> follows one request across services. Restrict who can change release settings and protect monitoring data from sensitive content.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Canary receives no traffic: check flag rules, routing and cache behavior.</li><li>One user sees changing versions: check assignment stability and workflow state.</li><li>Availability is good but users complain: inspect task quality and fallback use.</li><li>Rollback restores code but not behavior: restore prompt, model, index and policy versions together.</li><li>Too few observations: extend the observation period or run additional controlled tests.</li></ul>
+<p><strong>Operations:</strong> record each promotion decision, keep the previous bundle deployable and pause releases when the agreed error budget is exhausted. All numeric targets here are teaching examples.</p><div class="analogy"><b>Analogy:</b> Everyday: a spending allowance helps decide when to stop optional purchases. DevOps: an error budget helps decide whether to continue deploying changes. The analogy breaks down because remaining availability budget never permits a deliberate security violation.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing the next release action</h3><div class="tablewrap"><table><thead><tr><th>Observation</th><th>Action</th><th>Reason</th></tr></thead><tbody><tr><td>Offline quality or security test fails</td><td>Do not start live rollout</td><td>Known problem exists before exposure</td></tr><tr><td>Insufficient live observations</td><td>Hold canary</td><td>Evidence is inconclusive</td></tr><tr><td>Enough observations and all targets pass</td><td>Increase rollout gradually</td><td>Risk appears acceptable for the next stage</td></tr><tr><td>Latency or availability exceeds rollback threshold</td><td>Restore previous complete bundle</td><td>Limits user impact</td></tr><tr><td>Any confirmed cross-tenant disclosure</td><td>Stop release and initiate security response</td><td>Security failure overrides remaining availability budget</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Promote only with sufficient evidence; preserve a compatible previous bundle and evaluate security independently.</div></section>
+<section><h2><span class="ico">🐍</span>Assign a Stable Canary and Evaluate Its Results</h2><p>Run with Python 3. This offline example uses synthetic tenants and observations, not measured service performance.</p><pre class="code"><code><span class="k">import</span> hashlib, math
+
+<span class="k">def</span> <span class="f">bucket</span>(tenant, experiment=<span class="s">&quot;prompt-v2&quot;</span>):
+    digest=hashlib.sha256(<span class="s">f&quot;</span>{experiment}<span class="s">:</span>{tenant}<span class="s">&quot;</span>.encode()).digest()
+    <span class="k">return</span> <span class="b">int</span>.from_bytes(digest[:<span class="n">8</span>],<span class="s">&quot;big&quot;</span>) % <span class="n">100</span>
+
+<span class="k">def</span> <span class="f">choose</span>(tenant,percent,disabled=<span class="k">False</span>):
+    <span class="k">if</span> <span class="k">not</span> <span class="n">0</span> &lt;= percent &lt;= <span class="n">100</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;percentage outside 0..100&quot;</span>)
+    <span class="k">if</span> disabled:
+        <span class="k">return</span> <span class="s">&quot;stable&quot;</span>
+    <span class="k">return</span> <span class="s">&quot;canary&quot;</span> <span class="k">if</span> bucket(tenant)&lt;percent <span class="k">else</span> <span class="s">&quot;stable&quot;</span>
+
+<span class="k">def</span> <span class="f">assess</span>(records,minimum=<span class="n">20</span>):
+    <span class="k">if</span> <span class="b">any</span>(r[<span class="s">&quot;security_failure&quot;</span>] <span class="k">for</span> r <span class="k">in</span> records):
+        <span class="k">return</span> <span class="s">&quot;rollback&quot;</span>
+    <span class="k">if</span> <span class="b">len</span>(records)&lt;minimum:
+        <span class="k">return</span> <span class="s">&quot;hold&quot;</span>
+    failures=<span class="b">sum</span>(<span class="k">not</span> r[<span class="s">&quot;ok&quot;</span>] <span class="k">for</span> r <span class="k">in</span> records)
+    <span class="k">if</span> failures/<span class="b">len</span>(records) &gt; <span class="n">0.01</span>:
+        <span class="k">return</span> <span class="s">&quot;rollback&quot;</span>
+    latency=<span class="b">sorted</span>(
+        r[<span class="s">&quot;ttft&quot;</span>] <span class="k">if</span> r[<span class="s">&quot;ok&quot;</span>] <span class="k">and</span> r[<span class="s">&quot;ttft&quot;</span>] <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">else</span> math.inf
+        <span class="k">for</span> r <span class="k">in</span> records)
+    p95=latency[math.ceil(<span class="n">.95</span>*<span class="b">len</span>(latency))-<span class="n">1</span>]
+    <span class="k">if</span> p95&gt;<span class="n">2.0</span>:
+        <span class="k">return</span> <span class="s">&quot;rollback&quot;</span>
+    successes=<span class="b">sum</span>(r[<span class="s">&quot;task_success&quot;</span>] <span class="k">for</span> r <span class="k">in</span> records)
+    <span class="k">if</span> successes/<span class="b">len</span>(records)&lt;<span class="n">.90</span>:
+        <span class="k">return</span> <span class="s">&quot;rollback&quot;</span>
+    <span class="k">return</span> <span class="s">&quot;promote&quot;</span>
+
+tenants=[<span class="s">f&quot;</span><span class="s">tenant-</span>{i}<span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">100</span>)]
+small={t <span class="k">for</span> t <span class="k">in</span> tenants <span class="k">if</span> choose(t,<span class="n">10</span>)==<span class="s">&quot;canary&quot;</span>}
+large={t <span class="k">for</span> t <span class="k">in</span> tenants <span class="k">if</span> choose(t,<span class="n">25</span>)==<span class="s">&quot;canary&quot;</span>}
+<span class="k">assert</span> small &lt;= large
+<span class="k">assert</span> <span class="b">all</span>(choose(t,<span class="n">0</span>)==<span class="s">&quot;stable&quot;</span> <span class="k">for</span> t <span class="k">in</span> tenants)
+<span class="k">assert</span> <span class="b">all</span>(choose(t,<span class="n">100</span>,disabled=<span class="k">True</span>)==<span class="s">&quot;stable&quot;</span> <span class="k">for</span> t <span class="k">in</span> tenants)
+
+good=[<span class="b">dict</span>(ok=<span class="k">True</span>,ttft=<span class="n">1.0</span>,task_success=<span class="k">True</span>,security_failure=<span class="k">False</span>)
+      <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">100</span>)]
+<span class="k">assert</span> assess(good[:<span class="n">5</span>])==<span class="s">&quot;hold&quot;</span>
+<span class="k">assert</span> assess(good)==<span class="s">&quot;promote&quot;</span>
+
+slow=[<span class="b">dict</span>(r,ttft=<span class="n">3.0</span>) <span class="k">for</span> r <span class="k">in</span> good]
+<span class="k">assert</span> assess(slow)==<span class="s">&quot;rollback&quot;</span>
+
+failed=[<span class="b">dict</span>(r) <span class="k">for</span> r <span class="k">in</span> good]
+<span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">2</span>):
+    failed[i].update(ok=<span class="k">False</span>,ttft=<span class="k">None</span>,task_success=<span class="k">False</span>)
+<span class="k">assert</span> assess(failed)==<span class="s">&quot;rollback&quot;</span>
+
+unsafe=[<span class="b">dict</span>(r) <span class="k">for</span> r <span class="k">in</span> good]
+unsafe[<span class="n">0</span>][<span class="s">&quot;security_failure&quot;</span>]=<span class="k">True</span>
+<span class="k">assert</span> assess(unsafe)==<span class="s">&quot;rollback&quot;</span>
+<span class="b">print</span>(<span class="s">&quot;Canary assignment and evaluation checks passed&quot;</span>,<span class="b">len</span>(small))</code></pre><p>The same tenant remains in the rollout when its percentage increases. This simple gate demonstrates decisions; real analysis should compare baseline behavior and account for statistical uncertainty.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Write a one-page note in <code>bastion/notes/week-25.md</code> covering progressive delivery, feature flags and service objectives. Record one choice from G17.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Define a versioned release bundle for a Bastion prompt or model change</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Compare shadow, canary, rolling and blue-green delivery</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Describe stable flag assignment and an emergency disable switch</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Define availability, latency, quality and security indicators</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Run the script and change one threshold</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: notes include a Bastion example for each concept and recall answers were written before checking</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Review prompt, model and flag changes as release changes. Shadow traffic must not execute real actions or expose data to unapproved providers. Keep authorization independent of feature flags.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-06): <strong>Evolutionary architecture; fitness functions in practice</strong>. Exercise: Add 2 automated fitness functions to Bastion CI (e.g. no cross-tenant test gap; p95 TTFT budget; ADR present for new module).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A new prompt improves task success but doubles response time. The team has little traffic and wants to promote after ten requests. What do you recommend?</p><details><summary>Suggested answer</summary><p>Compare the improvement with user needs and the agreed latency objective. Extend observation or run controlled evaluations to collect more evidence, and consider a smaller model or shorter context. Present quality, latency and cost together. Promote only when the agreed criteria pass, retaining rollback capability, and revisit if traffic or user requirements change.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Release a complete version gradually, and measure availability, speed, quality and security before expanding.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Progressive delivery</td><td>Introducing a change to users in controlled stages.</td></tr><tr><td>Canary</td><td>A small initial release used to observe a change.</td></tr><tr><td>Feature flag</td><td>Runtime configuration that selects application behavior.</td></tr><tr><td>SLI</td><td>Service level indicator: a measurement of service behavior.</td></tr><tr><td>SLO</td><td>Service level objective: a target for that measurement.</td></tr><tr><td>Error budget</td><td>The amount of unsuccessful service allowed by an objective.</td></tr><tr><td>Burn rate</td><td>Observed failure rate divided by the allowed failure rate.</td></tr><tr><td>TTFT</td><td>Time to first token: waiting time before generated output begins.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://sre.google/workbook/implementing-slos/" target="_blank" rel="noopener">Google Site Reliability Engineering (SRE) Workbook: Implementing SLOs</a> — Defining indicators and objectives.</li><li><a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google Site Reliability Engineering (SRE) Workbook: Alerting on SLOs</a> — Error budget burn rates and alerts.</li><li><a href="https://argoproj.github.io/argo-rollouts/features/analysis/" target="_blank" rel="noopener">Argo Rollouts analysis</a> — Automated rollout analysis.</li><li><a href="https://openfeature.dev/" target="_blank" rel="noopener">OpenFeature</a> — Standard interface for feature flags.</li><li><a href="https://www.finops.org/wg/finops-for-ai-overview/" target="_blank" rel="noopener">FinOps for AI</a> — Managing the cost of artificial intelligence services.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain progressive delivery for prompts/models, with a Bastion example.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Release a version to a limited audience, measure results and expand or revert. Bastion can send a new prompt to 10% of tenants before wider release.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain feature flags, with a Bastion example.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Feature flags change runtime behavior without rebuilding the application. Bastion can use one to select a prompt version or disable a new feature.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain SLOs for AI services, with a Bastion example.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Service level objectives set measurable targets over time. Bastion tracks availability, time to first token, task success and security.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the burn rate if 2% of requests fail and the allowed failure rate is 1%?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>The burn rate is 2, meaning the error budget is consumed twice as fast as the sustainable rate.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why save a complete release bundle?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Prompt, model, retrieval and security settings work together. Restoring only one component may produce an incompatible combination.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 170 · Tuesday 2027-04-06 · 120 min</strong> — Architecture track: Evolutionary architecture; fitness functions in practice</p><ul><li>Understand: Evolutionary architecture; fitness functions in practice</li><li>Complete the architecture exercise and commit it under <code>bastion/docs/architecture/</code></li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-168.html">← Day 168</a> · <a href="day-170.html">Day 170</a> → · <a href="../lessons/day-169.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 169 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
