@@ -167,7 +167,7 @@ Design a Kubernetes-native inference platform suitable for GKE, including archit
 
 **Goal:** Build production-grade LLM application patterns—reliable streaming clients, schema-validated structured outputs, hybrid RAG retrieval, context engineering, and retrieval evaluation with strict tenant access controls.
 
-- **Original lesson references:** [Day 8](../lessons/day-008.md), [Day 15](../lessons/day-015.md), [Day 20](../lessons/day-020.md), plus [Day 78](../lessons/day-078.md) through [Day 83](../lessons/day-083.md), and `lessons/day-084.md` through `lessons/day-091.md` (scheduled Batch 4)
+- **Original lesson references:** [Day 8](../lessons/day-008.md), [Day 15](../lessons/day-015.md), [Day 20](../lessons/day-020.md), plus [Day 78](../lessons/day-078.md) through [Day 83](../lessons/day-083.md), and [Day 84](../lessons/day-084.md) through [Day 91](../lessons/day-091.md)
 
 ### Daily Study Plan
 
@@ -175,9 +175,9 @@ Design a Kubernetes-native inference platform suitable for GKE, including archit
 |---|---|---|---:|
 | Mon | **Mandatory** | [Day 8: Structured outputs & schema validation](../lessons/day-008.md) + [Day 15: Reliable LLM clients, retries & streaming](../lessons/day-015.md) | 60m |
 | Tue | **Mandatory** | [Day 78](../lessons/day-078.md)–[Day 80](../lessons/day-080.md) (Embeddings, document ingestion, chunking strategies, vector databases) | 60m |
-| Wed | **Mandatory** | [Day 81](../lessons/day-081.md)–[Day 83](../lessons/day-083.md), `day-084.md` (Semantic vs keyword vs hybrid search, reranking, context engineering) | 60m |
-| Thu | **Mandatory** | `lessons/day-085.md`–`day-088.md` (Retrieval quality evaluation, RAG vs fine-tuning vs long context, data lifecycle & tenant ACLs) | 60m |
-| Fri | **Recommended** | [Day 20: Milestone M1 patterns](../lessons/day-020.md) + `lessons/day-089.md`–`day-091.md` (RAG security & testing) | 45m |
+| Wed | **Mandatory** | [Day 81](../lessons/day-081.md)–[Day 83](../lessons/day-083.md), [Day 84](../lessons/day-084.md) (Semantic vs keyword vs hybrid search, reranking, context engineering) | 60m |
+| Thu | **Mandatory** | [Day 85](../lessons/day-085.md)–[Day 88](../lessons/day-088.md) (Retrieval quality evaluation, RAG vs fine-tuning vs long context, data lifecycle & tenant ACLs) | 60m |
+| Fri | **Recommended** | [Day 20: Milestone M1 patterns](../lessons/day-020.md) + [Day 89](../lessons/day-089.md)–[Day 91](../lessons/day-091.md) (RAG security & testing) | 45m |
 | Sat–Sun | **Mandatory Lab** | **Weekly Deliverable:** Build a tested RAG-backed application using synthetic or public documents | 2–3h |
 
 ### Week 5 Practical Deliverable

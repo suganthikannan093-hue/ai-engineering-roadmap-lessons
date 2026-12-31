@@ -73,7 +73,7 @@
 - Days 131–140 use offline synthetic Python exercises; the integrated M5 observability deployment and live billing reconciliation remain learner exercises. Day 133 suggests subjects for ADR-006 and ADR-007 because the original milestone specification does not name them.
 - Threat-catalog mappings in Days 134–140 are illustrative and use OWASP LLM 2025, OWASP Agentic 2026 and MITRE ATLAS 2026.12; recheck identifiers when updating catalogs.
 - Day 130 retains its original plain-text reference to Day 131, consistent with preserving previously published lessons; Day 131 is available through the lesson indexes.
-- The personalized track still contains older inline-code references to some already published lessons (Days 84–91); these were left unchanged in Batch D and can be upgraded separately.
+- Fixed on Dec 31, 2026: the personalized track now links directly to the published lessons for Days 84–91.
 - Days 141–150 use offline synthetic Python exercises. Live model evaluations, PyRIT, garak, promptfoo and production rollout or incident-response exercises remain learner exercises.
 - Days 141–150 retain OWASP LLM 2025 mappings for continuity with the original roadmap and note the OWASP LLM 2026 edition where relevant. Identifier meanings differ between editions.
 - Day 140 retains its original plain-text reference to Day 141, consistent with preserving previously published lessons; Day 141 is available through the lesson indexes.
