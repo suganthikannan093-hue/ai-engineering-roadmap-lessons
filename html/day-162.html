@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 162: Week 24 Concepts I: Durable Agent Workflows, Idempotency and Response Caching</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="162">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 162 / 203</span><span class="pill">Monday 2027-03-29</span><span class="pill">Week 24 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Week 24 Concepts I: Durable Agent Workflows, Idempotency and Response Caching</h1>
+<div class="sub">Phase 7: Production AI platform · Queues, caching, multi-tenancy and secrets · Guides G1</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:79.80%"></span></div>
+<div class="barlabel"><span>Roadmap progress 79.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Concepts I (45 minutes): see how long-running work survives interruptions, how repeated attempts avoid duplicate changes, and how saved answers reduce repeated model calls.</p><p><strong>Prerequisites:</strong> <a href="day-092.html">Day 92</a>, <a href="day-155.html">Day 155</a>, <a href="day-157.html">Day 157</a>, <a href="day-161.html">Day 161</a> — Agents, gateway retries and tenant isolation</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Compare durable workflows with background task queues</li><li>Explain idempotency keys and the failure window between an action and its record</li><li>Distinguish exact, semantic and internal model caches</li><li>Calculate cache savings and choose a Bastion design</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Keep Long Agent Runs Alive Across Failures</h3><p><strong>Start here:</strong> ordering furniture involves several steps over many days: payment, manufacturing, delivery and installation. If the shop&#x27;s computer restarts, the order should continue from its last recorded step.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. HTTP (HyperText Transfer Protocol) is the set of rules web clients and servers use to exchange requests.</p>
+<p><strong>The problem:</strong> an <strong>agent</strong>, software that uses a model to choose steps and use tools, may run for minutes or wait days for a person&#x27;s approval. Holding an open web request ties up a connection, and restarting the process loses its memory. <strong>So save unfinished work and continue it in the background.</strong></p>
+<p>A <strong>queue</strong> stores waiting jobs. A <strong>broker</strong> delivers those jobs to <strong>workers</strong>, processes that perform them. <strong>Celery</strong> and <strong>Dramatiq</strong> are Python tools for background tasks. Celery commonly uses RabbitMQ, a message broker, or Redis, an in-memory data store that can also persist data. By default, Celery acknowledges a task before executing it. Late acknowledgment, <code>acks_late</code>, confirms completion afterward and can improve recovery, but a task can then execute more than once.</p>
+<p><strong>Durable execution</strong> means saving enough progress to resume a sequence after failures. <strong>Temporal</strong> divides this work into:</p>
+<ul><li><strong>Workflow:</strong> the coordination logic, including ordering, timers, retries and waiting for approval.</li><li><strong>Activity:</strong> an operation that interacts with the outside world, such as calling a model, reading documents or creating a ticket.</li><li><strong>Event history:</strong> a persistent record of what happened, stored by the Temporal service.</li><li><strong>Task queue:</strong> a named waiting line from which workers collect work.</li></ul>
+<p>When a Temporal worker needs to recover, it replays workflow code against the recorded history and reuses completed activity results. Workflow code must therefore be <strong>deterministic</strong>: the same history must produce the same decisions. Put changing external operations in activities and use the workflow library&#x27;s timers and time functions. External <strong>signals</strong> can deliver a human approval. <strong>Continue-as-new</strong> starts a fresh history for a very long workflow while preserving its state.</p>
+<p>Activity timeouts distinguish waiting for a worker (<strong>schedule-to-start</strong>), one execution attempt (<strong>start-to-close</strong>) and the entire period including retries (<strong>schedule-to-close</strong>). A <strong>heartbeat</strong> is a periodic progress message from a long activity. Temporal itself needs persistent storage, workers and access controls.</p>
+<p>Infrastructure: deploy workers on Kubernetes, scale them using waiting work, and connect them to a durable Temporal service or message broker. Durable execution adds operating cost and complexity. Use a direct request for short interactive work.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="The submitting service returns a job identifier; the user can check progress later." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Submit job</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Authenticated tenant</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Save workflow</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Durable history</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Run activities</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Retrieve and draft</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Await approval</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Check permission</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Create ticket</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Return job result</text></g></svg><div class="counter">The submitting service returns a job identifier; the user can check progress later.</div></div><div class="tablewrap"><table><thead><tr><th>Option</th><th>How it works</th><th>Choose when</th></tr></thead><tbody><tr><td>Direct request</td><td>Caller waits for completion</td><td>The operation is short and easy to repeat</td></tr><tr><td>Database job table</td><td>Application stores jobs and workers claim them</td><td>A small system wants fewer services</td></tr><tr><td>Celery or Dramatiq</td><td>Broker distributes independent background tasks</td><td>Batch processing or simple background jobs</td></tr><tr><td>Temporal</td><td>Stores workflow history and coordinates activities</td><td>Long agents, approvals, timers and multi-step recovery</td></tr><tr><td>Kafka or cloud event streams</td><td>Retains events for multiple groups of readers</td><td>High-volume events and audit streams</td></tr><tr><td>Argo Workflows</td><td>Runs connected steps as Kubernetes workloads</td><td>Batch evaluations, training pipelines and re-indexing</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a written order record lets another employee continue a delivery. DevOps: a declarative Kubernetes controller resumes work toward a saved desired state. The analogy breaks down because a workflow can repeat an external action if a worker fails before recording success; a controller does not automatically make that action happen only once.</div></article><article class="concept wide"><h3>Make Repeated Attempts Safe with Idempotency</h3><p><strong>Start here:</strong> pressing a lift button several times while waiting does not summon several lifts. Ordering a new meal for every button press would be wasteful.</p>
+<p><strong>The problem:</strong> a worker may create a support ticket successfully and crash before saving that it finished. Its replacement retries and creates a second ticket. <strong>So design operations to be idempotent</strong>, meaning repeating the same intended operation has the same effect as performing it once.</p>
+<p>An <strong>idempotency key</strong> identifies one logical operation, for example tenant A, run 42, step 3. Generate it once and reuse it on every retry of that step. Store a <strong>fingerprint</strong>, a calculated summary of the request contents, to detect reuse of the same key with different contents.</p>
+<p>1. The worker receives a job and derives its tenant-specific operation key.</p>
+<p>2. It atomically claims that key. <strong>Atomic</strong> means the check and claim cannot be interleaved with another claim.</p>
+<p>3. It performs the action and saves the result.</p>
+<p>4. A duplicate receives the saved result. A concurrent duplicate waits or reports that work is in progress.</p>
+<p>If the business change and duplicate record are in the same database, commit both in one <strong>transaction</strong>, a group of changes that succeeds or fails together. If the action occurs in an external service, send the same key to that service if it supports deduplication. Saving a local record after an external action still leaves a crash window. When the outcome is unknown, look up the external result or ask a person to resolve it.</p>
+<p>A <strong>transactional outbox</strong> saves a business record and an outgoing message in the same database transaction; a publisher later sends the message. An <strong>inbox</strong> records received message identifiers so consumers ignore duplicates.</p>
+<p>Most queues provide <strong>at-least-once delivery</strong>: a message can arrive again. Deduplication aims for a single resulting effect. Unique constraints enforce uniqueness in a database. Retain deduplication records at least as long as retries and replays are possible.</p><div class="analogy"><b>Analogy:</b> Everyday: a receipt number identifies one purchase even if you request another copy of the receipt. DevOps: applying the same declared Kubernetes configuration converges to the same desired state. The analogy breaks down because external actions such as sending email cannot always be undone, and some configuration systems change other resources during reconciliation.</div></article><article class="concept wide"><h3>Reuse Answers with Exact and Semantic Caches</h3><p><strong>Start here:</strong> a receptionist keeps answers to frequently asked questions so every visitor does not require a new consultation.</p>
+<p><strong>The problem:</strong> generating the same model answer repeatedly costs money and time. <strong>So store reusable answers in a cache</strong>, a temporary store for previously obtained results.</p>
+<p><strong>Exact response cache:</strong> derive a <strong>key</strong>, the lookup identifier, from every input that affects the answer. A <strong>hash</strong> converts input into a fixed-length digital fingerprint. Include tenant, user permissions, complete messages, conversation context, model version, prompt version, generation settings, document versions and safety-policy version. Use an unambiguous structured encoding before hashing.</p>
+<p><strong>Semantic cache:</strong> return a previous answer when a new question has a sufficiently similar meaning. An <strong>embedding</strong> is a list of numbers representing text. <strong>Cosine similarity</strong> compares the direction of two such lists. Similarity is not proof that the same answer is correct: “How do I enable sharing?” and “How do I disable sharing?” may look very similar.</p>
+<p><strong>Request flow:</strong> authenticate the caller, determine current permissions, check whether the request is cacheable, look up only the matching partition, and return a still-valid answer on a <strong>hit</strong>. On a <strong>miss</strong>, retrieve authorized documents, call the model, check the answer and save it if permitted. For streaming responses, cache only a complete successful response.</p>
+<p>Set a <strong>time to live (TTL)</strong>, the period after which an entry expires. <strong>Invalidation</strong> removes or bypasses entries earlier when documents, permissions or prompts change. Check current authorization even on a cache hit. The database policy later taught on Day 164 does not automatically protect a separate cache.</p>
+<p>If many requests miss at once, combine them into one computation, a technique called <strong>single-flight</strong>, to prevent a <strong>cache stampede</strong>. Bound cache memory and remove less useful entries when full.</p>
+<p>Course guide <strong>G1</strong> concerns model choice. For Bastion, a long background report may use a model with more processing time, while interactive triage may need a faster model. Include the chosen model and its version in cache keys; do not assume a cached answer from one approved model is acceptable for a different routing policy.</p><div class="tablewrap"><table><thead><tr><th>Cache type</th><th>What is reused</th><th>Choose when</th></tr></thead><tbody><tr><td>Exact response</td><td>A completed answer for identical inputs</td><td>Repeated classifications or identical questions</td></tr><tr><td>Semantic response</td><td>A completed answer for similar questions</td><td>Low-risk frequently asked questions after quality testing</td></tr><tr><td>Provider prompt cache or prefix cache</td><td>Internal processing of a shared beginning of input; a new answer is still generated</td><td>Long repeated instructions or documents</td></tr><tr><td>Embedding or retrieval cache</td><td>Numeric representations or retrieved documents</td><td>The same documents or searches recur</td></tr><tr><td>No response cache</td><td>Nothing; generate a fresh answer</td><td>Sensitive, time-dependent or action-producing requests</td></tr></tbody></table></div></article><article class="concept wide"><h3>Calculate Savings and Operate the Combined System</h3><p><strong>Start here:</strong> preparing soup in advance saves effort only if people actually order that soup before it spoils.</p>
+<p><strong>The problem:</strong> a cache also consumes storage and lookup work, and an incorrect saved answer can harm users. <strong>So measure both reuse and correctness.</strong></p>
+<p><strong>Illustrative theoretical calculation:</strong> consider 1,000 requests. Model generation costs ₹2 per request, and every cache lookup costs ₹0.10. Assume 300 requests are hits and ignore storage costs.</p>
+<p>1. Without caching: 1,000 × ₹2 = <strong>₹2,000</strong>.</p>
+<p>2. With caching, misses = 1,000 − 300 = <strong>700</strong>.</p>
+<p>3. Generation = 700 × ₹2 = <strong>₹1,400</strong>.</p>
+<p>4. Lookups = 1,000 × ₹0.10 = <strong>₹100</strong>.</p>
+<p>5. Total = ₹1,400 + ₹100 = <strong>₹1,500</strong>. Savings = ₹2,000 − ₹1,500 = <strong>₹500</strong>, or 500 / 2,000 = <strong>25%</strong>.</p>
+<p>For two simplified embeddings, <code>[1, 0]</code> and <code>[0.8, 0.6]</code>, multiply corresponding values and add: 1 × 0.8 + 0 × 0.6 = <strong>0.8</strong>. Both vectors have length 1, because √(1²) = 1 and √(0.8² + 0.6²) = √1 = 1. Their cosine similarity is therefore <strong>0.8</strong>. A threshold of 0.9 would reject this pair; a threshold of 0.75 would accept it.</p>
+<p><strong>Queue growth:</strong> if 12 jobs arrive per minute and workers finish 10 per minute, the backlog grows by 2 jobs per minute. After 10 minutes, <strong>20 jobs</strong> are waiting, assuming an initially empty queue and steady rates. Bound waiting work and slow incoming requests when full; this is <strong>backpressure</strong>.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Jobs wait forever: check that workers listen to the correct queue and inspect worker errors.</li><li>Temporal reports a mismatch during replay: check incompatible workflow code changes; use supported versioning.</li><li>Duplicate tickets appear: check whether retries generated new idempotency keys.</li><li>Answers are outdated: check expiration, document changes and invalidation events.</li><li>Cache hit rate is low: inspect key normalization and whether requests are naturally unique; do not remove security fields.</li></ul>
+<p><strong>Security and operations:</strong> encrypt stored workflow history and cache entries, minimize saved content and set deletion periods. Monitor queue age, retries, failed jobs, duplicate suppression, cache hits and incorrect cached answers. Send repeatedly failing jobs to a separate failed-job store for review. If the cache fails, generate an answer within normal limits; if permission checks fail, deny access.</p><div class="analogy"><b>Analogy:</b> Everyday: a cook labels stored food with its preparation date. DevOps: a web cache stores copies of pages for a limited period. The analogy breaks down because an answer can become unauthorized before its expiration time, even though it is still technically readable.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a background execution and caching design</h3><div class="tablewrap"><table><thead><tr><th>Bastion requirement</th><th>Recommended choice</th><th>Reason</th></tr></thead><tbody><tr><td>Short interactive question</td><td>Direct gateway request</td><td>Avoids queueing overhead</td></tr><tr><td>Independent document summaries</td><td>Celery, Dramatiq or database jobs</td><td>Simple distribution of independent work</td></tr><tr><td>Long agent run with human approval</td><td>Temporal with idempotent activities</td><td>Stores waiting state and coordinates recovery</td></tr><tr><td>Repeated identical low-risk question</td><td>Tenant-scoped exact cache</td><td>Simple matching with predictable reuse</td></tr><tr><td>Frequently asked questions with varied wording</td><td>Tenant-scoped semantic cache with evaluation</td><td>More reuse, with a risk of incorrect matches</td></tr><tr><td>Current financial data or tool execution</td><td>Bypass response cache</td><td>Requires current information or a fresh authorized action</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use the simplest execution method that meets recovery needs, and enable caching only for requests whose freshness and privacy rules are known.</div></section>
+<section><h2><span class="ico">🐍</span>Simulate Durable Steps, Duplicate Prevention and Caching</h2><p>Run with Python 3. The script uses an in-memory SQLite database and synthetic data. It recreates the worker logic against the same database connection; it does not run Temporal or a model.</p><pre class="code"><code><span class="k">import</span> json, sqlite3, hashlib
+
+db = sqlite3.connect(<span class="s">&quot;:memory:&quot;</span>)
+db.executescript(<span class="s">&quot;&quot;&quot;
+CREATE TABLE tickets(id INTEGER PRIMARY KEY, tenant TEXT, body TEXT);
+CREATE TABLE operations(
+ tenant TEXT, op TEXT, fingerprint TEXT, ticket INTEGER,
+ PRIMARY KEY(tenant, op));
+&quot;&quot;&quot;</span>)
+
+<span class="k">def</span> <span class="f">create_ticket</span>(tenant, op, body):
+    fp = hashlib.sha256(body.encode()).hexdigest()
+    <span class="k">with</span> db:
+        row = db.execute(
+            <span class="s">&quot;SELECT fingerprint, ticket FROM operations WHERE tenant=? AND op=?&quot;</span>,
+            (tenant, op)).fetchone()
+        <span class="k">if</span> row:
+            <span class="k">if</span> row[<span class="n">0</span>] != fp:
+                <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;same operation key, different content&quot;</span>)
+            <span class="k">return</span> row[<span class="n">1</span>]
+        cur = db.execute(<span class="s">&quot;INSERT INTO tickets(tenant, body) VALUES (?, ?)&quot;</span>, (tenant, body))
+        db.execute(<span class="s">&quot;INSERT INTO operations VALUES (?, ?, ?, ?)&quot;</span>,
+                   (tenant, op, fp, cur.lastrowid))
+        <span class="k">return</span> cur.lastrowid
+
+first = create_ticket(<span class="s">&quot;A&quot;</span>, <span class="s">&quot;run-1:ticket&quot;</span>, <span class="s">&quot;Reset test account&quot;</span>)
+<span class="k">assert</span> create_ticket(<span class="s">&quot;A&quot;</span>, <span class="s">&quot;run-1:ticket&quot;</span>, <span class="s">&quot;Reset test account&quot;</span>) == first
+<span class="k">assert</span> create_ticket(<span class="s">&quot;B&quot;</span>, <span class="s">&quot;run-1:ticket&quot;</span>, <span class="s">&quot;Reset test account&quot;</span>) != first
+<span class="k">try</span>:
+    create_ticket(<span class="s">&quot;A&quot;</span>, <span class="s">&quot;run-1:ticket&quot;</span>, <span class="s">&quot;Different request&quot;</span>)
+<span class="k">except</span> <span class="b">ValueError</span>:
+    <span class="k">pass</span>
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;conflicting request accepted&quot;</span>)
+
+cache = {}
+<span class="k">def</span> <span class="f">key</span>(tenant, permission, question, model=<span class="s">&quot;model-v1&quot;</span>, docs=<span class="s">&quot;docs-v1&quot;</span>):
+    <span class="k">return</span> hashlib.sha256(json.dumps(
+        [tenant, permission, question, model, docs],
+        separators=(<span class="s">&quot;,&quot;</span>, <span class="s">&quot;:&quot;</span>)).encode()).hexdigest()
+
+<span class="k">def</span> <span class="f">answer</span>(k, now, generate, ttl=<span class="n">60</span>):
+    hit = cache.get(k)
+    <span class="k">if</span> hit <span class="k">and</span> now &lt; hit[<span class="n">0</span>]:
+        <span class="k">return</span> hit[<span class="n">1</span>], <span class="s">&quot;hit&quot;</span>
+    value = generate()
+    cache[k] = (now + ttl, value)
+    <span class="k">return</span> value, <span class="s">&quot;miss&quot;</span>
+
+k = key(<span class="s">&quot;A&quot;</span>, <span class="s">&quot;reader-v1&quot;</span>, <span class="s">&quot;Library hours?&quot;</span>)
+<span class="k">assert</span> answer(k, <span class="n">0</span>, <span class="k">lambda</span>: <span class="s">&quot;9 to 5&quot;</span>) == (<span class="s">&quot;9 to 5&quot;</span>, <span class="s">&quot;miss&quot;</span>)
+<span class="k">assert</span> answer(k, <span class="n">10</span>, <span class="k">lambda</span>: <span class="s">&quot;unused&quot;</span>) == (<span class="s">&quot;9 to 5&quot;</span>, <span class="s">&quot;hit&quot;</span>)
+<span class="k">assert</span> answer(key(<span class="s">&quot;B&quot;</span>, <span class="s">&quot;reader-v1&quot;</span>, <span class="s">&quot;Library hours?&quot;</span>), <span class="n">10</span>, <span class="k">lambda</span>: <span class="s">&quot;B answer&quot;</span>)[<span class="n">1</span>] == <span class="s">&quot;miss&quot;</span>
+<span class="k">assert</span> answer(key(<span class="s">&quot;A&quot;</span>, <span class="s">&quot;reader-v2&quot;</span>, <span class="s">&quot;Library hours?&quot;</span>), <span class="n">10</span>, <span class="k">lambda</span>: <span class="s">&quot;restricted&quot;</span>)[<span class="n">1</span>] == <span class="s">&quot;miss&quot;</span>
+<span class="k">assert</span> answer(k, <span class="n">60</span>, <span class="k">lambda</span>: <span class="s">&quot;10 to 5&quot;</span>) == (<span class="s">&quot;10 to 5&quot;</span>, <span class="s">&quot;miss&quot;</span>)
+<span class="k">assert</span> db.execute(<span class="s">&quot;SELECT count(*) FROM tickets&quot;</span>).fetchone()[<span class="n">0</span>] == <span class="n">2</span>
+<span class="b">print</span>(<span class="s">&quot;Duplicate prevention and cache checks passed&quot;</span>)</code></pre><p>The ticket and its operation record commit together. This guarantee depends on both writes sharing one database. Change a tenant or document version and observe a cache miss. The example assumes the caller identity was already authenticated.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Write a one-page note in <code>bastion/notes/week-24.md</code> with a Bastion example for each concept. Suggested timing: 10 minutes reading, 20 minutes writing, 10 minutes running the exercise and 5 minutes recalling answers.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Explain Temporal and Celery for long agent runs</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Define an idempotency key and the behavior for conflicting requests</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Compare exact and semantic caching and list cache-key fields</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Record one choice from G1 relevant to Bastion</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Run the script and add a test for a changed document version</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: the note covers all three concepts and every recall prompt was answered before checking</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Derive tenant identity from authenticated credentials. Store minimal workflow data, restrict access to workflow history, and check current permissions before returning cached answers or performing delayed actions.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-30): <strong>The Hard Parts: data ownership, distributed tradeoffs</strong>. Exercise: For Bastion Knowledge vs Assurance contexts, write who owns which data and how cross-context reads work.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Bastion needs overnight document summaries and a separate agent that waits three days for approval. Would you use one execution system for both?</p><details><summary>Suggested answer</summary><p>Consider the number of jobs, recovery requirements and operating skills. A database queue or Celery can handle independent summaries efficiently. Temporal is suitable for the approval workflow. A single Temporal deployment reduces the number of systems but adds infrastructure and developer learning. Start with existing infrastructure if it meets the requirements, measure recovery and queue delays, and revisit when workflows become longer or operational costs grow.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Save progress, make retries safe, and reuse an answer only when it is still correct and authorized.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Worker</td><td>A process that performs waiting jobs.</td></tr><tr><td>Durable execution</td><td>Saving progress so work can continue after a failure.</td></tr><tr><td>Workflow</td><td>The logic coordinating a sequence of steps.</td></tr><tr><td>Idempotency</td><td>Repeating an operation without adding further effects.</td></tr><tr><td>Transaction</td><td>A group of database changes that all succeed or all fail.</td></tr><tr><td>Cache</td><td>Temporary storage for reusable results.</td></tr><tr><td>Embedding</td><td>A list of numbers representing the meaning of data.</td></tr><tr><td>TTL</td><td>Time to live: how long a stored item remains valid.</td></tr><tr><td>Backpressure</td><td>Slowing or stopping incoming work when capacity is exhausted.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.temporal.io/workflows" target="_blank" rel="noopener">Temporal workflows</a> — Workflow history, replay and deterministic execution.</li><li><a href="https://docs.temporal.io/encyclopedia/detecting-activity-failures" target="_blank" rel="noopener">Temporal activity failures</a> — Activity timeouts and heartbeats.</li><li><a href="https://docs.celeryq.dev/en/stable/userguide/tasks.html" target="_blank" rel="noopener">Celery tasks</a> — Task acknowledgment and retries.</li><li><a href="https://docs.litellm.ai/docs/proxy/caching" target="_blank" rel="noopener">LiteLLM caching</a> — Exact and semantic cache options.</li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noopener">PostgreSQL row security</a> — Database isolation, introduced further on Day 164.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain Temporal/Celery for long agent runs, with a Bastion example.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Celery distributes background tasks through a broker. Temporal records workflow progress and coordinates activities, timers and retries. Bastion can use Temporal to wait for approval before creating a ticket.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain idempotency, with a Bastion example.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Repeating an idempotent operation has the same effect as performing it once. Bastion reuses one key for retries of the same ticket-creation step.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain response and semantic caching, with a Bastion example.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>An exact response cache reuses an answer for identical inputs. A semantic cache can reuse an answer for a sufficiently similar question. Bastion restricts both to the same tenant and permissions.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Where should a Temporal workflow call a language model?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Inside an activity, because model calls interact with external systems and may return different results.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why can a semantic match return a wrong answer?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Questions with similar wording or embeddings can have different meanings, such as enabling versus disabling a setting.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 163 · Tuesday 2027-03-30 · 120 min</strong> — Architecture track: The Hard Parts: data ownership, distributed tradeoffs</p><ul><li>Understand: The Hard Parts: data ownership, distributed tradeoffs</li><li>Complete the architecture exercise and commit it under <code>bastion/docs/architecture/</code></li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-161.html">← Day 161</a> · <a href="day-163.html">Day 163</a> → · <a href="../lessons/day-162.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 162 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

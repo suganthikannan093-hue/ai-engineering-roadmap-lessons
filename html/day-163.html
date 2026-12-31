@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 163: Architecture Track: Data Ownership and Distributed Trade-offs for Knowledge and Assurance</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="163">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 163 / 203</span><span class="pill">Tuesday 2027-03-30</span><span class="pill">Week 24 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture Track: Data Ownership and Distributed Trade-offs for Knowledge and Assurance</h1>
+<div class="sub">Phase 7: Production AI platform · Queues, caching, multi-tenancy and secrets · Guides G20, G20</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:80.30%"></span></div>
+<div class="barlabel"><span>Roadmap progress 80.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Architecture track (120 minutes): decide which part of Bastion controls each kind of information, and compare ways for other parts to read it when copies may be delayed.</p><p><strong>Prerequisites:</strong> <a href="day-079.html">Day 79</a>, <a href="day-085.html">Day 85</a>, <a href="day-162.html">Day 162</a> — Day 79 bounded contexts and Day 162 queues and caching</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Assign a single owning context to Knowledge and Assurance data</li><li>Compare synchronous reads, replicated copies and local transactions</li><li>Design reliable event delivery, deletion and authorization</li><li>Write a one-page ownership decision for Bastion</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Give Every Kind of Data a Clear Owner</h3><p><strong>Start here:</strong> a hospital has one records department responsible for correcting a patient&#x27;s address. Other departments may use copies, but they send corrections back to that department.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. RAG means retrieval-augmented generation: finding relevant documents and giving them to a model before it answers.</p>
+<p><strong>The problem:</strong> when several parts of an application can change the same stored information, they disagree about its meaning and overwrite one another&#x27;s changes. <strong>So assign data ownership:</strong> one part of the system is responsible for writing and governing each type of data.</p>
+<p>In Day 79, Bastion was divided into <strong>bounded contexts</strong>, areas of a system in which terms and rules have a consistent meaning. <strong>Knowledge</strong> owns source documents, smaller document pieces called chunks, numeric search representations called embeddings, index versions, memory and the tenant and sensitivity labels attached to them. <strong>Assurance</strong> owns evaluation datasets, evaluation runs, security-testing findings, policies restricting model behavior and audit records.</p>
+<p>Ford, Richards, Sadalage and Dehghani discuss these decisions in <em>Software Architecture: The Hard Parts</em>. Ownership can exist inside a <strong>modular monolith</strong>, one deployable application divided into separate modules. Separate modules do not require separate network services.</p>
+<div class="tablewrap"><table><thead><tr><th>Data</th><th>Sole writing owner</th><th>Readers and permitted access</th></tr></thead><tbody><tr><td>Documents, chunks, embeddings and memory</td><td>Knowledge</td><td>Assurance requests an approved evaluation snapshot or calls Knowledge&#x27;s retrieval API</td></tr><tr><td>Search index</td><td>Knowledge</td><td>Other contexts receive only authorized search results</td></tr><tr><td>Evaluation datasets and runs</td><td>Assurance</td><td>Knowledge may read summarized quality results</td></tr><tr><td>Security findings</td><td>Assurance</td><td>Knowledge receives limited remediation instructions when authorized</td></tr><tr><td>Guardrail policy, meaning rules limiting behavior</td><td>Assurance</td><td>Knowledge consumes a versioned policy to enforce it</td></tr><tr><td>Deletion status</td><td>Knowledge for document deletion; Assurance for its own copies</td><td>Each owner records and confirms deletion of data it controls</td></tr><tr><td>Tenant membership</td><td>Shared identity service, outside these two contexts</td><td>Both verify identity and current permissions</td></tr></tbody></table></div>
+<p>If two contexts need similar information, give each its own representation only when necessary. For example, Assurance can store a document identifier and version instead of copying the entire document.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Each context writes its own data; cross-context access follows an agreed contract." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Knowledge</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owns documents and memory</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Approved interface</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Read or publish event</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Assurance</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owns tests and policies</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Policy publication</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Knowledge enforces version</text></g></svg><div class="counter">Each context writes its own data; cross-context access follows an agreed contract.</div></div><div class="analogy"><b>Analogy:</b> Everyday: an official registry issues certificates while other offices keep reference copies. DevOps: one team owns a Kubernetes custom resource and other controllers read its status. The analogy breaks down because a registry may allow public reading; Bastion must check permissions for every reader.</div></article><article class="concept wide"><h3>Choose How One Context Reads Another</h3><p><strong>Start here:</strong> you can telephone a shop to ask whether an item is available, or check a catalog printed yesterday. The call gives fresher information but depends on the shop answering.</p>
+<p><strong>The problem:</strong> direct database sharing is easy initially but lets one context depend on another&#x27;s internal structure. A separate service call avoids shared tables but adds network failures. <strong>So choose a reading method for each requirement.</strong></p>
+<ul><li><strong>Synchronous request:</strong> the caller waits for a response. Use it when the latest authorized information is required. Set a timeout and limit retries.</li><li><strong>Local module call:</strong> one module calls another within the same application. It preserves a logical boundary with less overhead, provided modules still respect ownership.</li><li><strong>Asynchronous event:</strong> the owner announces a change, and readers update their own copies later. <strong>Eventual consistency</strong> means copies become aligned if updates continue to be delivered and no new changes occur. It does not promise an exact delay unless you define one.</li><li><strong>Read replica:</strong> a database copy used for reading. It may lag behind the primary database and still needs access restrictions on its tables.</li><li><strong>Snapshot:</strong> a fixed version of data used for repeatable evaluation. Store only approved content and apply retention rules.</li></ul>
+<p><strong>Consistency</strong> describes how closely different reads agree. A <strong>distributed system</strong> runs across multiple processes or machines that communicate over a network. The <strong>CAP theorem</strong>, named for consistency, availability and partition tolerance, says that when a network partition prevents parts of a system from communicating, a system cannot guarantee both that every request receives the latest consistent result and that every request receives a successful response. <strong>PACELC</strong> describes the choice between availability and consistency during a partition, and between latency and consistency otherwise. It extends this reasoning: even without a partition, designers trade latency against consistency.</p>
+<p>For Bastion, refuse a restricted document read if current permissions cannot be verified. A delayed dashboard showing yesterday&#x27;s evaluation count may remain available with a visible freshness label. Different data paths can therefore use different choices.</p>
+<p>Course guide <strong>G20</strong> lists integration patterns. Prefer local calls while Knowledge and Assurance remain modules, and extract services only when isolation, scaling or team independence justifies the added work.</p><div class="tablewrap"><table><thead><tr><th>Pattern</th><th>Benefit</th><th>Cost</th><th>Choose when</th></tr></thead><tbody><tr><td>Local contract</td><td>Fast and simple</td><td>Shared deployment and resources</td><td>Modular monolith</td></tr><tr><td>Synchronous API</td><td>Current owner-controlled response</td><td>Caller depends on owner availability</td><td>Current permissions or document contents</td></tr><tr><td>Events and local copy</td><td>Independent, fast reads</td><td>Delay, duplicate events and deletion work</td><td>Dashboards and repeated analysis</td></tr><tr><td>Change data capture</td><td>Streams database changes automatically</td><td>Requires connector operation and careful filtering</td><td>Maintaining indexes or analytical copies</td></tr><tr><td>Approved snapshot</td><td>Repeatable evaluation</td><td>Storage and stale content</td><td>Reproducible tests</td></tr><tr><td>Shared database tables</td><td>Few initial components</td><td>Tight coupling and unclear writes</td><td>Avoid across established context boundaries</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a printed catalog is convenient but can be outdated. DevOps: a monitoring dashboard reads collected metrics instead of querying every production service. The analogy breaks down because a catalog cannot expose new private information after printing, while a copied dataset can retain private information that the owner later deletes.</div></article><article class="concept wide"><h3>Deliver Changes Reliably and Handle Partial Failure</h3><p><strong>Start here:</strong> a shop writes an order in its order book and also adds a note to the packing tray. If it records only one of these, the customer may never receive the order.</p>
+<p><strong>The problem:</strong> saving a document and then publishing a message are two separate actions. A crash between them can leave the document saved without notifying Assurance. <strong>So use a transactional outbox:</strong> save the document change and the outgoing event in one database transaction. A <strong>transaction</strong> either saves all its changes or saves none.</p>
+<p>1. Knowledge updates a document and inserts an event into its outbox together.</p>
+<p>2. A publisher reads unpublished outbox entries and sends them to a broker, the service that delivers messages.</p>
+<p>3. Assurance checks the event identifier in an <strong>inbox</strong>, a record of previously processed messages.</p>
+<p>4. Assurance saves its updated copy and the processed identifier in one transaction.</p>
+<p>5. The publisher marks the event as sent. If it crashes earlier, it sends the event again, and Assurance ignores the duplicate.</p>
+<p><strong>Change data capture (CDC)</strong> can publish changes from the database&#x27;s change log instead of polling an outbox. Include event identifier, tenant, object identifier, version, event type and time. Use versions to ignore older events arriving late. Define a process to rebuild a copy from an approved snapshot if events fall too far behind.</p>
+<p>A <strong>saga</strong> coordinates several local transactions. If a later step fails, <strong>compensating actions</strong> undo or offset earlier business effects. An orchestrator can direct these steps, or services can react to one another&#x27;s events. Compensation cannot always erase an effect, such as information already read by someone.</p>
+<p><strong>Deletion flow:</strong> Knowledge marks a document unavailable immediately and rejects new retrievals. It publishes a deletion event. Assurance, caches and memory copies remove their content and acknowledge completion. Use a <strong>tombstone</strong>, a small retained deletion record, so a delayed old event cannot recreate the document. Backups expire according to their retention policy.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Reliable publication combines atomic writes with consumers that tolerate duplicates." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Knowledge</text><text x="95.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">transaction</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Change + outbox event</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Publisher</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">May deliver again</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Assurance inbox</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Ignore duplicates</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Updated copy</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Record source version</text></g></svg><div class="counter">Reliable publication combines atomic writes with consumers that tolerate duplicates.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a parcel tracking system records scans, and repeated copies of one scan do not create new parcels. DevOps: a deployment controller ignores an outdated configuration revision. The analogy breaks down because tracking messages usually do not contain the parcel itself; poorly designed events may accidentally contain sensitive document content.</div></article><article class="concept wide"><h3>Calculate the Cost of Freshness and Record the Decision</h3><p><strong>Start here:</strong> choosing between daily and weekly grocery shopping involves comparing freshness, storage space and travel.</p>
+<p><strong>The problem:</strong> architectural discussions often list benefits without stating measurable limits. <strong>So calculate expected behavior and write an architecture decision record</strong>, a short document explaining a decision and its reasons.</p>
+<p><strong>Illustrative calculation:</strong> Knowledge publishes 20 changes per second. Assurance processes 15 changes per second during a slowdown lasting 30 seconds.</p>
+<p>1. Arriving events = 20 × 30 = <strong>600</strong>.</p>
+<p>2. Processed events = 15 × 30 = <strong>450</strong>.</p>
+<p>3. Backlog = 600 − 450 = <strong>150 events</strong>.</p>
+<p>4. Assurance then processes 30 events per second while arrivals remain 20 per second.</p>
+<p>5. Backlog falls by 30 − 20 = <strong>10 events per second</strong>, so clearing 150 events takes <strong>15 seconds</strong>.</p>
+<p>If each event contains 500 bytes of metadata instead of a 50,000-byte document, 600 events carry 600 × 500 = <strong>300,000 bytes</strong>, compared with 600 × 50,000 = <strong>30,000,000 bytes</strong>. These are theoretical calculations, not measurements.</p>
+<p><strong>Suggested exercise answer:</strong> keep Knowledge and Assurance as separate modules with separate database schemas and permissions. Knowledge serves authorized retrieval directly. Assurance receives minimal versioned events through an outbox and requests approved snapshots for evaluations. Assurance publishes approved policy versions; Knowledge enforces security-sensitive restrictions only when policy freshness meets the agreed limit. If a required policy cannot be verified, deny the sensitive operation.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Two contexts overwrite data: identify the owner and remove the other write permission.</li><li>Copies disagree: inspect consumer lag, missing events and version ordering.</li><li>Deleted content reappears: check tombstones, replayed events and restored backups.</li><li>An evaluation slows online search: separate database connection limits and processing quotas.</li><li>A consumer breaks after a field changes: use versioned contracts and add fields compatibly before removing old ones.</li></ul>
+<p><strong>Operations and security:</strong> encrypt connections, authenticate event producers, authorize event consumers by tenant, and avoid sensitive content in broadly accessible events. Monitor outbox age, consumer lag, failed deliveries and incomplete deletions. Test restoring both contexts and rebuilding copies. Revisit the design if measured interference persists, independent teams need separate releases, or regulatory isolation requires separate infrastructure.</p><div class="analogy"><b>Analogy:</b> Everyday: counting unopened letters shows whether staff are keeping up with deliveries. DevOps: consumer lag measures how far event processing is behind incoming events. The analogy breaks down because event counts alone do not show importance; one delayed permission-revocation event may matter more than many routine updates.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing cross-context access for Bastion</h3><div class="tablewrap"><table><thead><tr><th>Access need</th><th>Decision</th><th>Consistency requirement</th></tr></thead><tbody><tr><td>Assurance evaluates current document retrieval</td><td>Call Knowledge with an authorized identity</td><td>Check current access on every read</td></tr><tr><td>Assurance repeats a historical evaluation</td><td>Use an approved immutable snapshot</td><td>Record exact document and index versions</td></tr><tr><td>Knowledge views evaluation summaries</td><td>Publish Assurance summary events</td><td>Show last-update time</td></tr><tr><td>Knowledge enforces a new blocking policy</td><td>Use versioned policy with freshness checks</td><td>Deny sensitive actions if required policy is unavailable</td></tr><tr><td>A document must be deleted</td><td>Block immediately, then propagate deletion</td><td>Track acknowledgments from every copy</td></tr><tr><td>Both components are small and maintained together</td><td>Keep a modular monolith</td><td>Logical ownership without distributed overhead</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Keep one writer per data type, prefer minimal references over full copies, and make security-sensitive reads fail closed.</div></section>
+<section><h2><span class="ico">🐍</span>Simulate an Outbox and Versioned Cross-Context Reads</h2><p>Run with Python 3. This synthetic example shows duplicate delivery, delayed events and deletion. Both contexts share a process for demonstration but maintain separate tables.</p><pre class="code"><code><span class="k">import</span> sqlite3, json
+
+db = sqlite3.connect(<span class="s">&quot;:memory:&quot;</span>)
+db.row_factory = sqlite3.Row
+db.executescript(<span class="s">&quot;&quot;&quot;
+CREATE TABLE documents(tenant TEXT, id TEXT, version INT, body TEXT,
+                       PRIMARY KEY(tenant,id));
+CREATE TABLE outbox(event_id INTEGER PRIMARY KEY, payload TEXT);
+&quot;&quot;&quot;</span>)
+
+<span class="k">def</span> <span class="f">change</span>(tenant, doc, version, body, deleted=<span class="k">False</span>):
+    event = <span class="b">dict</span>(tenant=tenant, doc=doc, version=version,
+                 body=<span class="k">None</span> <span class="k">if</span> deleted <span class="k">else</span> body, deleted=deleted)
+    <span class="k">with</span> db:
+        <span class="k">if</span> deleted:
+            db.execute(<span class="s">&quot;DELETE FROM documents WHERE tenant=? AND id=?&quot;</span>, (tenant,doc))
+        <span class="k">else</span>:
+            db.execute(<span class="s">&quot;INSERT OR REPLACE INTO documents VALUES (?,?,?,?)&quot;</span>,
+                       (tenant,doc,version,body))
+        cur=db.execute(<span class="s">&quot;INSERT INTO outbox(payload) VALUES (?)&quot;</span>,(json.dumps(event),))
+    <span class="k">return</span> <span class="b">dict</span>(event, event_id=cur.lastrowid)
+
+copies={}
+processed=<span class="b">set</span>()
+<span class="k">def</span> <span class="f">consume</span>(e):
+    <span class="k">if</span> e[<span class="s">&quot;event_id&quot;</span>] <span class="k">in</span> processed:
+        <span class="k">return</span> <span class="s">&quot;duplicate&quot;</span>
+    processed.add(e[<span class="s">&quot;event_id&quot;</span>])
+    k=(e[<span class="s">&quot;tenant&quot;</span>],e[<span class="s">&quot;doc&quot;</span>])
+    old=copies.get(k)
+    <span class="k">if</span> old <span class="k">and</span> e[<span class="s">&quot;version&quot;</span>] &lt;= old[<span class="s">&quot;version&quot;</span>]:
+        <span class="k">return</span> <span class="s">&quot;stale&quot;</span>
+    copies[k]=<span class="b">dict</span>(e)
+    <span class="k">return</span> <span class="s">&quot;applied&quot;</span>
+
+<span class="k">def</span> <span class="f">assurance_read</span>(identity, tenant, doc):
+    <span class="k">if</span> identity != tenant:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;tenant mismatch&quot;</span>)
+    row=db.execute(<span class="s">&quot;SELECT version,body FROM documents WHERE tenant=? AND id=?&quot;</span>,
+                   (tenant,doc)).fetchone()
+    <span class="k">return</span> <span class="k">None</span> <span class="k">if</span> row <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> <span class="b">dict</span>(row)
+
+e1=change(<span class="s">&quot;A&quot;</span>,<span class="s">&quot;guide&quot;</span>,<span class="n">1</span>,<span class="s">&quot;Synthetic guide&quot;</span>)
+e2=change(<span class="s">&quot;A&quot;</span>,<span class="s">&quot;guide&quot;</span>,<span class="n">2</span>,<span class="s">&quot;Updated synthetic guide&quot;</span>)
+e3=change(<span class="s">&quot;A&quot;</span>,<span class="s">&quot;guide&quot;</span>,<span class="n">3</span>,<span class="k">None</span>,deleted=<span class="k">True</span>)
+<span class="k">assert</span> consume(e1)==<span class="s">&quot;applied&quot;</span>
+<span class="k">assert</span> consume(e1)==<span class="s">&quot;duplicate&quot;</span>
+<span class="k">assert</span> consume(e3)==<span class="s">&quot;applied&quot;</span>
+<span class="k">assert</span> consume(e2)==<span class="s">&quot;stale&quot;</span>
+<span class="k">assert</span> copies[(<span class="s">&quot;A&quot;</span>,<span class="s">&quot;guide&quot;</span>)][<span class="s">&quot;body&quot;</span>] <span class="k">is</span> <span class="k">None</span>
+<span class="k">assert</span> assurance_read(<span class="s">&quot;A&quot;</span>,<span class="s">&quot;A&quot;</span>,<span class="s">&quot;guide&quot;</span>) <span class="k">is</span> <span class="k">None</span>
+<span class="k">try</span>:
+    assurance_read(<span class="s">&quot;B&quot;</span>,<span class="s">&quot;A&quot;</span>,<span class="s">&quot;guide&quot;</span>)
+<span class="k">except</span> <span class="b">PermissionError</span>:
+    <span class="k">pass</span>
+<span class="k">else</span>:
+    <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;cross-tenant read accepted&quot;</span>)
+<span class="k">assert</span> db.execute(<span class="s">&quot;SELECT count(*) FROM outbox&quot;</span>).fetchone()[<span class="n">0</span>]==<span class="n">3</span>
+<span class="b">print</span>(<span class="s">&quot;Ownership, delivery and deletion checks passed&quot;</span>)</code></pre><p>This demonstration stores document text in events only to make state changes visible; production events should normally carry identifiers and versions. The Assurance copy retains a deletion record. A production consumer would persist processed identifiers and copied data together.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Write a one-page answer under <code>bastion/docs/architecture/</code> describing Bastion Knowledge and Assurance data ownership and cross-context reads. Suggested time: 30 minutes reading, 30 minutes mapping data, 30 minutes running and varying the script, and 30 minutes writing.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">List the owner and permitted readers of documents, memory, evaluations, policies and audit records</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Specify current reads, copied reads and evaluation snapshots</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Describe deletion propagation and behavior during an outage</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit a one-page exercise with at least one explicit trade-off and a reason to revisit the decision</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: every listed data type has one writing owner and every cross-context read has an authorization rule</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Do not share unrestricted database access between contexts. Minimize copied data, propagate tenant identity and deletions, and verify permissions when reading either original data or copies.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-30): <strong>The Hard Parts: data ownership, distributed tradeoffs</strong>. Exercise: For Bastion Knowledge vs Assurance contexts, write who owns which data and how cross-context reads work.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Assurance wants a nightly full copy of all Knowledge documents because it simplifies testing. How do you respond?</p><details><summary>Suggested answer</summary><p>Ask which evaluations need full content and whether approved synthetic or minimized snapshots would suffice. Compare storage, freshness and deletion costs. Recommend authorized snapshots with restricted access and expiration. Measure evaluation usefulness and operational overhead, and revisit if evaluation requirements or data classification change.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>One owner writes the data; every other reader needs a defined, authorized way to obtain it.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Bounded context</td><td>An area of a system with consistent meanings and rules.</td></tr><tr><td>Data ownership</td><td>Responsibility for writing and governing a type of data.</td></tr><tr><td>Eventual consistency</td><td>Copies converge after updates are delivered.</td></tr><tr><td>Outbox</td><td>Saved outgoing messages stored with the business change.</td></tr><tr><td>Inbox</td><td>A record used to recognize previously processed messages.</td></tr><tr><td>Saga</td><td>A sequence of local transactions with compensating actions.</td></tr><tr><td>Snapshot</td><td>A fixed version of data captured at one point.</td></tr><tr><td>Tombstone</td><td>A retained marker showing that data was deleted.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.oreilly.com/library/view/software-architecture-the/9781492086888/" target="_blank" rel="noopener">Software Architecture: The Hard Parts</a> — Book introducing distributed data ownership and trade-offs.</li><li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener">Transactional outbox</a> — Reliable publication of database changes.</li><li><a href="https://microservices.io/patterns/data/saga.html" target="_blank" rel="noopener">Saga pattern</a> — Coordinating transactions across services.</li><li><a href="https://debezium.io/documentation/" target="_blank" rel="noopener">Debezium</a> — Change data capture documentation.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the core idea of data ownership and distributed trade-offs?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Give each type of data one owner and publish controlled ways to read it. Choose between current remote reads and faster local copies according to freshness, availability and privacy needs.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name one trade-off for Bastion and how to decide it.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Assurance can keep copies of Knowledge data for fast repeatable evaluations, but copies consume storage and complicate deletion. Use minimal copies unless measured requirements justify full snapshots.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why use an outbox?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>It saves the business change and its event together, preventing one from existing without the other after a crash.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What prevents an old event from restoring deleted data?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A retained deletion record and version check cause the consumer to reject older events.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does separate ownership require microservices?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>No. Separate modules in one application can own different data and restrict access.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 164 · Wednesday 2027-03-31 · 90 min</strong> — Queues, caching, multi-tenancy and secrets: concepts II + decision guides</p><ul><li>Explain: silo/pool/bridge/cell tenancy</li><li>Explain: Vault/ESO secrets</li><li>Explain: RLS</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-162.html">← Day 162</a> · <a href="day-164.html">Day 164</a> → · <a href="../lessons/day-163.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 163 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

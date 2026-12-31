@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 161: Ship Week 23: Verify and Secure the LLM Gateway Before Release</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="161">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 161 / 203</span><span class="pill">Sunday 2027-03-28</span><span class="pill">Week 23 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 23: Verify and Secure the LLM Gateway Before Release</h1>
+<div class="sub">Phase 7: Production AI platform · LLM gateways, routing and rate limits · Guides G15, G16</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:79.31%"></span></div>
+<div class="barlabel"><span>Roadmap progress 79.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Finish and ship (150 minutes): verify the shared service that sends requests to language models, review who can access its secret credentials, plan a safe release and record your weekly progress.</p><p><strong>Prerequisites:</strong> <a href="day-155.html">Day 155</a>, <a href="day-157.html">Day 157</a>, <a href="day-159.html">Day 159</a>, <a href="day-160.html">Day 160</a> — Day 159 security review and the Day 160 integrated gateway lab</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Collect release evidence for both application integrations and every routing path</li><li>Verify credential, network and administrative audit controls</li><li>Reconcile usage records and explain cost differences</li><li>Plan a limited rollout and secure rollback, then update the weekly tracker</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Finish and Verify the Gateway Integration</h3><p><strong>Start here:</strong> before opening a newly renovated station, staff walk through ticket checks, train departures and emergency exits.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. M3 is the third numbered project milestone.</p>
+<p><strong>The problem:</strong> Day 160 connected several independent parts, and a single successful request does not show that the whole arrangement works. <strong>So review an evidence packet for one saved version of the project.</strong> A <strong>commit</strong> is a saved version in Git, a tool for tracking changes to files. Bastion is the course&#x27;s practice platform for artificial intelligence (AI).</p>
+<p>An <strong>LLM gateway</strong> is a shared service that receives requests and forwards them to language models. LiteLLM was this week&#x27;s gateway. <strong>Triage</strong> sorts incoming requests by category or priority. An <strong>agent</strong> is software that uses a model to choose steps and call tools. A <strong>virtual key</strong> is a restricted credential that lets a client use the gateway. A <strong>credential</strong> proves that a person or program is allowed access.</p>
+<div class="tablewrap"><table><thead><tr><th>Required check</th><th>Evidence to save</th></tr></thead><tbody><tr><td>Hosted and self-hosted models</td><td>A successful synthetic request through each route; self-hosted means the model from Milestone M3 that you run yourself</td></tr><tr><td>Tenant virtual keys and budgets</td><td>Allowed model succeeds, disallowed model is denied, and spending beyond the limit is refused</td></tr><tr><td>Availability fallback</td><td>A controlled outage selects an approved alternative, called <strong>fallback</strong></td></tr><tr><td>Triage escalation</td><td>A cheap model handles an easy request; an insufficient answer moves once to a stronger model</td></tr><tr><td>Both applications migrated</td><td>Triage and the agent send model requests only to the gateway</td></tr><tr><td>Security and cleanup</td><td>Credential, network and audit checks; disposable keys revoked</td></tr></tbody></table></div>
+<p>Suggested time: 20 minutes to review Day 160 results, 45 minutes to finish integration, 30 minutes for security, 30 minutes for release notes and troubleshooting, and 25 minutes for cleanup and tracking. Total: 20 + 45 + 30 + 30 + 25 = <strong>150 minutes</strong>.</p>
+<p>Mark each result as offline simulation or live integration. If a live model was unavailable, keep the integrated lab open and record a dated follow-up. Week 23 has no separately named architecture decision record; write an optional short decision note explaining the gateway choice.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Release evidence covers normal behavior, denied requests and failures." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Fixed version</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Commit and configuration</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Normal requests</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Both apps, both models</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Denied and failed</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Limits and fallback</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Release review</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Approve or record gap</text></g></svg><div class="counter">Release evidence covers normal behavior, denied requests and failures.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a vehicle inspection checks braking as well as driving straight. DevOps: a deployment pipeline runs functional and permission tests before release. The analogy breaks down because a hosted model can change after your inspection, whereas a vehicle usually remains as inspected.</div></article><article class="concept wide"><h3>Apply the Security Lens to the Central Gateway</h3><p><strong>Start here:</strong> a hotel manager who can open every room must keep the master key in a protected office. Guests receive cards that open only their own room.</p>
+<p><strong>The problem:</strong> the gateway holds access to every connected model provider, so compromising it exposes far more than compromising one application. <strong>So verify that applications never receive provider credentials.</strong></p>
+<ul><li><strong>Short-lived credentials:</strong> use workload identities, which identify running services, to obtain credentials that expire quickly. If a provider still requires a stored key, keep it in a secret manager and rotate it. Give application virtual keys expiration dates and revoke disposable keys.</li><li><strong>Application isolation:</strong> inspect the configuration and images of triage and agent <strong>pods</strong>, the running groups of containers on Kubernetes. They must contain no provider keys and no gateway master key.</li><li><strong>Encrypted mutual identity:</strong> Transport Layer Security (<strong>TLS</strong>) encrypts connections. Mutual TLS (<strong>mTLS</strong>) also makes the client prove its identity. Verify that a client without an approved certificate cannot connect.</li><li><strong>Network restrictions:</strong> Kubernetes <strong>NetworkPolicy</strong> limits incoming and outgoing traffic when the network plugin enforces it. Permit approved applications to reach the gateway, and deny their direct access to providers.</li><li><strong>Administrative audit:</strong> an <strong>audit log</strong> records who changed what and when. Change a test budget, find the corresponding record and confirm that it contains no secret. Check whether your gateway edition includes the audit feature or needs a separate control.</li></ul>
+<p><strong>Data flow:</strong> application → authenticated gateway → approved provider → gateway response → minimized usage and audit records. Test denied paths as well as permitted ones.</p>
+<p>Course decision guides <strong>G15</strong> and <strong>G16</strong> cover restrictions on model behavior and security controls. Record which checks happen in the gateway and which remain in the application. If access controls are unavailable, refuse sensitive requests rather than allowing them.</p><div class="analogy"><b>Analogy:</b> Everyday: a hotel card and a locked staff office protect different assets. DevOps: network rules and service identities together restrict access to a database. The analogy breaks down because a legitimate gateway user can still ask the model unsafe questions; network access alone does not authorize every action.</div></article><article class="concept wide"><h3>Reconcile Usage and Cost Before Sharing Results</h3><p><strong>Start here:</strong> after a shared dinner, compare the restaurant bill with the list of dishes each person ordered before splitting the payment.</p>
+<p><strong>The problem:</strong> retries, fallback and escalation can make several model calls for one user request. Counting only user requests understates spending. <strong>So reconcile three records:</strong> application requests, gateway usage and provider usage. Reconciliation means comparing records and explaining differences.</p>
+<p><strong>Illustrative calculation:</strong> assume each cheap call costs ₹1 and each stronger-model call costs ₹4. These are invented prices.</p>
+<p>1. Send 20 requests. All 20 first call the cheap model: 20 × ₹1 = <strong>₹20</strong>.</p>
+<p>2. Five requests escalate: 5 × ₹4 = <strong>₹20</strong>.</p>
+<p>3. Two additional calls occur during fallback, each at ₹4: 2 × ₹4 = <strong>₹8</strong>.</p>
+<p>4. Total calls = 20 + 5 + 2 = <strong>27</strong>. Total cost = ₹20 + ₹20 + ₹8 = <strong>₹48</strong>.</p>
+<p>5. Cost per original request = ₹48 / 20 = <strong>₹2.40</strong>.</p>
+<p>A fallback may replace a cheap call or add another attempt; here, the two fallback calls are additional. Usage reports can lag, so record the time window and repeat the comparison later. Self-hosted models consume hardware even when their per-request price is recorded as zero. Label any measured results separately from this teaching example.</p><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Check or action</th></tr></thead><tbody><tr><td>One application still calls a provider directly</td><td>Old client configuration remains</td><td>Trace configuration and remove the direct credential after migration</td></tr><tr><td>Valid application cannot connect</td><td>Certificate, network rule or expired virtual key</td><td>Check certificate identity, policies and key status without disabling protection</td></tr><tr><td>Budget error occurs unexpectedly</td><td>Retries or outstanding reservations consumed budget</td><td>Compare individual calls and reservations</td></tr><tr><td>Fallback never runs</td><td>The error is not eligible for retry, or the alternative is disabled</td><td>Inspect the recorded failure category and route</td></tr><tr><td>Audit record is missing</td><td>Logging disabled, unsupported edition or delivery failure</td><td>Pause release until an equivalent audit control works</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: matching bank transactions to receipts reveals missing or duplicated purchases. DevOps: comparing cloud bills with service usage finds untracked workloads. The analogy breaks down because model providers may delay usage reports, so an immediate difference is not necessarily an error.</div></article><article class="concept wide"><h3>Roll Out, Prepare Rollback and Close the Week</h3><p><strong>Start here:</strong> a restaurant tests a new ordering system at one counter while keeping a safe way to continue serving customers.</p>
+<p><strong>The problem:</strong> switching every client at once can turn one configuration error into a widespread outage. <strong>So use a limited rollout.</strong> A <strong>canary</strong> release sends a small portion of traffic to a new version.</p>
+<p>1. Deploy the gateway without changing clients and verify its health.</p>
+<p>2. Move a small approved group, such as internal triage requests.</p>
+<p>3. Monitor errors, waiting time, denied requests, fallback frequency, spending and answer quality.</p>
+<p>4. Expand if the agreed checks pass. Stop if credentials leak, another tenant&#x27;s data appears or spending is uncontrolled.</p>
+<p>5. Keep a known secure configuration for <strong>rollback</strong>, restoring an earlier approved version.</p>
+<p>Infrastructure and operations: run the gateway with its database, secret access, monitoring and approved model endpoints. Back up gateway configuration, assign an on-call owner and document how to revoke a virtual key. For a gateway outage, queue or reject requests; do not redistribute provider keys to applications as an emergency workaround. Restoring an older gateway must not restore revoked credentials.</p>
+<p>Write a <strong>brag document</strong>, a factual record of work and its impact, using only evidence you collected. Update Bastion&#x27;s own learning record in <code>docs/PROGRESS.md</code> with actual hours, outcome, guides G15 and G16, and artifact links. This is separate from the public course publishing tracker. Review shared files to ensure they contain no credentials or private prompts.</p><div class="analogy"><b>Analogy:</b> Everyday: a gradual opening lets staff correct problems before a crowd arrives. DevOps: a canary deployment limits the number of users affected by a faulty service. The analogy breaks down because even one request can leak sensitive data; complete security checks before the canary begins.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing the Week 23 release decision</h3><div class="tablewrap"><table><thead><tr><th>Condition</th><th>Decision</th><th>Trade-off</th></tr></thead><tbody><tr><td>All integration and security checks pass</td><td>Start a limited rollout</td><td>Faster learning with limited exposure</td></tr><tr><td>Offline checks pass but live integration is missing</td><td>Keep an experimental local demonstration</td><td>Useful learning, but not a completed integrated release</td></tr><tr><td>Provider credential found in an application</td><td>Block release, remove access and rotate if exposed</td><td>Delays release to contain security risk</td></tr><tr><td>Audit capability unavailable</td><td>Add an equivalent control before release</td><td>More engineering work for required accountability</td></tr><tr><td>New gateway fails after release</td><td>Restore the last secure gateway or stop requests</td><td>May reduce availability while preserving security</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Release only when every required check has evidence for the same version; otherwise document the exact gap.</div></section>
+<section><h2><span class="ico">🐍</span>Evaluate a Gateway Release Packet</h2><p>Run with Python 3. This offline example uses invented evidence. The flags below are test inputs, not results from a deployed gateway.</p><pre class="code"><code>REQUIRED = (
+    <span class="s">&quot;hosted_route&quot;</span>, <span class="s">&quot;self_hosted_route&quot;</span>, <span class="s">&quot;tenant_budgets&quot;</span>, <span class="s">&quot;fallback&quot;</span>,
+    <span class="s">&quot;escalation&quot;</span>, <span class="s">&quot;both_apps_migrated&quot;</span>, <span class="s">&quot;credentials&quot;</span>, <span class="s">&quot;network&quot;</span>, <span class="s">&quot;audit&quot;</span>,
+)
+
+<span class="k">def</span> <span class="f">decide</span>(packet, commit):
+    missing = []
+    live_missing = []
+    <span class="k">for</span> name <span class="k">in</span> REQUIRED:
+        item = packet.get(name)
+        <span class="k">if</span> <span class="k">not</span> item <span class="k">or</span> item.get(<span class="s">&quot;commit&quot;</span>) != commit <span class="k">or</span> item.get(<span class="s">&quot;passed&quot;</span>) <span class="k">is</span> <span class="k">not</span> <span class="k">True</span>:
+            missing.append(name)
+        <span class="k">elif</span> item.get(<span class="s">&quot;mode&quot;</span>) != <span class="s">&quot;live&quot;</span>:
+            live_missing.append(name)
+    <span class="k">if</span> missing:
+        <span class="k">return</span> <span class="s">&quot;blocked&quot;</span>, missing
+    <span class="k">if</span> live_missing:
+        <span class="k">return</span> <span class="s">&quot;experimental&quot;</span>, live_missing
+    <span class="k">return</span> <span class="s">&quot;ready-for-canary&quot;</span>, []
+
+commit = <span class="s">&quot;example-commit&quot;</span>
+packet = {n: {<span class="s">&quot;commit&quot;</span>: commit, <span class="s">&quot;passed&quot;</span>: <span class="k">True</span>, <span class="s">&quot;mode&quot;</span>: <span class="s">&quot;live&quot;</span>} <span class="k">for</span> n <span class="k">in</span> REQUIRED}
+<span class="k">assert</span> decide(packet, commit) == (<span class="s">&quot;ready-for-canary&quot;</span>, [])
+
+packet[<span class="s">&quot;audit&quot;</span>][<span class="s">&quot;mode&quot;</span>] = <span class="s">&quot;offline&quot;</span>
+<span class="k">assert</span> decide(packet, commit) == (<span class="s">&quot;experimental&quot;</span>, [<span class="s">&quot;audit&quot;</span>])
+
+packet[<span class="s">&quot;credentials&quot;</span>][<span class="s">&quot;passed&quot;</span>] = <span class="k">False</span>
+<span class="k">assert</span> decide(packet, commit) == (<span class="s">&quot;blocked&quot;</span>, [<span class="s">&quot;credentials&quot;</span>])
+
+packet[<span class="s">&quot;credentials&quot;</span>][<span class="s">&quot;passed&quot;</span>] = <span class="k">True</span>
+packet[<span class="s">&quot;audit&quot;</span>][<span class="s">&quot;mode&quot;</span>] = <span class="s">&quot;live&quot;</span>
+packet[<span class="s">&quot;network&quot;</span>][<span class="s">&quot;commit&quot;</span>] = <span class="s">&quot;older-commit&quot;</span>
+<span class="k">assert</span> decide(packet, commit) == (<span class="s">&quot;blocked&quot;</span>, [<span class="s">&quot;network&quot;</span>])
+<span class="k">del</span> packet[<span class="s">&quot;network&quot;</span>]
+<span class="k">assert</span> decide(packet, commit) == (<span class="s">&quot;blocked&quot;</span>, [<span class="s">&quot;network&quot;</span>])
+<span class="b">print</span>(<span class="s">&quot;Gateway release checks passed&quot;</span>)</code></pre><p>Missing, failed or outdated evidence blocks release. Offline evidence keeps the result experimental. A reviewer must still verify that the evidence itself is accurate. Credential or security failures must block even when every other check passes.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish <code>bastion/labs/week-23/</code>, commit the lab and write the security review and weekly progress entry. The integrated deployment remains a learner exercise.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Rerun integration checks for both applications on the release commit</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Save routing, fallback, escalation and budget evidence, distinguishing offline and live results</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Verify short-lived credentials, absence of provider keys in applications, mutual authentication and network restrictions</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Verify an administrative change produces an audit record without secrets</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Document rollout and secure rollback, and revoke disposable credentials</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Update <code>docs/PROGRESS.md</code> and the brag document with actual hours and outcomes</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Acceptance: every required check passes for the same version, or the lab remains open with a dated gap</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>The gateway holds every provider credential. Keep those credentials out of application pods, use short-lived credentials where supported, enforce mutual authentication and network policies, and audit administrative changes.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-23): <strong>Stakeholder influence and technical strategy</strong>. Exercise: Draft a 1-page strategy: &#x27;How our red-team platform should evolve in 12 months&#x27; with 3 bets and 3 non-goals.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A team wants to ship today, but administrative audit logs are unavailable in the installed gateway edition. What do you recommend?</p><details><summary>Suggested answer</summary><p>Explain the risk that unauthorized budget or routing changes would go unnoticed. Recommend adding a controlled administrative process with separate audit records, or using an edition with the required feature. Compare implementation and licensing costs, assign an operator and require evidence before release. Revisit the choice if the gateway or administrative process changes.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Centralize access to models, then verify the central service as carefully as the applications that use it.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Commit</td><td>A saved version of a project.</td></tr><tr><td>Gateway</td><td>A shared entry point that controls requests to other services.</td></tr><tr><td>Credential</td><td>Something used to prove access rights, such as a key or certificate.</td></tr><tr><td>mTLS</td><td>Mutual Transport Layer Security: both sides prove identity over an encrypted connection.</td></tr><tr><td>Audit log</td><td>A record of who performed an action and when.</td></tr><tr><td>Canary</td><td>A limited initial release to observe behavior.</td></tr><tr><td>Rollback</td><td>Restoring a previous approved version.</td></tr><tr><td>Reconciliation</td><td>Comparing records and explaining differences.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.litellm.ai/" target="_blank" rel="noopener">LiteLLM documentation</a> — Gateway configuration and operation.</li><li><a href="https://docs.litellm.ai/docs/proxy/virtual_keys" target="_blank" rel="noopener">LiteLLM virtual keys</a> — Restricted client credentials.</li><li><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/" target="_blank" rel="noopener">Kubernetes Network Policies</a> — Controlling incoming and outgoing connections.</li><li><a href="https://sre.google/sre-book/release-engineering/" target="_blank" rel="noopener">Google Site Reliability Engineering (SRE): Release Engineering</a> — Controlled releases.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the one-sentence outcome of this week?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Triage and the agent should use one gateway that enforces tenant permissions, budgets, approved fallback and controlled escalation for hosted and self-hosted models.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What would a reviewer challenge first?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>A likely challenge is whether any application or fallback bypasses the gateway&#x27;s security and spending controls.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why does passing an offline simulation not complete the live integration?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>The simulation does not verify actual providers, credentials, network enforcement or deployment behavior.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Should an emergency gateway outage lead to giving applications provider keys?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>No. Queue or reject requests and restore the gateway while preserving the security boundary.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What did the illustrative 20 requests cost?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Twenty cheap calls cost ₹20, five escalations cost ₹20 and two fallback calls cost ₹8, totaling ₹48, or ₹2.40 per request.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 162 · Monday 2027-03-29 · 45 min</strong> — Queues, caching, multi-tenancy and secrets: concepts I</p><ul><li>Explain: Temporal/Celery for long agent runs</li><li>Explain: idempotency</li><li>Explain: response and semantic caching</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-160.html">← Day 160</a> · <a href="day-162.html">Day 162</a> → · <a href="../lessons/day-161.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 161 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

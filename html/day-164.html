@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 164: Week 24 Concepts II: Tenant Isolation, Managed Secrets and PostgreSQL Row Security</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="164">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 164 / 203</span><span class="pill">Wednesday 2027-03-31</span><span class="pill">Week 24 / 29</span><span class="pill">⏱ 90 min</span><span class="pill">concepts</span></div>
+<h1>Week 24 Concepts II: Tenant Isolation, Managed Secrets and PostgreSQL Row Security</h1>
+<div class="sub">Phase 7: Production AI platform · Queues, caching, multi-tenancy and secrets · Guides G1, G12, G17</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:80.79%"></span></div>
+<div class="barlabel"><span>Roadmap progress 80.8%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Concepts II (90 minutes): compare ways to separate customers sharing a service, deliver secret passwords safely, and make a database restrict which records each customer can access.</p><p><strong>Prerequisites:</strong> <a href="day-085.html">Day 85</a>, <a href="day-159.html">Day 159</a>, <a href="day-162.html">Day 162</a>, <a href="day-163.html">Day 163</a> — Day 162 workflows and caching, and Day 163 data ownership</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Choose among silo, pool, bridge and cell-based tenancy</li><li>Explain Vault credentials and External Secrets Operator delivery</li><li>Design PostgreSQL row-level security and identify its limits</li><li>Apply decision guides to a combined Bastion architecture</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Choose a Tenancy Model for Each Layer</h3><p><strong>Start here:</strong> a family can live in a detached house, rent an apartment in a shared building, or use a mixture of private rooms and shared facilities.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. SQL (Structured Query Language) is the language used to read and change data in relational databases.</p>
+<p><strong>The problem:</strong> giving every customer a complete copy of a platform is expensive, while putting everyone together increases the damage caused by one mistake. <strong>So choose a multi-tenancy model</strong>, a design for serving multiple customers or teams with one product.</p>
+<ul><li><strong>Silo:</strong> dedicated resources, such as a separate database, cluster or cloud account, for each tenant.</li><li><strong>Pool:</strong> shared resources serve many tenants. The application and database distinguish tenants using identifiers and access rules.</li><li><strong>Bridge:</strong> a mixture. Most tenants share resources, while selected tenants or sensitive components are dedicated.</li><li><strong>Cell:</strong> a mostly independent copy of the service stack serves a group of tenants. A routing directory assigns each tenant to one cell. Cells limit <strong>blast radius</strong>, the amount of the system affected by a failure.</li></ul>
+<p>A <strong>noisy neighbor</strong> consumes shared capacity and slows other tenants. Limit concurrency, storage and spending per tenant even when data access is correctly separated. Shared control services, such as deployment and identity, can still affect multiple silos or cells.</p>
+<p>Bastion needs isolation in document storage, search indexes, agent memory, queues, caches, logs and backups. Separating only the main database leaves other paths exposed. Model inference may also share temporary memory; consider tenant-specific encryption and cache isolation for sensitive workloads.</p>
+<p><strong>Hosted or self-hosted models (G1):</strong> a hosted model reduces operating work, while a self-hosted model gives more control over where data runs. Choose according to tenant privacy and capacity requirements. For caching <strong>(G12)</strong>, start with exact tenant-scoped responses and add semantic matching only for low-risk questions. <strong>G17</strong> provides the platform options below.</p><div class="tablewrap"><table><thead><tr><th>Model</th><th>Advantages</th><th>Limitations</th><th>Choose when</th></tr></thead><tbody><tr><td>Silo</td><td>Strong separation and tenant-specific recovery</td><td>Higher cost and more deployments</td><td>Strict regulatory or isolation requirements</td></tr><tr><td>Pool</td><td>Efficient use of shared resources</td><td>Requires strong logical isolation; wider failure impact</td><td>Many tenants with similar requirements</td></tr><tr><td>Bridge</td><td>Balances cost and isolation</td><td>Two patterns to maintain and migrations between them</td><td>Most tenants share; a few need dedicated resources</td></tr><tr><td>Cell</td><td>Limits failures and supports gradual deployment</td><td>Routing, placement and migration complexity</td><td>Larger platforms needing bounded failure impact</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: apartment buildings separate homes while sharing plumbing and electricity. DevOps: Kubernetes namespaces organize workloads that may share a cluster. The analogy breaks down because separate apartments have physical walls; logical software boundaries must be implemented and tested in every shared component.</div></article><article class="concept wide"><h3>Manage Secrets with Vault and External Secrets Operator</h3><p><strong>Start here:</strong> a laboratory keeps dangerous keys in a secure cabinet. A staff member receives the required key after proving who they are and returns it when finished.</p>
+<p><strong>The problem:</strong> copying passwords into source code, images or deployment files spreads them to places that are difficult to clean. <strong>So keep secrets in a dedicated secret manager.</strong> A <strong>secret</strong> is confidential information used to gain access, such as a password or private key.</p>
+<p><strong>HashiCorp Vault</strong> stores and controls access to secrets. A client authenticates, and Vault policies determine which secret paths it may use. Vault stores encrypted data and records access through configured audit devices. <strong>Static secrets</strong> already exist and are stored for retrieval. <strong>Dynamic secrets</strong> are generated on demand, for example a temporary database account. A <strong>lease</strong> describes how long a dynamic credential remains valid; it can be renewed if allowed or revoked earlier.</p>
+<p>Kubernetes runs packaged applications in <strong>containers</strong>, and a <strong>pod</strong> is a running group of containers. <strong>External Secrets Operator (ESO)</strong> copies secrets from an external manager into Kubernetes. An <strong>operator</strong> is software that continually compares desired configuration with actual state.</p>
+<p>1. A <strong>SecretStore</strong> defines how to connect to the external manager within one Kubernetes namespace, a named area of the cluster. A <strong>ClusterSecretStore</strong> can serve multiple namespaces and should be restricted carefully.</p>
+<p>2. An <strong>ExternalSecret</strong> specifies which remote secret to fetch and which Kubernetes Secret to create.</p>
+<p>3. ESO authenticates, fetches the value and synchronizes it.</p>
+<p>4. The workload receives the Kubernetes Secret as a mounted file or environment setting.</p>
+<p>ESO&#x27;s default periodic refresh updates secrets at a configured interval. Other refresh policies create a secret once or update when its specification changes. Updating a Kubernetes Secret does not automatically change environment variables already loaded by a running process; restart or reload the workload. Mounted files are generally updated after a delay, but the application must reread them.</p>
+<p>Kubernetes Secrets are base64-encoded by default. <strong>Encoding</strong> changes representation and is reversible; it is not encryption. Enable encryption at rest and restrict access. Store only references in Git.</p>
+<p>Alternatives include Google Cloud Secret Manager or another managed cloud secret service, Vault Agent, and the Secrets Store <strong>Container Storage Interface (CSI)</strong> driver, which mounts secrets into pods. Prefer workload identity so the workload does not need another long-lived password to obtain secrets.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Only an authorized service identity can deliver the selected secret to its workload." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Workload identity</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Authenticate to Vault</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Vault or cloud store</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Check allowed secret</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">External operator</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Synchronize reference</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Restricted workload</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Use and refresh secret</text></g></svg><div class="counter">Only an authorized service identity can deliver the selected secret to its workload.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a courier delivers a sealed envelope to a verified recipient. DevOps: a deployment controller retrieves a credential without storing it in the deployment manifest. The analogy breaks down because once delivered, a copied secret can remain usable in memory or logs until it expires or is revoked.</div></article><article class="concept wide"><h3>Enforce Database Isolation with Row-Level Security</h3><p><strong>Start here:</strong> a filing clerk gives each visitor only the folders belonging to that visitor, even when the visitor asks to see every folder.</p>
+<p><strong>The problem:</strong> application developers can forget to add a tenant condition to a database query. <strong>So enable row-level security (RLS)</strong> in PostgreSQL, a relational database that stores data in tables. A <strong>row</strong> is one record, such as one document or memory.</p>
+<p>First grant the database user permission to use the table. Then enable RLS and create policies. If RLS is enabled and no applicable policy exists, access to rows is denied. <strong>USING</strong> determines which existing rows are visible or affected. <strong>WITH CHECK</strong> determines whether new or changed rows are allowed.</p>
+<p>Two designs are common:</p>
+<ul><li><strong>Separate database roles:</strong> map each authenticated database login to a tenant, and write a policy comparing the tenant column with the current database user. This stronger boundary still applies if someone uses a stolen tenant-specific database credential directly.</li><li><strong>Shared application role:</strong> the trusted application authenticates a user and sets tenant context within a transaction. The policy reads that context. This scales to many tenants, but a stolen credential for the shared database role may allow changing that context.</li></ul>
+<p>For a shared role, use <code>set_config(&#x27;app.tenant_id&#x27;, value, true)</code> inside a transaction. The final argument makes the setting local to that transaction, reducing the chance of carrying it to another request through a reused connection. Parameterize the value rather than building SQL text from user input.</p>
+<p>Superusers and roles with <strong>BYPASSRLS</strong> bypass these policies. Table owners normally bypass them too; <strong>FORCE ROW LEVEL SECURITY</strong> applies policies to the owner, but does not make superusers subject to them. Restrict migration accounts and do not use them for ordinary application traffic.</p>
+<p>Default policies are <strong>permissive</strong> and combine with OR: satisfying any one allows access. <strong>Restrictive</strong> policies combine with AND and add mandatory conditions. Tenant isolation alone does not separate users within a tenant, so add user or classification checks for private memory.</p><div class="tablewrap"><table><thead><tr><th>Database action</th><th>Protection</th><th>Remaining concern</th></tr></thead><tbody><tr><td>Read without application tenant filter</td><td>RLS returns only permitted rows</td><td>Privileged roles may bypass policies</td></tr><tr><td>Insert or update another tenant&#x27;s row</td><td>WITH CHECK rejects disallowed new values</td><td>The application must still validate input</td></tr><tr><td>Delete another tenant&#x27;s row</td><td>USING excludes disallowed rows</td><td>Table-wide operations need separate restrictions</td></tr><tr><td>Empty an entire table</td><td>Do not grant TRUNCATE, which removes all rows and bypasses RLS</td><td>Privileged maintenance needs auditing</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a library account lets a member borrow only under that member&#x27;s permissions. DevOps: admission rules reject Kubernetes changes that violate a policy even if a client forgot a check. The analogy breaks down because database administrators retain powerful access; RLS is not protection against every privileged operator.</div></article><article class="concept wide"><h3>Combine the Controls and Calculate Capacity</h3><p><strong>Start here:</strong> securing an office requires checking visitors at reception, limiting access to rooms and keeping keys under control.</p>
+<p><strong>The problem:</strong> each isolation mechanism protects a different layer. <strong>So combine authenticated routing, tenant-specific resources, managed secrets and database policies.</strong></p>
+<p><strong>Request flow:</strong> authenticate → resolve tenant → select its cell or shared pool → load only the required worker credential → start a database transaction → enforce RLS → read documents or memory → check cache permissions → return the result. Workers must repeat these checks because a user&#x27;s permission may change while a job waits.</p>
+<p><strong>Confidential computing</strong> protects data while it is being processed by using a hardware-protected environment. <strong>Attestation</strong> provides evidence about that environment. It can reduce exposure to infrastructure operators, but it does not replace authorization and can add cost and hardware constraints.</p>
+<p><strong>Illustrative monthly cost:</strong> serve 20 tenants. A dedicated tenant environment costs ₹3,000 per month. A shared pool costs ₹12,000 for up to 18 tenants. Assume 18 shared tenants and two dedicated tenants.</p>
+<p>1. All siloed: 20 × ₹3,000 = <strong>₹60,000</strong>.</p>
+<p>2. Bridge: ₹12,000 + 2 × ₹3,000 = <strong>₹18,000</strong>.</p>
+<p>3. Difference: ₹60,000 − ₹18,000 = <strong>₹42,000</strong> per month.</p>
+<p>These invented prices exclude staff and assume the shared pool has enough capacity.</p>
+<p><strong>Credential timing:</strong> a dynamic credential lasts 60 minutes. If the application renews or replaces it after 40 minutes, <strong>20 minutes</strong> remain for handling a temporary failure. A refresh interval must be shorter than the credential lifetime.</p>
+<p><strong>Troubleshooting:</strong></p>
+<ul><li>Every database query returns no rows: check tenant context, policies and grants.</li><li>A test sees all tenants: check whether the connection uses an owner, superuser or bypass role.</li><li>ExternalSecret is not ready: inspect its status, store authentication and permitted secret path.</li><li>A rotated secret seems ineffective: check refresh time and whether the application reloaded it.</li><li>One tenant slows everyone: inspect per-tenant queue depth, database connections and resource limits.</li></ul>
+<p><strong>Operations:</strong> index tenant columns, monitor policy-related errors and secret synchronization, and rehearse rotation and tenant restoration. Moving a tenant between cells requires copying data, synchronizing changes, briefly stopping writes, switching routing and verifying the destination. Preserve the same isolation in backups and restored environments.</p><div class="analogy"><b>Analogy:</b> Everyday: reception, room locks and key storage form successive layers of office security. DevOps: identity checks, network rules and database permissions provide defense in depth. The analogy breaks down because several software checks may depend on the same identity service; independent-looking layers can still share one failure.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing isolation and secret delivery</h3><div class="tablewrap"><table><thead><tr><th>Requirement</th><th>Recommended option</th><th>Reason</th></tr></thead><tbody><tr><td>Many small tenants</td><td>Pooled data with RLS and per-tenant limits</td><td>Efficient sharing with database-enforced rules</td></tr><tr><td>Tenant requires dedicated storage</td><td>Bridge with dedicated database for that tenant</td><td>Limits dedicated cost to where needed</td></tr><tr><td>Large deployment needs limited failure impact</td><td>Cells with a tenant routing directory</td><td>A faulty cell affects only its tenants</td></tr><tr><td>Kubernetes workloads need synchronized secrets</td><td>Namespaced ESO stores and workload identity</td><td>Deployment files contain references only</td></tr><tr><td>Short-lived database credentials</td><td>Vault dynamic secrets or managed equivalent</td><td>Automatic expiration limits exposure</td></tr><tr><td>Avoid storing secret copies in Kubernetes Secrets</td><td>CSI secret mounting or direct secret-manager access</td><td>Reduces one storage location; application integration still required</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Start Bastion with a pooled design only if every data path enforces tenant isolation; offer dedicated resources when requirements justify them.</div></section>
+<section><h2><span class="ico">🐍</span>Compare Tenant Routing and Database Identity Designs</h2><p>Run with Python 3. This offline simulation illustrates access rules; it does not execute PostgreSQL. Day 167 provides PostgreSQL statements for the learner&#x27;s integrated lab.</p><pre class="code"><code>rows = [
+    {<span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;A&quot;</span>, <span class="s">&quot;user&quot;</span>: <span class="s">&quot;alice&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;A public team note&quot;</span>, <span class="s">&quot;private&quot;</span>: <span class="k">False</span>},
+    {<span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;A&quot;</span>, <span class="s">&quot;user&quot;</span>: <span class="s">&quot;alice&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;Alice memory&quot;</span>, <span class="s">&quot;private&quot;</span>: <span class="k">True</span>},
+    {<span class="s">&quot;tenant&quot;</span>: <span class="s">&quot;B&quot;</span>, <span class="s">&quot;user&quot;</span>: <span class="s">&quot;bob&quot;</span>, <span class="s">&quot;text&quot;</span>: <span class="s">&quot;B private memory&quot;</span>, <span class="s">&quot;private&quot;</span>: <span class="k">True</span>},
+]
+identity = {
+    <span class="s">&quot;demo-a-alice&quot;</span>: (<span class="s">&quot;A&quot;</span>, <span class="s">&quot;alice&quot;</span>),
+    <span class="s">&quot;demo-a-carol&quot;</span>: (<span class="s">&quot;A&quot;</span>, <span class="s">&quot;carol&quot;</span>),
+    <span class="s">&quot;demo-b-bob&quot;</span>: (<span class="s">&quot;B&quot;</span>, <span class="s">&quot;bob&quot;</span>),
+}
+placement = {<span class="s">&quot;A&quot;</span>: <span class="s">&quot;shared-cell-1&quot;</span>, <span class="s">&quot;B&quot;</span>: <span class="s">&quot;dedicated-b&quot;</span>}
+
+<span class="k">def</span> <span class="f">read_rows</span>(credential):
+    <span class="k">if</span> credential <span class="k">not</span> <span class="k">in</span> identity:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;unknown identity&quot;</span>)
+    tenant, user = identity[credential]
+    visible = [r[<span class="s">&quot;text&quot;</span>] <span class="k">for</span> r <span class="k">in</span> rows
+               <span class="k">if</span> r[<span class="s">&quot;tenant&quot;</span>] == tenant <span class="k">and</span> (<span class="k">not</span> r[<span class="s">&quot;private&quot;</span>] <span class="k">or</span> r[<span class="s">&quot;user&quot;</span>] == user)]
+    <span class="k">return</span> placement[tenant], visible
+
+<span class="k">def</span> <span class="f">write_row</span>(credential, row):
+    tenant, user = identity.get(credential, (<span class="k">None</span>, <span class="k">None</span>))
+    <span class="k">if</span> tenant <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> row[<span class="s">&quot;tenant&quot;</span>] != tenant <span class="k">or</span> row[<span class="s">&quot;user&quot;</span>] != user:
+        <span class="k">raise</span> <span class="b">PermissionError</span>(<span class="s">&quot;write denied&quot;</span>)
+    rows.append(<span class="b">dict</span>(row))
+
+<span class="k">assert</span> read_rows(<span class="s">&quot;demo-a-alice&quot;</span>) == (
+    <span class="s">&quot;shared-cell-1&quot;</span>, [<span class="s">&quot;A public team note&quot;</span>, <span class="s">&quot;Alice memory&quot;</span>])
+<span class="k">assert</span> read_rows(<span class="s">&quot;demo-a-carol&quot;</span>)[<span class="n">1</span>] == [<span class="s">&quot;A public team note&quot;</span>]
+<span class="k">assert</span> read_rows(<span class="s">&quot;demo-b-bob&quot;</span>) == (<span class="s">&quot;dedicated-b&quot;</span>, [<span class="s">&quot;B private memory&quot;</span>])
+
+<span class="k">for</span> action <span class="k">in</span> [
+    <span class="k">lambda</span>: read_rows(<span class="s">&quot;unknown&quot;</span>),
+    <span class="k">lambda</span>: write_row(<span class="s">&quot;demo-a-alice&quot;</span>,
+        {<span class="s">&quot;tenant&quot;</span>:<span class="s">&quot;B&quot;</span>,<span class="s">&quot;user&quot;</span>:<span class="s">&quot;alice&quot;</span>,<span class="s">&quot;text&quot;</span>:<span class="s">&quot;wrong tenant&quot;</span>,<span class="s">&quot;private&quot;</span>:<span class="k">False</span>})
+]:
+    <span class="k">try</span>:
+        action()
+    <span class="k">except</span> <span class="b">PermissionError</span>:
+        <span class="k">pass</span>
+    <span class="k">else</span>:
+        <span class="k">raise</span> <span class="b">AssertionError</span>(<span class="s">&quot;unauthorized operation accepted&quot;</span>)
+
+shared = <span class="n">12000</span> + <span class="n">2</span> * <span class="n">3000</span>
+<span class="k">assert</span> <span class="n">20</span> * <span class="n">3000</span> - shared == <span class="n">42000</span>
+<span class="b">print</span>(<span class="s">&quot;Tenant routing and isolation checks passed&quot;</span>)</code></pre><p>The demonstration identifiers are synthetic labels, not real credentials. The function derives identity from a trusted mapping. Add another user and verify that private memory remains restricted.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Extend <code>bastion/notes/week-24.md</code> with one section per concept and record a relevant choice from G1, G12 and G17.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Compare silo, pool, bridge and cell designs for Bastion</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Draw secret delivery from the secret manager to the workload</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Write database policies for reading and changing tenant data</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Explain the difference between shared-role and tenant-specific database credentials</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Record choices from G1, G12 and G17</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: all three concepts include a Bastion example, and recall questions are answered from memory first</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use non-owner database roles, derive tenant context from verified identity, and restrict secret access. A shared database role that can freely change its tenant setting does not isolate tenants if that database credential itself is compromised.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-30): <strong>The Hard Parts: data ownership, distributed tradeoffs</strong>. Exercise: For Bastion Knowledge vs Assurance contexts, write who owns which data and how cross-context reads work.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A large customer demands dedicated infrastructure, while finance wants one shared platform. What would you recommend?</p><details><summary>Suggested answer</summary><p>Offer a bridge design: keep standard tenants pooled and dedicate the components required by that customer. Define measurable isolation, recovery and cost requirements. Automate both variants, compare operating costs and test tenant migration. Revisit if the number of dedicated tenants makes maintenance too expensive or customer requirements change.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Separate tenants at every data path, and give each workload only the secrets and database permissions it needs.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Multi-tenancy</td><td>Serving separate customers or teams with one system.</td></tr><tr><td>Silo, pool, bridge</td><td>Dedicated resources, shared resources, and a mixture of both.</td></tr><tr><td>Cell</td><td>An independent copy of a stack serving a subset of tenants.</td></tr><tr><td>Secret</td><td>Confidential information that grants access.</td></tr><tr><td>Lease</td><td>A limited period during which a credential is valid.</td></tr><tr><td>ESO</td><td>External Secrets Operator: synchronizes external secrets into Kubernetes.</td></tr><tr><td>RLS</td><td>Row-level security: database rules controlling access to individual records.</td></tr><tr><td>Attestation</td><td>Evidence used to verify a protected computing environment.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html" target="_blank" rel="noopener">Amazon Web Services (AWS) Software as a Service (SaaS) Lens: silo, pool and bridge</a> — Definitions of tenant isolation models.</li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noopener">PostgreSQL row security</a> — Policies, ownership and bypass behavior.</li><li><a href="https://external-secrets.io/latest/" target="_blank" rel="noopener">External Secrets Operator</a> — Synchronizing secrets into Kubernetes.</li><li><a href="https://developer.hashicorp.com/vault/docs/concepts/lease" target="_blank" rel="noopener">Vault leases</a> — Renewal, expiration and revocation.</li><li><a href="https://tag-security.cncf.io/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper/" target="_blank" rel="noopener">CNCF Cloud Native Security Whitepaper</a> — Cloud native security guidance from the Cloud Native Computing Foundation.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain silo/pool/bridge/cell tenancy, with a Bastion example.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Silo dedicates resources, pool shares them, bridge mixes both, and cells place groups of tenants in independent stacks. Bastion can pool most tenants and dedicate a database to a regulated tenant.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain Vault/ESO secrets, with a Bastion example.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Vault controls and stores secrets or generates temporary credentials. External Secrets Operator synchronizes selected secrets into Kubernetes. Bastion uses it to deliver only the gateway&#x27;s required credentials.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain RLS, with a Bastion example.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Row-level security makes PostgreSQL apply access conditions to individual records. Bastion enables it on document and memory tables to restrict each tenant.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does FORCE ROW LEVEL SECURITY restrict a superuser?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>No. Superusers and roles with the bypass privilege still bypass row-level security.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why might a pod keep using an old secret after synchronization?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Environment variables are normally read when the process starts. The workload must restart or reload the new value.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 165 · Thursday 2027-04-01 · 60 min</strong> — Lab prep: Queues, caching, multi-tenancy and secrets</p><ul><li>Prepare the environment and scaffolding for this week&#x27;s lab</li><li>Write the lab&#x27;s done criteria before coding</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-163.html">← Day 163</a> · <a href="day-165.html">Day 165</a> → · <a href="../lessons/day-164.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 164 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

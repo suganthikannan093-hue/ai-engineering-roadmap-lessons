@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 165: Lab Prep: Prepare Durable Tenant Queues, Isolation Tests and Lab Criteria</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="165">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 165 / 203</span><span class="pill">Thursday 2027-04-01</span><span class="pill">Week 24 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Prepare Durable Tenant Queues, Isolation Tests and Lab Criteria</h1>
+<div class="sub">Phase 7: Production AI platform · Queues, caching, multi-tenancy and secrets · Guides G1</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:81.28%"></span></div>
+<div class="barlabel"><span>Roadmap progress 81.3%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Lab preparation (60 minutes): prepare the tools, file layout and completion checks for a lab in which long-running jobs continue safely while different customers remain separated.</p><p><strong>Prerequisites:</strong> <a href="day-158.html">Day 158</a>, <a href="day-162.html">Day 162</a>, <a href="day-163.html">Day 163</a>, <a href="day-164.html">Day 164</a> — Week 24 concepts and the existing Bastion project</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Prepare a local development environment and committed lab skeleton</li><li>Define tenant queues, concurrency limits and idempotency rules</li><li>Write completion criteria before implementing the lab</li><li>Estimate time and cost and identify risks</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Prepare the Environment and Define Done</h3><p><strong>Start here:</strong> before assembling furniture, lay out the parts and read the description of the finished product.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. SQL (Structured Query Language) is the language used to read and change relational database records.</p>
+<p><strong>The problem:</strong> starting a long lab without deciding what completion means encourages disconnected experiments. <strong>So prepare the environment and write acceptance criteria first.</strong> <strong>Acceptance criteria</strong> are measurable conditions that determine whether the work is complete.</p>
+<p>Create <code>bastion/labs/week-24/</code> with these proposed files:</p>
+<ul><li><code>README.md</code>: setup, commands and completion criteria.</li><li><code>requirements.txt</code> or your existing lock file: pinned Python dependencies, including the Temporal Python package <code>temporalio</code>.</li><li><code>worker.py</code> and <code>workflows.py</code>: background processing and coordination.</li><li><code>schema.sql</code>: database tables and access policies; SQL is the database query language.</li><li><code>secrets/</code>: only references describing where secret values come from.</li><li><code>tests/</code>: automated checks.</li><li><code>results.md</code>: observations, with offline and live results separated.</li></ul>
+<p><strong>Temporal</strong> is a service that records the progress of multi-step work. After installing its command-line tool, run the following in a terminal to start a local development server:</p>
+<p><code>temporal server start-dev --db-filename /tmp/bastion-temporal.db</code></p>
+<p>The default local interface is at <code>http://localhost:8233</code>, and clients connect on port 7233. Without the database filename option, development histories disappear when the server stops. This development server is not intended for production. If using temporary storage, remove or copy needed records before disposing of the environment.</p>
+<p>For the full integrated lab, prepare a disposable PostgreSQL database, Redis or another supported cache, and a local Kubernetes cluster with External Secrets Operator. <strong>PostgreSQL</strong> stores relational records; <strong>Redis</strong> stores fast temporary data; <strong>Kubernetes</strong> runs and manages containerized applications. If these are unavailable, prepare the offline Python exercise and mark the integrated work pending.</p>
+<p><strong>Time plan:</strong> 15 minutes for tools, 20 minutes for the skeleton, 15 minutes for criteria and 10 minutes for risk review: 15 + 20 + 15 + 10 = <strong>60 minutes</strong>.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Preparation ends with a reproducible skeleton and explicit completion criteria." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Install tools</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Pin versions</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Start services</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Local synthetic data</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Commit skeleton</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Interfaces and tasks</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Check readiness</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Record gaps</text></g></svg><div class="counter">Preparation ends with a reproducible skeleton and explicit completion criteria.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a pilot uses a checklist before departure. DevOps: a deployment checklist verifies dependencies before a release. The analogy breaks down because later discoveries may require changing the lab plan; record those changes instead of silently lowering the completion standard.</div></article><article class="concept wide"><h3>Design Fair Queues and Safe Retries</h3><p><strong>Start here:</strong> a clinic gives each department a limited number of treatment rooms and serves waiting departments in turn so one busy department cannot occupy everything.</p>
+<p><strong>The problem:</strong> one <strong>tenant</strong>, a separate customer or team, can submit many jobs and delay everyone else. <strong>So use separate tenant queues and limit concurrent work.</strong> <strong>Concurrency</strong> means the number of jobs running at the same time.</p>
+<p>Use a tenant identifier derived from authenticated identity. A <strong>queue</strong> holds waiting jobs, and a <strong>worker</strong> executes them. In Temporal, a <strong>task queue</strong> determines which workers receive tasks. Creating separate task queues organizes work, but does not by itself enforce a global tenant limit across multiple workers.</p>
+<p>Start with a small design: two tenants, A and B, each limited to two running jobs, with a global limit of three. A global limit protects shared models even when both tenants are within their individual limits. Enforce limits with a shared coordinator or database transaction if several worker processes run.</p>
+<p><strong>Round-robin scheduling</strong> checks each tenant queue in turn and starts its next job if capacity remains. Skip tenants that are empty or at their limit. Add a maximum waiting time or priority rules if urgent jobs need faster service.</p>
+<p>Use a stable workflow identifier such as tenant A plus request 17. Check existing identifiers when a client submits the same request again, and define behavior for completed or failed workflows. An <strong>idempotency key</strong> identifies one intended operation so retries do not repeat its effect.</p>
+<p>Define the workflow as: retrieve synthetic documents → ask a model for a draft → wait for approval → create one ticket. Put model and tool calls in <strong>activities</strong>, the Temporal steps that interact with external services. Keep coordination in the <strong>workflow</strong>. Set timeout and retry limits, and define cancellation behavior.</p>
+<p><strong>G1 model choice:</strong> use a fixed synthetic model response during preparation. For the live lab, choose the least costly approved model that meets quality and privacy requirements. A background job can tolerate more waiting, but still needs spending and step limits.</p><div class="tablewrap"><table><thead><tr><th>Scheduling method</th><th>Benefit</th><th>Limitation</th></tr></thead><tbody><tr><td>One shared queue</td><td>Simple to operate</td><td>A busy tenant can delay others</td></tr><tr><td>Separate queue per tenant</td><td>Clear isolation and per-tenant monitoring</td><td>Many tenants create more queues to manage</td></tr><tr><td>Shared hash partitions</td><td>Bounds the number of queues</td><td>Tenants in one partition can still affect each other</td></tr><tr><td>Round-robin with limits</td><td>Gives tenants alternating opportunities</td><td>Needs shared accounting across workers</td></tr><tr><td>Priority scheduling</td><td>Urgent work starts sooner</td><td>Low-priority work may wait too long without aging</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: supermarket checkout counters can reserve capacity for different services. DevOps: Kubernetes resource quotas limit what each namespace consumes. The analogy breaks down because separate checkout lines are physically independent; separate software queues may still share the same workers and model capacity.</div></article><article class="concept wide"><h3>Prepare Data, Secrets and Measurable Tests</h3><p><strong>Start here:</strong> a cooking competition gives each contestant clearly labeled ingredients and announces how the dishes will be judged.</p>
+<p><strong>The problem:</strong> using realistic-looking but unlabeled test data makes it difficult to tell whether isolation failed. <strong>So create distinct synthetic records for each tenant.</strong> Synthetic data is invented for testing.</p>
+<p><strong>Retrieval-augmented generation (RAG)</strong> finds documents and supplies them to a model to help answer a question. Create two document rows and two memory rows per tenant. Add tenant identifiers, owner identifiers and version fields. <strong>Row-level security (RLS)</strong> lets PostgreSQL restrict access to individual rows.</p>
+<p>Prepare a migration account that owns tables and separate restricted accounts for application access. For the strongest stolen-credential test, use distinct tenant-specific database logins. If using one shared application login, document that the application must authenticate users and set tenant context correctly.</p>
+<p><strong>External Secrets Operator (ESO)</strong> synchronizes secrets from an external secret manager into Kubernetes. Prepare only a reference to a disposable secret. A <strong>cache</strong> stores reusable answers; choose a <strong>time to live (TTL)</strong>, after which a saved answer expires.</p>
+<div class="tablewrap"><table><thead><tr><th>Area</th><th>Proposed acceptance criterion</th></tr></thead><tbody><tr><td>Workflow</td><td>Restart a worker during approval; the workflow resumes without repeating completed recorded steps</td></tr><tr><td>Fairness</td><td>Tenant A and tenant B each run at most two jobs; total running jobs never exceed three</td></tr><tr><td>Idempotency</td><td>Submit the same ticket operation twice; exactly one ticket exists</td></tr><tr><td>Database</td><td>Each tenant reads its own rows, never another tenant&#x27;s rows, even when a query omits the tenant condition</td></tr><tr><td>Secrets</td><td>Git contains references only; the intended workload reads its secret</td></tr><tr><td>Cache</td><td>Same authorized request hits; different tenant or permission scope misses; expired entry misses</td></tr><tr><td>Evidence</td><td>Record versions, commands and actual observations; distinguish simulations from integrations</td></tr></tbody></table></div>
+<p>These numeric limits are proposed lab settings, not product defaults.</p><div class="analogy"><b>Analogy:</b> Everyday: colored test liquids reveal whether containers have mixed. DevOps: separate test accounts reveal whether access rules work. The analogy breaks down because colored liquids are obvious when mixed; a software leak may return an apparently normal answer and requires explicit comparison.</div></article><article class="concept wide"><h3>Estimate Costs and Plan for Risks</h3><p><strong>Start here:</strong> before a road trip, estimate fuel and decide what to do if traffic causes a delay.</p>
+<p><strong>The problem:</strong> retries and oversized environments can consume the lab budget or time. <strong>So set limits before running work.</strong></p>
+<p><strong>Illustrative calculation:</strong> plan 20 workflow runs with two model calls each.</p>
+<p>1. Normal calls = 20 × 2 = <strong>40</strong>.</p>
+<p>2. Allow at most three total attempts per call: 40 × 3 = <strong>120</strong> calls in the worst case.</p>
+<p>3. At an invented ₹0.50 per call, normal cost = 40 × ₹0.50 = <strong>₹20</strong>.</p>
+<p>4. Worst-case model cost = 120 × ₹0.50 = <strong>₹120</strong>.</p>
+<p>5. Set a lab budget of ₹50. Stop starting new model calls before reserved spending would exceed that budget. The budget does not guarantee that every possible retry can run.</p>
+<p>Infrastructure charges are additional. Prefer synthetic responses for most tests and reserve a few calls for live integration.</p>
+<p><strong>Troubleshooting preparation:</strong></p>
+<ul><li>Temporal client cannot connect: check the server process, address and port.</li><li>Workflow starts but nothing happens: start the worker and verify matching task queues and registered workflows.</li><li>Database connection fails: check disposable database settings and account permissions.</li><li>Secret synchronization fails: verify operator installation and access to the referenced secret.</li><li>Dependencies conflict: recreate the isolated Python environment from pinned dependencies.</li></ul>
+<p>Commit a task list for Saturday and record which services actually started. Stop unnecessary local services afterward while retaining the files needed to resume. Never commit database dumps containing real secrets or user data.</p><div class="analogy"><b>Analogy:</b> Everyday: setting a travel budget leaves room for unexpected expenses only if you also track them. DevOps: deployment quotas and alerts limit resource consumption. The analogy breaks down because a spending alert may arrive after charges occur; enforce limits before starting expensive work.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing the preparation environment</h3><div class="tablewrap"><table><thead><tr><th>Available environment</th><th>Approach</th><th>Evidence label</th></tr></thead><tbody><tr><td>Python only</td><td>Run deterministic offline simulation</td><td>Offline simulation</td></tr><tr><td>Local Temporal and database</td><td>Build durable workflow and database checks</td><td>Local integration</td></tr><tr><td>Local Kubernetes plus secret manager</td><td>Include External Secrets Operator</td><td>Local cluster integration</td></tr><tr><td>Existing approved Dramatiq or Celery service</td><td>Use a task queue and implement durable state explicitly</td><td>Record equivalent recovery tests</td></tr><tr><td>No budget for model calls</td><td>Use fixed synthetic model responses</td><td>Model behavior unverified</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Prepare the smallest environment that supports the required checks, and list every missing integration before Saturday.</div></section>
+<section><h2><span class="ico">🐍</span>Prepare and Test a Fair Tenant Scheduler</h2><p>Run with Python 3. This single-process simulation models scheduling decisions. A distributed implementation must store and update running counts atomically.</p><pre class="code"><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+queues = {<span class="s">&quot;A&quot;</span>: deque([<span class="s">&quot;A1&quot;</span>,<span class="s">&quot;A2&quot;</span>,<span class="s">&quot;A3&quot;</span>,<span class="s">&quot;A4&quot;</span>]),
+          <span class="s">&quot;B&quot;</span>: deque([<span class="s">&quot;B1&quot;</span>,<span class="s">&quot;B2&quot;</span>])}
+running = {}
+tenants = [<span class="s">&quot;A&quot;</span>,<span class="s">&quot;B&quot;</span>]
+cursor = <span class="n">0</span>
+
+<span class="k">def</span> <span class="f">dispatch</span>(per_tenant=<span class="n">2</span>, total=<span class="n">3</span>):
+    <span class="k">global</span> cursor
+    started = []
+    <span class="k">while</span> <span class="b">len</span>(running) &lt; total:
+        found = <span class="k">False</span>
+        <span class="k">for</span> _ <span class="k">in</span> tenants:
+            t = tenants[cursor]
+            cursor = (cursor + <span class="n">1</span>) % <span class="b">len</span>(tenants)
+            count = <span class="b">sum</span>(owner == t <span class="k">for</span> owner <span class="k">in</span> running.values())
+            <span class="k">if</span> queues[t] <span class="k">and</span> count &lt; per_tenant:
+                job = queues[t].popleft()
+                running[job] = t
+                started.append(job)
+                found = <span class="k">True</span>
+                <span class="k">break</span>
+        <span class="k">if</span> <span class="k">not</span> found:
+            <span class="k">break</span>
+    <span class="k">return</span> started
+
+<span class="k">def</span> <span class="f">finish</span>(job):
+    <span class="k">del</span> running[job]
+
+<span class="k">assert</span> dispatch() == [<span class="s">&quot;A1&quot;</span>,<span class="s">&quot;B1&quot;</span>,<span class="s">&quot;A2&quot;</span>]
+<span class="k">assert</span> dispatch() == []
+finish(<span class="s">&quot;A1&quot;</span>)
+<span class="k">assert</span> dispatch() == [<span class="s">&quot;B2&quot;</span>]
+finish(<span class="s">&quot;B1&quot;</span>)
+<span class="k">assert</span> dispatch() == [<span class="s">&quot;A3&quot;</span>]
+<span class="k">assert</span> <span class="b">sum</span>(t == <span class="s">&quot;A&quot;</span> <span class="k">for</span> t <span class="k">in</span> running.values()) &lt;= <span class="n">2</span>
+<span class="k">assert</span> <span class="b">len</span>(running) == <span class="n">3</span>
+<span class="b">print</span>(<span class="s">&quot;Scheduler checks passed&quot;</span>, running)</code></pre><p>Each dispatch considers tenants in turn. The scheduler stops when total capacity is reached or no eligible job remains. Try setting the global limit to four and predict which job starts.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Prepare <code>bastion/labs/week-24/</code> and commit its skeleton. The integrated services described here are setup instructions for the learner.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Create the lab directory, pinned dependencies and setup instructions</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Start Temporal with persistence or document the chosen alternative</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Define tenant queues, per-tenant and global concurrency limits</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Prepare synthetic documents, memory and cache fixtures</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Commit acceptance criteria and Saturday&#x27;s task list</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Record the main cost, security or time risk and its mitigation</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Acceptance: available services start, the skeleton is committed, and every missing prerequisite has a planned action</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Bind local development services to the local computer. Use disposable credentials and synthetic tenant data. Commit only secret references, never secret values.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-03-30): <strong>The Hard Parts: data ownership, distributed tradeoffs</strong>. Exercise: For Bastion Knowledge vs Assurance contexts, write who owns which data and how cross-context reads work.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>The team has only Saturday afternoon and cannot install Kubernetes. Which parts should it prioritize?</p><details><summary>Suggested answer</summary><p>Preserve the learning objectives with Temporal or the chosen alternative, PostgreSQL isolation and tenant-scoped caching using local services. Keep External Secrets Operator as a separate pending integration if Kubernetes is unavailable. Record the limitation, assign a follow-up date and avoid describing the whole integrated lab as complete.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Define completion and limits before building, so preparation leads directly to verifiable work.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Skeleton</td><td>An initial project structure with unfinished implementation.</td></tr><tr><td>Task queue</td><td>A named waiting line for Temporal tasks.</td></tr><tr><td>Concurrency</td><td>The number of operations running at the same time.</td></tr><tr><td>Round-robin</td><td>Taking turns among groups in a repeating order.</td></tr><tr><td>Fixture</td><td>Prepared data used by a test.</td></tr><tr><td>Migration</td><td>A controlled change to database structure or data.</td></tr><tr><td>Lock file</td><td>A record of exact dependency versions.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.temporal.io/cli/server" target="_blank" rel="noopener">Temporal development server</a> — Local development server commands and limitations.</li><li><a href="https://docs.temporal.io/develop/python" target="_blank" rel="noopener">Temporal Python software development kit (SDK)</a> — Python workflow and worker development.</li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noopener">PostgreSQL row security</a> — Preparing database policies.</li><li><a href="https://dramatiq.io/" target="_blank" rel="noopener">Dramatiq</a> — Alternative background task system.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What will done look like for this week&#x27;s lab?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Long jobs run through tenant queues with concurrency limits, PostgreSQL restricts document and memory rows, secrets arrive through External Secrets Operator, and a tenant-scoped cache expires entries. Tests and observations are committed.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk is most likely to derail the lab?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>The answer depends on the environment. Examples include setup consuming too much time, retries increasing model cost, or a privileged database account hiding isolation errors. Record the most likely risk and a mitigation.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Do separate task queues enforce global tenant concurrency limits automatically?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>No. Multiple workers need shared coordination or another explicit limit.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why save development workflow history to a file?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>The default development server otherwise loses histories when it stops.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How many model calls are possible in the example if every call uses all attempts?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Twenty runs times two calls times three attempts equals 120 calls.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 166 · Friday 2027-04-02 · 30 min</strong> — Recall + security lens: Queues, caching, multi-tenancy and secrets</p><ul><li>Active recall of the week&#x27;s concepts</li><li>Read and act on the week&#x27;s security lens</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-164.html">← Day 164</a> · <a href="day-166.html">Day 166</a> → · <a href="../lessons/day-165.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 165 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
