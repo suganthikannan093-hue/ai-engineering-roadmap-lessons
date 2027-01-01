@@ -259,7 +259,7 @@ Build a quality and reliability observability setup using controlled/synthetic e
 
 **Goal:** Synthesize everything into a Principal-level enterprise AI platform architecture—combining LLM gateways, multi-tenant governance, progressive delivery, FinOps capacity planning, C4/ATAM trade-off analysis, and executive communication.
 
-- **Original lesson references:** [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), [Day 65](../lessons/day-065.md), [Day 72](../lessons/day-072.md), plus [Day 155](../lessons/day-155.md) through [Day 160](../lessons/day-160.md) (live), and [Day 161](../lessons/day-161.md) through [Day 170](../lessons/day-170.md) (live), and `lessons/day-171.md` through `lessons/day-175.md` (scheduled)
+- **Original lesson references:** [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), [Day 65](../lessons/day-065.md), [Day 72](../lessons/day-072.md), plus [Day 155](../lessons/day-155.md) through [Day 160](../lessons/day-160.md) (live), and [Day 161](../lessons/day-161.md) through [Day 170](../lessons/day-170.md) (live), and [Day 171](../lessons/day-171.md) through [Day 175](../lessons/day-175.md) (live)
 - **Supplemental references:** [INFRA-013](../supplements/INFRA-013.md) (AI FinOps, Batch 10), [INFRA-015](../supplements/INFRA-015.md) (Production AI Platform Architecture, Batch 12)
 
 ### Daily Study Plan
@@ -270,7 +270,7 @@ Build a quality and reliability observability setup using controlled/synthetic e
 | Tue | **Mandatory** | [Day 160](../lessons/day-160.md) through [Day 164](../lessons/day-164.md) (Multi-tenancy, model registry & provenance, GitOps progressive delivery, disaster recovery) | 60m |
 | Wed | **Mandatory** | [INFRA-013](../supplements/INFRA-013.md) (AI FinOps: cost per 1M tokens/task/tenant, capacity planning, build vs buy) + [Day 165](../lessons/day-165.md)–[Day 169](../lessons/day-169.md) | 60m |
 | Thu | **Mandatory** | [INFRA-015](../supplements/INFRA-015.md) (Production AI Platform Architecture) + [Day 65: Architect soft skills & writing](../lessons/day-065.md) + [Day 72: C4 model](../lessons/day-072.md) | 60m |
-| Fri | **Recommended** | [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), [Day 170](../lessons/day-170.md), and `lessons/day-171.md`–`day-175.md` (ATAM trade-off analysis, architecture fitness functions, AI governance) | 60m |
+| Fri | **Recommended** | [Day 2](../lessons/day-002.md), [Day 9](../lessons/day-009.md), [Day 16](../lessons/day-016.md), [Day 170](../lessons/day-170.md), and [Day 171](../lessons/day-171.md)–[Day 175](../lessons/day-175.md) (ATAM trade-off analysis, architecture fitness functions, AI governance) | 60m |
 | Sat–Sun | **Mandatory Capstone** | **Weekly Deliverable:** Publish a complete Principal-grade AI Platform Architecture Proposal | 3h |
 
 ### Week 8 Practical Deliverable
