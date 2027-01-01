@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 172: Lab Prep: Prepare the Milestone M7 Delivery, Reliability and Cost Environment</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="172">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 172 / 203</span><span class="pill">Thursday 2027-04-08</span><span class="pill">Week 25 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Prepare the Milestone M7 Delivery, Reliability and Cost Environment</h1>
+<div class="sub">Phase 7: Production AI platform · CI/CD, SLOs, FinOps and GitOps (M7) · Guides G17</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:84.73%"></span></div>
+<div class="barlabel"><span>Roadmap progress 84.7%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Lab prep (60 minutes): prepare a safe environment, create the project skeleton and define measurable completion criteria before building Milestone M7.</p><p><strong>Prerequisites:</strong> <a href="day-168.html">Day 168</a>, <a href="day-169.html">Day 169</a>, <a href="day-170.html">Day 170</a>, <a href="day-171.html">Day 171</a> — Week 24 deployment and Week 25 concepts</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Inventory existing Bastion components and prepare a deployment environment</li><li>Configure test credentials, spending limits and deployment defaults</li><li>Prepare stable and trial versions for prompt and model changes</li><li>Write completion criteria and commit a lab skeleton</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Prepare the Environment and Inventory Existing Components</h3><p><strong>Start here:</strong> before cooking a large meal, check which ingredients you already have, clean the kitchen and write down the recipe. This prevents discovering halfway through that the oven does not work.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. AI means artificial intelligence. Milestone M7 is the seventh checkpoint of Bastion, the course project. CI/CD means continuous integration and continuous delivery or deployment: automatically combining, testing and releasing changes. A prompt is an instruction given to a model. G followed by a number, such as G14 or G17, identifies a decision guide in the original roadmap. Kubernetes runs and manages packaged applications across machines. Git records versions of files. The weekly architecture exercise uses p95, the value at or below which 95 percent of observations fall; TTFT, the time until the first generated piece of text; and ADR, a written record explaining an architecture decision.</p>
+<p><strong>The problem:</strong> Bastion now contains several components built in different weeks. Starting a deployment by changing each component manually makes failures difficult to locate. <strong>So prepare one reproducible lab environment</strong>, using a recorded inventory and a common starting state.</p>
+<p><strong>Kubernetes</strong> runs and manages applications packaged as containers, which bundle an application with its dependencies. Git records versions of files. <strong>GitOps</strong> stores the desired system configuration in Git; an automated controller reads that configuration and continually makes the cluster match it.</p>
+<p>Milestone M7 requires the full stack to be deployed through GitOps, reliability alerts, a cost report and a limited trial release for prompt changes. Reuse the gateway from Week 23 and the tenant isolation, secrets and queues from Week 24.</p>
+<p>A <strong>gateway</strong> is the shared entry point for requests to models. <strong>Multi-tenancy</strong> means several customers or teams share a platform while their data and permissions remain separate.</p>
+<p>Inventory these components before starting:</p>
+<ul><li>Gateway and routing configuration, with per-tenant limits.</li><li>Document retrieval, agent workers and durable queues.</li><li>PostgreSQL database, which stores tenant data, and Redis cache, which stores temporary results.</li><li>Secret delivery, monitoring and billing-export access.</li><li>Existing deployment files and the last known working version.</li></ul>
+<p>Create a dedicated Kubernetes <strong>namespace</strong>, a named area for organizing resources. Restrict its permissions separately; a namespace alone is not a security boundary. Label it <code>app=bastion</code> and <code>environment=lab</code>. Check the active cluster name before applying anything.</p>
+<p>Pin dependency versions in a lock file, a file recording exact package versions. Install tools such as Git, the Kubernetes command-line tool <code>kubectl</code>, a configuration packaging tool such as Helm, and a deployment controller such as Argo CD or Flux. Use versions compatible with your cluster. Run the existing tenant-isolation tests to establish a baseline.</p>
+<p><strong>Time plan:</strong> 10 minutes for inventory, 15 minutes for environment setup, 15 minutes for credentials and limits, and 20 minutes for the skeleton and acceptance criteria.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Preparation establishes a known starting point for the main lab." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Inventory</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Record existing components</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Prepare cluster</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Dedicated lab environment</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Set limits</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Test credentials and</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">budgets</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Commit skeleton</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">List remaining work</text></g></svg><div class="counter">Preparation establishes a known starting point for the main lab.</div></div><div class="tablewrap"><table><thead><tr><th>Environment</th><th>Useful for</th><th>Limitation</th><th>Choose when</th></tr></thead><tbody><tr><td>Offline Python mock</td><td>Checking routing and report logic quickly</td><td>Does not demonstrate cluster deployment</td><td>Initial development</td></tr><tr><td>Local Kubernetes cluster</td><td>Testing controllers and deployment files</td><td>Local image registries and secret delivery need setup; graphics processors may be absent</td><td>Practicing GitOps at low cost</td></tr><tr><td>Dedicated cloud test cluster</td><td>Testing cloud identity, managed services and actual billing</td><td>Creates billable resources and needs cleanup</td><td>Collecting full milestone evidence</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: checking ingredients before cooking reduces interruptions. DevOps: checking cluster access and dependencies before an upgrade avoids mid-change failures. The analogy breaks down because successful preparation does not guarantee that integrated components will behave correctly under traffic.</div></article><article class="concept wide"><h3>Prepare Credentials, Budgets and Deployment Records</h3><p><strong>Start here:</strong> a shop gives a temporary employee a key that opens only the stockroom and expires at the end of the day.</p>
+<p><strong>The problem:</strong> copying production credentials into a lab can expose customer data or create unexpected charges. Cloud budget notifications also do not necessarily stop spending. <strong>So configure separate lab credentials and both notification and enforcement limits.</strong></p>
+<p>A <strong>secret</strong> is confidential information such as a password or access key. Use short-lived <strong>workload identity</strong>, where a running service proves its identity to the cloud without storing a long-lived key. <strong>External Secrets Operator</strong> is a Kubernetes controller that retrieves secrets from an external secret manager and creates Kubernetes Secret objects. Commit references to secrets, never their values.</p>
+<p>Set provider-side quotas where available, gateway limits per tenant, maximum output tokens and a spending notification. A <strong>token</strong> is a piece of text processed by a model. Also schedule or document cleanup of cloud resources.</p>
+<p><strong>Worked example — theoretical calculation:</strong> assume the lab may spend $5. Each test call costs at most $0.004, and you reserve $3 for cluster infrastructure and other services.</p>
+<ul><li>Remaining allowance for model calls: $5 − $3 = $2.</li><li>Maximum test calls: $2 ÷ $0.004 = 500.</li><li>Sending 1,000 calls without splitting traffic would cost 1,000 × $0.004 = $4, exceeding the remaining allowance.</li><li>Use a mock model for most tests and reserve a smaller number of real calls for integration checks.</li></ul>
+<p>Create the following structure in your own Bastion repository, adapting it to existing directories:</p>
+<ul><li><code>gitops/apps/</code>: root application definitions for the controller.</li><li><code>gitops/environments/lab/</code>: lab-specific versions, resource limits and cost labels.</li><li><code>prompts/stable.json</code> and <code>prompts/candidate.json</code>: complete versioned prompt bundles.</li><li><code>monitoring/slos/</code>: reliability definitions, alerts and dashboard files.</li><li><code>finops/</code>: usage-event definitions and report generation.</li><li><code>tests/</code>: deployment, isolation, accounting and rollback checks.</li><li><code>docs/labs/m7.md</code>: acceptance checklist, risks and remaining work.</li></ul>
+<p><strong>YAML</strong> is a text format commonly used for configuration files. JSON means JavaScript Object Notation, another structured text format. Either works if the project validates required fields.</p>
+<p>The deployment controller needs outbound access to Git and the container registry, which stores application images. Prefer a pull-based controller so the build system does not need broad cluster administration rights. On Google Kubernetes Engine, connect workloads to cloud services through restricted workload identity. Apply default-deny network rules between unrelated services, then allow only required connections.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Configuration stored in Git names the location of a secret without containing its value." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">External secret</text><text x="95.0" y="51.0" text-anchor="middle" font-weight="700" fill="var(--ink)">store</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Holds test credentials</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Workload identity</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Authorizes secret</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">retrieval</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Gateway</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Reads secret at runtime</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Local validation</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Record only secret</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">reference</text></g></svg><div class="counter">Configuration stored in Git names the location of a secret without containing its value.</div></div><div class="analogy"><b>Analogy:</b> Everyday: an address book says where a key holder lives without copying the key. DevOps: a deployment file refers to a Kubernetes Secret by name. The analogy breaks down because anyone allowed to read the reference can still retrieve the secret if the service permissions are too broad.</div></article><article class="concept wide"><h3>Prepare Progressive Delivery and Feature Flag Defaults</h3><p><strong>Start here:</strong> a restaurant first serves a new soup to one table, keeping the original recipe available in case customers dislike it.</p>
+<p><strong>The problem:</strong> a new prompt can return successful responses while giving worse answers. Testing only whether the application starts does not reveal this. <strong>So prepare progressive delivery</strong>, introducing a release to a limited audience and expanding only after checking results.</p>
+<p>A <strong>canary</strong> is the small initial portion of traffic receiving the new release. Prepare two immutable <strong>release bundles</strong>, each containing the application image identifier, model version, prompt version, retrieval configuration and safety settings. Immutable means a published version is not edited; changes create a new version.</p>
+<p><strong>Feature flags</strong> are runtime switches that select behavior without rebuilding the application. Store flag definitions with the deployment configuration and review changes to them as code. Start the candidate flag at 0%, so deploying the files alone does not expose users.</p>
+<p>For M7, set the trial to <strong>10% canary traffic</strong>. Assign a stable group using a <strong>hash</strong>, a repeatable calculation that turns input into a number. Combine the authenticated tenant identifier with the experiment name. Tenant-level assignment gives all users of one tenant a consistent experience, but two tenants cannot produce a 10% traffic split. For small labs, use synthetic tenants or route individual synthetic requests while recording the difference.</p>
+<p><strong>Worked example — theoretical calculation:</strong> with 1,000 requests, an expected 10% canary receives about 100 requests and the stable version about 900. Actual hash-based assignment varies. If the availability target is 99%, the permitted failure fraction is 1%. Five failed canary requests out of 100 give 5%, and the burn rate is 5% ÷ 1% = 5. Burn rate measures how quickly failures consume the permitted error budget.</p>
+<p>Define the automatic rollback action before enabling traffic. An Argo Rollouts controller can abort a rollout and return traffic to stable; a separate controller should restore the desired state in Git so the two do not disagree. Alternatively, your release controller can create a reviewed or policy-authorized Git revert. Test the chosen synchronization behavior during the main lab.</p>
+<p>If the monitoring system is unavailable, pause promotion. Keep the previous bundle, model and compatible search indexes available. Disabling a feature flag does not undo external actions already taken by an agent.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Prepare rollback and measurement before enabling the candidate." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Deploy disabled</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Candidate receives 0%</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Enable trial</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Candidate receives 10%</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Analyze</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Compare reliability and</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">security</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Complete or revert</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Expand or restore stable</text></g></svg><div class="counter">Prepare rollback and measurement before enabling the candidate.</div></div><div class="tablewrap"><table><thead><tr><th>G17 deployment choice</th><th>Preparation needed</th><th>Choose when</th></tr></thead><tbody><tr><td>Rolling</td><td>Compatible old and new versions</td><td>Low-risk changes</td></tr><tr><td>Blue-green</td><td>Two ready environments and a switching mechanism</td><td>Model or index replacement requiring rapid reversal</td></tr><tr><td>Canary</td><td>Version-specific metrics and automatic abort</td><td>M7 prompt changes</td></tr><tr><td>Shadow</td><td>Copied traffic and disabled side effects</td><td>Comparing behavior before showing results to users</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a restaurant limits the first servings of a new dish. DevOps: a canary deployment limits exposure to a new application version. The analogy breaks down because prompt changes can affect answer quality without causing application crashes.</div></article><article class="concept wide"><h3>Write Measurable Completion Criteria Before Coding</h3><p><strong>Start here:</strong> before building a shelf, agree on its width and how much weight it must hold. Otherwise, the finished shelf may look good but fail its purpose.</p>
+<p><strong>The problem:</strong> describing a lab as finished because the application starts leaves important requirements untested. <strong>So define acceptance criteria</strong>, observable conditions that must be true before the work is accepted.</p>
+<p>A <strong>service level objective (SLO)</strong> is a target for measured service behavior. <strong>Time to first token (TTFT)</strong> is the delay before the first piece of generated output arrives. <strong>p95</strong> is the value at or below which 95% of observations fall. <strong>Attack success rate (ASR)</strong> is the fraction of controlled security tests in which an unwanted behavior succeeds.</p>
+<div class="tablewrap"><table><thead><tr><th>M7 requirement</th><th>Evidence to prepare for</th></tr></thead><tbody><tr><td>A change pushed to Git rolls out, and rollback is tested</td><td>Record the approved revision, deployed revision and restored revision</td></tr><tr><td>Dashboard shows availability, TTFT p95, task success and ASR ceiling</td><td>Save dashboard configuration and results for all four panels</td></tr><tr><td>Cost report is within 5% of bills</td><td>Compare matching time periods using actual billing data where available</td></tr><tr><td>10% canary automatically rolls back on excessive error-budget consumption</td><td>Record traffic allocation and an automatic rollback test</td></tr><tr><td>Secrets never appear in Git, environment dumps or traces</td><td>Scan repository history and diagnostic output; retain redacted findings</td></tr><tr><td>ADR-009 and ADR-010</td><td>Draft decisions after implementation; ADR means architecture decision record, a document explaining why a design was chosen</td></tr></tbody></table></div>
+<p><strong>Theoretical calculation:</strong> if a bill is $20, an allowed difference of 5% is $20 × 0.05 = $1. A report from $19 to $21 passes. If the bill is zero, require the report also to be zero rather than dividing by zero.</p>
+<div class="tablewrap"><table><thead><tr><th>Preparation problem</th><th>Check or remedy</th></tr></thead><tbody><tr><td>Controller cannot fetch repository</td><td>Check repository address, read-only credentials and outbound network access</td></tr><tr><td>Secret reference exists but application cannot start</td><td>Check external secret permissions and refresh status without printing values</td></tr><tr><td>Tests target the wrong cluster</td><td>Stop, verify the active context and namespace, and add a preflight check</td></tr><tr><td>No cloud billing data yet</td><td>Use synthetic accounting tests locally and mark live reconciliation pending</td></tr><tr><td>Not enough time for integration</td><td>Rehearse each component independently, prioritize end-to-end deployment and rollback, and record remaining gaps</td></tr></tbody></table></div>
+<p>Commit the skeleton with TODO markers, which identify unfinished tasks, and assign each task an expected result. The most likely risks are unexpected cloud cost, accidental secret exposure and time lost integrating existing components. Record which risk is most likely in your environment and the action that reduces it.</p><div class="analogy"><b>Analogy:</b> Everyday: agreeing on measurements before building avoids disputes afterward. DevOps: writing tests before implementing a change defines expected behavior. The analogy breaks down because a checklist can still omit a real user need and may need revision when new risks appear.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing a starting point for the lab</h3><div class="tablewrap"><table><thead><tr><th>Current condition</th><th>Next step</th></tr></thead><tbody><tr><td>Existing components fail isolation tests</td><td>Fix the baseline before deploying a new release</td></tr><tr><td>Cloud access or spending limits unavailable</td><td>Prepare locally with mock models and document deferred checks</td></tr><tr><td>Local cluster works but needs cloud identity tests</td><td>Repeat the relevant checks in a dedicated cloud environment</td></tr><tr><td>All baseline checks pass</td><td>Commit skeleton with candidate traffic disabled and proceed to Day 174</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Use a mock model for inexpensive preparation, and collect final deployment evidence from a real GitOps-managed cluster.</div></section>
+<section><h2><span class="ico">🐍</span>Validate the Milestone M7 Lab Preparation</h2><p>Run with Python 3. This offline check creates temporary synthetic configuration and validates preparation requirements. It does not connect to a cluster or a cloud account.</p><pre class="code"><code><span class="k">import</span> json
+<span class="k">import</span> tempfile
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="k">def</span> <span class="f">validate</span>(config):
+    errors = []
+    required = {
+        <span class="s">&quot;environment&quot;</span>, <span class="s">&quot;namespace&quot;</span>, <span class="s">&quot;components&quot;</span>, <span class="s">&quot;stable_prompt&quot;</span>,
+        <span class="s">&quot;candidate_prompt&quot;</span>, <span class="s">&quot;initial_canary_percent&quot;</span>,
+        <span class="s">&quot;planned_canary_percent&quot;</span>, <span class="s">&quot;secret_reference&quot;</span>, <span class="s">&quot;budget_usd&quot;</span>
+    }
+    missing = required - config.keys()
+    <span class="k">if</span> missing:
+        <span class="k">return</span> [<span class="s">&quot;missing fields: &quot;</span> + <span class="s">&quot;, &quot;</span>.join(<span class="b">sorted</span>(missing))]
+    <span class="k">if</span> config[<span class="s">&quot;environment&quot;</span>] != <span class="s">&quot;lab&quot;</span>:
+        errors.append(<span class="s">&quot;expected dedicated lab&quot;</span>)
+    expected = {<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;worker&quot;</span>, <span class="s">&quot;database&quot;</span>, <span class="s">&quot;cache&quot;</span>, <span class="s">&quot;monitoring&quot;</span>, <span class="s">&quot;finops&quot;</span>}
+    <span class="k">if</span> <span class="b">set</span>(config[<span class="s">&quot;components&quot;</span>]) != expected:
+        errors.append(<span class="s">&quot;component inventory incomplete or unexpected&quot;</span>)
+    <span class="k">if</span> config[<span class="s">&quot;initial_canary_percent&quot;</span>] != <span class="n">0</span>:
+        errors.append(<span class="s">&quot;candidate must start disabled&quot;</span>)
+    <span class="k">if</span> config[<span class="s">&quot;planned_canary_percent&quot;</span>] != <span class="n">10</span>:
+        errors.append(<span class="s">&quot;planned canary must be 10 percent&quot;</span>)
+    <span class="k">if</span> <span class="b">set</span>(config[<span class="s">&quot;secret_reference&quot;</span>]) != {<span class="s">&quot;store&quot;</span>, <span class="s">&quot;name&quot;</span>}:
+        errors.append(<span class="s">&quot;store only a secret reference&quot;</span>)
+    <span class="k">if</span> config[<span class="s">&quot;budget_usd&quot;</span>] &lt;= <span class="n">0</span>:
+        errors.append(<span class="s">&quot;budget must be positive&quot;</span>)
+    <span class="k">if</span> config[<span class="s">&quot;stable_prompt&quot;</span>] == config[<span class="s">&quot;candidate_prompt&quot;</span>]:
+        errors.append(<span class="s">&quot;prompt versions must differ&quot;</span>)
+    <span class="k">return</span> errors
+
+config = {
+    <span class="s">&quot;environment&quot;</span>: <span class="s">&quot;lab&quot;</span>,
+    <span class="s">&quot;namespace&quot;</span>: <span class="s">&quot;bastion-lab&quot;</span>,
+    <span class="s">&quot;components&quot;</span>: [<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;worker&quot;</span>, <span class="s">&quot;database&quot;</span>, <span class="s">&quot;cache&quot;</span>, <span class="s">&quot;monitoring&quot;</span>, <span class="s">&quot;finops&quot;</span>],
+    <span class="s">&quot;stable_prompt&quot;</span>: <span class="s">&quot;prompt-v1&quot;</span>,
+    <span class="s">&quot;candidate_prompt&quot;</span>: <span class="s">&quot;prompt-v2&quot;</span>,
+    <span class="s">&quot;initial_canary_percent&quot;</span>: <span class="n">0</span>,
+    <span class="s">&quot;planned_canary_percent&quot;</span>: <span class="n">10</span>,
+    <span class="s">&quot;secret_reference&quot;</span>: {<span class="s">&quot;store&quot;</span>: <span class="s">&quot;lab-secrets&quot;</span>, <span class="s">&quot;name&quot;</span>: <span class="s">&quot;model-provider&quot;</span>},
+    <span class="s">&quot;budget_usd&quot;</span>: <span class="n">5</span>,
+}
+<span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> directory:
+    path = Path(directory) / <span class="s">&quot;m7-plan.json&quot;</span>
+    path.write_text(json.dumps(config, indent=<span class="n">2</span>))
+    loaded = json.loads(path.read_text())
+    <span class="k">assert</span> validate(loaded) == []
+
+unsafe = <span class="b">dict</span>(config, initial_canary_percent=<span class="n">100</span>)
+<span class="k">assert</span> <span class="s">&quot;candidate must start disabled&quot;</span> <span class="k">in</span> validate(unsafe)
+<span class="k">assert</span> validate({}) != []
+
+max_calls = <span class="b">int</span>((<span class="n">5</span> - <span class="n">3</span>) / <span class="n">0.004</span>)
+<span class="k">assert</span> max_calls == <span class="n">500</span>
+<span class="b">print</span>(<span class="s">&quot;Preparation checks passed; maximum illustrative calls:&quot;</span>, max_calls)</code></pre><p>Adapt the inventory to your existing project. A preflight check confirms configuration shape only; also run baseline integration tests and inspect the actual cluster.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Set up and start Milestone M7. Install dependencies, configure test credentials and budgets, and commit a skeleton with a TODO list for Saturday.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Record the existing components and last working revision</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Install pinned dependencies and verify the target cluster</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Configure secret references, provider quotas and spending alerts</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Commit deployment, monitoring and cost-report directories with remaining tasks</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Write down the most likely cost, security or time risk and its mitigation</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: the environment starts, candidate traffic is disabled, and each M7 requirement has a planned test</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use dedicated test credentials and synthetic data. Disable the candidate during preparation. Restrict controller permissions to the lab, and confirm cloud cleanup procedures before creating billable resources.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-06): <strong>Evolutionary architecture; fitness functions in practice</strong>. Exercise: Add 2 automated fitness functions to Bastion CI (e.g. no cross-tenant test gap; p95 TTFT budget; ADR present for new module).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Your local cluster has no graphics processors and no billing export. Can you begin the M7 lab, and what must remain open?</p><details><summary>Suggested answer</summary><p>Begin with local Kubernetes and mock models to verify deployment, tenant isolation, alert logic and accounting calculations. Record which checks used synthetic data. Repeat cloud identity and billing reconciliation in a controlled cloud environment before claiming that the cost report matches actual bills. Keep spending limits and cleanup responsibilities explicit.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Prepare a safe starting point and define the evidence of completion before enabling any new release.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>GitOps</td><td>Managing a system by automatically applying desired configuration stored in a versioned repository.</td></tr><tr><td>Namespace</td><td>A named grouping of resources within Kubernetes.</td></tr><tr><td>Canary</td><td>A release initially exposed to a small portion of users.</td></tr><tr><td>Feature flag</td><td>A runtime switch controlling which behavior is enabled.</td></tr><tr><td>Skeleton</td><td>An initial project structure containing placeholders for unfinished work.</td></tr><tr><td>Acceptance criterion</td><td>A measurable condition required to consider work complete.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://sre.google/workbook/implementing-slos/" target="_blank" rel="noopener">Google Site Reliability Engineering (SRE) Workbook: Implementing SLOs</a> — Planning measurable reliability objectives.</li><li><a href="https://opengitops.dev/" target="_blank" rel="noopener">OpenGitOps</a> — Principles of declarative deployment.</li><li><a href="https://argoproj.github.io/rollouts/" target="_blank" rel="noopener">Argo Rollouts</a> — Progressive delivery on Kubernetes.</li><li><a href="https://external-secrets.io/latest/" target="_blank" rel="noopener">External Secrets Operator</a> — Delivering externally stored secrets.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What will done look like for this week&#x27;s lab?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Git-driven deployment and rollback work; the reliability dashboard has all four required panels; costs reconcile within 5%; a 10% canary automatically rolls back; secret checks pass; ADR-009 and ADR-010 are written.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk is most likely to derail the lab?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>The answer depends on the environment. Identify cost, security or time as the main risk and give a mitigation, such as using mock models, dedicated credentials or a known working baseline.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why start the candidate at zero traffic?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>The deployment can be checked before any user receives the new behavior.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is a feature flag used for here?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>It selects the prompt or model version at runtime. Its changes should be reviewed like code.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does a budget notification necessarily stop spending?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>No. Many budget alerts only notify. Use provider quotas and enforced gateway limits as well.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 173 · Friday 2027-04-09 · 30 min</strong> — Recall + security lens: CI/CD, SLOs, FinOps and GitOps (M7)</p><ul><li>Active recall of the week&#x27;s concepts</li><li>Read and act on the week&#x27;s security lens</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-171.html">← Day 171</a> · <a href="day-173.html">Day 173</a> → · <a href="../lessons/day-172.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 172 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

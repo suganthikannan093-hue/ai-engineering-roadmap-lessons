@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 173: Recall + Security Lens: Signed Images, Admission Checks and Reviewed Prompt Changes</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="173">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 173 / 203</span><span class="pill">Friday 2027-04-09</span><span class="pill">Week 25 / 29</span><span class="pill">⏱ 30 min</span><span class="pill">review</span></div>
+<h1>Recall + Security Lens: Signed Images, Admission Checks and Reviewed Prompt Changes</h1>
+<div class="sub">Phase 7: Production AI platform · CI/CD, SLOs, FinOps and GitOps (M7)</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:85.22%"></span></div>
+<div class="barlabel"><span>Roadmap progress 85.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Recall and security review (30 minutes): answer recall questions without notes, then plan how to verify software releases and review prompt and configuration changes.</p><p><strong>Prerequisites:</strong> <a href="day-169.html">Day 169</a>, <a href="day-170.html">Day 170</a>, <a href="day-171.html">Day 171</a>, <a href="day-172.html">Day 172</a> — Week 25 concepts and lab preparation</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Recall the six main concepts of Week 25</li><li>Explain image signing and verification before deployment</li><li>Choose responses to secret and vulnerability scan findings</li><li>Apply the same review requirements to prompts, flags and code</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Recall the Week before Opening Your Notes</h3><p><strong>Start here:</strong> trying to remember a route home teaches you which turns you actually know. Looking at a map immediately can make the route seem familiar without proving that you can navigate it.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. Bastion is the course project. M7 is its seventh milestone. A prompt is an instruction given to a model. CI/CD means continuous integration and continuous delivery or deployment: automatically combining, testing and releasing changes. G followed by a number, such as G14 or G17, identifies a decision guide in the original roadmap. Kubernetes runs and manages packaged applications across machines. Git records versions of files. The weekly architecture exercise uses p95, the value at or below which 95 percent of observations fall; TTFT, the time until the first generated piece of text; and ADR, a written record explaining an architecture decision.</p>
+<p><strong>The problem:</strong> rereading notes creates a feeling of understanding that may disappear during an incident. <strong>So use active recall</strong>, retrieving an answer from memory before checking it.</p>
+<p>Spend about five minutes answering the quiz at the end before reading further if you can. In brief, <strong>progressive delivery</strong> releases changes in stages; <strong>feature flags</strong> are switches that select behavior while a service runs. A <strong>service level objective (SLO)</strong> is a target for measured service behavior, and an <strong>error budget</strong> is the failure that target permits. <strong>FinOps</strong> means managing technology spending across engineering, finance and business teams. <strong>Chargeback</strong> assigns incurred costs to the teams that used a service.</p>
+<p><strong>Worked example — theoretical calculation:</strong> a 99% availability SLO over 10,000 requests allows 100 failures. If 40 failures occurred, 60 remain, and 40% of the budget was consumed. If each of two tenants used half of a shared $80 service, each receives $40 under usage-proportional allocation, assuming equal usage.</p>
+<p>After checking your answers, write only the gaps and schedule the security exercise below. If time is short, record a concrete next step, such as installing the admission policy in the lab on Saturday.</p><div class="analogy"><b>Analogy:</b> Everyday: testing yourself with flashcards reveals what you remember. DevOps: asking an engineer to describe an incident procedure tests readiness better than asking whether they read it. The analogy breaks down because remembering an explanation does not prove that a deployment control works; practical tests are still needed.</div></article><article class="concept wide"><h3>Sign Images and Verify Them before Admission</h3><p><strong>Start here:</strong> a sealed package carries a mark showing who packed it. The recipient checks both the seal and whether the sender is trusted before accepting it.</p>
+<p><strong>The problem:</strong> a deployment can retrieve an altered image or an image from an unexpected publisher. A readable image name can also point to different content over time. <strong>So sign container images with Cosign and verify the signatures before allowing deployment.</strong></p>
+<p>A <strong>container image</strong> packages an application and its dependencies. A <strong>digest</strong> is a fingerprint calculated from content; changing the content changes the fingerprint. Cosign is a Sigstore tool for signing and verifying software artifacts. A digital signature shows that a trusted signer approved specific content and that the content has not changed since signing.</p>
+<p>Cosign supports signing with a managed key or <strong>keyless signing</strong>. Keyless signing uses the publisher&#x27;s verified identity to issue a short-lived certificate. <strong>OpenID Connect (OIDC)</strong> is a standard that lets one service verify an identity asserted by an identity provider. When verifying keyless signatures, restrict both the expected identity and the expected identity provider. Accepting any valid signature would also accept signatures from unknown publishers.</p>
+<p><strong>Kubernetes</strong> manages containerized applications across machines. <strong>Admission control</strong> checks requests to create or change Kubernetes resources before storing them. A policy controller such as Kyverno or Sigstore policy-controller can enforce verification. Check the resource modes and supported Cosign versions in the pinned documentation.</p>
+<p><strong>Flow:</strong></p>
+<p>1. Build the image in a protected pipeline and scan it.</p>
+<p>2. Publish the image and obtain its digest.</p>
+<p>3. Sign that digest using the approved pipeline identity.</p>
+<p>4. Store the digest in the deployment repository.</p>
+<p>5. When the controller requests deployment, admission resolves and verifies the image against the expected signer.</p>
+<p>6. Admit approved images and reject unsigned images or signatures from untrusted identities.</p>
+<p>Include helper containers, initialization containers and ephemeral debugging containers in the policy scope where supported. Configure the production policy to reject requests if verification cannot complete, a behavior called <strong>fail closed</strong>. Start in a test namespace using audit mode to discover compatibility problems, then enforce the policy. Plan registry availability and controller recovery so an outage does not become a reason to disable verification.</p>
+<p>Signatures do not prove that software is free of vulnerabilities. A trusted publisher can sign flawed software, and a compromised build pipeline can produce malicious signed images.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Admission verification connects the deployed image to an approved publisher." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Build and scan</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Create image digest</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Sign digest</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Use approved identity</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Deploy by digest</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Controller requests</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">admission</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Verify or reject</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Check expected signer</text></g></svg><div class="counter">Admission verification connects the deployed image to an approved publisher.</div></div><div class="tablewrap"><table><thead><tr><th>Signing method</th><th>Advantage</th><th>Trade-off</th><th>Choose when</th></tr></thead><tbody><tr><td>Managed signing key</td><td>Direct control over key access and rotation</td><td>Key storage and rotation require care</td><td>Established organizational key management</td></tr><tr><td>Keyless identity</td><td>Avoids distributing long-lived signing keys</td><td>Requires precise identity and issuer checks</td><td>Automated pipelines with supported identity providers</td></tr><tr><td>Signature verification plus attestations</td><td>Also checks signed statements about builds or scans</td><td>More policy and artifact management</td><td>Higher-assurance production releases</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: checking a sender&#x27;s signature verifies who approved a document. DevOps: verifying a signed software package checks its origin and integrity. The analogy breaks down because a genuine publisher may still release defective or vulnerable content.</div></article><article class="concept wide"><h3>Scan for Secrets and Known Vulnerabilities</h3><p><strong>Start here:</strong> before lending someone a document, check that it contains no house keys or private notes. Separately, check whether the equipment you lend has been recalled for a known defect.</p>
+<p><strong>The problem:</strong> secret leaks and software defects require different responses. Treating every scanner warning alike either blocks harmless releases or lets serious problems through. <strong>So run separate secret and vulnerability scans with defined response rules.</strong></p>
+<p>A <strong>secret</strong> is confidential access information, such as a password or private key. Tools such as Gitleaks can scan proposed changes and repository history. Scanning before committing catches errors early; scanning in the central build pipeline provides an independent check. If a real secret was committed, <strong>revoke or rotate it immediately</strong>: invalidate the old credential and issue a replacement. Removing it from the latest file does not remove it from history or from copies already downloaded. Follow your incident process to clean history and notify affected owners.</p>
+<p>A <strong>Common Vulnerabilities and Exposures (CVE)</strong> identifier names a publicly recorded security weakness. Trivy or another scanner can compare image packages with known vulnerability databases. A <strong>software bill of materials (SBOM)</strong> lists the components included in software, helping teams find affected releases when a new weakness appears.</p>
+<p><strong>Policy example:</strong> block any exposed credential. Block critical and high-severity vulnerabilities unless an authorized exception records the reason, compensating controls and expiration date. Consider whether the vulnerable component is reachable and whether a fix exists, but document the decision. Rescan deployed images periodically because new vulnerabilities are discovered after release.</p>
+<p><strong>Worked example — theoretical calculation:</strong> a lab evaluates 20 deployment cases: 12 acceptable releases, 4 unsigned images, 2 images signed by an unexpected identity and 2 images with blocked vulnerabilities. The policy should admit 12 and reject 8. These counts are illustrative test coverage, not measured scanner performance.</p>
+<p>Run untrusted contributions with restricted permissions and no signing credentials. Obtain signing access only in the protected release pipeline after review. Avoid printing scanner matches directly into logs when the match itself contains a secret.</p><div class="tablewrap"><table><thead><tr><th>Finding</th><th>Immediate action</th><th>Release condition</th></tr></thead><tbody><tr><td>Exposed credential</td><td>Revoke it and investigate exposure</td><td>Only after replacement and containment</td></tr><tr><td>Critical or high vulnerability</td><td>Update, remove or mitigate affected component</td><td>Fixed or approved time-limited exception</td></tr><tr><td>Unknown scanner error</td><td>Treat scan as incomplete</td><td>Retry or investigate; do not assume success</td></tr><tr><td>Vulnerability found after release</td><td>Identify affected digests and prioritize remediation</td><td>Patch, roll back or apply a documented mitigation</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: checking a parcel for a leaked password differs from checking whether its parts have known defects. DevOps: secret scanning and dependency scanning run as separate pipeline checks. The analogy breaks down because scanners can miss new problems or report false positives, so they complement rather than replace review.</div></article><article class="concept wide"><h3>Review Prompt and Configuration Changes as Code</h3><p><strong>Start here:</strong> changing the instructions given to a bank employee can change whom the employee helps, even if the bank building stays the same.</p>
+<p><strong>The problem:</strong> teams sometimes review application code carefully while allowing prompt text or runtime switches to change directly through an administration page. <strong>So require the same review standard for prompts and configuration as for code.</strong></p>
+<p>Store prompt templates, model selections, retrieval filters, tool permissions and feature flags in version control. A <strong>pull request</strong> proposes a reviewed change before it is merged into the shared version. Use protected branches and required reviewers, such as GitHub CODEOWNERS, to require approval from the team responsible for security-sensitive files.</p>
+<p>CI should validate the configuration schema, which defines required fields and allowed values, and run quality and tenant-isolation evaluations. Compare the complete release bundle: image, model, prompt, retrieval settings and policy version. Record who approved the change and which version reached production.</p>
+<p><strong>Least privilege</strong> means granting only the permissions needed for a task. Limit who can edit flags, and prevent ordinary users from selecting a privileged release. An emergency disable switch may restore a safe previous state quickly; log its use and synchronize the resulting state back to Git.</p>
+<div class="tablewrap"><table><thead><tr><th>Troubleshooting symptom</th><th>Likely cause</th><th>Remedy</th></tr></thead><tbody><tr><td>Signed image is rejected</td><td>Expected identity or issuer differs</td><td>Compare configured trust rules with the approved pipeline identity</td></tr><tr><td>Unsigned helper container starts</td><td>Policy checks only main containers</td><td>Extend policy coverage to all relevant container types</td></tr><tr><td>Credential remains usable after deleting a file</td><td>Credential was not revoked</td><td>Revoke and replace the credential</td></tr><tr><td>Answers change without an image release</td><td>Prompt or flag changed outside review</td><td>Restore approved configuration and restrict direct edits</td></tr><tr><td>Rollback image is rejected</td><td>Old image was never signed or signing trust changed</td><td>Prepare a signed previous release before shipping</td></tr></tbody></table></div>
+<p>Operate these controls with a container registry, protected build pipeline, signing identity, admission controller and audit logs. Test both accepted and rejected deployments in an isolated namespace. Review exceptions weekly in the proposed Bastion process, and monitor rejected deployments for unexpected attempts or misconfiguration.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Prompt and configuration changes follow the same controlled release path as application code." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Proposed change</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Prompt, flag or model</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Automated checks</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Schema, quality and</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">isolation</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Required review</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Approve complete bundle</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Git deployment</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Apply and audit version</text></g></svg><div class="counter">Prompt and configuration changes follow the same controlled release path as application code.</div></div><div class="analogy"><b>Analogy:</b> Everyday: changing a recipe or a cashier&#x27;s instructions requires the owner&#x27;s approval. DevOps: infrastructure configuration passes review before deployment. The analogy breaks down because prompt behavior is probabilistic, so reviewers also need representative evaluations rather than relying only on reading the text.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing the security response</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Action</th><th>Why</th></tr></thead><tbody><tr><td>New production image</td><td>Verify digest and approved signer at admission</td><td>Only trusted publishers should deploy</td></tr><tr><td>Initial policy rollout</td><td>Observe in audit mode in a test environment, then enforce</td><td>Find compatibility issues before enforcement</td></tr><tr><td>Real credential committed</td><td>Revoke immediately and investigate</td><td>History rewriting alone cannot invalidate leaked copies</td></tr><tr><td>Urgent prompt correction</td><td>Use emergency review and record the change</td><td>Preserve accountability during incidents</td></tr><tr><td>Admission service unavailable</td><td>Reject new deployments and restore the service</td><td>Avoid silently admitting unverified software</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Require trusted signatures, completed scans and reviewed configuration before production deployment.</div></section>
+<section><h2><span class="ico">🐍</span>Check a Release Policy with Synthetic Signed Data</h2><p>Run with Python 3. This offline demonstration uses a shared-key message authentication code to illustrate integrity checks. Real image signing uses Cosign&#x27;s public-key or identity-based verification; this script does not replace Cosign or contact a cluster.</p><pre class="code"><code><span class="k">import</span> hashlib
+<span class="k">import</span> hmac
+
+DEMO_KEY = <span class="s">b&quot;local-demonstration-only&quot;</span>
+
+<span class="k">def</span> <span class="f">digest</span>(content):
+    <span class="k">return</span> hashlib.sha256(content).hexdigest()
+
+<span class="k">def</span> <span class="f">mac</span>(image_digest, signer):
+    message = (image_digest + <span class="s">&quot;:&quot;</span> + signer).encode()
+    <span class="k">return</span> hmac.new(DEMO_KEY, message, hashlib.sha256).hexdigest()
+
+image_digest = digest(<span class="s">b&quot;synthetic image&quot;</span>)
+approved = {
+    <span class="s">&quot;digest&quot;</span>: image_digest,
+    <span class="s">&quot;signer&quot;</span>: <span class="s">&quot;release-pipeline&quot;</span>,
+    <span class="s">&quot;signature&quot;</span>: mac(image_digest, <span class="s">&quot;release-pipeline&quot;</span>),
+    <span class="s">&quot;scan_complete&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;secrets&quot;</span>: [],
+    <span class="s">&quot;blocking_vulnerabilities&quot;</span>: [],
+    <span class="s">&quot;prompt_reviewed&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;flags_reviewed&quot;</span>: <span class="k">True</span>,
+}
+
+<span class="k">def</span> <span class="f">admit</span>(release, actual_content):
+    errors = []
+    actual = digest(actual_content)
+    <span class="k">if</span> actual != release[<span class="s">&quot;digest&quot;</span>]:
+        errors.append(<span class="s">&quot;image content mismatch&quot;</span>)
+    signer = release[<span class="s">&quot;signer&quot;</span>]
+    <span class="k">if</span> signer != <span class="s">&quot;release-pipeline&quot;</span>:
+        errors.append(<span class="s">&quot;untrusted signer&quot;</span>)
+    expected = mac(actual, signer)
+    <span class="k">if</span> <span class="k">not</span> hmac.compare_digest(expected, release[<span class="s">&quot;signature&quot;</span>]):
+        errors.append(<span class="s">&quot;invalid signature&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> release[<span class="s">&quot;scan_complete&quot;</span>]:
+        errors.append(<span class="s">&quot;scan incomplete&quot;</span>)
+    <span class="k">if</span> release[<span class="s">&quot;secrets&quot;</span>]:
+        errors.append(<span class="s">&quot;secret detected&quot;</span>)
+    <span class="k">if</span> release[<span class="s">&quot;blocking_vulnerabilities&quot;</span>]:
+        errors.append(<span class="s">&quot;blocking vulnerability&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> release[<span class="s">&quot;prompt_reviewed&quot;</span>] <span class="k">or</span> <span class="k">not</span> release[<span class="s">&quot;flags_reviewed&quot;</span>]:
+        errors.append(<span class="s">&quot;configuration review missing&quot;</span>)
+    <span class="k">return</span> errors
+
+<span class="k">assert</span> admit(approved, <span class="s">b&quot;synthetic image&quot;</span>) == []
+<span class="k">assert</span> admit(approved, <span class="s">b&quot;changed image&quot;</span>)
+<span class="k">assert</span> admit(<span class="b">dict</span>(approved, signature=<span class="s">&quot;&quot;</span>), <span class="s">b&quot;synthetic image&quot;</span>)
+other = <span class="b">dict</span>(approved, signer=<span class="s">&quot;unknown&quot;</span>, signature=mac(image_digest, <span class="s">&quot;unknown&quot;</span>))
+<span class="k">assert</span> admit(other, <span class="s">b&quot;synthetic image&quot;</span>) == [<span class="s">&quot;untrusted signer&quot;</span>]
+<span class="k">assert</span> admit(<span class="b">dict</span>(approved, prompt_reviewed=<span class="k">False</span>), <span class="s">b&quot;synthetic image&quot;</span>)
+<span class="k">assert</span> admit(<span class="b">dict</span>(approved, scan_complete=<span class="k">False</span>), <span class="s">b&quot;synthetic image&quot;</span>)
+<span class="k">assert</span> admit(<span class="b">dict</span>(approved, secrets=[<span class="s">&quot;dummy finding&quot;</span>]), <span class="s">b&quot;synthetic image&quot;</span>)
+<span class="k">assert</span> admit(<span class="b">dict</span>(approved, blocking_vulnerabilities=[<span class="s">&quot;example&quot;</span>]), <span class="s">b&quot;synthetic image&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;8 release policy checks passed&quot;</span>)</code></pre><p>Anyone holding a shared secret key can create this demonstration&#x27;s authentication codes. Public-key verification allows a cluster to verify signatures without receiving the private signing key. Replace this local model with the real admission controller in Bastion.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Answer the recall prompts without notes first. Then configure or document the security review in your Bastion project. If you cannot run the cluster today, schedule a specific step for Saturday&#x27;s lab.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Write recall answers before checking and record gaps</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Name the approved image signer and verification rules</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Plan accepted and rejected admission tests</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Define secret, vulnerability and prompt-review gates</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Acceptance: security action is completed or has a dated, concrete follow-up task</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Sign images with Cosign and verify them at admission; scan for secrets and known vulnerabilities; review prompt and configuration changes to the same standard as code. Do not expose signing credentials to untrusted builds.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-06): <strong>Evolutionary architecture; fitness functions in practice</strong>. Exercise: Add 2 automated fitness functions to Bastion CI (e.g. no cross-tenant test gap; p95 TTFT budget; ADR present for new module).</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A prompt change passes all application tests, but its author changed it directly in the production administration interface. What controls would you introduce?</p><details><summary>Suggested answer</summary><p>Move prompt and flag definitions into version control, require responsible reviewers and run quality and isolation evaluations. Restrict direct production writes and audit each deployed version. Monitor unexpected configuration differences. For emergencies, allow only a recorded safe-disable action and reconcile it with Git afterward.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Verify who released the software, what risks it contains and who approved every change that affects model behavior.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Digest</td><td>A content fingerprint used to identify an exact artifact.</td></tr><tr><td>Cosign</td><td>A tool for signing and verifying software artifacts.</td></tr><tr><td>Admission control</td><td>A check performed before Kubernetes stores a requested resource change.</td></tr><tr><td>Vulnerability</td><td>A weakness that can compromise security.</td></tr><tr><td>Fail closed</td><td>Rejecting an action when a required safety check cannot complete.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://docs.sigstore.dev/cosign/verifying/verify/" target="_blank" rel="noopener">Cosign verification</a> — Verifying signatures and expected identities.</li><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/" target="_blank" rel="noopener">Kubernetes admission controllers</a> — How Kubernetes checks resource requests.</li><li><a href="https://trivy.dev/docs/" target="_blank" rel="noopener">Trivy documentation</a> — Scanning dependencies, images and configuration.</li><li><a href="https://github.com/gitleaks/gitleaks" target="_blank" rel="noopener">Gitleaks</a> — Detecting secrets in files and repository history.</li><li><a href="https://opengitops.dev/" target="_blank" rel="noopener">OpenGitOps</a> — Versioned and continuously reconciled deployment configuration.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain progressive delivery for prompts and models, with a Bastion example.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Release a new prompt or model to a small audience, measure results and expand or revert. Bastion sends a candidate prompt to 10% of traffic.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain feature flags, with a Bastion example.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Feature flags switch runtime behavior without rebuilding. Bastion uses a reviewed flag to select a prompt version or disable a feature.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain SLOs for AI services, with a Bastion example.</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>An SLO is a target for a measured service property. Bastion sets targets for availability, response delay and successful tasks.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain error budgets, with a Bastion example.</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>An error budget is the failure permitted by an SLO. Bastion pauses risky releases when the remaining budget becomes too small.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain FinOps for AI, with a Bastion example.</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Teams collaboratively measure and optimize AI spending for business value. Bastion tracks cost per successful task.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain tagging and chargeback, with a Bastion example.</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Tags identify ownership, and chargeback assigns costs to consumers. Bastion derives tenant attribution from authenticated gateway requests.</div><small>A6</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does a valid image signature prove the image is safe?</div><small>Q7 · tap to reveal</small></div><div class="face back"><div>No. It establishes origin and integrity for a trusted signer. Vulnerability scanning, secure builds and runtime restrictions are still required.</div><small>A7</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 174 · Saturday 2027-04-10 · 195 min</strong> — Deep work: build Milestone M7: Gateway, multi-tenancy, SLOs, GitOps and FinOps</p><ul><li>Complete the main lab (or milestone build)</li><li>Commit working code with tests</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-172.html">← Day 172</a> · <a href="day-174.html">Day 174</a> → · <a href="../lessons/day-173.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 173 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
