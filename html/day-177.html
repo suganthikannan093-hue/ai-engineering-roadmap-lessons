@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 177: Architecture Track: Writing for Executives and Communicating Architecture</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="177">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 177 / 203</span><span class="pill">Tuesday 2027-04-13</span><span class="pill">Week 26 / 29</span><span class="pill">⏱ 120 min</span><span class="pill">arch</span></div>
+<h1>Architecture Track: Writing for Executives and Communicating Architecture</h1>
+<div class="sub">Phase 8: Architecture, governance and capstone · Build vs buy, model selection, cost modelling, ADRs</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:87.19%"></span></div>
+<div class="barlabel"><span>Roadmap progress 87.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Architecture track (120 minutes): turn a technical strategy into a concise decision brief, and explain the same architecture at different levels of detail to different audiences.</p><p><strong>Prerequisites:</strong> <a href="day-156.html">Day 156</a>, <a href="day-170.html">Day 170</a>, <a href="day-175.html">Day 175</a>, <a href="day-176.html">Day 176</a> — Week 23 technical strategy and the model-selection concepts from Day 176</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Write a one-page executive brief with context, options, recommendation and a specific request</li><li>Explain architecture using views suited to each audience</li><li>Present costs, uncertainty and trade-offs honestly</li><li>Review and simplify the brief with a reader</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Write for the Decision the Reader Must Make</h3><p><strong>Start here:</strong> when asking a family to approve a household repair, begin with the problem, the recommended repair and the money or decision needed. Keep detailed technical calculations available if someone asks.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. AI means artificial intelligence. Bastion is the course project. A stakeholder is a person or group affected by a decision or able to influence it. A red team conducts authorized tests to find weaknesses before others can misuse them. G followed by a number, such as G14 or G17, identifies a decision guide in the original roadmap. Kubernetes runs and manages packaged applications across machines.</p>
+<p><strong>The problem:</strong> engineering documents often follow the order in which the team investigated a problem. Executives may need to read many pages before discovering what decision is requested. <strong>So write an executive brief</strong>, a short document that presents the decision and its consequences first.</p>
+<p>Gregor Hohpe&#x27;s Architect Elevator work describes architects connecting detailed technical concerns with organizational decisions. The architect translates between these levels while preserving the important constraints.</p>
+<p>Before writing, identify the decision owner, the deadline and the outcome that matters. A finance leader may focus on spending and predictability; a security leader on exposure and accountability; a product leader on delivery and customer impact. Use the same underlying facts for each audience.</p>
+<p><strong>Structure the brief into four parts:</strong></p>
+<ul><li><strong>Context:</strong> the current problem, who experiences it and why action is needed now.</li><li><strong>Options:</strong> credible alternatives, including keeping the current approach when that is realistic.</li><li><strong>Recommendation:</strong> the preferred option, expected benefit, cost, main trade-off and remaining risk.</li><li><strong>Ask:</strong> the exact approval, people, funding or authority required, and by when.</li></ul>
+<p>Use plain verbs and short sentences. Replace &quot;leverage a unified enablement paradigm&quot; with &quot;give teams one approved template.&quot; Define an acronym the first time it appears or avoid it. Separate measured results, assumptions and proposed targets.</p>
+<p><strong>Worked example — theoretical calculation:</strong> assume 12 teams each spend 5 working days getting started. Reducing that to 1 day per team saves 12 × (5 − 1) = <strong>48 working-days</strong>, if each team starts once. Working days here are elapsed team time and may not equal labor hours. If estimating money, first establish how many people worked and their cost. The reduction in elapsed time is (5 − 1) ÷ 5 = <strong>80%</strong>.</p>
+<p>Put supporting calculations in a linked appendix. A short brief should preserve uncertainty rather than remove inconvenient details.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="An executive brief organizes technical information around a decision." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Identify decision</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Owner, deadline and</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">outcome</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Draft key message</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Context and recommendation</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Compare options</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Costs, risks and</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">trade-offs</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Make specific ask</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Resources and approval</text></g></svg><div class="counter">An executive brief organizes technical information around a decision.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a clear request for a household repair states the problem and the approval needed. DevOps: an incident update gives impact, current action and required help before listing logs. The analogy breaks down because strategic decisions involve longer-term uncertainty, whereas an incident update usually concerns an immediate event.</div></article><article class="concept wide"><h3>Rewrite the Week 23 Strategy as a One-Page Brief</h3><p><strong>Start here:</strong> a travel brochure summarizes a journey on one page, while the detailed itinerary lists every departure and address.</p>
+<p><strong>The problem:</strong> shortening a strategy by deleting random sentences can remove the recommendation or the reason for it. <strong>So rewrite around the decision</strong>, retaining the essential business outcome and linking readers to details.</p>
+<p>Day 156 proposed improving Bastion&#x27;s authorized security-testing platform through self-service testing, reliable release checks and faster fixes. The following example compresses that strategy. All funding amounts are newly invented illustrations; baseline times and targets come from the earlier illustrative strategy.</p>
+<p><strong>Example brief — Proposed pilot for self-service security testing</strong></p>
+<p><strong>Context:</strong> Teams may need specialist help to run authorized AI security tests and interpret results. The assumed starting time is five working days. We want more teams to test safely without increasing exposure of sensitive findings.</p>
+<div class="tablewrap"><table><thead><tr><th>Option</th><th>Illustrative 12-month cost</th><th>Benefit and limitation</th></tr></thead><tbody><tr><td>Continue specialist-assisted testing</td><td>$0 additional funding</td><td>No new investment; adoption remains dependent on specialists</td></tr><tr><td>Pilot a shared platform with two teams, then expand</td><td>$90,000</td><td>Supports reuse and consistent controls; requires initial platform work</td></tr><tr><td>Purchase a managed testing service</td><td>$120,000</td><td>Faster potential adoption; vendor integration and data-handling review remain</td></tr></tbody></table></div>
+<p><strong>Recommendation:</strong> approve the two-team pilot. Provide a standard testing template, connect reports to release checks and assign every confirmed finding an owner. Targets inherited from the strategy are to reduce starting time from five working days to one, complete at least 95% of scheduled runs with valid reports, block releases on every high-severity regression test, and reduce resolution time for serious findings from 14 days to 7.</p>
+<p><strong>Trade-off:</strong> the pilot delays immediate organization-wide availability for three months. In exchange, the team can establish actual baseline measurements and verify privacy controls before expanding.</p>
+<p><strong>Resources and timeline:</strong> assume three engineers allocate part of their time. The illustrative $90,000 includes $72,000 labor and $18,000 infrastructure. Months 1–3 establish baselines and run the pilot; months 4–6 standardize successful workflows; months 7–12 expand and review adoption. Review quarterly.</p>
+<p><strong>Ask:</strong> approve $30,000 for the first three months and release the required engineering capacity by the next planning meeting. Approve the remaining $60,000 only if the pilot meets agreed adoption, privacy and reliability conditions.</p>
+<p><strong>Scope limits:</strong> the platform will not train a new foundation model, permit unrestricted testing of production systems or replace every existing testing tool.</p>
+<p>Use your own Week 23 strategy for the exercise. If you compare different funding periods, label them so the options remain comparable.</p><div class="tablewrap"><table><thead><tr><th>Draft wording</th><th>Improved wording</th><th>Reason</th></tr></thead><tbody><tr><td>We should modernize the platform soon</td><td>Approve a three-month pilot with two teams</td><td>States a concrete decision</td></tr><tr><td>The new system is completely secure</td><td>The pilot must pass tenant-isolation tests before expansion</td><td>Replaces an unsupported guarantee with a condition</td></tr><tr><td>Costs may be significant</td><td>Estimated first-quarter cost is $30,000</td><td>Makes the assumption reviewable</td></tr><tr><td>There are several options under consideration</td><td>We recommend the pilot because it limits initial spending and tests adoption</td><td>Explains the preferred choice</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a one-page travel summary preserves the destination, cost and main choices. DevOps: an executive incident summary preserves customer impact and recovery decisions. The analogy breaks down because summarizing removes some technical detail; reviewers need access to supporting evidence.</div></article><article class="concept wide"><h3>Explain Architecture at the Right Level</h3><p><strong>Start here:</strong> a world map helps choose a country, a city map helps find a neighborhood, and a floor plan helps locate a room. Each is useful for a different question.</p>
+<p><strong>The problem:</strong> one diagram containing every server and database overwhelms decision-makers, while a very abstract diagram does not help engineers implement the system. <strong>So create several views of the same architecture</strong>, each answering a specific audience&#x27;s questions.</p>
+<p>The <strong>C4 model</strong> organizes architecture diagrams into context, containers, components and code. In C4, a container is a separately runnable application or data store; the term is broader than a Docker container.</p>
+<ul><li><strong>Context:</strong> show users and the system, plus external services. For executives, label the business purpose and major data boundaries.</li><li><strong>Containers:</strong> show major applications, the request gateway, workers and databases. Use this for engineering leads.</li><li><strong>Components:</strong> show parts within one application for the team building it.</li><li><strong>Code:</strong> show implementation details only when needed.</li></ul>
+<p><strong>Arrows must mean something.</strong> Label them with the action or data exchanged, such as &quot;approved test request&quot; or &quot;restricted test report.&quot; Distinguish current and proposed components and include a legend. Do not rely only on color to communicate meaning.</p>
+<p>For the pilot, an executive diagram can show: testing team → Bastion testing service → approved target → private report → finding owner. An engineering diagram adds identity verification, queues, isolated workers, evidence storage and monitoring.</p>
+<p>Choose communication format deliberately. Use a written brief for asynchronous approval, a diagram to explain relationships, a table to compare options and a short demonstration to show observable behavior.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="A high-level flow explains the pilot without exposing every implementation component." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Testing team</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Authorized request</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Bastion platform</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Check permission and run</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">test</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Private report</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Store restricted findings</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Finding owner</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Fix and verify</text></g></svg><div class="counter">A high-level flow explains the pilot without exposing every implementation component.</div></div><div class="tablewrap"><table><thead><tr><th>Audience</th><th>Primary question</th><th>Suitable material</th></tr></thead><tbody><tr><td>Executive or funding owner</td><td>What decision is needed, and what value and risk follow?</td><td>One-page brief and context diagram</td></tr><tr><td>Security reviewer</td><td>Where can sensitive data flow, and who controls it?</td><td>Data-flow diagram and risk register</td></tr><tr><td>Engineering lead</td><td>Which components change and who owns them?</td><td>Application and data-store diagram</td></tr><tr><td>Operator</td><td>What can fail and how is it recovered?</td><td>Operating responsibilities and recovery procedure</td></tr><tr><td>Implementing engineer</td><td>How should this component behave?</td><td>Component design and interface specification</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: maps at different scales help different navigation tasks. DevOps: an overview of services differs from a detailed network configuration. The analogy breaks down because architecture views must stay consistent with one another as the system changes.</div></article><article class="concept wide"><h3>Review, Negotiate and Maintain the Communication</h3><p><strong>Start here:</strong> after writing directions to your home, ask someone unfamiliar with the area to follow them. Their questions reveal missing details.</p>
+<p><strong>The problem:</strong> authors often understand their own abbreviations and assumptions, so they overlook ambiguity. <strong>So test the brief with a reader</strong>, asking them to restate the decision, cost, trade-off and requested action.</p>
+<p>Collect stakeholder concerns before the approval meeting. If finance wants lower initial spending and product teams want immediate access for everyone, offer a staged decision: fund the pilot now and define conditions for expansion. Record disagreements and the reason for the final choice.</p>
+<p><strong>Worked example — theoretical calculation:</strong> a draft is 1,200 words. A target of 450 words requires removing 750 words, or 750 ÷ 1,200 = 62.5%. Keep the decision and evidence that changes it; move implementation details to an appendix. Word count is only a guide: headings, diagrams and tables also consume space. Render the document and confirm it fits one page.</p>
+<div class="tablewrap"><table><thead><tr><th>Communication problem</th><th>Likely cause</th><th>Remedy</th></tr></thead><tbody><tr><td>Reader cannot identify the requested decision</td><td>The request is implied or buried</td><td>Put a specific approval request in the opening or final section</td></tr><tr><td>Stakeholders dispute numbers</td><td>Assumptions and measurements are mixed</td><td>Label each figure and link its source</td></tr><tr><td>Diagram causes conflicting interpretations</td><td>Unlabeled arrows or inconsistent symbols</td><td>Add action labels and a legend</td></tr><tr><td>Meeting repeatedly revisits old options</td><td>Decision criteria were never agreed</td><td>State criteria and record the decision</td></tr><tr><td>Document describes an outdated system</td><td>No owner or review date</td><td>Add version, owner and review trigger</td></tr></tbody></table></div>
+<p>Store the brief in the project&#x27;s documentation with review ownership. Remove confidential customer names, credentials and sensitive security findings before sharing broadly. Use accessible tables, descriptive diagram captions and readable text sizes.</p>
+<p><strong>Time plan for 120 minutes:</strong> 20 minutes reading references, 15 reviewing the Week 23 strategy, 35 drafting, 20 creating a simple diagram, 20 reviewing with a reader or rereading from the reader&#x27;s perspective, and 10 revising and committing.</p><div class="tablewrap"><table><thead><tr><th>Format</th><th>Choose when</th><th>Limitation</th></tr></thead><tbody><tr><td>One-slide brief</td><td>Live meeting with time for discussion</td><td>Little room for nuance</td></tr><tr><td>One-page written brief</td><td>Reader must decide independently</td><td>Requires supporting appendix for detail</td></tr><tr><td>Architecture review document</td><td>Engineers must evaluate implementation</td><td>Too detailed for most funding decisions</td></tr><tr><td>Short verbal update</td><td>Urgent alignment is needed</td><td>Easy to forget; record the decision afterward</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: testing directions with another person reveals unclear instructions. DevOps: reviewing a recovery procedure with another operator reveals missing steps. The analogy breaks down because understanding a brief does not necessarily mean agreeing with its recommendation.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing how to adapt an architecture message</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Communication choice</th></tr></thead><tbody><tr><td>Funding decision with several credible alternatives</td><td>One-page brief comparing options and stating the ask</td></tr><tr><td>Audience disagrees about system boundaries</td><td>Context diagram followed by a more detailed view</td></tr><tr><td>Security or compliance concern dominates</td><td>Separate data-flow and risk view</td></tr><tr><td>Reader needs to verify a calculation</td><td>Keep the conclusion in the brief and link detailed evidence</td></tr><tr><td>Decision changed after new evidence</td><td>Issue a revised version and explain what changed</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Lead with the decision, preserve the main trade-off and give every audience a path to supporting detail.</div></section>
+<section><h2><span class="ico">🐍</span>Check an Executive Brief for Required Content</h2><p>Run with Python 3. This script checks the structure and arithmetic of a synthetic brief. It cannot judge whether the writing is persuasive or whether the rendered document fits one page.</p><pre class="code"><code>brief = {
+    <span class="s">&quot;context&quot;</span>: <span class="s">&quot;Teams need specialist help to start authorized security tests.&quot;</span>,
+    <span class="s">&quot;options&quot;</span>: [<span class="s">&quot;Continue current process&quot;</span>, <span class="s">&quot;Pilot shared platform&quot;</span>, <span class="s">&quot;Buy managed service&quot;</span>],
+    <span class="s">&quot;recommendation&quot;</span>: <span class="s">&quot;Pilot a shared platform with two teams.&quot;</span>,
+    <span class="s">&quot;tradeoff&quot;</span>: <span class="s">&quot;Organization-wide access starts later in exchange for verified privacy controls.&quot;</span>,
+    <span class="s">&quot;ask&quot;</span>: <span class="s">&quot;Approve the first-quarter budget and engineering capacity.&quot;</span>,
+    <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;Platform lead&quot;</span>,
+}
+
+<span class="k">def</span> <span class="f">check</span>(document):
+    errors = []
+    <span class="k">for</span> field <span class="k">in</span> (<span class="s">&quot;context&quot;</span>, <span class="s">&quot;options&quot;</span>, <span class="s">&quot;recommendation&quot;</span>, <span class="s">&quot;tradeoff&quot;</span>, <span class="s">&quot;ask&quot;</span>, <span class="s">&quot;owner&quot;</span>):
+        <span class="k">if</span> <span class="k">not</span> document.get(field):
+            errors.append(<span class="s">&quot;missing &quot;</span> + field)
+    <span class="k">if</span> <span class="b">len</span>(document.get(<span class="s">&quot;options&quot;</span>, [])) &lt; <span class="n">3</span>:
+        errors.append(<span class="s">&quot;include at least three options for this exercise&quot;</span>)
+    words = <span class="b">sum</span>(
+        <span class="b">len</span>(<span class="s">&quot; &quot;</span>.join(value).split()) <span class="k">if</span> <span class="b">isinstance</span>(value, <span class="b">list</span>)
+        <span class="k">else</span> <span class="b">len</span>(value.split())
+        <span class="k">for</span> value <span class="k">in</span> document.values()
+    )
+    <span class="k">if</span> words &gt; <span class="n">450</span>:
+        errors.append(<span class="s">&quot;reduce length&quot;</span>)
+    <span class="k">return</span> errors
+
+<span class="k">assert</span> check(brief) == []
+<span class="k">assert</span> <span class="s">&quot;missing ask&quot;</span> <span class="k">in</span> check(<span class="b">dict</span>(brief, ask=<span class="s">&quot;&quot;</span>))
+labor, infrastructure = <span class="n">72000</span>, <span class="n">18000</span>
+total = labor + infrastructure
+initial, remaining = <span class="n">30000</span>, <span class="n">60000</span>
+<span class="k">assert</span> total == initial + remaining == <span class="n">90000</span>
+saved_days = <span class="n">12</span> * (<span class="n">5</span> - <span class="n">1</span>)
+reduction = (<span class="n">5</span> - <span class="n">1</span>) / <span class="n">5</span>
+<span class="k">assert</span> saved_days == <span class="n">48</span> <span class="k">and</span> reduction == <span class="n">.8</span>
+<span class="b">print</span>(<span class="s">&quot;Brief structure checks passed.&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Illustrative annual cost:&quot;</span>, total)
+<span class="b">print</span>(<span class="s">&quot;Illustrative elapsed team-days saved:&quot;</span>, saved_days)</code></pre><p>Use automated checks only as a preliminary aid. Ask a reader to identify the decision and trade-off, then inspect the rendered one-page document.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Rewrite your Week 23 strategy as a one-slide or one-page executive brief containing context, options, recommendation and ask. Commit it under <code>bastion/docs/architecture/</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Identify the decision owner and deadline</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Write context, at least three options, recommendation and a specific ask</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">State one trade-off explicitly and label assumptions</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Check rendered length and remove unnecessary technical terms</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Have a reader restate the decision or perform a reader-focused self-review</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: the committed brief fits one page and states at least one trade-off</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Remove credentials, confidential customer information and sensitive test findings from widely shared briefs. Link to restricted supporting evidence when reviewers need those details.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-13): <strong>Writing for executives; architecture communication</strong>. Exercise: Rewrite your Week 23 strategy as a one-slide (or one-page) exec brief: context, options, recommendation, ask.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>The executive team asks you to remove all uncertainty from a proposal so the decision is easier. How do you respond?</p><details><summary>Suggested answer</summary><p>Keep the uncertainty concise and make it actionable. Present a base estimate and a plausible range, identify the assumption with the greatest effect, and propose a staged approval or review point. Explain that removing uncertainty would hide risks to cost or delivery. Agree on the evidence that would expand, change or stop the investment.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Lead with the decision, explain the trade-off and make the requested action impossible to miss.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Executive brief</td><td>A concise document supporting a leadership decision.</td></tr><tr><td>Trade-off</td><td>A benefit gained while accepting a cost or limitation.</td></tr><tr><td>Ask</td><td>The specific decision or resources requested from the reader.</td></tr><tr><td>C4 model</td><td>An approach to describing software architecture at several levels of detail.</td></tr><tr><td>Assumption</td><td>A condition treated as true for planning but not necessarily verified.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://architectelevator.com/book/" target="_blank" rel="noopener">Gregor Hohpe: The Software Architect Elevator</a> — Connecting technical architecture with organizational decisions.</li><li><a href="https://developers.google.com/tech-writing" target="_blank" rel="noopener">Google Technical Writing</a> — Clear and concise technical communication.</li><li><a href="https://c4model.com/" target="_blank" rel="noopener">C4 model</a> — Architecture diagrams for different audiences.</li><li><a href="https://github.com/suganthikannan093-hue/ai-engineering-roadmap-lessons/blob/main/roadmap.md" target="_blank" rel="noopener">Bastion roadmap: original curriculum</a> — Original architecture exercise and weekly context.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What four parts should the executive brief contain?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Context, options, recommendation and the specific ask.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why include the current approach as an option?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>It shows the consequences and cost of not changing, providing a baseline for comparison.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How should a target be distinguished from a measured result?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Label the target as proposed and provide the source and conditions of any measured result.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which architecture view is most suitable for an executive audience?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A context view showing users, the system, external services and important boundaries.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should be done with detailed calculations that do not fit?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Keep the main result and assumptions visible and link to a supporting appendix.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 178 · Wednesday 2027-04-14 · 90 min</strong> — Build vs buy, model selection, cost modelling, ADRs: concepts II + decision guides</p><ul><li>Explain: TCO</li><li>Explain: ADRs that survive other teams</li><li>Explain: reference architectures</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-176.html">← Day 176</a> · <a href="day-178.html">Day 178</a> → · <a href="../lessons/day-177.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 177 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

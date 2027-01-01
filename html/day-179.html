@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 179: Lab Prep: Outline the Bastion Design Document and Cost Model</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="179">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 179 / 203</span><span class="pill">Thursday 2027-04-15</span><span class="pill">Week 26 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep: Outline the Bastion Design Document and Cost Model</h1>
+<div class="sub">Phase 8: Architecture, governance and capstone · Build vs buy, model selection, cost modelling, ADRs · Guides G14</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:88.18%"></span></div>
+<div class="barlabel"><span>Roadmap progress 88.2%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Lab prep (60 minutes): prepare the outline, evidence and cost calculations for a four-to-six-page design document about Bastion&#x27;s gateway and agent runtime.</p><p><strong>Prerequisites:</strong> <a href="day-175.html">Day 175</a>, <a href="day-176.html">Day 176</a>, <a href="day-177.html">Day 177</a>, <a href="day-178.html">Day 178</a> — Week 26 concepts and existing Bastion decision records</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Define the design problem, goals and excluded work</li><li>Prepare at least three comparable options for the gateway and agent runtime</li><li>Create a cost model for two traffic levels</li><li>Inventory existing decisions and commit a document skeleton</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Define the Problem and Boundaries of the Design</h3><p><strong>Start here:</strong> before asking an architect to design a library, describe who will use it, how many visitors it should hold and what the project will not include.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. Bastion is the course project. AI means artificial intelligence. ADR means architecture decision record, a written explanation of a design decision. G followed by a number, such as G14 or G17, identifies a decision guide in the original roadmap. Kubernetes runs and manages packaged applications across machines.</p>
+<p><strong>The problem:</strong> a design document that starts with product names can compare tools that solve different problems. <strong>So write the problem, goals and non-goals first.</strong> Goals describe required outcomes; non-goals explicitly exclude work from the current scope.</p>
+<p>The Week 26 lab requires a <strong>4–6 page Bastion design document</strong> covering the problem, goals and non-goals, at least three options for the gateway and agent runtime, a decision, twelve-month costs at two traffic levels and risks. It also asks you to reconcile ADR-001 through ADR-010.</p>
+<p>A <strong>gateway</strong> is the shared entry point that authenticates requests and routes them to models. An <strong>agent runtime</strong> runs a system in which a model chooses steps or uses tools. It manages execution, state, retries and limits.</p>
+<p><strong>Illustrative problem statement:</strong> several teams use Bastion to answer questions from private documents and perform approved tasks. The platform needs consistent tenant isolation, reliable long-running work and predictable operating costs as usage grows. A tenant is one customer or team using the shared platform.</p>
+<p>Goals might include preventing cross-tenant access, recovering interrupted workflows and meeting agreed response-time targets. Non-goals might include training a foundation model, supporting every cloud provider or allowing unrestricted autonomous actions.</p>
+<p>Create these files in your own project:</p>
+<ul><li><code>docs/design/bastion-design.md</code>: the main document.</li><li><code>docs/design/cost-model.csv</code> or a small Python script: cost assumptions and calculations. CSV means comma-separated values, a plain-text table format.</li><li><code>docs/design/adr-reconciliation.md</code>: an appendix for reviewing earlier decisions.</li><li><code>docs/adr/</code>: existing decision records, if that matches your repository.</li></ul>
+<p>Only the main document needs to fit four to six pages. Put detailed calculations and the full decision inventory in appendices, but keep enough reasoning in the main document to stand alone.</p>
+<p><strong>Time plan:</strong> 10 minutes defining scope, 15 collecting options, 15 preparing costs, 10 checking earlier decisions and 10 committing the skeleton and remaining tasks.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="A clear scope keeps the design document focused and testable." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Problem and users</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Define required outcomes</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Evidence</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Collect current designs</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">and costs</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Document skeleton</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Outline options and</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">decisions</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Completion criteria</text><text x="707.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">List remaining Saturday</text><text x="707.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">tasks</text></g></svg><div class="counter">A clear scope keeps the design document focused and testable.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a building brief defines who the building serves. DevOps: a service requirements document defines capacity and reliability before implementation. The analogy breaks down because software requirements can evolve during development, so the document needs versioning and review.</div></article><article class="concept wide"><h3>Prepare Comparable Options for Both Components</h3><p><strong>Start here:</strong> when planning a restaurant, compare complete ways of taking orders and preparing food. A fast ordering system does not help if the kitchen cannot track unfinished orders.</p>
+<p><strong>The problem:</strong> listing three gateways without considering the agent runtime leaves important integration costs hidden. <strong>So prepare at least three end-to-end options</strong>, using the same requirements and comparison criteria.</p>
+<p>The following combinations are starting points, not mandatory choices. The lab can compare gateway options and runtime options separately if each component has at least three alternatives.</p>
+<div class="tablewrap"><table><thead><tr><th>Option</th><th>Gateway</th><th>Agent runtime</th><th>Main benefit</th><th>Main concern</th></tr></thead><tbody><tr><td>A: Managed services</td><td>Cloud service management</td><td>Managed agent or workflow service</td><td>Less infrastructure to operate</td><td>Supplier-specific interfaces and data-handling terms</td></tr><tr><td>B: Existing open-source platform</td><td>LiteLLM Proxy</td><td>Temporal with custom workers</td><td>Broad integration and durable execution</td><td>Team operates both components</td></tr><tr><td>C: Existing enterprise platform</td><td>Kong or Envoy-based gateway</td><td>Celery or Dramatiq workers</td><td>Reuses established gateway or queue skills</td><td>More work for durable approvals and complex recovery</td></tr></tbody></table></div>
+<p><strong>Durable execution</strong> records progress so work can resume after a failure. Temporal is suited to long-running workflows and human approvals. Simpler queues may be sufficient for short background tasks. A custom gateway is another possibility for unusual requirements, but it requires building and maintaining security controls.</p>
+<p>For a managed option, name the actual candidate service in your own design and verify its current capabilities. Do not assume that every cloud gateway supports token-based limits or every managed runtime supports tenant isolation.</p>
+<p>Define evaluation criteria before scoring: security, reliability, delivery time, operating effort, portability and cost. <strong>Portability</strong> means how easily the system can move to another provider or implementation. Eliminate any option that fails a mandatory requirement before calculating a weighted score.</p>
+<p><strong>Worked example — theoretical calculation:</strong> assign weights of 40% to security, 30% to reliability and 30% to operating simplicity. Option A scores 4, 3 and 5 respectively on a five-point scale. Its weighted score is 0.4 × 4 + 0.3 × 3 + 0.3 × 5 = 1.6 + 0.9 + 1.5 = <strong>4.0</strong>. Scores express judgment; attach evidence and avoid treating a small difference as proof.</p>
+<p>Draw a simple context diagram showing users, Bastion and external providers. Then trace one request from authentication through model routing, worker execution, tool authorization and stored results. Identify which component owns each permission check.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Use the same request flow to compare each proposed architecture." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">User request</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Authenticate tenant</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Gateway</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Apply limits and route</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Agent runtime</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Execute durable steps</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Tools and data</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Authorize every action</text></g></svg><div class="counter">Use the same request flow to compare each proposed architecture.</div></div><div class="analogy"><b>Analogy:</b> Everyday: compare complete restaurant operating plans rather than isolated appliances. DevOps: compare an entire deployment platform including monitoring and recovery. The analogy breaks down because components can sometimes be mixed across options, creating additional combinations to evaluate.</div></article><article class="concept wide"><h3>Prepare the Cost Model and Consistent Assumptions</h3><p><strong>Start here:</strong> comparing holiday budgets requires using the same number of travelers and nights for every destination.</p>
+<p><strong>The problem:</strong> one option may appear cheaper because its estimate excludes staff time or assumes less traffic. <strong>So create one assumptions table used by every option.</strong></p>
+<p><strong>Total cost of ownership (TCO)</strong> includes initial development, recurring operation and eventual migration or exit. Record the source and date of each price. If using invented values for practice, label them as illustrative.</p>
+<p><strong>Worked example — theoretical calculation:</strong> define low traffic as 100,000 tasks per month and high traffic as 1,000,000 tasks per month. Assume each task makes 3 model calls, each call uses 2,000 input tokens and 500 output tokens. A token is a small piece of text processed by a model. Invented prices are $1 per million input tokens and $4 per million output tokens.</p>
+<ul><li>Input cost per call = 2,000 ÷ 1,000,000 × $1 = $0.002.</li><li>Output cost per call = 500 ÷ 1,000,000 × $4 = $0.002.</li><li>Model cost per task = 3 × ($0.002 + $0.002) = <strong>$0.012</strong>.</li><li>Low monthly model cost = 100,000 × $0.012 = <strong>$1,200</strong>.</li><li>High monthly model cost = 1,000,000 × $0.012 = <strong>$12,000</strong>.</li><li>Twelve-month model costs = <strong>$14,400</strong> and <strong>$144,000</strong> respectively.</li></ul>
+<p>Add each option&#x27;s initial integration, infrastructure, licenses, staff and support costs. If model costs are identical across options, show them separately so readers can see both the common cost and the difference between designs.</p>
+<p>Estimate concurrency to check capacity. <strong>Concurrency</strong> is the number of tasks active at the same time. If the high-traffic case has 1,000,000 tasks over 30 days, average arrival rate is 1,000,000 ÷ (30 × 24 × 3,600) ≈ 0.386 tasks per second. At an average duration of 20 seconds, average active tasks ≈ 0.386 × 20 ≈ <strong>7.72</strong>, using Little&#x27;s law for a stable system. Peak traffic can be much higher; plan additional capacity from an explicit peak assumption.</p>
+<p>Set a small budget for any prototype calls and use synthetic data. Most preparation needs only a text editor and Python; no production credentials are required.</p><div class="tablewrap"><table><thead><tr><th>Cost-model tool</th><th>Advantages</th><th>Limitations</th><th>Choose when</th></tr></thead><tbody><tr><td>Spreadsheet</td><td>Easy to inspect and share with finance</td><td>Formula changes can be hard to review</td><td>Collaborative financial review</td></tr><tr><td>Python script and data file</td><td>Repeatable calculations and automated checks</td><td>Requires basic programming</td><td>Cost model stored with technical documentation</td></tr><tr><td>Cloud pricing calculator</td><td>Provider-specific infrastructure estimates</td><td>May omit labor and other providers</td><td>Verifying one cloud&#x27;s pricing</td></tr><tr><td>Prototype measurements</td><td>Evidence from actual behavior</td><td>Costs time and may not represent scale</td><td>A critical assumption remains uncertain</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: use the same travel dates and group size when comparing holiday prices. DevOps: run capacity estimates against the same workload for each deployment option. The analogy breaks down because different architectures may use different numbers of model calls, which must then be modeled explicitly.</div></article><article class="concept wide"><h3>Inventory Earlier Decisions and Define Completion</h3><p><strong>Start here:</strong> before renovating a house, collect previous plans and note where the current building differs from them.</p>
+<p><strong>The problem:</strong> earlier decisions may conflict with a new design or may no longer match the running system. <strong>So prepare a reconciliation table</strong>, a record comparing each earlier decision with the proposed design and current implementation.</p>
+<div class="tablewrap"><table><thead><tr><th>Decision</th><th>Original subject or suggested subject</th></tr></thead><tbody><tr><td>ADR-001</td><td>Provider abstraction and structured output</td></tr><tr><td>ADR-002</td><td>Fine-tuning versus prompting for the evaluation judge</td></tr><tr><td>ADR-003</td><td>Hosted versus self-hosted models</td></tr><tr><td>ADR-004</td><td>Orchestration</td></tr><tr><td>ADR-005</td><td>Tool authorization and sandboxing</td></tr><tr><td>ADR-006 and ADR-007</td><td>Earlier evaluation and observability decisions; use your actual records</td></tr><tr><td>ADR-008</td><td>Earlier security-testing harness decision</td></tr><tr><td>ADR-009 and ADR-010</td><td>M7 delivery and cost decisions suggested in Day 175; use your actual records</td></tr></tbody></table></div>
+<p><strong>Orchestration</strong> coordinates the steps of a process. A <strong>sandbox</strong> is an isolated environment that limits what code or tools can do. M7 is Bastion&#x27;s seventh milestone.</p>
+<p>For each record, capture status, current implementation, consistency with the new design and required action. Use actions such as retain, clarify, supersede or investigate. <strong>Supersede</strong> means replace with a new decision while preserving the old record. Mark missing records as missing rather than inventing historical decisions.</p>
+<div class="tablewrap"><table><thead><tr><th>Preparation issue</th><th>Remedy</th></tr></thead><tbody><tr><td>Requirements differ among stakeholders</td><td>Record the disagreement and ask the decision owner to resolve priorities</td></tr><tr><td>Vendor pricing is unavailable</td><td>Use a labeled estimate and schedule verification</td></tr><tr><td>An earlier decision cannot be found</td><td>Add a gap to the inventory and assign an owner</td></tr><tr><td>Document outline becomes too broad</td><td>Move detailed evidence to appendices and restate non-goals</td></tr><tr><td>Too little time for implementation</td><td>Prioritize the written design and calculate costs; prototype only the riskiest assumption</td></tr></tbody></table></div>
+<p>Suggested page allocation: half a page for problem and scope, one and a half pages for options, one page for the decision and architecture, one page for costs and half a page for risks and decision reconciliation. Adjust to remain within four to six rendered pages.</p>
+<p>Commit the skeleton with TODO markers identifying unfinished work. Write completion criteria now: all required sections present, at least three options, two cost scenarios reproducible, risks assigned owners and every earlier decision accounted for.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Reconciling earlier decisions prevents the new design from silently contradicting them." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Collect decisions</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">List ADR-001 through</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ADR-010</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Compare</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Check design and</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">implementation</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Classify</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Retain, clarify or replace</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Record actions</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Assign owner and follow-up</text></g></svg><div class="counter">Reconciling earlier decisions prevents the new design from silently contradicting them.</div></div><div class="analogy"><b>Analogy:</b> Everyday: compare old building plans with the current house before renovation. DevOps: compare documented infrastructure with deployed configuration before a migration. The analogy breaks down because an older decision may still be valid even if the current implementation has drifted away from it.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing preparation priorities</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Next action</th></tr></thead><tbody><tr><td>Problem or decision owner is unclear</td><td>Clarify scope before comparing products</td></tr><tr><td>Mandatory security requirement is unknown</td><td>Identify constraints before selecting candidates</td></tr><tr><td>Costs dominate the decision</td><td>Verify pricing and staffing assumptions first</td></tr><tr><td>Technical feasibility is uncertain</td><td>Prepare a small prototype with synthetic data</td></tr><tr><td>Earlier decisions conflict</td><td>Add the conflict to the reconciliation appendix</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Commit a complete outline with shared assumptions and explicit remaining tasks before writing the full design.</div></section>
+<section><h2><span class="ico">🐍</span>Check the Design Skeleton and Estimate Workload Costs</h2><p>Run with Python 3. This script checks a synthetic design outline and calculates illustrative costs. It does not call any model or cloud service.</p><pre class="code"><code>required_sections = [
+    <span class="s">&quot;Problem&quot;</span>, <span class="s">&quot;Goals and non-goals&quot;</span>, <span class="s">&quot;Options&quot;</span>, <span class="s">&quot;Decision&quot;</span>,
+    <span class="s">&quot;Twelve-month costs&quot;</span>, <span class="s">&quot;Risks&quot;</span>, <span class="s">&quot;Decision reconciliation&quot;</span>
+]
+outline = {section: <span class="s">&quot;TODO&quot;</span> <span class="k">for</span> section <span class="k">in</span> required_sections}
+
+<span class="k">def</span> <span class="f">missing_sections</span>(document):
+    <span class="k">return</span> [s <span class="k">for</span> s <span class="k">in</span> required_sections <span class="k">if</span> s <span class="k">not</span> <span class="k">in</span> document]
+
+<span class="k">def</span> <span class="f">unfinished_sections</span>(document):
+    <span class="k">return</span> [
+        s <span class="k">for</span> s <span class="k">in</span> required_sections
+        <span class="k">if</span> <span class="k">not</span> document.get(s) <span class="k">or</span> document[s] == <span class="s">&quot;TODO&quot;</span>
+    ]
+
+<span class="k">def</span> <span class="f">estimate</span>(tasks_per_month):
+    <span class="k">if</span> tasks_per_month &lt; <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;traffic cannot be negative&quot;</span>)
+    input_cost = <span class="n">2000</span> / <span class="n">1_000_000</span> * <span class="n">1</span>
+    output_cost = <span class="n">500</span> / <span class="n">1_000_000</span> * <span class="n">4</span>
+    monthly = tasks_per_month * <span class="n">3</span> * (input_cost + output_cost)
+    arrival_rate = tasks_per_month / (<span class="n">30</span> * <span class="n">24</span> * <span class="n">3600</span>)
+    <span class="k">return</span> {
+        <span class="s">&quot;monthly_model_cost&quot;</span>: <span class="b">round</span>(monthly, <span class="n">2</span>),
+        <span class="s">&quot;annual_model_cost&quot;</span>: <span class="b">round</span>(monthly * <span class="n">12</span>, <span class="n">2</span>),
+        <span class="s">&quot;average_concurrency&quot;</span>: <span class="b">round</span>(arrival_rate * <span class="n">20</span>, <span class="n">2</span>),
+    }
+
+<span class="k">assert</span> missing_sections(outline) == []
+<span class="k">assert</span> <span class="b">len</span>(unfinished_sections(outline)) == <span class="b">len</span>(required_sections)
+<span class="k">assert</span> missing_sections({<span class="s">&quot;Problem&quot;</span>: <span class="s">&quot;Example&quot;</span>}) != []
+
+low, high = estimate(<span class="n">100_000</span>), estimate(<span class="n">1_000_000</span>)
+<span class="k">assert</span> low[<span class="s">&quot;annual_model_cost&quot;</span>] == <span class="n">14400</span>
+<span class="k">assert</span> high[<span class="s">&quot;annual_model_cost&quot;</span>] == <span class="n">144000</span>
+<span class="k">assert</span> high[<span class="s">&quot;average_concurrency&quot;</span>] == <span class="n">7.72</span>
+
+expected_decisions = {<span class="s">f&quot;</span><span class="s">ADR-</span>{i:<span class="s">03d</span>}<span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">11</span>)}
+available = {<span class="s">f&quot;</span><span class="s">ADR-</span>{i:<span class="s">03d</span>}<span class="s">&quot;</span> <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">10</span>)}
+missing = <span class="b">sorted</span>(expected_decisions - available)
+<span class="k">assert</span> missing == [<span class="s">&quot;ADR-010&quot;</span>]
+
+<span class="b">print</span>(<span class="s">&quot;low:&quot;</span>, low)
+<span class="b">print</span>(<span class="s">&quot;high:&quot;</span>, high)
+<span class="b">print</span>(<span class="s">&quot;missing decisions in synthetic inventory:&quot;</span>, missing)</code></pre><p>An outline can be ready for Saturday while its sections remain unfinished. The final document must pass the stricter check that all sections contain completed content.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Set up and start the Bastion design document. Commit a skeleton for the four-to-six-page document, shared cost assumptions and a list of remaining work.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Write the problem, goals and non-goals</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Create placeholders for at least three gateway and agent runtime options</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Prepare cost calculations for two traffic levels</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Inventory ADR-001 through ADR-010 and note missing records</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Set a prototype spending limit or choose an entirely offline exercise</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Acceptance: the committed skeleton includes all required sections, reproducible calculations and remaining tasks</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Use synthetic data and avoid copying confidential architecture details into public documents. Record sensitive supporting evidence in restricted storage. Set spending limits before running any prototype.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-13): <strong>Writing for executives; architecture communication</strong>. Exercise: Rewrite your Week 23 strategy as a one-slide (or one-page) exec brief: context, options, recommendation, ask.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>Two stakeholders want different outcomes: one wants the fastest launch, and the other wants maximum control over data. How do you prepare the design review?</p><details><summary>Suggested answer</summary><p>Write both concerns as explicit requirements and distinguish mandatory data-control constraints from preferences. Prepare comparable options with delivery estimates and costs. Identify any option that combines an approved managed component with controlled internal storage. Ask the decision owner to agree on evaluation criteria before the review, and record any unresolved disagreement.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Define the problem and shared assumptions first, then compare complete designs against them.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Design document</td><td>A document explaining a problem, alternatives and proposed system.</td></tr><tr><td>Non-goal</td><td>Work deliberately excluded from the current scope.</td></tr><tr><td>Agent runtime</td><td>Software that runs and manages an agent&#x27;s execution.</td></tr><tr><td>Concurrency</td><td>The number of tasks active at the same time.</td></tr><tr><td>Reconciliation</td><td>Comparing records and resolving or explaining differences.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener">Chip Huyen: AI Engineering</a> — Background for model and application design.</li><li><a href="https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html" target="_blank" rel="noopener">Amazon Web Services (AWS) Well-Architected Generative AI Lens</a> — Architecture and operational considerations.</li><li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Michael Nygard: Documenting Architecture Decisions</a> — Recording and replacing architecture decisions.</li><li><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">OpenAI: A practical guide to building agents</a> — Agent design and workflow choices.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What will done look like for this week&#x27;s design lab?</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>A four-to-six-page design document with problem, goals and non-goals, at least three options for gateway and agent runtime, a decision, twelve-month costs at two traffic levels, risks and reconciliation of ADR-001 through ADR-010.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which risk is most likely to derail the design work?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Answers vary. Examples include unclear requirements, uncertain costs or missing decisions. Name the main risk and a specific mitigation.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why use the same assumptions for every option?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Consistent assumptions make differences reflect the designs rather than inconsistent estimates.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What should happen to an option that violates a mandatory security requirement?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>Eliminate it or change it to meet the requirement before comparing weighted scores.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How should missing earlier decisions be recorded?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Mark them missing and assign an investigation; do not invent a historical decision.</div><small>A5</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 180 · Friday 2027-04-16 · 30 min</strong> — Recall + security lens: Build vs buy, model selection, cost modelling, ADRs</p><ul><li>Active recall of the week&#x27;s concepts</li><li>Read and act on the week&#x27;s security lens</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-178.html">← Day 178</a> · <a href="day-180.html">Day 180</a> → · <a href="../lessons/day-179.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 179 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
