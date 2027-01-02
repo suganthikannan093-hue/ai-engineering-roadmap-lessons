@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 189: Ship Week 27: Verify Checkpoint A3, Hand Off Residual Risks and Update the Tracker</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="189">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 189 / 203</span><span class="pill">Sunday 2027-04-25</span><span class="pill">Week 27 / 29</span><span class="pill">⏱ 150 min</span><span class="pill">ship</span></div>
+<h1>Ship Week 27: Verify Checkpoint A3, Hand Off Residual Risks and Update the Tracker</h1>
+<div class="sub">Phase 8: Architecture, governance and capstone · Architecture package and design-kata portfolio (A3) · Guides G1, G3, G19</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:93.10%"></span></div>
+<div class="barlabel"><span>Roadmap progress 93.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Ship day (150 minutes): check every A3 acceptance criterion with evidence, write decision records for tradeoffs you settled, hand the residual architectural risks to the Week 29 statement, run a short peer challenge, and record outcomes in the progress tracker and brag document.</p><p><strong>Prerequisites:</strong> <a href="day-184.html">Day 184</a>, <a href="day-185.html">Day 185</a>, <a href="day-187.html">Day 187</a>, <a href="day-188.html">Day 188</a> — The Day 188 A3 deliverables and the Day 187 residual risk entries</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Verify each A3 acceptance criterion with evidence or a dated gap</li><li>Write decision records for the tradeoff points settled during the self-ATAM</li><li>Prepare the residual risk handoff for Week 29</li><li>Run a short peer challenge on the top risks</li><li>Record outcomes, evidence and decision guides in the tracker</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Verify the A3 Acceptance Criteria</h3><p><strong>Start here:</strong> before a flight, pilots go through a checklist aloud even though they know the aircraft well. The checklist catches the one item memory skips.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. Bastion is the course project. AI means artificial intelligence. A3 is the third architecture checkpoint. M8 is the final capstone milestone in Week 29. ATAM, the Architecture Tradeoff Analysis Method, evaluates a design against prioritized quality scenarios. ADR means architecture decision record. NIST AI RMF is the National Institute of Standards and Technology&#x27;s AI Risk Management Framework, studied next week. ISO is the International Organization for Standardization, IEC the International Electrotechnical Commission, and EU the European Union. G followed by a number, such as G14 or G17, identifies a decision guide in the original roadmap. Kubernetes runs and manages packaged applications across machines.</p>
+<p><strong>The problem:</strong> after a long lab day, it is easy to assume everything is done. <strong>So verify each A3 criterion</strong> from the roadmap against evidence.</p>
+<div class="tablewrap"><table><thead><tr><th>A3 criterion</th><th>Evidence</th><th>Check</th></tr></thead><tbody><tr><td>Katas #1 to #4 polished</td><td>Rubric scores of at least 11 of 14</td><td>Score table committed</td></tr><tr><td>Self-ATAM: utility tree</td><td>Tree with importance and difficulty ratings</td><td>File in atam folder</td></tr><tr><td>At least five scenarios</td><td>Six-part scenarios with verdicts</td><td>Count is five or more</td></tr><tr><td>Risks, sensitivity points, tradeoff points</td><td>Findings list and themes</td><td>Each type present</td></tr><tr><td>One-page executive brief</td><td>Brief of at most 400 words</td><td>Word count and dated ask</td></tr><tr><td>Docs linked from README</td><td>Links from main README to package</td><td>Link checker passes</td></tr><tr><td>Docs consistent with running system</td><td>Drift report dated this week</td><td>Trust-boundary coverage 100 percent</td></tr></tbody></table></div>
+<p>The last criterion feeds M8, the capstone, so any gap here becomes M8 work. Write it as a dated gap rather than hiding it.</p>
+<p><strong>Suggested time:</strong> 45 minutes verifying, 30 on decision records, 30 on the risk handoff, 20 on the peer challenge, 25 on the tracker and retrospective.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Each A3 criterion is checked against evidence before the checkpoint closes." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Criteria list</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">From the roadmap</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Evidence</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Files, scores, reports</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Automated checks</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Links and counts</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Verdict</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Met or dated gap</text></g></svg><div class="counter">Each A3 criterion is checked against evidence before the checkpoint closes.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a pilot&#x27;s pre-flight checklist. DevOps: a release checklist with automated gates and a human sign-off. The analogy breaks down because some A3 criteria, such as whether katas are genuinely polished, rely on judgment; the rubric helps but does not remove it.</div></article><article class="concept wide"><h3>Write Decision Records for Settled Tradeoffs</h3><p><strong>Start here:</strong> when a family decides to spend savings on a new roof rather than a holiday, writing down why prevents the same argument next year.</p>
+<p><strong>The problem:</strong> the self-ATAM surfaced tradeoff points, such as synchronous policy checks (security versus latency) and retry on fallback (availability versus cost and duplicate actions). If you settled them verbally, the reasons will be lost. A3 itself names no specific ADR, but a decision made is a decision to record. <strong>So write ADRs for each settled tradeoff.</strong></p>
+<p><strong>Numbering:</strong> continue after your latest record (for example ADR-011 and ADR-012) or supersede an existing record if the decision replaces it; keep ADR-001 to ADR-010 intact because the M8 specification refers to them.</p>
+<p><strong>Example ADR outline:</strong> title &quot;Cache tenant policy decisions for 60 seconds&quot;; context (policy check adds 40 ms of a 1,500 ms budget, theoretical); decision; consequences (policy changes take up to 60 seconds to apply; revocation path bypasses the cache); status Accepted; links to scenarios S1 and S3.</p>
+<p><strong>Troubleshooting:</strong> if a tradeoff has no clear decision yet, write the ADR as Proposed with a decision date and owner. If two records now conflict, run the Day 182 consistency checker.</p><div class="analogy"><b>Analogy:</b> Everyday: writing down why the family chose the roof over the holiday. DevOps: recording the reason for a non-default configuration in the commit message and runbook. The analogy breaks down because architecture decisions affect other teams, so the record must be discoverable by them, not only in your own history.</div></article><article class="concept wide"><h3>Hand Off Residual Risks and Run a Peer Challenge</h3><p><strong>Start here:</strong> when a nurse finishes a shift, they hand over each patient&#x27;s status and open concerns to the next nurse, in a standard format.</p>
+<p><strong>The problem:</strong> risks found in Week 27 must reach the Week 29 residual risk statement without being reworded or dropped. A self-review also has blind spots. <strong>So write a handoff and ask one colleague to challenge it.</strong></p>
+<p><strong>Handoff format:</strong> the top-five table from Day 187 (risk statement, residual score, treatment, owner, review date, control), plus the full register link. The security lens for this week says residual architectural risks from the self-ATAM feed the Week 29 residual risk statement; each entry should also name the governance action that will track it, which Week 28&#x27;s NIST AI RMF Manage function covers.</p>
+<p><strong>Peer challenge (20 minutes):</strong> give a colleague the brief and top-five table. Ask three questions: Which risk would you rank higher? Which scenario is missing? Which number would you doubt? Record answers and any changes.</p>
+<p><strong>Worked example of a challenge changing the ranking:</strong> a colleague points out that agent runaway cost has impact 4, but a missing tenant budget could also cause a cross-tenant denial of service, so impact should be 5. New residual score: 2 x 5 = 10, moving it to the top of the list above provider concentration (9).</p><div class="tablewrap"><table><thead><tr><th>Risk</th><th>Before challenge</th><th>After challenge</th><th>Reason</th></tr></thead><tbody><tr><td>Agent runaway cost</td><td>2 x 4 = 8</td><td>2 x 5 = 10</td><td>Shared capacity means one tenant can starve others</td></tr><tr><td>Provider concentration</td><td>3 x 3 = 9</td><td>3 x 3 = 9</td><td>Unchanged</td></tr><tr><td>Gateway bypass from drift</td><td>2 x 3 = 6</td><td>2 x 3 = 6</td><td>Egress policy now planned</td></tr></tbody></table></div><div class="analogy"><b>Analogy:</b> Everyday: a structured nurse shift handover. DevOps: an on-call handoff with open incidents and their owners. The analogy breaks down because architecture risks may stay open for months, so the handoff must include review dates rather than only the current status.</div></article><article class="concept wide"><h3>Update the Tracker, Brag Document and Retrospective</h3><p><strong>Start here:</strong> a travel journal that records where you went and what you learned becomes a useful guide for the next trip.</p>
+<p><strong>The problem:</strong> checkpoint work disappears from memory quickly, and at review time you cannot reconstruct its impact. <strong>So record outcomes now.</strong></p>
+<p><strong>Tracker row (Week 27):</strong> hours, outcome (&quot;A3 complete; five scenarios analyzed, one fail with mitigation planned; katas average 12 of 14; drift coverage 100 percent at trust boundaries&quot;), evidence links, decision guides used (G1 model choice, G3 adapting models, G19 architecture styles), gaps with dates.</p>
+<p><strong>Brag document entry:</strong> &quot;Ran a structured architecture evaluation of Bastion using ATAM; found that failover would meet only 95 percent of requests against a 99 percent target (theoretical); proposed faster detection and fallback retry; produced an executive brief and a linked architecture package.&quot;</p>
+<p><strong>Retrospective (five minutes):</strong> keep, change, stop. Example: keep scoring katas with a rubric; change by running drift checks weekly; stop polishing wording before content is complete.</p><div class="analogy"><b>Analogy:</b> Everyday: a travel journal that helps plan the next trip. DevOps: sprint reviews that record delivered outcomes rather than tasks. The analogy breaks down because promotion evidence also needs other people&#x27;s words, such as the peer challenger&#x27;s feedback, which a personal journal does not capture unless you ask for it.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Closing the checkpoint</h3><div class="tablewrap"><table><thead><tr><th>State</th><th>Action</th></tr></thead><tbody><tr><td>All criteria met with evidence</td><td>Close A3; link evidence in tracker</td></tr><tr><td>One criterion has a dated gap that does not block M8</td><td>Close with gap recorded and owner</td></tr><tr><td>Docs not consistent with running system at trust boundaries</td><td>Do not close; fix or remove the bypass first</td></tr><tr><td>Fewer than five analyzed scenarios</td><td>Do not close; analyze remaining scenarios</td></tr><tr><td>Peer challenge changes top-five ranking</td><td>Update handoff table and brief before closing</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Close A3 only when every criterion has evidence or a dated, non-blocking gap, and never with an undocumented trust-boundary connection.</div></section>
+<section><h2><span class="ico">🐍</span>Gate Checkpoint A3 on Its Acceptance Criteria</h2><p>Run with Python 3. The package summary below is fictional. The script applies the A3 criteria and blocking rules from this lesson.</p><pre class="code"><code>package = {
+    <span class="s">&quot;kata_scores&quot;</span>: {<span class="s">&quot;kata-1&quot;</span>: <span class="n">12</span>, <span class="s">&quot;kata-2&quot;</span>: <span class="n">11</span>, <span class="s">&quot;kata-3&quot;</span>: <span class="n">13</span>, <span class="s">&quot;kata-4&quot;</span>: <span class="n">12</span>},
+    <span class="s">&quot;utility_tree&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;scenarios&quot;</span>: [
+        {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S1&quot;</span>, <span class="s">&quot;verdict&quot;</span>: <span class="s">&quot;pass&quot;</span>}, {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S2&quot;</span>, <span class="s">&quot;verdict&quot;</span>: <span class="s">&quot;fail&quot;</span>},
+        {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S3&quot;</span>, <span class="s">&quot;verdict&quot;</span>: <span class="s">&quot;unknown&quot;</span>}, {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S4&quot;</span>, <span class="s">&quot;verdict&quot;</span>: <span class="s">&quot;pass&quot;</span>},
+        {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S5&quot;</span>, <span class="s">&quot;verdict&quot;</span>: <span class="s">&quot;pass&quot;</span>},
+    ],
+    <span class="s">&quot;finding_types&quot;</span>: {<span class="s">&quot;risk&quot;</span>, <span class="s">&quot;non-risk&quot;</span>, <span class="s">&quot;sensitivity&quot;</span>, <span class="s">&quot;tradeoff&quot;</span>},
+    <span class="s">&quot;brief_words&quot;</span>: <span class="n">372</span>,
+    <span class="s">&quot;readme_links_package&quot;</span>: <span class="k">True</span>,
+    <span class="s">&quot;trust_boundary_coverage&quot;</span>: <span class="n">1.0</span>,
+    <span class="s">&quot;gaps&quot;</span>: [{<span class="s">&quot;item&quot;</span>: <span class="s">&quot;S3 load test&quot;</span>, <span class="s">&quot;owner&quot;</span>: <span class="s">&quot;me&quot;</span>, <span class="s">&quot;due&quot;</span>: <span class="s">&quot;2027-05-03&quot;</span>}],
+}
+
+<span class="k">def</span> <span class="f">gate</span>(p):
+    blocking, notes = [], []
+    <span class="k">if</span> <span class="b">len</span>(p[<span class="s">&quot;kata_scores&quot;</span>]) != <span class="n">4</span> <span class="k">or</span> <span class="b">min</span>(p[<span class="s">&quot;kata_scores&quot;</span>].values()) &lt; <span class="n">11</span>:
+        blocking.append(<span class="s">&quot;katas #1-4 not all at 11 or more&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> p[<span class="s">&quot;utility_tree&quot;</span>]:
+        blocking.append(<span class="s">&quot;utility tree missing&quot;</span>)
+    <span class="k">if</span> <span class="b">len</span>(p[<span class="s">&quot;scenarios&quot;</span>]) &lt; <span class="n">5</span>:
+        blocking.append(<span class="s">&quot;fewer than five scenarios&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> {<span class="s">&quot;risk&quot;</span>, <span class="s">&quot;sensitivity&quot;</span>, <span class="s">&quot;tradeoff&quot;</span>} &lt;= p[<span class="s">&quot;finding_types&quot;</span>]:
+        blocking.append(<span class="s">&quot;risk, sensitivity or tradeoff findings missing&quot;</span>)
+    <span class="k">if</span> p[<span class="s">&quot;brief_words&quot;</span>] &gt; <span class="n">400</span>:
+        blocking.append(<span class="s">&quot;brief longer than one page&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> p[<span class="s">&quot;readme_links_package&quot;</span>]:
+        blocking.append(<span class="s">&quot;package not linked from README&quot;</span>)
+    <span class="k">if</span> p[<span class="s">&quot;trust_boundary_coverage&quot;</span>] &lt; <span class="n">1.0</span>:
+        blocking.append(<span class="s">&quot;undocumented trust-boundary connection&quot;</span>)
+    <span class="k">for</span> s <span class="k">in</span> p[<span class="s">&quot;scenarios&quot;</span>]:
+        <span class="k">if</span> s[<span class="s">&quot;verdict&quot;</span>] == <span class="s">&quot;unknown&quot;</span>:
+            dated = <span class="b">any</span>(g[<span class="s">&quot;item&quot;</span>].startswith(s[<span class="s">&quot;id&quot;</span>]) <span class="k">and</span> g.get(<span class="s">&quot;due&quot;</span>) <span class="k">for</span> g <span class="k">in</span> p[<span class="s">&quot;gaps&quot;</span>])
+            (notes <span class="k">if</span> dated <span class="k">else</span> blocking).append(<span class="s">f&quot;</span>{s[<span class="s">&#x27;id&#x27;</span>]}<span class="s"> unknown</span><span class="s">&quot;</span> + (<span class="s">&quot; (dated gap)&quot;</span> <span class="k">if</span> dated <span class="k">else</span> <span class="s">&quot; without dated gap&quot;</span>))
+    <span class="k">return</span> blocking, notes
+
+blocking, notes = gate(package)
+<span class="k">assert</span> blocking == [] <span class="k">and</span> notes == [<span class="s">&quot;S3 unknown (dated gap)&quot;</span>]
+
+bad = <span class="b">dict</span>(package, trust_boundary_coverage=<span class="n">0.93</span>, gaps=[])
+b, _ = gate(bad)
+<span class="k">assert</span> b == [<span class="s">&quot;undocumented trust-boundary connection&quot;</span>, <span class="s">&quot;S3 unknown without dated gap&quot;</span>]
+<span class="b">print</span>(<span class="s">&quot;A3 closes:&quot;</span>, <span class="k">not</span> blocking, <span class="s">&quot;| notes:&quot;</span>, notes)</code></pre><p>A failing scenario does not block the checkpoint when its finding is recorded with a mitigation; an unknown verdict needs a dated gap. Undocumented trust-boundary connections always block.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Finish Checkpoint A3, verify its criteria, write the decision records for settled tradeoffs and update <code>docs/PROGRESS.md</code>.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Every A3 criterion marked met with evidence or recorded as a dated, non-blocking gap</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">ADRs written for each settled tradeoff; ADR-001 to ADR-010 unchanged except for status links</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Residual risk handoff table prepared for Week 29</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Peer challenge completed and changes recorded</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Tracker row with hours, outcome, evidence and guides G1, G3, G19</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Brag document entry and five-minute retrospective written</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Residual architectural risks from the self-ATAM feed the Week 29 residual risk statement. Confirm each top-five risk names a concrete Bastion control (gateway policy, row-level security, budget cap, egress policy or audit log) and an owner.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-20): <strong>Architecture review of Bastion; kata portfolio polish</strong>. Exercise: <strong>Checkpoint A3:</strong> run a self-ATAM on Bastion (utility tree, 5 scenarios, risks/tradeoffs); package katas #1-4.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A colleague challenges your self-ATAM: &#x27;You rated your own design; why should anyone trust it?&#x27; How do you respond?</p><details><summary>Suggested answer</summary><p>Agree that self-review has blind spots and show the mitigations: evidence-backed verdicts including a failing one, labelled theoretical numbers, a peer challenge that changed the ranking, and automated drift checks. Offer the package for an independent review before M8 and invite them to lead it.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Close the checkpoint with evidence, record every settled tradeoff, and hand the risks forward by name.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Acceptance criterion</td><td>A testable condition that must be met to finish.</td></tr><tr><td>Blocking gap</td><td>A missing item that prevents closing the checkpoint.</td></tr><tr><td>Non-blocking gap</td><td>A recorded, dated missing item that does not prevent closing.</td></tr><tr><td>Peer challenge</td><td>A short review where a colleague questions rankings and assumptions.</td></tr><tr><td>Handoff</td><td>A standard transfer of open items to the next stage or person.</td></tr><tr><td>Retrospective</td><td>A short review of what to keep, change and stop.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/" target="_blank" rel="noopener">Software Engineering Institute (SEI): ATAM collection</a> — Presenting ATAM results.</li><li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Michael Nygard: Documenting Architecture Decisions</a> — Recording settled tradeoffs.</li><li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">National Institute of Standards and Technology (NIST): AI Risk Management Framework</a> — Next week&#x27;s Manage function for tracking risks.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Name the A3 acceptance criteria.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>Katas #1-4 polished; self-ATAM with utility tree, five or more scenarios, risks, sensitivity and tradeoff points; one-page executive brief; docs linked from README and consistent with the running system.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Does a failing scenario block A3?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>No, if the finding is recorded with a mitigation; the analysis is the deliverable.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What always blocks closing A3 in this lesson&#x27;s rules?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>An undocumented connection crossing a trust boundary, among other missing criteria.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why keep ADR-001 to ADR-010 intact?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>The M8 specification refers to them; new decisions get new numbers or supersede with links.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>A peer raises impact from 4 to 5 with likelihood 2. What is the new score?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>2 x 5 = 10.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which guides are recorded for Week 27?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>G1 model choice, G3 adapting models and G19 architecture styles.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 190 · Monday 2027-04-26 · 45 min</strong> — Governance: NIST AI RMF, ISO/IEC 42001, EU AI Act: concepts I</p><ul><li>Explain: AI RMF Govern/Map/Measure/Manage</li><li>Explain: ISO/IEC 42001</li><li>Explain: EU AI Act risk tiers and Digital Omnibus timeline</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-188.html">← Day 188</a> · <a href="day-190.html">Day 190</a> → · <a href="../lessons/day-189.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 189 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

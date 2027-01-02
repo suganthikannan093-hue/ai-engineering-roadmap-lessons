@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 186: Lab Prep for Checkpoint A3: Set Up the Architecture Package, Gather Evidence and Draft the Executive One-Pager</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="186">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 186 / 203</span><span class="pill">Thursday 2027-04-22</span><span class="pill">Week 27 / 29</span><span class="pill">⏱ 60 min</span><span class="pill">lab-prep</span></div>
+<h1>Lab Prep for Checkpoint A3: Set Up the Architecture Package, Gather Evidence and Draft the Executive One-Pager</h1>
+<div class="sub">Phase 8: Architecture, governance and capstone · Architecture package and design-kata portfolio (A3) · Guides G1</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:91.63%"></span></div>
+<div class="barlabel"><span>Roadmap progress 91.6%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Lab prep (60 minutes): create the architecture package folder structure with a README that routes readers by question, inventory the evidence you already have and label each item as measured, theoretical or missing, draft the executive one-pager skeleton, and prepare tools and a timeline for the lab day.</p><p><strong>Prerequisites:</strong> <a href="day-177.html">Day 177</a>, <a href="day-183.html">Day 183</a>, <a href="day-184.html">Day 184</a>, <a href="day-185.html">Day 185</a> — The executive-communication lesson, the architecture package overview, the Day 184 self-ATAM draft and the Day 185 drift concepts</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Create a predictable folder layout for the architecture package</li><li>Write a README that routes each type of reader to the right artifact</li><li>Label every piece of evidence as measured, theoretical or missing</li><li>Outline a one-page executive brief with context, options, recommendation and ask</li><li>Plan the 195-minute lab day with checkpoints</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>Set Up the Package Layout and a Routing README</h3><p><strong>Start here:</strong> a well-organized kitchen puts knives, pans and spices in the same places in every cupboard, so anyone can cook without asking where things are.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. Bastion is the course project. AI means artificial intelligence. A3 is the third architecture checkpoint. A repository is the version-controlled folder that holds a project&#x27;s files. ATAM, the Architecture Tradeoff Analysis Method, evaluates a design against prioritized quality scenarios. TCO means total cost of ownership. CI (continuous integration) automatically builds and tests every change. A1 and A2 are the earlier architecture checkpoints. ADR means architecture decision record. G followed by a number, such as G14 or G17, identifies a decision guide in the original roadmap. Kubernetes runs and manages packaged applications across machines.</p>
+<p><strong>The problem:</strong> architecture artifacts scattered across wikis, slides and repositories cannot be reviewed together, and reviewers give up looking. <strong>So create one package folder</strong> in the Bastion repository with a fixed layout and a README that sends each reader to what they need.</p>
+<p><strong>Suggested layout (adapt to your repository):</strong></p>
+<div class="tablewrap"><table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody><tr><td>docs/architecture/README.md</td><td>The routing page: &quot;If you want X, read Y&quot;</td></tr><tr><td>docs/architecture/c4/</td><td>The architecture model (for example a Structurizr DSL file) and rendered views</td></tr><tr><td>docs/architecture/arc42/</td><td>The 12 arc42 sections, short where appropriate</td></tr><tr><td>docs/adr/</td><td>ADR-001 to ADR-010 and any new records</td></tr><tr><td>docs/architecture/katas/</td><td>Katas #1 to #4 with the shared template</td></tr><tr><td>docs/architecture/atam/</td><td>Utility tree, scenarios, findings, risk themes</td></tr><tr><td>docs/architecture/brief/</td><td>The executive one-pager</td></tr></tbody></table></div>
+<p><strong>Routing README example lines:</strong> &quot;Executive: read the brief (2 minutes).&quot; &quot;Security reviewer: read the context diagram, trust boundaries and arc42 section 11.&quot; &quot;New engineer: read the container diagram, then the runtime view.&quot;</p>
+<p>Link the package README from the repository&#x27;s main README; the A3 criteria require the architecture docs to be linked from it.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="One entry point routes every reader to the artifact that answers their question." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Main README</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Links to package</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Package README</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Routes by reader</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Artifacts</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">C4, arc42, ADRs, katas,</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ATAM, brief</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Checks</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Links and traceability</text></g></svg><div class="counter">One entry point routes every reader to the artifact that answers their question.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a kitchen where everything has a standard place. DevOps: a standard repository layout with the same folders for every service, so on-call engineers know where runbooks live. The analogy breaks down because readers of architecture have very different questions, so the README must route by audience, not only by file type.</div></article><article class="concept wide"><h3>Inventory the Evidence and Label Its Strength</h3><p><strong>Start here:</strong> a lawyer preparing a case lists every document and marks whether it is an original, a copy or something still to be obtained. Weak evidence is not hidden; it is labelled.</p>
+<p><strong>The problem:</strong> an architecture package that mixes measured results with estimates, without saying which is which, misleads reviewers and damages your credibility when someone checks. <strong>So inventory your evidence and label each item</strong> as measured (you ran it and have output), theoretical (calculated or estimated) or missing.</p>
+<div class="tablewrap"><table><thead><tr><th>Evidence</th><th>Source</th><th>Label</th><th>Action for lab day</th></tr></thead><tbody><tr><td>Quality attribute list</td><td>Checkpoint A1</td><td>Exists</td><td>Reuse in utility tree</td></tr><tr><td>C4 context and container diagrams</td><td>Checkpoint A2</td><td>Exists, may have drifted</td><td>Run drift check</td></tr><tr><td>Twelve-month TCO</td><td>Day 181 design document</td><td>Theoretical</td><td>Keep the label in the brief</td></tr><tr><td>Time to first token at peak</td><td>Earlier serving and gateway milestones</td><td>Measured only if you ran the load test</td><td>If not run, mark theoretical</td></tr><tr><td>Tenant isolation tests</td><td>Tenant-isolation lab</td><td>Measured if tests pass in CI</td><td>Link the CI run</td></tr><tr><td>Dependency review</td><td>Day 182</td><td>Exists</td><td>Link residual risks</td></tr></tbody></table></div>
+<p><strong>Rule:</strong> never upgrade a label. If a hardware or load test was not run, the number stays theoretical and the brief says so. Missing evidence becomes a dated gap, not a guess.</p><div class="analogy"><b>Analogy:</b> Everyday: a lawyer labelling documents as originals, copies or missing. DevOps: distinguishing a passing test in CI from a test that exists but was skipped. The analogy breaks down because in architecture, a theoretical estimate can still be valuable for decisions if its assumptions are stated, whereas a missing legal original usually cannot be replaced by an estimate.</div></article><article class="concept wide"><h3>Draft the Executive One-Pager Skeleton</h3><p><strong>Start here:</strong> a short note to a busy manager says what the situation is, what you could do, what you recommend and what you need from them. Anything longer waits for a meeting.</p>
+<p><strong>The problem:</strong> architects often send executives the full design document. Executives then make decisions from a skim or postpone them. <strong>So write a one-page executive brief</strong> using the four-part structure from Day 177: context, options, recommendation and ask.</p>
+<ul><li><strong>Context (3 to 4 sentences):</strong> what Bastion does, for whom and why it matters now.</li><li><strong>Options (3 lines):</strong> the main alternatives with one trade-off each.</li><li><strong>Recommendation (3 to 4 sentences):</strong> the choice, expected outcome and top risk with its mitigation.</li><li><strong>Ask (1 to 2 sentences):</strong> the specific decision, budget or support you need, with a date.</li></ul>
+<p><strong>Worked sizing:</strong> aim for at most 400 words. Step 1: a typical reading speed is about 200 to 250 words per minute. Step 2: 400 / 200 = 2 minutes at the slower speed. That fits the start of a meeting. Numbers in the brief must carry their label, for example &quot;estimated twelve-month cost 66,510 dollars (theoretical, illustrative prices)&quot;.</p>
+<p><strong>Troubleshooting:</strong> if you cannot write the ask in one sentence, the decision is not yet clear; return to the design document. If the brief needs a diagram, use the C4 context view only.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="Four short parts give an executive everything needed to decide." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Context</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Why now</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Options</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Three lines</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Recommendation</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Choice and top risk</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Ask</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Decision and date</text></g></svg><div class="counter">Four short parts give an executive everything needed to decide.</div></div><div class="analogy"><b>Analogy:</b> Everyday: a brief note to a busy manager. DevOps: an incident summary for leadership that states impact, status and the decision needed. The analogy breaks down because an architecture brief argues for a future investment, so it must show options and risks, which an incident update rarely needs.</div></article><article class="concept wide"><h3>Plan the Lab Day and Prepare Tools</h3><p><strong>Start here:</strong> before cooking a big meal, you chop ingredients and set out pans. The cooking itself then goes smoothly.</p>
+<p><strong>The problem:</strong> a 195-minute lab day can be lost to installing tools and hunting for files. <strong>So prepare today</strong>: check that diagram rendering works, the drift and traceability scripts run, and the kata rubric is ready.</p>
+<p><strong>Lab-day timeline (Day 188):</strong></p>
+<div class="tablewrap"><table><thead><tr><th>Block</th><th>Minutes</th><th>Output</th></tr></thead><tbody><tr><td>Finish self-ATAM analysis</td><td>60</td><td>Five or more analyzed scenarios, risk themes</td></tr><tr><td>Polish katas #1 to #4</td><td>45</td><td>Rubric score improved for each</td></tr><tr><td>Docs-match-code checks</td><td>40</td><td>Drift report, fixes or ADRs</td></tr><tr><td>Executive one-pager</td><td>30</td><td>Final brief at or below 400 words</td></tr><tr><td>Evidence and links</td><td>20</td><td>README links checked, gaps dated</td></tr></tbody></table></div>
+<p><strong>Pre-flight checks:</strong> render one C4 view; run the Day 185 drift script against a sample; confirm the Day 184 ranking script runs; create empty files for every path in the layout so links can be checked.</p>
+<p><strong>Common problems:</strong> a diagram renderer that needs a container runtime may not be available on a work laptop; fall back to Mermaid in Markdown. If traces are not available, use Kubernetes inventory and network policies as the observed evidence and record the limitation.</p><div class="analogy"><b>Analogy:</b> Everyday: preparing ingredients before cooking. DevOps: a change-freeze checklist completed the day before a migration window. The analogy breaks down because design work is less predictable than cooking; keep a buffer for findings that force rework.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Choosing how to render the architecture model</h3><div class="tablewrap"><table><thead><tr><th>Situation</th><th>Choose</th><th>Reason</th></tr></thead><tbody><tr><td>Several C4 views must stay consistent</td><td>Single model (Structurizr DSL)</td><td>Define once, generate all views</td></tr><tr><td>Only one or two diagrams, rendered on the Git host</td><td>Mermaid in Markdown</td><td>No extra tools</td></tr><tr><td>Team already standardized on PlantUML</td><td>PlantUML with the C4 library</td><td>Consistency with existing practice</td></tr><tr><td>Tool installation not allowed</td><td>Mermaid plus a written element list</td><td>Still reviewable as text</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Prefer a single model when the package has more than two views; otherwise use the lightest text-based option that the team already renders.</div></section>
+<section><h2><span class="ico">🐍</span>Check the Package Scaffold, README Links and Brief Length</h2><p>Run with Python 3. It builds a fictional package in a temporary folder and checks required paths, README links and the executive brief&#x27;s word budget.</p><pre class="code"><code><span class="k">import</span> re
+<span class="k">import</span> tempfile
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+REQUIRED = [
+    <span class="s">&quot;docs/architecture/README.md&quot;</span>, <span class="s">&quot;docs/architecture/c4/workspace.dsl&quot;</span>,
+    <span class="s">&quot;docs/architecture/arc42/README.md&quot;</span>, <span class="s">&quot;docs/adr/ADR-001.md&quot;</span>,
+    <span class="s">&quot;docs/architecture/katas/kata-1.md&quot;</span>, <span class="s">&quot;docs/architecture/katas/kata-2.md&quot;</span>,
+    <span class="s">&quot;docs/architecture/katas/kata-3.md&quot;</span>, <span class="s">&quot;docs/architecture/katas/kata-4.md&quot;</span>,
+    <span class="s">&quot;docs/architecture/atam/utility-tree.md&quot;</span>, <span class="s">&quot;docs/architecture/brief/one-pager.md&quot;</span>,
+]
+
+<span class="k">def</span> <span class="f">check</span>(root, max_words=<span class="n">400</span>):
+    problems = [<span class="s">f&quot;</span><span class="s">missing </span>{p}<span class="s">&quot;</span> <span class="k">for</span> p <span class="k">in</span> REQUIRED <span class="k">if</span> <span class="k">not</span> (root / p).is_file()]
+    readme = root / <span class="s">&quot;docs/architecture/README.md&quot;</span>
+    <span class="k">if</span> readme.is_file():
+        links = <span class="b">set</span>(re.findall(<span class="s">r&quot;\]\(([^)]+)\)&quot;</span>, readme.read_text()))
+        <span class="k">for</span> p <span class="k">in</span> REQUIRED[<span class="n">1</span>:]:
+            rel = <span class="b">str</span>(Path(p).relative_to(<span class="s">&quot;docs/architecture&quot;</span>)) <span class="k">if</span> p.startswith(<span class="s">&quot;docs/architecture/&quot;</span>) <span class="k">else</span> <span class="s">&quot;../../&quot;</span> + p
+            <span class="k">if</span> rel <span class="k">not</span> <span class="k">in</span> links:
+                problems.append(<span class="s">f&quot;</span><span class="s">README does not link </span>{rel}<span class="s">&quot;</span>)
+    brief = root / <span class="s">&quot;docs/architecture/brief/one-pager.md&quot;</span>
+    <span class="k">if</span> brief.is_file():
+        words = <span class="b">len</span>(brief.read_text().split())
+        <span class="k">if</span> words &gt; max_words:
+            problems.append(<span class="s">f&quot;</span><span class="s">brief has </span>{words}<span class="s"> words (max </span>{max_words}<span class="s">)</span><span class="s">&quot;</span>)
+    <span class="k">return</span> problems
+
+<span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> td:
+    root = Path(td)
+    <span class="k">for</span> p <span class="k">in</span> REQUIRED:
+        (root / p).parent.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+        (root / p).write_text(<span class="s">&quot;placeholder\n&quot;</span>)
+    <span class="k">assert</span> <span class="b">len</span>(check(root)) == <span class="n">9</span>  <span class="c"># README links nothing yet</span>
+
+    lines = []
+    <span class="k">for</span> p <span class="k">in</span> REQUIRED[<span class="n">1</span>:]:
+        rel = <span class="b">str</span>(Path(p).relative_to(<span class="s">&quot;docs/architecture&quot;</span>)) <span class="k">if</span> p.startswith(<span class="s">&quot;docs/architecture/&quot;</span>) <span class="k">else</span> <span class="s">&quot;../../&quot;</span> + p
+        lines.append(<span class="s">f&quot;</span><span class="s">- [</span>{Path(p).stem}<span class="s">](</span>{rel}<span class="s">)</span><span class="s">&quot;</span>)
+    (root / <span class="s">&quot;docs/architecture/README.md&quot;</span>).write_text(<span class="s">&quot;\n&quot;</span>.join(lines) + <span class="s">&quot;\n&quot;</span>)
+    <span class="k">assert</span> check(root) == []
+
+    (root / <span class="s">&quot;docs/architecture/brief/one-pager.md&quot;</span>).write_text(<span class="s">&quot;word &quot;</span> * <span class="n">450</span>)
+    <span class="k">assert</span> check(root) == [<span class="s">&quot;brief has 450 words (max 400)&quot;</span>]
+    <span class="b">print</span>(<span class="s">&quot;scaffold checks behave as expected&quot;</span>)</code></pre><p>Run the same check in continuous integration once the real package exists. A README that links every artifact satisfies the A3 requirement that architecture docs are reachable from the repository.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Set up and start Checkpoint A3: create the package layout, inventory evidence and draft the executive brief skeleton.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Package folders and empty placeholder files created</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Package README routes at least four reader types</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">Main repository README links the package</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">Evidence inventory with measured, theoretical or missing labels</label></li><li><input type="checkbox" id="t4" aria-label="task 5"><label for="t4">Executive brief skeleton with context, options, recommendation and ask headings</label></li><li><input type="checkbox" id="t5" aria-label="task 6"><label for="t5">Renderer and Day 184 and 185 scripts run successfully</label></li><li><input type="checkbox" id="t6" aria-label="task 7"><label for="t6">Lab-day timeline written</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Before publishing the package inside or outside your team, check that diagrams and the brief contain no credentials, internal hostnames, customer names or confidential supplier terms. Use generic labels such as &#x27;primary model provider&#x27; where needed.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-20): <strong>Architecture review of Bastion; kata portfolio polish</strong>. Exercise: <strong>Checkpoint A3:</strong> run a self-ATAM on Bastion (utility tree, 5 scenarios, risks/tradeoffs); package katas #1-4.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A director asks you to put your estimated throughput number in the executive brief as if it were measured, because &#x27;it sounds stronger&#x27;. What do you do?</p><details><summary>Suggested answer</summary><p>Keep the label. Explain that an unlabeled estimate creates risk if anyone checks, and that a stated assumption is still persuasive. Offer to run a small load test before the brief is final, or present the estimate with its range and assumptions. Credibility with reviewers is worth more than one stronger-sounding number.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>Lay out the package, label every piece of evidence honestly, and write the ask before the lab starts.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>Architecture package</td><td>The linked set of diagrams, documents, decisions and reviews for a system.</td></tr><tr><td>Routing README</td><td>An entry page that sends each type of reader to the right artifact.</td></tr><tr><td>Evidence inventory</td><td>A list of supporting material labelled measured, theoretical or missing.</td></tr><tr><td>Executive brief</td><td>A one-page summary with context, options, recommendation and ask.</td></tr><tr><td>Ask</td><td>The specific decision or support requested from the reader.</td></tr><tr><td>Pre-flight check</td><td>A quick test that tools and inputs work before the main session.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://c4model.com/" target="_blank" rel="noopener">The C4 model</a> — Diagram levels for the c4 folder.</li><li><a href="https://arc42.org/overview" target="_blank" rel="noopener">arc42 overview</a> — Section list for the arc42 folder.</li><li><a href="https://developers.google.com/tech-writing" target="_blank" rel="noopener">Google: Technical Writing courses</a> — Writing concise briefs.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;integrate C4, arc42, katas, self-ATAM&#x27; as a folder layout.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>One package folder with subfolders for the C4 model, arc42 sections, ADRs, katas, ATAM outputs and the brief, routed by one README.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;align architecture docs with running system&#x27; as a lab-prep task.</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Prepare the drift script and the observed evidence source so the lab can compare documents with reality.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What three labels should evidence carry?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Measured, theoretical or missing.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>How long does a 400-word brief take to read at 200 words per minute?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>2 minutes.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What are the four parts of the executive brief?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>Context, options, recommendation and ask.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is the fallback if a diagram renderer cannot be installed?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>Mermaid in Markdown plus a written element list.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 187 · Friday 2027-04-23 · 30 min</strong> — Recall + security lens: Architecture package and design-kata portfolio (A3)</p><ul><li>Active recall of the week&#x27;s concepts</li><li>Read and act on the week&#x27;s security lens</li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-185.html">← Day 185</a> · <a href="day-187.html">Day 187</a> → · <a href="../lessons/day-186.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 186 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
