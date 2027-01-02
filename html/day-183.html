@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 183: Integrate C4, arc42, Design Katas and a Self-ATAM into One Architecture Package</title>
+<script>(function(){try{var s=localStorage.getItem('bastion-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<style>
+:root{--bg:#f7f8fb;--card:#ffffff;--ink:#1b2130;--muted:#5d6678;--line:#e3e7ef;--accent:#2f6fec;--accent-soft:#e8f0ff;
+--sec:#c0392b;--sec-soft:#fdecea;--arch:#7a4ce0;--arch-soft:#f1ebff;--ok:#1f9d63;--ok-soft:#e6f6ee;--warn:#b7791f;--warn-soft:#fff6e0;
+--code-bg:#f4f6fa;--kw:#8a2be2;--str:#0b7a3e;--num:#b35900;--com:#7b8494;--fn:#1f5fbf;--bi:#a0306a;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+[data-theme="dark"]{--bg:#0f131a;--card:#171c26;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2a3140;--accent:#6ea0ff;--accent-soft:#1c2740;
+--sec:#ff7b6b;--sec-soft:#3a1f1d;--arch:#b597ff;--arch-soft:#271f3d;--ok:#4fd39a;--ok-soft:#173027;--warn:#f0c060;--warn-soft:#352b14;
+--code-bg:#11161f;--kw:#c792ea;--str:#a5e075;--num:#f78c6c;--com:#6b7689;--fn:#82aaff;--bi:#ff9cac;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,#5b3fd6 100%);color:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;opacity:.95}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.hero h1{margin:10px 0 6px;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.hero .sub{opacity:.9;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar>span{display:block;height:100%;background:#fff;border-radius:99px}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+section>h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.tldr{border-left:5px solid var(--accent)}
+.tldr p{margin:.3em 0}
+ul.obj{margin:.4em 0 0;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.concept h3{margin:0 0 6px;font-size:16.5px}
+.concept p{margin:.45em 0}
+.concept.wide{grid-column:1/-1}
+.analogy{background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+.analogy b{color:var(--warn)}
+.diagram{margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram svg.bars{max-width:620px}
+blockquote{margin:.6em 0;padding:8px 14px;border-left:4px solid var(--line);color:var(--muted);font-style:italic}
+.mermaid-fallback{display:none}
+.no-mermaid .mermaid{display:none}
+.no-mermaid .mermaid-fallback{display:block}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 94%,var(--ink) 6%)}
+.rule{background:var(--ok-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;margin:8px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.k{color:var(--kw);font-weight:600}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}.f{color:var(--fn)}.b{color:var(--bi)}
+.check{list-style:none;padding:0;margin:6px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check li.done{background:var(--ok-soft);text-decoration:line-through;color:var(--muted)}
+.counter{font-size:13px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 16px;margin:16px 0;border:1px solid var(--line)}
+.callout h2{margin:0 0 6px;font-size:17px}
+.callout.sec{background:var(--sec-soft);border-left:6px solid var(--sec)}
+.callout.sec h2{color:var(--sec)}
+.callout.arch{background:var(--arch-soft);border-left:6px solid var(--arch)}
+.callout.arch h2{color:var(--arch)}
+.callout p{margin:.4em 0}
+.res li{margin:5px 0}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.card .inner{display:grid;transition:transform .5s;transform-style:preserve-3d;min-height:130px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.front{background:var(--accent-soft)}
+.back{background:var(--ok-soft);transform:rotateY(180deg)}
+.face small{color:var(--muted);font-size:12px;margin-top:8px}
+.tomorrow{border-left:5px solid var(--arch)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+@media (max-width:600px){.wrap{padding:10px}section{padding:14px}header.hero{padding:18px 16px}.toggle{top:10px;right:10px}}
+@media print{.toggle{display:none}.card .inner{transform:none!important}.back{transform:none;margin-top:6px}.face{backface-visibility:visible}}
+p code,li code,.face code,td code{overflow-wrap:anywhere;word-break:break-word;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-day="183">
+<header class="hero"><button class="toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+<div class="meta"><span class="pill">Day 183 / 203</span><span class="pill">Monday 2027-04-19</span><span class="pill">Week 27 / 29</span><span class="pill">⏱ 45 min</span><span class="pill">concepts</span></div>
+<h1>Integrate C4, arc42, Design Katas and a Self-ATAM into One Architecture Package</h1>
+<div class="sub">Phase 8: Architecture, governance and capstone · Architecture package and design-kata portfolio (A3) · Guides G1</div>
+<div class="bar" aria-label="Roadmap progress"><span style="width:90.15%"></span></div>
+<div class="barlabel"><span>Roadmap progress 90.1%</span><span>Ends Sun 9 May 2027</span></div></header>
+<section class="tldr"><h2><span class="ico">⚡</span>Today in 30 seconds</h2><p>Concepts (45 minutes): see how the C4 model, the arc42 template, design katas, decision records and a self-run ATAM fit together into one architecture package, where each artifact answers a different question and links to the others.</p><p><strong>Prerequisites:</strong> <a href="day-009.html">Day 9</a>, <a href="day-016.html">Day 16</a>, <a href="day-107.html">Day 107</a>, <a href="day-121.html">Day 121</a>, <a href="day-135.html">Day 135</a>, <a href="day-142.html">Day 142</a> — C4 and arc42 basics, decision records, design katas #1 to #4 and the utility-tree idea from earlier architecture-track days</p><p><strong>By the end of today you can:</strong></p><ul class="obj"><li>Explain what each C4 level shows and who reads it</li><li>Map C4 diagrams and decision records into the arc42 sections</li><li>Describe the role of design katas #1 to #4 in a portfolio</li><li>Explain the purpose of a self-run ATAM and its main outputs</li><li>Sketch the traceability links that make the package consistent</li></ul></section>
+<section><h2><span class="ico">🧠</span>Concepts</h2><div class="grid"><article class="concept wide"><h3>C4: Four Zoom Levels for One System</h3><p><strong>Start here:</strong> a map app lets you zoom from a country, to a city, to a street, to a single building. Each zoom level answers different questions, and you would not show a delivery driver the country map.</p>
+<p><strong>Reading note:</strong> HTML (HyperText Markup Language) is the format browsers display as web pages. A README is a project&#x27;s introductory document. DevOps combines building software with operating it. An LLM (large language model) generates and processes language. An API (application programming interface) defines how programs communicate. A tenant is a customer or team whose data and usage are kept separate from others. Bastion is the course project. AI means artificial intelligence. A3 is the third architecture checkpoint of the roadmap, due this week. A diagram is a drawing that shows parts and their connections. ATAM, the Architecture Tradeoff Analysis Method, evaluates a design against prioritized quality scenarios. ADR means architecture decision record. G followed by a number, such as G14 or G17, identifies a decision guide in the original roadmap. Kubernetes runs and manages packaged applications across machines.</p>
+<p><strong>The problem:</strong> architecture diagrams often mix everything (users, servers, classes, network cables) on one page, so no audience can read them. Different diagrams of the same system also use different boxes and names. <strong>So use the C4 model</strong>, Simon Brown&#x27;s approach that describes a software system at four zoom levels with consistent names.</p>
+<div class="tablewrap"><table><thead><tr><th>Level</th><th>What it shows</th><th>Bastion example</th><th>Main readers</th></tr></thead><tbody><tr><td>1. System context</td><td>The system as one box, its users and the external systems it talks to</td><td>Tenants, security analysts, model providers, identity provider</td><td>Everyone, including executives</td></tr><tr><td>2. Container</td><td>Separately running or deployable parts and how they communicate</td><td>Gateway, agent service, retrieval service, PostgreSQL database, queue, sandbox</td><td>Architects, operators, security reviewers</td></tr><tr><td>3. Component</td><td>Major building blocks inside one container</td><td>Inside the agent service: planner, tool registry, memory manager, policy check</td><td>Developers of that container</td></tr><tr><td>4. Code</td><td>Classes or functions</td><td>Usually generated by tools, rarely drawn by hand</td><td>Developers, only when useful</td></tr></tbody></table></div>
+<p><strong>Important vocabulary:</strong> in C4, a <strong>container</strong> means any separately running unit (a web application, a database, a serverless function), not only a Docker or Kubernetes container. This is a common source of confusion for infrastructure engineers.</p>
+<p>C4 also has supporting diagrams: a <strong>deployment diagram</strong> maps containers onto infrastructure (clusters, regions), and a <strong>dynamic diagram</strong> shows the order of calls for one scenario, such as &quot;tenant asks a question that needs retrieval&quot;.</p><div class="diagram"><svg viewBox="0 0 802 124" role="img" aria-label="C4 zooms from the whole system down to code, keeping names consistent across levels." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">System context</text><text x="95.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Who uses it and what it</text><text x="95.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">connects to</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Containers</text><text x="299.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Running and deployable</text><text x="299.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">parts</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="35.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Components</text><text x="503.0" y="51.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Blocks inside one</text><text x="503.0" y="67.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">container</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Code</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Only when useful</text></g></svg><div class="counter">C4 zooms from the whole system down to code, keeping names consistent across levels.</div></div><div class="analogy"><b>Analogy:</b> Everyday: zooming a map from country to building. DevOps: moving from a cloud account overview to a cluster, then a namespace, then one pod. The analogy breaks down because C4 containers are logical running units that may not map one-to-one to Kubernetes containers or pods.</div></article><article class="concept wide"><h3>arc42: The Filing Cabinet Where the Diagrams Live</h3><p><strong>Start here:</strong> a house sale comes with a standard folder: floor plans, electrical certificates, warranty papers, renovation history. Because the folder is standard, a buyer knows where to look.</p>
+<p><strong>The problem:</strong> diagrams alone do not say why the system looks this way, what quality levels it must meet or what risks remain. Free-form documents place this information differently every time. <strong>So use arc42</strong>, a free template with 12 standard sections for documenting software architecture.</p>
+<div class="tablewrap"><table><thead><tr><th>arc42 section</th><th>Plain meaning</th><th>What goes there for Bastion</th></tr></thead><tbody><tr><td>1. Introduction and goals</td><td>Purpose, top quality goals, stakeholders</td><td>Secure multi-tenant AI agent platform; top 3 quality goals</td></tr><tr><td>2. Constraints</td><td>Things you cannot change</td><td>Regions allowed, approved suppliers, budget</td></tr><tr><td>3. Context and scope</td><td>Boundaries</td><td>C4 system context diagram</td></tr><tr><td>4. Solution strategy</td><td>Key approaches in a few lines</td><td>Gateway in front of all models; tenant isolation by row-level security</td></tr><tr><td>5. Building block view</td><td>Static structure</td><td>C4 container and component diagrams</td></tr><tr><td>6. Runtime view</td><td>Important scenarios in motion</td><td>C4 dynamic diagrams</td></tr><tr><td>7. Deployment view</td><td>Infrastructure mapping</td><td>C4 deployment diagram</td></tr><tr><td>8. Crosscutting concepts</td><td>Patterns used everywhere</td><td>Logging, redaction, authentication, tracing</td></tr><tr><td>9. Architecture decisions</td><td>Important decisions</td><td>Links to ADR-001 to ADR-010</td></tr><tr><td>10. Quality requirements</td><td>Quality tree and scenarios</td><td>ATAM utility tree and scenarios</td></tr><tr><td>11. Risks and technical debt</td><td>Known problems</td><td>ATAM risks and the residual risk list</td></tr><tr><td>12. Glossary</td><td>Terms</td><td>Shared vocabulary</td></tr></tbody></table></div>
+<p><strong>The integration insight:</strong> C4 diagrams fill sections 3, 5, 6 and 7; decision records fill section 9; the self-ATAM fills sections 10 and 11. You are not writing four separate documents; you are filling one cabinet from several sources.</p><div class="analogy"><b>Analogy:</b> Everyday: the standard folder that comes with a house. DevOps: a standard service runbook template with fixed sections for alerts, dashboards and escalation. The analogy breaks down because arc42 sections are optional to fill deeply; a small system may leave sections short, while a house folder usually needs every certificate.</div></article><article class="concept wide"><h3>Design Katas: Practice Designs That Show How You Think</h3><p><strong>Start here:</strong> martial-arts students practise set routines, called katas, so that the moves are natural in a real fight. Musicians practise scales for the same reason.</p>
+<p><strong>The problem:</strong> architects rarely design a large system from scratch, so the skill of structuring an open-ended design problem gets little practice. Interviewers and promotion panels still expect to see it. <strong>So use design katas</strong>: short, time-boxed design exercises with a requirements brief, written up using a consistent template.</p>
+<p><strong>Your four katas from this roadmap:</strong></p>
+<div class="tablewrap"><table><thead><tr><th>Kata</th><th>Topic</th><th>Skills shown</th></tr></thead><tbody><tr><td>#1</td><td>Rate limiter (architecture checkpoint A1)</td><td>Algorithms, consistency trade-offs</td></tr><tr><td>#2</td><td>Multi-tenant software-as-a-service platform</td><td>Isolation models, noisy-neighbour control</td></tr><tr><td>#3</td><td>LLM gateway</td><td>Routing, budgets, failover, observability</td></tr><tr><td>#4</td><td>Red-team campaign scheduler</td><td>Queues, concurrency, cost caps, fairness</td></tr></tbody></table></div>
+<p><strong>Consistent kata template:</strong> context and requirements, quality attributes ranked, options considered, chosen design with a diagram, trade-offs, risks, and what you would do differently at ten times the scale.</p>
+<p>A <strong>portfolio</strong> is a curated set, not a dump. Each kata should be readable in ten minutes and link to the Bastion component it influenced, for example kata #3 to the real gateway.</p><div class="analogy"><b>Analogy:</b> Everyday: practising scales before a concert. DevOps: game days that rehearse incidents before real ones. The analogy breaks down because katas are judged on reasoning and trade-offs, not on one correct answer; two very different designs can both be excellent.</div></article><article class="concept wide"><h3>Self-ATAM and Traceability: Checking the Package Holds Together</h3><p><strong>Start here:</strong> before a long road trip, you check the car against the trip: mountains need good brakes, a desert needs cooling, a long distance needs fuel range. You check the car against what the trip demands.</p>
+<p><strong>The problem:</strong> an architecture can look tidy on paper but fail the qualities that matter, such as tenant isolation under load. <strong>So use ATAM</strong>, the Architecture Tradeoff Analysis Method from the Software Engineering Institute (SEI) at Carnegie Mellon University. It evaluates an architecture against prioritized quality scenarios and finds <strong>risks</strong>, <strong>sensitivity points</strong> (decisions that strongly affect one quality) and <strong>tradeoff points</strong> (decisions that affect several qualities in opposite directions). A full ATAM uses a facilitator and stakeholders over several days; a <strong>self-ATAM</strong> is a lightweight version you run yourself, which is weaker because you review your own work.</p>
+<p><strong>Core outputs:</strong> a <strong>utility tree</strong> (quality attributes broken into concrete scenarios ranked by importance and difficulty), at least five analyzed scenarios, and lists of risks, non-risks, sensitivity points and tradeoff points. Day 184 runs it.</p>
+<p><strong>Traceability</strong> means you can follow links between artifacts: quality goal (arc42 section 1) leads to scenario (section 10) leads to the containers involved (C4) leads to the decision record that shaped them (section 9) leads to any risk found (section 11). A broken link, such as a scenario mentioning a container that no diagram shows, signals a gap.</p>
+<p><strong>Troubleshooting:</strong> if diagrams and decision records use different names for the same part (&quot;proxy&quot; versus &quot;gateway&quot;), add the name to the glossary and pick one. If a quality goal has no scenario, it cannot be evaluated; write one.</p><div class="diagram"><svg viewBox="0 0 802 238" role="img" aria-label="Traceability links goals, scenarios, structure, decisions and risks." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g style="color:var(--muted)" font-family="system-ui,sans-serif" font-size="13"><rect x="10" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Quality goal</text><text x="95.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">arc42 section 1</text><line x1="182" y1="47.0" x2="210" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="214" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="299.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Scenario</text><text x="299.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Utility tree, section 10</text><line x1="386" y1="47.0" x2="414" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="418" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="503.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Containers</text><text x="503.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">C4 diagrams</text><line x1="590" y1="47.0" x2="618" y2="47.0" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="622" y="10" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="707.0" y="43.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Decision</text><text x="707.0" y="59.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">ADR, section 9</text><path d="M707.0,86 V104 H95.0 V120" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/><rect x="10" y="124" width="170" height="74" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="95.0" y="157.0" text-anchor="middle" font-weight="700" fill="var(--ink)">Risk</text><text x="95.0" y="173.0" text-anchor="middle" font-size="11.5" fill="var(--muted)">Section 11</text></g></svg><div class="counter">Traceability links goals, scenarios, structure, decisions and risks.</div></div><div class="analogy"><b>Analogy:</b> Everyday: checking the car against the demands of a specific trip. DevOps: testing a service against its service-level objectives rather than generic health checks. The analogy breaks down because ATAM finds risks in reasoning before anything runs, while a road trip reveals problems only on the road.</div></article></div></section>
+<section><h2><span class="ico">⚖</span>When to choose which</h2><h3>Which artifact answers which question?</h3><div class="tablewrap"><table><thead><tr><th>Question a reader asks</th><th>Artifact</th><th>arc42 section</th></tr></thead><tbody><tr><td>What does the system connect to?</td><td>C4 system context diagram</td><td>3</td></tr><tr><td>What runs where and talks to what?</td><td>C4 container and deployment diagrams</td><td>5 and 7</td></tr><tr><td>Why was this choice made? (including model choices, G1)</td><td>Architecture decision record</td><td>9</td></tr><tr><td>Which qualities matter most and are they met?</td><td>ATAM utility tree and scenarios</td><td>10</td></tr><tr><td>What could still go wrong?</td><td>ATAM risks and residual risk list</td><td>11</td></tr><tr><td>Can the author design under pressure?</td><td>Design kata portfolio</td><td>Linked from README</td></tr></tbody></table></div><div class="rule"><strong>Default:</strong> Start each reader from the question they need answered, and keep every artifact linked from one architecture README.</div></section>
+<section><h2><span class="ico">🐍</span>Check Traceability Across an Architecture Package</h2><p>Run with Python 3. The package below is a small fictional model of Bastion&#x27;s documentation. The script finds scenarios that reference undocumented containers and containers without a decision record.</p><pre class="code"><code>containers = {<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;agent-service&quot;</span>, <span class="s">&quot;retrieval&quot;</span>, <span class="s">&quot;postgres&quot;</span>, <span class="s">&quot;queue&quot;</span>, <span class="s">&quot;sandbox&quot;</span>}
+
+adr_covers = {
+    <span class="s">&quot;ADR-001&quot;</span>: {<span class="s">&quot;gateway&quot;</span>},
+    <span class="s">&quot;ADR-003&quot;</span>: {<span class="s">&quot;postgres&quot;</span>},
+    <span class="s">&quot;ADR-008&quot;</span>: {<span class="s">&quot;agent-service&quot;</span>, <span class="s">&quot;queue&quot;</span>},
+    <span class="s">&quot;ADR-006&quot;</span>: {<span class="s">&quot;sandbox&quot;</span>},
+}
+
+scenarios = [
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S1&quot;</span>, <span class="s">&quot;quality&quot;</span>: <span class="s">&quot;security&quot;</span>, <span class="s">&quot;touches&quot;</span>: {<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;postgres&quot;</span>}},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S2&quot;</span>, <span class="s">&quot;quality&quot;</span>: <span class="s">&quot;availability&quot;</span>, <span class="s">&quot;touches&quot;</span>: {<span class="s">&quot;gateway&quot;</span>, <span class="s">&quot;model-provider&quot;</span>}},
+    {<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S3&quot;</span>, <span class="s">&quot;quality&quot;</span>: <span class="s">&quot;performance&quot;</span>, <span class="s">&quot;touches&quot;</span>: {<span class="s">&quot;retrieval&quot;</span>, <span class="s">&quot;gateway&quot;</span>}},
+]
+external = {<span class="s">&quot;model-provider&quot;</span>, <span class="s">&quot;identity-provider&quot;</span>}
+
+<span class="k">def</span> <span class="f">trace</span>(containers, adr_covers, scenarios, external):
+    covered = <span class="b">set</span>().union(*adr_covers.values())
+    no_adr = <span class="b">sorted</span>(containers - covered)
+    unknown = <span class="b">sorted</span>(
+        (s[<span class="s">&quot;id&quot;</span>], c)
+        <span class="k">for</span> s <span class="k">in</span> scenarios
+        <span class="k">for</span> c <span class="k">in</span> s[<span class="s">&quot;touches&quot;</span>]
+        <span class="k">if</span> c <span class="k">not</span> <span class="k">in</span> containers <span class="k">and</span> c <span class="k">not</span> <span class="k">in</span> external
+    )
+    untested = <span class="b">sorted</span>(containers - <span class="b">set</span>().union(*(s[<span class="s">&quot;touches&quot;</span>] <span class="k">for</span> s <span class="k">in</span> scenarios)))
+    <span class="k">return</span> {<span class="s">&quot;no_adr&quot;</span>: no_adr, <span class="s">&quot;unknown_refs&quot;</span>: unknown, <span class="s">&quot;not_in_any_scenario&quot;</span>: untested}
+
+report = trace(containers, adr_covers, scenarios, external)
+<span class="k">assert</span> report[<span class="s">&quot;no_adr&quot;</span>] == [<span class="s">&quot;retrieval&quot;</span>]
+<span class="k">assert</span> report[<span class="s">&quot;unknown_refs&quot;</span>] == []
+<span class="k">assert</span> report[<span class="s">&quot;not_in_any_scenario&quot;</span>] == [<span class="s">&quot;agent-service&quot;</span>, <span class="s">&quot;queue&quot;</span>, <span class="s">&quot;sandbox&quot;</span>]
+
+scenarios.append({<span class="s">&quot;id&quot;</span>: <span class="s">&quot;S4&quot;</span>, <span class="s">&quot;quality&quot;</span>: <span class="s">&quot;security&quot;</span>, <span class="s">&quot;touches&quot;</span>: {<span class="s">&quot;proxy&quot;</span>}})
+<span class="k">assert</span> trace(containers, adr_covers, scenarios, external)[<span class="s">&quot;unknown_refs&quot;</span>] == [(<span class="s">&quot;S4&quot;</span>, <span class="s">&quot;proxy&quot;</span>)]
+<span class="b">print</span>(report)</code></pre><p>The unknown &#x27;proxy&#x27; reference is the naming problem from the troubleshooting note: either add it to the diagrams or rename it to the documented &#x27;gateway&#x27;. Containers that appear in no scenario are not necessarily wrong, but the self-ATAM should justify leaving them out.</p></section>
+<section><h2><span class="ico">✅</span>Hands-on task</h2><p>Read the C4 and arc42 overviews and write a one-page note in <code>bastion/notes/week-27.md</code> covering each concept with one Bastion example.</p><ul class="check"><li><input type="checkbox" id="t0" aria-label="task 1"><label for="t0">Note has a section for C4, arc42, katas and self-ATAM, each with a Bastion example</label></li><li><input type="checkbox" id="t1" aria-label="task 2"><label for="t1">Table mapping each Bastion artifact to its arc42 section</label></li><li><input type="checkbox" id="t2" aria-label="task 3"><label for="t2">List of naming inconsistencies found between diagrams and decision records</label></li><li><input type="checkbox" id="t3" aria-label="task 4"><label for="t3">All recall prompts answered from memory, then checked</label></li></ul><div class="counter" id="checkCount"></div></section>
+<div class="callout sec"><h2>🛡 Security lens</h2><p>Include trust boundaries (lines across which data moves between areas of different trust, such as tenant to platform or platform to supplier) on the C4 container and deployment diagrams. A security reviewer should be able to read the data flow for a sensitive prompt from the diagrams alone.</p></div>
+<div class="callout arch"><h2>🏛 Architecture track</h2><p>This week&#x27;s architecture track (Tuesday 2027-04-20): <strong>Architecture review of Bastion; kata portfolio polish</strong>. Exercise: <strong>Checkpoint A3:</strong> run a self-ATAM on Bastion (utility tree, 5 scenarios, risks/tradeoffs); package katas #1-4.</p></div>
+<section><h2><span class="ico">🧭</span>Architecture review question</h2><p>A reviewer says your architecture package is &#x27;lots of documents nobody will read&#x27;. How do you respond?</p><details><summary>Suggested answer</summary><p>Show that it is one package with a README that routes readers by question: executives read the context diagram and one-page brief, operators the deployment view, security reviewers the trust boundaries and risks. Each artifact fills a standard arc42 section and links to the others, and automated traceability checks keep it consistent. Offer to remove any section no reader needs.</p></details></section>
+<div class="analogy"><b>Remember this:</b> <strong>One package, many doors: C4 shows the shape, arc42 files it, ADRs explain it, ATAM tests it, katas prove the thinking.</strong></div>
+<section><h2><span class="ico">📖</span>Glossary</h2><div class="tablewrap"><table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody><tr><td>C4 model</td><td>A way to draw software at four zoom levels: context, container, component and code.</td></tr><tr><td>Container (C4)</td><td>Any separately running or deployable unit, such as an application or database.</td></tr><tr><td>arc42</td><td>A free 12-section template for documenting software architecture.</td></tr><tr><td>Design kata</td><td>A short, time-boxed design exercise written up with a consistent template.</td></tr><tr><td>ATAM</td><td>Architecture Tradeoff Analysis Method: evaluating an architecture against prioritized quality scenarios.</td></tr><tr><td>Sensitivity point</td><td>A design decision that strongly affects one quality attribute.</td></tr><tr><td>Tradeoff point</td><td>A design decision that improves one quality while harming another.</td></tr><tr><td>Traceability</td><td>Being able to follow links from goals to scenarios, structure, decisions and risks.</td></tr></tbody></table></div></section>
+<section><h2><span class="ico">📚</span>Resources</h2><ul class="res"><li><a href="https://c4model.com/" target="_blank" rel="noopener">The C4 model for visualising software architecture</a> — Official overview of the four levels and supporting diagrams.</li><li><a href="https://arc42.org/overview" target="_blank" rel="noopener">arc42 overview</a> — The 12 sections of the arc42 template.</li><li><a href="https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/" target="_blank" rel="noopener">Software Engineering Institute (SEI): ATAM collection</a> — The original method, reports and examples.</li></ul></section>
+<section><h2><span class="ico">🃏</span>Recall quiz <span class="counter">(tap a card to flip)</span></h2><div class="quiz"><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Explain &#x27;integrate C4, arc42, katas, self-ATAM&#x27; in two sentences with a Bastion example.</div><small>Q1 · tap to reveal</small></div><div class="face back"><div>C4 diagrams, decision records and ATAM outputs fill specific arc42 sections, and katas show design reasoning alongside. Bastion&#x27;s container diagram goes in section 5, ADRs in 9 and ATAM risks in 11.</div><small>A1</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does a C4 container mean?</div><small>Q2 · tap to reveal</small></div><div class="face back"><div>Any separately running or deployable unit, such as a web app or database, not only a Docker container.</div><small>A2</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Which arc42 section holds the quality scenarios?</div><small>Q3 · tap to reveal</small></div><div class="face back"><div>Section 10, quality requirements.</div><small>A3</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What is a tradeoff point?</div><small>Q4 · tap to reveal</small></div><div class="face back"><div>A decision that improves one quality while harming another, such as synchronous policy checks improving security but adding latency.</div><small>A4</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>Why is a self-ATAM weaker than a full ATAM?</div><small>Q5 · tap to reveal</small></div><div class="face back"><div>You review your own work without independent stakeholders and facilitator, so blind spots remain.</div><small>A5</small></div></div></button><button class="card" type="button" aria-pressed="false"><div class="inner"><div class="face front"><div>What does a scenario that references an undocumented container indicate?</div><small>Q6 · tap to reveal</small></div><div class="face back"><div>A naming inconsistency or a missing element in the diagrams.</div><small>A6</small></div></div></button></div></section>
+<section class="tomorrow"><h2><span class="ico">🔭</span>Tomorrow</h2><p><strong>Day 184 · Tuesday 2027-04-20 · 120 min</strong> — Architecture track: Architecture review of Bastion; kata portfolio polish</p><ul><li>Understand: Architecture review of Bastion; kata portfolio polish</li><li>Complete the architecture exercise and commit it under <code>bastion/docs/architecture/</code></li></ul></section>
+<nav aria-label="Lesson navigation" style="margin:20px 0"><a href="day-182.html">← Day 182</a> · <a href="day-184.html">Day 184</a> → · <a href="../lessons/day-183.md">Markdown</a> · <a href="../index.html">Lesson index</a></nav>
+<footer>Generated from the AI Engineering Roadmap daily plan · Day 183 of 203 · Times in Asia/Kolkata</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='bastion-theme';
+  var saved=localStorage.getItem(key);
+  var dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  var btn=document.getElementById('themeToggle');
+  function label(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){label();btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);localStorage.setItem(key,d);label();rerenderMermaid();});}
+  // checklist persistence
+  var day=document.getElementById('app').dataset.day;
+  var boxes=document.querySelectorAll('.check input[type=checkbox]');
+  function count(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});var c=document.getElementById('checkCount');if(c)c.textContent=n+' / '+boxes.length+' done';}
+  boxes.forEach(function(b,i){var k='bastion-day-'+day+'-task-'+i;b.checked=localStorage.getItem(k)==='1';b.closest('li').classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.closest('li').classList.toggle('done',b.checked);count();});});
+  count();
+  // flip cards
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));});});
+  // mermaid (optional, CDN) with graceful fallback
+  var hasMermaid=document.querySelector('.mermaid');
+  window.rerenderMermaid=function(){};
+  if(!hasMermaid)return;
+  var sources=[];document.querySelectorAll('.mermaid').forEach(function(el){sources.push(el.textContent);});
+  function fallback(){document.body.classList.add('no-mermaid');}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+  s.async=true;
+  var timer=setTimeout(fallback,6000);
+  s.onload=function(){clearTimeout(timer);try{render();}catch(e){fallback();}};
+  s.onerror=function(){clearTimeout(timer);fallback();};
+  function render(){
+    var d=root.getAttribute('data-theme')==='dark';
+    window.mermaid.initialize({startOnLoad:false,theme:d?'dark':'default',securityLevel:'strict',fontFamily:'system-ui, sans-serif'});
+    document.querySelectorAll('.mermaid').forEach(function(el,i){el.removeAttribute('data-processed');el.textContent=sources[i];});
+    window.mermaid.run({querySelector:'.mermaid'}).catch(fallback);
+  }
+  window.rerenderMermaid=function(){if(window.mermaid){try{render();}catch(e){fallback();}}};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
